@@ -393,7 +393,7 @@ export async function prover(main, rule, slug = null) {
   const panel = new bootstrap.Offcanvas(pane, { backdrop: false, scroll: true });
   pane.addEventListener('hide.bs.offcanvas', () => { panelAt = null; document.body.classList.remove('has-panel'); });
   // Leaving the prover takes the panel with it.
-  window.addEventListener('hashchange', () => { document.body.classList.remove('has-panel'); panel.dispose(); pane.remove(); }, { once: true });
+  window.addEventListener('hashchange', () => { document.body.classList.remove('has-panel'); pane.remove(); setTimeout(() => panel.dispose(), 600); }, { once: true });
 
   function openRules(i) {
     panelAt = i;
@@ -420,7 +420,7 @@ export async function prover(main, rule, slug = null) {
     const names = m.choose.map((v) => h('label', { className: 'name-field' }, tex(`${v} :=`), h('input', { className: 'form-control form-control-sm', value: sub.get(v), maxLength: 60, ariaLabel: `Name for ${v}`, spellcheck: false, oninput: (e) => { if (e.target.value.trim()) { sub.set(v, e.target.value.trim()); preview(); } } })));
     const bound = [...m.sub].filter(([v, x]) => !m.choose.includes(v) && v !== x);
     preview();
-    return h('article', { className: 'result' }, h('h3', {}, h('a', { href: `#/rules/${r.slug}`, target: '_blank', rel: 'noopener', textContent: r.title })),
+    const box = h('article', { className: 'result' }, h('h3', {}, h('a', { href: `#/rules/${r.slug}`, target: '_blank', rel: 'noopener', textContent: r.title })),
       h('p', { className: 'quiet', textContent: m.whole ? 'Matches the whole diagram' : 'Matches the green part' }),
       m.whole ? null : h('div', { className: 'match-pic' }, roomy(lit(step.diagram, m.cells), 330, false)),
       bound.length ? h('p', { className: 'bindings' }, ...bound.map(([v, x]) => h('span', {}, tex(`${v} := ${x}`)))) : null,
@@ -431,6 +431,8 @@ export async function prover(main, rule, slug = null) {
         if (verdict.is === 'hand') { const v = m.choose.find((x) => sofar.has(sub.get(x))); error.textContent = v ? `${sub.get(v)} is already in use. Try ${freshName(sub.get(v), sofar)}.` : 'That name is already in use. Pick another.'; return; }
         change(at + 1, 0, add, `Applied “${r.title}”.`);
       }));
+    box.dataset.rule = r.slug; box.dataset.sub = JSON.stringify(Object.fromEntries(m.sub));
+    return box;
   }
 
   main.replaceChildren(h('div', { className: 'editor-page prover' },

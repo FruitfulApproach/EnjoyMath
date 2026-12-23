@@ -454,3 +454,23 @@ legend.form-label { font-size: 1rem; }
 .is-remove-only .quiver-side, .is-remove-only [data-act="run-search"], .is-remove-only [data-act="functor-image"], .is-remove-only [data-act="add-diagram"], .is-remove-only [data-act="clear-sketch"] { display: none; }
 .is-remove-only .quiver-layout { grid-template-columns: minmax(0, 1fr); }
 .barred { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .35rem; }
+
+/* tutorials: a gold ring on the thing itself, everything else dimmed, and a card beside it */
+.hero .hero-tour { --bs-btn-color: var(--em-cover-ink); --bs-btn-hover-color: var(--em-cover-ink); --bs-btn-active-color: var(--em-cover-ink); }
+.tour-layer { position: fixed; inset: 0; z-index: 2000; pointer-events: none; } .tour-layer.is-dim { background: rgb(0 0 0 / .45); }
+.tour-ring { position: fixed; border: 4px solid #FFD95A; border-radius: 10px; box-shadow: 0 0 0 2px #161616, 0 0 0 200vmax rgb(0 0 0 / .45); transition: left .2s, top .2s, width .2s, height .2s; }
+.tour-card { position: fixed; pointer-events: auto; width: min(23rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; padding: .9rem 1.1rem 1rem; background: var(--em-surface); color: var(--em-ink); border: 1px solid #161616; border-radius: 8px; box-shadow: 0 14px 34px -10px rgb(0 0 0 / .6); text-align: start; transition: left .2s, top .2s; }
+[data-bs-theme="dark"] .tour-card { border-color: #FFD95A; }
+.tour-card h3 { font-size: 1.3rem; margin: .7rem 0 .35rem; } .tour-card p { margin: 0 0 .5rem; }
+.tour-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .8125rem; color: var(--em-soft); }
+.tour-bar { height: 4px; margin-top: .5rem; border-radius: 2px; background: var(--em-rule); } .tour-bar i { display: block; height: 100%; border-radius: 2px; background: var(--em-dodger); }
+.tour-turn { display: inline-block; padding: .1rem .6rem; border-radius: 4px; background: var(--em-orange-tint); color: var(--em-orange-text); font-weight: 600; font-size: .875rem; }
+.tour-acts { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: .4rem; } .tour-lost { font-size: .9375rem; }
+.tour-pointer { position: fixed; width: 0; height: 0; margin: -11px; border: 11px solid transparent; } /* a triangle that nudges towards the target */
+.tour-pointer[data-side="below"] { border-bottom-color: #FFD95A; border-top-width: 0; --to: 0 -5px; } .tour-pointer[data-side="above"] { border-top-color: #FFD95A; border-bottom-width: 0; --to: 0 5px; }
+.tour-pointer[data-side="right"] { border-right-color: #FFD95A; border-left-width: 0; --to: -5px 0; } .tour-pointer[data-side="left"] { border-left-color: #FFD95A; border-right-width: 0; --to: 5px 0; }
+@media (prefers-reduced-motion: no-preference) { .tour-pointer { animation: tour-nudge .8s ease-in-out infinite alternate; } } @keyframes tour-nudge { to { translate: var(--to, 0 0); } }
+@media (prefers-reduced-motion: reduce) { .tour-ring, .tour-card { transition: none; } }
+.tour-list { display: grid; gap: .6rem; margin-bottom: 1.25rem; } #tour-modal h3 { font-size: 1.1rem; } .tour-note { font-weight: 600; color: var(--em-green); }
+.tour-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem; padding: .8rem 1rem; text-align: start; color: var(--em-ink); background: var(--em-surface); border: 1px solid var(--em-rule); border-left: 5px solid #FFD95A; border-radius: 6px; } .tour-item:hover { border-color: var(--em-ink); }
+.tour-item b { font: 600 1.15rem var(--em-display); flex-basis: 100%; } .tour-item small { color: var(--em-soft); }
