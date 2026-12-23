@@ -85,3 +85,71 @@ test('large symmetric diagrams stop in reasonable time', () => {
   matches({ steps: [S(p, false), S(p, false)] }, [S(q)], 0, cats); within(S(p, false), S(q));
   assert.ok(Date.now() - t < 5000);
 });
+
+/* gluing, functors, swapping */
+import { seam, glue, sidePath, pathTex } from '../assets/js/glue.js';
+import { canSwap, swapped, functorImage } from '../assets/js/chase.js';
+const functorOf = (s) => file('fct_db', s);
+const square = (a, b, c, d, t, l, r, u) => S([0, 4, [0, 0, a], [1, 0, b], [0, 1, c], [1, 1, d], [0, 1, t], [0, 2, l], [1, 3, r], [2, 3, u]]);
+const names = (q) => q.slice(2, 2 + q[1]).map((c) => `${c[2]}@${c[0]},${c[1]}`).sort();
+test('sides are read off the drawing', () => {
+  const { diagram: q } = square('A', 'B', 'C', 'D', 'f', 'g', 'h', 'k'), at = (s) => pathTex(q, sidePath(q, s));
+  assert.deepEqual(['right', 'left', 'top', 'bottom'].map(at), ['B \\xrightarrow{h}D', 'A \\xrightarrow{g}C', 'A \\xrightarrow{f}B', 'C \\xrightarrow{k}D']);
+  const diamond = [0, 4, [1, 0, 'A'], [0, 1, 'L'], [2, 1, 'R'], [1, 2, 'Z'], [0, 1, 'a'], [0, 2, 'b'], [1, 3, 'c'], [2, 3, 'd']];
+  assert.equal(pathTex(diamond, sidePath(diamond, 'right')), 'A \\xrightarrow{b}R \\xrightarrow{d}Z');
+  assert.equal(pathTex(diamond, sidePath(diamond, 'left')), 'A \\xrightarrow{a}L \\xrightarrow{c}Z');
+  const cospan = [0, 3, [0, 0, 'A'], [0, 1, 'B'], [0, 2, 'C'], [0, 1, 'f'], [2, 1, 'g']];
+  assert.equal(sidePath(cospan, 'right'), null);
+  const pair = [0, 2, [0, 0, 'A'], [1, 0, 'B'], [0, 1, 'u', 0, { offset: -1 }], [0, 1, 'v', 2, { offset: 1 }]];
+  assert.equal(pathTex(pair, sidePath(pair, 'top')), 'A \\xrightarrow{u}B');
+  assert.equal(pathTex(pair, sidePath(pair, 'bottom')), 'A \\xrightarrow{v}B');
+});
+test('glues along equal sides only', () => {
+  const L = square('A', 'B', 'C', 'D', 'f', 'a', 'b', 'g'), R = square('B', 'X', 'D', 'Y', 'h', 'b', 'c', 'k');
+  const g = glue(L, R, 'right');
+  assert.deepEqual(names(g.diagram), ['A@0,0', 'B@1,0', 'C@0,1', 'D@1,1', 'X@2,0', 'Y@2,1']);
+  assert.equal(g.diagram.length, 2 + 6 + 7);
+  assert.equal(g.commutes, true);
+  assert.equal(glue(L, { ...R, commutes: false }, 'right').commutes, false);
+  assert.equal(glue(R, L, 'right'), null);
+  assert.equal(glue(L, R, 'bottom'), null);
+  assert.equal(glue(L, { ...R, category: 'ab' }, 'right'), null);
+  assert.equal(glue(L, square('B', 'X', 'D', 'Y', 'h', 'z', 'c', 'k'), 'right'), null);
+  assert.equal(glue(L, square('B', 'X', 'D', 'Y', 'h', '', 'c', 'k'), 'right'), null);
+  const below = square('C', 'D', 'P', 'Q', 'g', 'm', 'n', 'o');
+  assert.deepEqual(names(glue(L, below, 'bottom').diagram), ['A@0,0', 'B@1,0', 'C@0,1', 'D@1,1', 'P@0,2', 'Q@1,2']);
+});
+test('glues a longer path drawn at another scale, keeping what each drawing says', () => {
+  const L = S([0, 4, [0, 0, 'T'], [1, 0, 'A'], [1, 1, 'B'], [1, 2, 'C'], [0, 1, 't'], [1, 2, 'f', 0, mono], [2, 3, 'g', 0, { style: { body: { name: 'dashed' } } }]]);
+  const R = S([0, 4, [0, 0, 'A'], [0, 1, 'B'], [0, 3, 'C'], [2, 2, 'Z'], [0, 1, 'f'], [1, 2, 'g'], [1, 3, 'z']]);
+  const { diagram: q } = glue(L, R, 'right');
+  assert.ok(q.slice(2, 2 + q[1]).every((c) => Number.isInteger(c[0]) && Number.isInteger(c[1]) && c[0] >= 0 && c[1] >= 0));
+  assert.equal(new Set(q.slice(2, 2 + q[1]).map((c) => `${c[0]},${c[1]}`)).size, 5);
+  const by = (l) => q.slice(2 + q[1]).find((c) => c[2] === l);
+  assert.deepEqual(by('f')[4].style, mono.style); assert.equal(by('g')[4], undefined);
+  assert.deepEqual([q[2 + by('z')[0]][2], q[2 + by('z')[1]][2]], ['B', 'Z']);
+});
+test('functor steps are checked, and keep "commutes" as it was', () => {
+  const f = functorOf('hom-into'), q = [0, 2, [0, 0, 'X'], [1, 0, 'Y'], [0, 1, 'f']];
+  for (const commutes of [true, false]) {
+    const D = S(q, commutes), made = functorImage(D, f, cats), steps = [{ ...D, by: {} }, { ...made, by: { functor: 'hom-into', from: 0 } }];
+    assert.equal(made.commutes, commutes);
+    assert.equal(check(steps, { steps: [D, D, D] }, () => null, cats, functorOf)[1].is, 'functor');
+    assert.equal(check([steps[0], { ...steps[1], commutes: !commutes }], { steps: [D, D, D] }, () => null, cats, functorOf)[1].is, 'hand');
+  }
+  assert.equal(functorImage(S(q, true, 'top'), functorOf('underlying-abelian-group'), cats), null);
+});
+test('neighbours swap only when neither depends on the other', () => {
+  const a = square('A', 'B', 'C', 'D', 'f', 'a', 'b', 'g'), b = square('B', 'X', 'D', 'Y', 'h', 'b', 'c', 'k'), thm = { steps: [a, b, a] };
+  const ctx = [thm, () => null, cats, functorOf];
+  const steps = [{ ...a, by: { given: 0 } }, { ...b, by: { given: 1 } }, { ...glue(a, b, 'right'), by: { glue: [0, 1], side: 'right' } }, { ...functorImage(b, functorOf('hom-out'), cats), by: { functor: 'hom-out', from: 1 } }];
+  assert.deepEqual(check(steps, ...ctx).map((v) => v.is), ['given', 'given', 'glue', 'functor']);
+  assert.deepEqual([0, 1, 2, 3].map((i) => canSwap(steps, i, ...ctx)), [true, false, true, false]);
+  const s = swapped(swapped(steps, 0), 2);
+  assert.deepEqual(check(s, ...ctx).map((v) => v.is), ['given', 'given', 'functor', 'glue']);
+  assert.deepEqual(s[3].by.glue, [1, 0]);
+  assert.deepEqual(validateChase({ rule: 'x', title: 'T', steps: s }).steps[2].by, { functor: 'hom-out', from: 0 });
+  const hand = [steps[0], { ...b, by: { from: 0 } }];
+  assert.equal(canSwap(hand, 0, { steps: [a, a, a] }, () => null, cats), false);
+  assert.throws(() => validateChase({ rule: 'x', title: 'T', steps: [steps[2]] }));
+});

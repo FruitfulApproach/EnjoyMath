@@ -63,7 +63,7 @@ export function buildIndex(root) {
       if (!rule) throw new Error(`there is no rule “${d}”`);
       c.steps.forEach((s) => must(s.category));
       const pic = ({ diagram, commutes, category }) => ({ diagram, commutes, category });
-      chases.push({ rule: d, slug: f.slice(0, -5), title: c.title, ...summary(c, rule, ruleOf, catOf), first: pic(c.steps[0]), last: pic(c.steps.at(-1)) });
+      chases.push({ rule: d, slug: f.slice(0, -5), title: c.title, ...summary(c, rule, ruleOf, catOf, (slug) => functors.find((x) => x.slug === slug)), first: pic(c.steps[0]), last: pic(c.steps.at(-1)) });
     } catch (e) { throw new Error(`${path}: ${e.message}`); }
   }
   write(join(chaseDir, 'index.json'), chases);

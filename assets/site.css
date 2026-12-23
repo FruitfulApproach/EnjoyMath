@@ -416,12 +416,25 @@ legend.form-label { font-size: 1rem; }
 .goal .match-pic { border: 2px solid var(--em-dodger); } .goal-state { margin: .5rem 0 0; font-weight: 600; } .goal-state.is-done { color: var(--em-green); }
 .pick { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: start; border-radius: 8px; } .pick .match-pic { min-height: 200px; padding-bottom: 3.4rem; }
 .pick:hover .match-pic { border-color: var(--em-lime); } .is-picked .match-pic { border-color: var(--em-lime); box-shadow: 0 0 0 2px var(--em-lime); } .is-picked .step-tools { opacity: 1; }
-.sequence .step figcaption { display: block; } @media (orientation: landscape) { .sequence .chain, .sequence .link { align-items: flex-start; } .sequence .implies { padding: 5.4rem 0 0; } } .sequence .is-need .why, .sequence .is-hand .why { border-left: 4px solid var(--em-yellow); padding-left: .6rem; } .sequence .form-control { margin-top: .5rem; }
+.sequence .step figcaption { display: block; } .sequence .is-need .why, .sequence .is-hand .why { border-left: 4px solid var(--em-yellow); padding-left: .6rem; } .sequence .form-control { margin-top: .5rem; }
 .prove-tools .is-rules { width: auto; padding: 0 .9rem; background: var(--em-lime); color: #111411; font-weight: 600; }
 #rules-panel { --bs-offcanvas-width: min(27rem, 100vw); --bs-offcanvas-bg: var(--em-bg); border-left: 3px solid var(--em-lime); } #rules-panel .offcanvas-title { font-size: 1.35rem; } .rules-find { padding: 0 1rem .75rem; }
 .result { padding: 1rem 0 1.5rem; border-top: 1px solid var(--em-rule); } .result h3 { font-size: 1.15rem; margin: 0; } .result .match-pic { min-height: 90px; margin-top: .4rem; } .result .btn { margin-top: .9rem; } .result-arrow { text-align: center; margin-top: .4rem; }
 .names { margin-top: .75rem; } .names legend { font-size: .9375rem; font-weight: 600; margin: 0 0 .3rem; } .name-field { display: inline-flex; align-items: center; gap: .4rem; margin: 0 .9rem .4rem 0; } .name-field input { width: 6rem; }
 @media (min-width: 1200px) { body.has-panel main { margin-right: 27rem; width: auto; max-width: none; } }
 @media (max-width: 991.98px) { .prove-top { grid-template-columns: minmax(0, 1fr); } .goal { max-width: 20rem; } }
-@media (orientation: portrait) { .sequence .implies { padding: 0; } .sequence .chain { align-items: center; } .chain.is-small { flex-direction: row; flex-wrap: wrap; } .chain.is-small .link { flex-direction: row; width: auto; } .chain.is-small .implies .go-right { display: inline; } .chain.is-small .implies .go-down { display: none; } }
+@media (orientation: portrait) { .chain.is-small { flex-direction: row; flex-wrap: wrap; } .chain.is-small .link { flex-direction: row; width: auto; } .chain.is-small .implies .go-right { display: inline; } .chain.is-small .implies .go-down { display: none; } }
 .proof-head .cd-badges { margin: 0; }
+
+/* the prover's sequence: its own choice of direction, whatever the window's shape */
+.sequence .implies { padding: 0; } .between { flex: none; display: flex; align-items: center; justify-content: center; gap: .6rem; }
+.between .btn { display: inline-flex; align-items: center; gap: .35rem; }
+.sequence.is-row { overflow-x: auto; padding: 4px 4px 1rem; margin-inline: -4px; } .sequence.is-row .chain { flex-flow: row nowrap; align-items: flex-start; width: max-content; margin-block: 1rem 0; }
+.sequence.is-row .link { flex-direction: row; align-items: flex-start; width: auto; max-width: none; } .sequence.is-row .step, .sequence.is-row .step-add { width: 19rem; max-width: 82vw; }
+.sequence.is-row .between { flex-direction: column; min-width: 5rem; height: 200px; } .sequence.is-row .go-right { display: inline; } .sequence.is-row .go-down { display: none; }
+.sequence.is-column .chain { flex-flow: column nowrap; align-items: center; gap: .75rem; } .sequence.is-column .link { flex-direction: column; align-items: center; width: 100%; gap: .75rem; }
+.sequence.is-column .step { width: min(26rem, 100%); } .sequence.is-column .go-right { display: none; } .sequence.is-column .go-down { display: inline; }
+.prover .proof-head .btn { display: inline-flex; align-items: center; gap: .4rem; }
+.prove-tools .is-functor { width: auto; padding: 0 .6rem; } .prove-tools .is-functor[aria-expanded="true"] { background: var(--em-lime); color: #111411; }
+.functor-pick { overflow: auto; z-index: 1060; max-width: calc(100vw - 16px); }
+.film.is-functor, .film.is-glue { border-bottom-color: var(--em-forest); } .stage-text.is-functor, .stage-text.is-glue { border-color: var(--em-forest); }

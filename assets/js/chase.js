@@ -7,37 +7,11 @@
 import { validate } from './qjson.js';
 import { SLUG } from './categories.js';
 import { hasCycle } from './cycles.js';
-import { applies } from './functors.js';
+import { applies, image, target } from './functors.js';
+import { blank, factors, join, keyOf, lex, normal as norm, textOf, tidy } from './labels.js';
+import { glue } from './glue.js';
 
 /* ---- labels ---- */
-const SUB = "'*(?:_(?:\\{[^{}]*\\}|\\\\[a-zA-Z]+|[A-Za-z0-9]))?'*";
-const GREEK = '\\\\(?:var)?(?:alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Upsilon|Phi|Psi|Omega)(?![a-zA-Z])';
-const TOKEN = new RegExp([
-  `(?<v>\\\\(?:mathcal|mathscr|mathfrak|overline|bar|hat|tilde|widetilde|widehat|vec)\\{[^{}]*\\}${SUB}|${GREEK}${SUB}|[A-Za-z]${SUB})`,
-  '\\\\(?:text|operatorname|mathrm|mathbf|mathbb|mathsf)\\{[^{}]*\\}', '\\\\[a-zA-Z]+', '\\\\.', '\\s+', '[^]',
-].join('|'), 'g');
-const tidy = (s) => s.replace(/\^\{?\\prime\}?/g, "'").replace(/_\{([A-Za-z0-9])\}/g, '_$1');
-/** [{t: text, v: is it a letter that can stand for something}] */
-const lex = (s) => [...tidy(s).matchAll(TOKEN)].map((m) => ({ t: m[0], v: m.groups.v !== undefined }));
-const join = (ts) => ts.reduce((out, { t }) => out + (/\\[a-zA-Z]+$/.test(out) && /^[a-zA-Z]/.test(t) ? ' ' : '') + t, '');
-const blank = (l) => typeof l !== 'string' || !l.trim() || l.trim() === '\\bullet';
-
-/** h \circ (g \circ f) -> its factors [h, g, f], each a list of tokens without spaces. */
-function factors(ts) {
-  ts = ts.filter((x) => x.t.trim());
-  const parts = [[]];
-  let depth = 0, wraps = ts[0]?.t === '(';
-  ts.forEach((x, i) => {
-    if ('([{'.includes(x.t)) depth++; else if (')]}'.includes(x.t)) depth--;
-    if (!depth && i < ts.length - 1) wraps = false;
-    if (x.t === '\\circ' && !depth) parts.push([]); else parts.at(-1).push(x);
-  });
-  if (wraps && ts.at(-1).t === ')') return factors(ts.slice(1, -1));
-  return parts.length === 1 ? parts : parts.flatMap(factors);
-}
-const keyOf = (fs) => fs.map((f) => f.map((x) => x.t).join('\u0001')).join('\u0002');
-const norm = (label) => keyOf(factors(lex(label)));
-const textOf = (fs) => fs.map(join).join(' \\circ ');
 /** The variable a label consists of, or null. */
 const single = (label) => { if (blank(label)) return null; const f = factors(lex(label)); return f.length === 1 && f[0].length === 1 && f[0][0].v ? f[0][0].t : null; };
 const labels = (steps) => steps.flatMap((s) => s.diagram.slice(2).map((c) => c[2])).filter((l) => !blank(l));
@@ -192,35 +166,75 @@ export const consequences = (slug, rule, sub, at, ours) => rule.steps.slice(1).m
 
 /* ---- checking ---- */
 /**
- * One verdict per step: {is: given | rule | part | need | hand, step?, rule?, why?}.
- * "need" is a hypothesis nobody has shown yet; "hand" is left to the reader as an exercise.
+ * One verdict per step: {is, uses: [steps it depends on], step?, rule?, why?}, where `is` is
+ * given | rule | functor | glue | part | need | hand. "need" is a hypothesis nobody has shown yet;
+ * "hand" is left to the reader as an exercise.
  */
-export function check(steps, theorem, rules, cats) {
+export function check(steps, theorem, rules, cats, functors = () => null) {
   return steps.map((s, i) => {
-    const by = s.by ?? {}, earlier = steps.slice(0, i);
-    if (by.given !== undefined && by.given < theorem.steps.length - 1 && same(s, theorem.steps[by.given])) return { is: 'given' };
+    const by = s.by ?? {}, earlier = steps.slice(0, i), from = by.from < i ? steps[by.from] : null;
+    if (by.given !== undefined && by.given < theorem.steps.length - 1 && same(s, theorem.steps[by.given])) return { is: 'given', uses: [] };
+    if (by.functor && from) {
+      const made = functorImage(from, functors(by.functor), cats);
+      if (made && same(s, made)) return { is: 'functor', functor: by.functor, step: by.from, uses: [by.from] };
+    }
+    if (by.glue?.every((k) => k < i)) {
+      const made = glue(...by.glue.map((k) => steps[k]), by.side);
+      if (made && same(s, made)) return { is: 'glue', steps: by.glue, uses: [...by.glue] };
+    }
     const inside = earlier.findIndex((e) => e.category === s.category && within(s, e));
-    const r = by.rule && rules(by.rule), from = steps[by.from];
-    if (r && from && by.from < i && by.at < r.steps.length) {
+    const r = by.rule && rules(by.rule);
+    if (r && from && by.at < r.steps.length) {
       const sub = new Map(Object.entries(by.with ?? {})), last = r.steps.length - 1;
       const holds = (k, e) => fits(r.steps[k].category, e.category, cats) && within(instance(r, k, sub, e.category), e, true);
       if (holds(0, from) && same(s, instance(r, by.at, sub, from.category))) {
-        if (by.at < last) return inside >= 0 ? { is: 'part', step: inside } : { is: 'need', rule: by.rule };
+        if (by.at < last) return inside >= 0 ? { is: 'part', step: inside, uses: [inside, by.from] } : { is: 'need', rule: by.rule, uses: [by.from] };
         // Names that first appear in the conclusion say "there is a ..." and must be new.
         const old = variables(r.steps.slice(0, last)), news = [...variables([r.steps[last]])].filter((v) => !old.has(v));
         const taken = lettersIn(earlier), clash = news.map((v) => sub.get(v) ?? v).find((v) => taken.has(tidy(v)));
-        if (clash) return { is: 'hand', why: `The name $${clash}$ was already in use, but this rule introduces a new one.` };
-        const missing = r.steps.slice(1, last).findIndex((_, k) => !earlier.some((e) => holds(k + 1, e)));
-        return missing < 0 ? { is: 'rule', rule: by.rule, step: by.from } : { is: 'need', rule: by.rule, why: `Diagram ${missing + 2} of the rule has to be shown first.` };
+        if (clash) return { is: 'hand', uses: [by.from], why: `The name $${clash}$ was already in use, but this rule introduces a new one.` };
+        const shown = r.steps.slice(1, last).map((_, k) => earlier.findIndex((e) => holds(k + 1, e))), missing = shown.indexOf(-1);
+        const uses = [...new Set([by.from, ...shown.filter((k) => k >= 0)])];
+        return missing < 0 ? { is: 'rule', rule: by.rule, step: by.from, uses } : { is: 'need', rule: by.rule, uses, why: `Diagram ${missing + 2} of the rule has to be shown first.` };
       }
     }
-    if (inside >= 0) return { is: 'part', step: inside };
-    return { is: 'hand', ...(by.rule && { why: 'The rule named here does not give this diagram (any more).' }) };
+    if (inside >= 0) return { is: 'part', step: inside, uses: [inside] };
+    const claimed = by.rule ? 'The rule named here does' : by.functor ? 'The functor named here does' : by.glue ? 'Gluing the steps named here does' : '';
+    return { is: 'hand', uses: from ? [by.from] : [], ...(from && { step: by.from }), ...(claimed && { why: `${claimed} not give this diagram (any more).` }) };
   });
 }
+
+/** The image of a step under a functor, or null when the functor does not start from its category. */
+export function functorImage(step, f, cats) {
+  const c = cats(step.category);
+  if (!f || !applies(f, c)) return null;
+  return { diagram: image(step.diagram, f, c, cats(f.domain)), commutes: step.commutes, category: target(f, c) };
+}
+
+/** Points every reference to an earlier step somewhere new; moved(k) is null when that step is gone. */
+export function redirect(s, moved) {
+  const by = s.by ?? {}, refs = by.glue ?? (by.from === undefined ? [] : [by.from]);
+  if (!refs.length) return s;
+  const to = refs.map(moved);
+  if (to.includes(null)) return { ...s, by: by.note ? { note: by.note } : {} };
+  return { ...s, by: { ...by, ...(by.glue ? { glue: to } : { from: to[0] }) } };
+}
+/** Steps i and i+1 the other way round, with every reference following along. */
+export function swapped(steps, i) {
+  const moved = (k) => (k === i ? i + 1 : k === i + 1 ? i : k), out = steps.map((s) => redirect(s, moved));
+  [out[i], out[i + 1]] = [out[i + 1], out[i]];
+  return out;
+}
+/** May they be swapped? Only when neither depends on the other and every step still holds as it did. */
+export function canSwap(steps, i, ...rest) {
+  const before = check(steps, ...rest);
+  if (i < 0 || i + 1 >= steps.length || before[i + 1].uses.includes(i)) return false;
+  const after = check(swapped(steps, i), ...rest);
+  return before.every((v, k) => v.is === after[k === i ? i + 1 : k === i + 1 ? i : k].is);
+}
 /** Totals for lists: is it finished, and how big is it? */
-export function summary(chase, theorem, rules, cats) {
-  const v = check(chase.steps, theorem, rules, cats), count = (k) => v.filter((x) => x.is === k).length;
+export function summary(chase, theorem, rules, cats, functors) {
+  const v = check(chase.steps, theorem, rules, cats, functors), count = (k) => v.filter((x) => x.is === k).length;
   const reached = same(chase.steps.at(-1), theorem.steps.at(-1)) && v.at(-1).is !== 'given';
   return { finished: reached && !count('need'), reached, needs: count('need'), hand: count('hand'), length: chase.steps.length,
     rules: [...new Set(v.filter((x) => x.is === 'rule').map((x) => x.rule))], largest: Math.max(...chase.steps.map((s) => s.diagram.length - 2)) };
@@ -250,6 +264,9 @@ export function validateChase(c) {
       ok(SLUG.test(b.rule) && b.from < i && small(b.at) && b.at > 0 && w.length <= 100 && w.every(([k, v]) => k.length <= 60 && typeof v === 'string' && v.length <= 400), `Step ${i + 1} has a malformed reason.`);
       by = { rule: b.rule, from: b.from, at: b.at, with: Object.fromEntries(w) };
     }
+    else if (b.functor !== undefined) { ok(SLUG.test(b.functor) && small(b.from) && b.from < i, `Step ${i + 1} has a malformed reason.`); by = { functor: b.functor, from: b.from }; }
+    else if (b.glue !== undefined) { ok(Array.isArray(b.glue) && b.glue.length === 2 && b.glue.every((k) => small(k) && k < i) && ['right', 'bottom'].includes(b.side), `Step ${i + 1} has a malformed reason.`); by = { glue: [...b.glue], side: b.side }; }
+    else if (b.from !== undefined) { ok(small(b.from) && b.from < i, `Step ${i + 1} has a malformed reason.`); by = { from: b.from }; }
     if (note) by.note = note;
     return { diagram: s.diagram, commutes: s.commutes, category: s.category, by };
   });

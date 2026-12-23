@@ -65,9 +65,11 @@ A rule may carry a `proof`: Markdown written by a person, made of `::: exercise`
 
 ## Diagram chases
 
-A chase proves one rule and is stored under it, so a rule can have many. Each step says why it holds, and the site and the workflow both check that: it is given, it is part of an earlier step, or a rule gives it. A rule applies when its first diagram matches a step, or part of one, after renaming its variables. Any further hypotheses are marked “Still to show” until an earlier step provides them. A step that nothing accounts for becomes an exercise for the reader.
+A chase proves one rule and is stored under it, so a rule can have many. Each step says why it holds, and the site and the workflow both check that: it is given, it is part of an earlier step, a rule gives it, it is the image of an earlier step under a functor, or it is two earlier steps glued together. A rule applies when its first diagram matches a step, or part of one, after renaming its variables. Any further hypotheses are marked “Still to show” until an earlier step provides them. A step that nothing accounts for becomes an exercise for the reader.
 
 The checker does not look for circular proofs between rules (A proved with B while B is proved with A). It only stops a rule from being used in its own proof.
+
+Two diagrams can be glued when the right side of one and the left side of the other (or bottom and top) are the same path, name by name, in the same category. The result commutes when both parts do. A functor keeps the Commutes or Non-commutative badge as it was. Two neighbouring steps can be swapped when neither depends on the other; a step drawn by hand counts as depending on the step it was drawn from.
 
 Popularity is the number of 👍 on the GitHub issue that proposed the chase.
 
