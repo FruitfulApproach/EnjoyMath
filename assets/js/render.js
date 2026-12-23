@@ -1,5 +1,6 @@
 // Markdown -> page. Adds $…$ and $$…$$ (KaTeX), ::: blocks, q.uiver.app embeds,
 // and the house rule: a statement is followed by an exercise, never a proof.
+import { split } from './split.js';
 import config from '../../config.js';
 import { STATEMENTS } from './format.js';
 import { sha256 } from './sha256.js';
@@ -165,31 +166,17 @@ function fitLabels(f, q) {
   seen.observe(f);
 }
 
-// The working space under each exercise: type a proof, click away to typeset it.
+// The working space under each exercise: type a proof on the left, read it on the right.
 function working(key) {
   const box = document.createElement('div');
   box.className = 'working';
   const area = document.createElement('textarea');
   area.placeholder = 'Your proof goes here.';
   area.setAttribute('aria-label', 'Your proof');
-  const view = document.createElement('div');
-  view.className = 'working-view'; view.hidden = true; view.tabIndex = 0;
-  view.setAttribute('role', 'button'); view.setAttribute('aria-label', 'Your proof. Press Enter to edit.');
   const note = document.createElement('p');
   note.className = 'quiet'; note.textContent = 'Saved in this browser only. Markdown and $…$ work.';
   try { area.value = localStorage.getItem(key) ?? ''; } catch { note.textContent = 'This browser won’t save your working.'; }
-  const fit = () => { area.style.height = 'auto'; area.style.height = `${Math.ceil((area.scrollHeight + 2) / 24) * 24}px`; };
-  const show = () => {
-    if (!area.value.trim()) return;
-    view.innerHTML = purifier.sanitize(md.parse(area.value), PURIFY); typeset(view);
-    area.hidden = true; view.hidden = false;
-  };
-  const edit = () => { view.hidden = true; area.hidden = false; fit(); area.focus(); };
-  area.oninput = () => { fit(); try { localStorage.setItem(key, area.value); } catch { /* not saved */ } };
-  area.onblur = show;
-  view.onclick = (e) => { if (!e.target.closest('a')) edit(); };
-  view.onkeydown = (e) => { if (e.key === 'Enter' && e.target === view) { e.preventDefault(); edit(); } };
-  box.append(area, view, note);
-  show();
+  area.oninput = () => { try { localStorage.setItem(key, area.value); } catch { /* not saved */ } };
+  box.append(split(area, (view, source) => { view.innerHTML = purifier.sanitize(md.parse(source), PURIFY); typeset(view); }), note);
   return box;
 }

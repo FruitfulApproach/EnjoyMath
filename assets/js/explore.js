@@ -1,4 +1,5 @@
 // Categories and functors: the two lists, the graph, a page for each, and the forms that add them.
+import { split } from './split.js';
 import { h, propose, noteField, noteValue } from './propose.js';
 import { categories, category, categoryBadge, functor, functors, tex } from './badges.js';
 import { SIZES, STRUCTURES, kindOf, phrase, plainName, validateCategory } from './categories.js';
@@ -139,7 +140,7 @@ export function addCategory() {
     title: 'Add a category',
     body: [field('cat-name', 'Name, in LaTeX', name, 'For example \\textbf{Set} or \\mathcal{A}. No dollar signs needed.'),
       h('div', { className: 'row' }, h('div', { className: 'col-sm-7' }, field('cat-structure', 'Type', structure)), h('div', { className: 'col-sm-5' }, field('cat-size', 'Size', size))),
-      field('cat-about', 'Description', about, 'What are its objects and arrows? Markdown and $…$ work.'), h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'Its badge' }), shown), noteField()],
+      field('cat-about', 'Description', split(about, renderInto), 'What are its objects and arrows? Markdown and $…$ work.'), h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'Its badge' }), shown), noteField()],
     build: () => {
       let c;
       try { c = validateCategory(value()); } catch (e) { return e.message; }
@@ -169,7 +170,7 @@ export function addFunctor() {
     title: 'Add a functor',
     body: [field('fct-name', 'Name', name, 'In words, such as “Hom out of an object”.'), field('fct-notation', 'Notation, in LaTeX', notation, 'Put a full stop where the object or arrow goes.'),
       h('div', { className: 'row' }, h('div', { className: 'col-sm-4' }, field('fct-domain', 'Domain', domain)), h('div', { className: 'col-sm-4' }, field('fct-codomain', 'Codomain', codomain)), h('div', { className: 'col-sm-4' }, field('fct-variance', 'Variance', variance))),
-      h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'What it does' }), shown), field('fct-about', 'Description', about, 'Markdown and $…$ work.'),
+      h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'What it does' }), shown), field('fct-about', 'Description', split(about, renderInto), 'Markdown and $…$ work.'),
       h('fieldset', { id: 'fct-keeps', className: 'mb-3' }, h('legend', { className: 'form-label', textContent: 'It preserves' }), h('div', { className: 'keeps' }, ...keeps.map((x) => h('div', { className: 'form-check' }, x.box, x.label))), h('div', { className: 'form-text', textContent: 'Tick only what is always true. Images drop the marks for everything else.' })), noteField()],
     build: () => {
       let f;

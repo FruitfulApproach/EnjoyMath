@@ -8,6 +8,7 @@ import { openQuiver, resumeQuiver, getJson } from './quiver.js';
 import { bracketed, validateRule, PROOF_STUB } from './rule.js';
 import { embedCode } from './qjson.js';
 import { renderInto } from './render.js';
+import { split } from './split.js';
 import { slugify } from './format.js';
 import { blobSha } from './editor.js';
 
@@ -69,8 +70,8 @@ export async function ruleEditor(main, slug = null) {
   const title = h('input', { id: 'rule-title', className: 'form-control form-control-lg', value: state.title, maxLength: 120, autocomplete: 'off' });
   const about = h('textarea', { id: 'rule-about', className: 'form-control', rows: 3, value: state.description ?? '' });
   const proofBox = h('textarea', { id: 'rule-proof', className: 'form-control font-monospace', rows: 8, value: state.proof ?? '', placeholder: 'Leave empty to show “Proof omitted”.' });
-  const proofView = h('div', { className: 'prose' });
-  const drawProof = () => renderInto(proofView, proofBox.value);
+  const aboutSplit = split(about, renderInto), proofSplit = split(proofBox, renderInto);
+  const drawProof = () => proofSplit.redraw();
   const area = h('div', {}), status = h('span', { className: 'quiet', role: 'status', textContent: draft ? 'Your unsent draft, restored.' : '' });
   const keep = () => { state.title = title.value; state.description = about.value; state.proof = proofBox.value; try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } };
   title.oninput = about.oninput = keep;
@@ -111,10 +112,10 @@ export async function ruleEditor(main, slug = null) {
   main.replaceChildren(h('div', { className: 'editor-page rule-editor' },
     h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'rule-title', textContent: slug ? 'Title' : 'Title of the new rule' }), title), readingButton(() => state.steps.length), button('Propose…', 'btn-primary btn-lg', send)),
     area,
-    h('div', { className: 'mt-4' }, h('label', { className: 'form-label', htmlFor: 'rule-about', textContent: 'In words (optional). Markdown and $…$ work.' }), about),
+    h('div', { className: 'mt-4' }, h('label', { className: 'form-label', htmlFor: 'rule-about', textContent: 'In words (optional). Markdown and $…$ work.' }), aboutSplit),
     h('div', { className: 'mt-4' }, h('div', { className: 'proof-head' }, h('label', { className: 'form-label', htmlFor: 'rule-proof', textContent: 'Proof, as exercises (optional)' }),
-      button('Start from a stub', 'btn-outline-primary btn-sm', () => { if (!proofBox.value.trim()) proofBox.value = PROOF_STUB; keep(); drawProof(); proofBox.focus(); })), proofBox,
-      h('p', { className: 'form-text', textContent: 'Guide the reader with “::: exercise” blocks, closed by “:::”.' }), proofView),
+      button('Start from a stub', 'btn-outline-primary btn-sm', () => { if (!proofBox.value.trim()) proofBox.value = PROOF_STUB; keep(); drawProof(); proofBox.focus(); })), proofSplit,
+      h('p', { className: 'form-text', textContent: 'Guide the reader with “::: exercise” blocks, closed by “:::”.' })),
     h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } window.dispatchEvent(new HashChangeEvent('hashchange')); }))));
   show();
   drawProof();

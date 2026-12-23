@@ -1,5 +1,6 @@
 // Markdown editor with live preview, $ and $$ handling, and Quiver diagrams.
 import { renderInto } from './render.js';
+import { bleed } from './split.js';
 import { openQuiver, resumeQuiver } from './quiver.js';
 import { embedCode, fromUrl, pairCode } from './qjson.js';
 import { functorsFor, imageOf, nameIn } from './actions.js';
@@ -63,6 +64,8 @@ export async function editorView(main, { path = null, section = 'reference', sou
     layout,
     h('div', { className: 'editor-foot' }, status, discard,
       isNew ? null : h('button', { type: 'button', className: 'btn btn-link link-danger ms-auto', textContent: 'Propose deleting this page…', onclick: () => propose({ title: `Delete “${data.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-page', path }, note: noteValue() }) }) }))));
+
+  bleed(layout);
 
   CodeMirror.defineMode('enjoymath', (cfg) => {
     return CodeMirror.overlayMode(CodeMirror.getMode(cfg, 'markdown'), {

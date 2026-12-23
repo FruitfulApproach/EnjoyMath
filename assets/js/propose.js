@@ -1,6 +1,8 @@
 // The one way out of the site: a pre-filled GitHub issue.
 import config from '../../config.js';
 import { buildIssue } from './format.js';
+import { split } from './split.js';
+import { renderInto } from './render.js';
 
 const host = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
 export const owner = config.owner || host?.[1] || '';
@@ -29,7 +31,7 @@ export function propose({ title, body, build, onSent }) {
 }
 
 export const noteField = (label = 'Note to the owner (optional)') =>
-  h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: 'propose-note', textContent: label }), h('textarea', { id: 'propose-note', className: 'form-control', rows: 3 }));
+  h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: 'propose-note', textContent: label }), split(h('textarea', { id: 'propose-note', className: 'form-control', rows: 5 }), renderInto));
 export const noteValue = () => el('propose-note')?.value ?? '';
 
 export function initPropose() {

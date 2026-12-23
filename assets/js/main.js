@@ -4,6 +4,7 @@ import { initPropose, propose, noteField, noteValue, h, repoUrl } from './propos
 import { initQuiver, openQuiver, resumeQuiver, getJson, card } from './quiver.js';
 import { initTheme } from './theme.js';
 import { initSettings } from './settings.js';
+import { split } from './split.js';
 import { describeKey } from './canon.js';
 import { badges, setCategories, setFunctors } from './badges.js';
 import { initActions } from './actions.js';
@@ -20,7 +21,7 @@ let pages;
 const crumbs = { reference: 'Reference', journal: 'Journal' };
 const fmtDate = (d) => new Date(`${d}T12:00`).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
 
-function contents(section, active) {
+function contents(section) {
   const list = pages.filter((p) => p.path.startsWith(`content/${section}/`));
   if (section === 'journal') {
     list.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
@@ -29,19 +30,6 @@ function contents(section, active) {
   const groups = new Map();
   for (const p of list) { const t = p.topic ?? 'General'; groups.set(t, [...(groups.get(t) ?? []), p]); }
   return [...groups];
-}
-
-function sidebar(section, active) {
-  const nav = h('div', { className: 'side-list' });
-  const fill = (q = '') => nav.replaceChildren(...contents(section).flatMap(([topic, list]) => {
-    const hits = list.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()));
-    return hits.length ? [topic ? h('h2', { textContent: topic }) : null, h('ul', {}, ...hits.map((p) => h('li', {}, h('a', { href: `#/read/${toRoute(p.path)}`, textContent: p.title, ...(p.path === active && { ariaCurrent: 'page' }) }))))].filter(Boolean) : [];
-  }));
-  fill();
-  const filter = h('input', { type: 'search', className: 'form-control', placeholder: 'Filter titles', ariaLabel: 'Filter titles', oninput: (e) => fill(e.target.value) });
-  return h('aside', { className: 'col-lg-3 side' },
-    h('button', { type: 'button', className: 'btn btn-outline-secondary w-100 d-lg-none', 'data-bs-toggle': 'collapse', 'data-bs-target': '#side', 'aria-controls': 'side', 'aria-expanded': 'false', textContent: `${crumbs[section]} contents` }),
-    h('nav', { id: 'side', className: 'collapse d-lg-block', ariaLabel: `${crumbs[section]} contents` }, filter, nav));
 }
 
 const GITHUB_ICON = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/icons/github.svg';
@@ -88,8 +76,8 @@ async function readView(route) {
     comment.ariaPressed = String(on); comment.classList.toggle('active', on);
     comment.textContent = on ? 'Done commenting' : 'Comment';
   } });
-  main.replaceChildren(h('div', { className: 'row reader' }, sidebar(section, path),
-    h('article', { className: 'col-lg-9' },
+  main.replaceChildren(h('div', { className: 'row reader' },
+    h('article', { className: 'col-lg-9 mx-auto' },
       h('header', { className: 'page-head' },
         h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route })),
         h('div', { className: 'page-acts' }, comment, h('a', { className: 'btn btn-outline-primary', href: `#/edit/${route}`, textContent: 'Edit' }))),
@@ -102,11 +90,9 @@ function commentOn(path, raw) {
   const quote = h('div', { className: 'prose quoted' });
   renderInto(quote, raw);
   const edit = h('textarea', { id: 'edit-src', className: 'form-control font-monospace', rows: Math.min(14, raw.split('\n').length + 2), value: raw });
-  const live = h('div', { className: 'prose quoted mt-2' });
   const check = h('input', { type: 'checkbox', className: 'form-check-input', id: 'edit-on' });
-  const area = h('div', { hidden: true }, h('label', { className: 'form-label', htmlFor: 'edit-src', textContent: 'Your version, in Markdown' }), edit, live);
-  check.onchange = () => { area.hidden = !check.checked; if (check.checked) { renderInto(live, edit.value); edit.focus(); } };
-  edit.oninput = () => renderInto(live, edit.value);
+  const area = h('div', { hidden: true }, h('label', { className: 'form-label', htmlFor: 'edit-src', textContent: 'Your version, in Markdown' }), split(edit, renderInto));
+  check.onchange = () => { area.hidden = !check.checked; if (check.checked) edit.focus(); };
   propose({
     title: 'Comment on this passage',
     body: [quote, noteField('Your comment'), h('div', { className: 'form-check mb-3' }, check, h('label', { className: 'form-check-label', htmlFor: 'edit-on', textContent: 'Suggest new wording' })), area],

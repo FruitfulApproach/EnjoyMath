@@ -116,15 +116,6 @@ main:focus { outline: none; }
 
 /* reading */
 .reader { padding-top: 2rem; }
-.side { font-size: .95rem; margin-bottom: 1.5rem; }
-.side nav { padding-top: .75rem; }
-.side h2 { font-size: .95rem; margin: 1.5rem 0 .35rem; }
-.side ul { list-style: none; padding: 0; margin: 0; }
-.side li a { display: block; padding: .35rem .6rem; margin-inline: -.6rem; border-radius: 4px; color: var(--em-ink); text-decoration: none; }
-.side li a:hover { background: var(--em-wash); }
-.side li a[aria-current] { background: var(--em-select); color: var(--em-select-ink); font-weight: 600; }
-@media (min-width: 992px) { .side nav { position: sticky; top: 5.5rem; max-height: calc(100vh - 6rem); overflow: auto; padding: 4px 1.5rem 1rem .7rem; } .reader article { padding-left: 2.5rem; } }
-@media (pointer: coarse) { .side li a { padding-block: .6rem; } }
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; padding-bottom: 1.25rem; margin-bottom: 1.75rem; border-bottom: 2px solid var(--em-ink); }
 .page-head h1 { font-size: clamp(2.2rem, 4.5vw, 3.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.04em; margin: 0; }
 .page-head h1 + p { margin: .5rem 0 0; max-width: 42rem; }
@@ -159,11 +150,7 @@ main > .page-head { padding-top: 2.5rem; }
   .stmt-label { padding-top: .1rem; }
 }
 .working { display: block; margin-top: .75rem; }
-.working textarea, .working-view, .working-blank { display: block; width: 100%; min-height: 121px; border: 1px solid var(--em-work-grid); border-top: 4px solid var(--em-yellow); border-radius: 0 0 6px 6px; background: var(--em-working); padding: 0 12px; font: 1.0625rem/24px var(--em-read); color: var(--em-ink); resize: vertical; overflow: hidden; font-style: normal; }
-.working textarea[hidden], .working-view[hidden] { display: none; }
-.working textarea::placeholder { color: var(--em-soft); opacity: 1; }
-.working-view { cursor: text; }
-.working-view p { margin: 0 0 24px; }
+.working-blank { display: block; width: 100%; min-height: 121px; border: 1px solid var(--em-work-grid); border-top: 4px solid var(--em-yellow); border-radius: 0 0 6px 6px; background: var(--em-working); padding: 0 12px; font: 1.0625rem/24px var(--em-read); color: var(--em-ink); resize: vertical; overflow: hidden; font-style: normal; }
 .working .quiet { font-family: var(--bs-body-font-family); margin-top: .35rem; }
 .hint { margin: .5rem 0; } .hint summary { font: 500 1rem var(--bs-body-font-family); color: var(--em-ink); padding-block: .4rem; }
 
@@ -374,3 +361,16 @@ legend.form-label { font-size: 1rem; }
 .cd-badge.is-omitted { border: 1px solid var(--em-rule); background: var(--em-yellow); color: #111411; }
 .proof-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .75rem; } .proof-head h2, .proof-head .form-label { margin: 0; }
 .rule-proof { margin-top: 2rem; }
+
+/* prose editors: source left, preview right, split down the middle of the window */
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid var(--em-rule); text-align: start; }
+.split-src { display: flex; border-right: 1px solid var(--em-rule); }
+.split-src textarea { flex: 1; width: 100%; min-height: 160px; border: 0; border-radius: 0; resize: vertical; padding: .9rem 1.25rem; background: var(--em-surface); color: var(--em-ink); }
+.split-view { min-width: 0; max-width: none; padding: .9rem 1.25rem; overflow-x: auto; }
+.split-view > .blk { max-width: none; }
+.working .split { border-top: 4px solid var(--em-yellow); }
+.working .split-src textarea { background: var(--em-working); font: 1.0625rem/24px var(--em-read); }
+.working .split-view p { margin: 0 0 24px; }
+.editor { border-inline: 0; }
+@media (max-width: 699.98px) { .split { grid-template-columns: minmax(0, 1fr); } .split-src { border-right: 0; border-bottom: 1px solid var(--em-rule); } }
+@media (max-width: 479.98px) { .site-bar .container-xxl { column-gap: .3rem; padding-inline: .6rem; } .site-bar .navbar-brand { font-size: 1.05rem; margin-right: 0; gap: .35rem; } .site-bar .navbar-brand svg { width: 22px; height: 22px; } .settings-button { width: 2.1rem; height: 2.1rem; } .site-bar .navbar-toggler { padding: .2rem .4rem; font-size: 1rem; } .site-bar .btn-primary { padding-inline: .55rem; } }
