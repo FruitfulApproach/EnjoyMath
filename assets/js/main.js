@@ -3,6 +3,7 @@ import { frontMatter } from './format.js';
 import { initPropose, propose, noteField, noteValue, h, repoUrl } from './propose.js';
 import { initQuiver, openQuiver, resumeQuiver, getJson, card } from './quiver.js';
 import { initTheme } from './theme.js';
+import { initSettings } from './settings.js';
 import { describeKey } from './canon.js';
 import { badges, setCategories, setFunctors } from './badges.js';
 import { initActions } from './actions.js';
@@ -45,7 +46,7 @@ function sidebar(section, active) {
 
 const GITHUB_ICON = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/icons/github.svg';
 const HERO = `<div><h1>Every proof here is <mark>yours</mark> to write.</h1>
-  <p>Definitions and theorems are stated in full. Where a proof would go, there is an exercise and some squared paper.</p>
+  <p>Definitions and theorems are stated in full. Where a proof would go, there is an exercise and room to work.</p>
   <div class="hero-acts"><a class="btn btn-primary btn-lg" href="#/read/reference/commutative-diagrams">Start reading</a><a class="btn btn-outline-primary btn-lg" href="#/new">Write a page</a></div></div>
   <svg class="cube" viewBox="0 0 490 470" role="img" aria-label="A commutative cube. Two dots leave one corner by different routes and arrive at the opposite corner together.">
     <path class="c" d="M104 92H276M268 85l9 7-9 7M82 116V280M75 272l7 9 7-9M302 116V280M295 272l7 9 7-9M104 308H276M268 301l9 7-9 7"/>
@@ -164,6 +165,7 @@ document.getElementById('skip').onclick = (e) => { e.preventDefault(); main.focu
 const issues = document.getElementById('issues-link');
 if (repoUrl) issues.href = `${repoUrl}/issues`; else issues.parentElement.hidden = true;
 initTheme();
+initSettings();
 initPropose();
 initQuiver();
 initActions();

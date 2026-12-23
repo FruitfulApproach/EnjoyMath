@@ -8597,6 +8597,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ui.initialise();
     window.enjoymathDiagram = () => ui.quiver.export(
         "base64", ui.settings, ui.options(), ui.definitions()).data;
+    // The grid is off unless this browser's settings turn it on. Both pages share localStorage.
+    window.enjoymathGrid = (on) => {
+        if (ui.grid.class_list.contains("hidden") === on) ui.element.query_selector('.action[data-name="hide-grid"]').element.click();
+    };
+    let grid_on = false;
+    try { grid_on = localStorage.getItem("enjoymath.grid") === "on"; } catch { /* off */ }
+    window.enjoymathGrid(grid_on);
     // Cells are numbered as in the exported diagram: objects first, then arrows.
     window.enjoymathMark = (cells) => {
         let i = 0;

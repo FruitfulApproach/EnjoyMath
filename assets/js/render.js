@@ -165,7 +165,7 @@ function fitLabels(f, q) {
   seen.observe(f);
 }
 
-// The squared paper under each exercise: type a proof, click away to typeset it.
+// The working space under each exercise: type a proof, click away to typeset it.
 function working(key) {
   const box = document.createElement('div');
   box.className = 'working';
