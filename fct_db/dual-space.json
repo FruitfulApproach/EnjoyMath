@@ -1,0 +1,16 @@
+{
+ "name": "Dual space",
+ "notation": ".^{*}",
+ "domain": "vect",
+ "codomain": "vect",
+ "variance": "contravariant",
+ "additive": true,
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Sends $V$ to the space of linear maps $V \\to k$, and a linear map to its transpose.",
+ "builtin": true
+}

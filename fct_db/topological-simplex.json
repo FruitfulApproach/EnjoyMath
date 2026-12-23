@@ -1,0 +1,13 @@
+{
+ "name": "Topological simplex",
+ "notation": "|\\Delta^{.}|",
+ "domain": "simplex",
+ "codomain": "top",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis"
+ ],
+ "description": "Sends $[n]$ to the standard topological $n$-simplex.",
+ "builtin": true
+}

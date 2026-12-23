@@ -1,0 +1,57 @@
+import config from '../../config.js';
+import { phrase } from './categories.js';
+import { hasCycle, CYCLE_NOTE } from './cycles.js';
+import { h } from './propose.js';
+
+let fcts = [];
+export const setFunctors = (all) => { fcts = all; };
+export const functors = () => fcts;
+export const functor = (slug) => fcts.find((f) => f.slug === slug);
+
+let list = [];
+export const setCategories = (all) => { list = all; };
+export const categories = () => list;
+// A category that was proposed but isn't published yet still gets a readable badge.
+export const category = (slug) => list.find((c) => c.slug === slug) ?? { slug, name: `\\text{${slug}}`, structure: 'category', size: '', missing: true };
+
+export function tex(source) {
+  const s = h('span', { className: 'cat-name' });
+  katex.render(source, s, { throwOnError: false, macros: { ...config.macros } });
+  return s;
+}
+export const commutesBadge = (on) => h('span', { className: `cd-badge ${on ? 'is-commutes' : 'is-not'}`, textContent: on ? 'Commutes' : 'Non-commutative' });
+export function categoryBadge(slug, { link = true, short = false } = {}) {
+  const c = category(slug);
+  return h(link ? 'a' : 'span', { className: 'cd-badge is-category', ...(link && { href: `#/categories/${slug}` }) }, ...(short ? [] : [`${phrase(c)} `]), tex(c.name));
+}
+
+/** meta is {commutes, category} on a page, or {commutes, categories} in the database. */
+export const cycleBadge = () => h('span', { className: 'cd-badge is-cycle', textContent: 'Has a cycle', title: CYCLE_NOTE });
+export function badges(meta, { link = true, short = false, q = null } = {}) {
+  const box = h('div', { className: 'cd-badges' }, commutesBadge(meta.commutes));
+  if (meta.categories?.length > 1) box.append(h('span', { className: 'cd-valid' }, 'Valid in ', ...meta.categories.map((s) => categoryBadge(s, { link, short: true }))));
+  else box.append(categoryBadge(meta.category ?? meta.categories?.[0] ?? 'any', { link, short }));
+  if (q && meta.commutes && hasCycle(q)) box.append(cycleBadge());
+  return box;
+}
+
+let ids = 0;
+/** The switch itself, with the badge it controls. */
+export function commutesSwitch(on, onchange = () => {}) {
+  const id = `commutes-${++ids}`, out = h('label', { className: 'form-check-label', htmlFor: id }, commutesBadge(on));
+  const box = h('input', { type: 'checkbox', className: 'form-check-input', id, checked: on, role: 'switch', ariaLabel: 'Commutes' });
+  box.onchange = () => { out.replaceChildren(commutesBadge(box.checked)); onchange(box.checked); };
+  const el = h('div', { className: 'form-check form-switch commutes-switch' }, box, out);
+  return { el, get value() { return box.checked; }, set value(v) { box.checked = v; out.replaceChildren(commutesBadge(v)); } };
+}
+
+/** Tick boxes for the set of categories a diagram is valid in. */
+export function categoryPicker(chosen) {
+  const boxes = list.map((c) => {
+    const box = h('input', { type: 'checkbox', className: 'form-check-input', id: `valid-${c.slug}`, value: c.slug, checked: chosen.includes(c.slug) });
+    return { box, row: h('div', { className: 'form-check' }, box, h('label', { className: 'form-check-label', htmlFor: box.id }, tex(c.name), h('span', { className: 'quiet', textContent: c.structure }))) };
+  });
+  boxes.sort((a, b) => b.box.checked - a.box.checked);
+  return { el: h('fieldset', { className: 'mb-3' }, h('legend', { className: 'form-label', textContent: 'Valid in' }), h('div', { className: 'cat-picker' }, ...boxes.map((b) => b.row))),
+    get value() { return boxes.filter((b) => b.box.checked).map((b) => b.box.value); } };
+}

@@ -1,0 +1,138 @@
+[
+ {
+  "slug": "any",
+  "name": "\\mathcal{C}",
+  "size": "",
+  "structure": "category",
+  "description": "An arbitrary category. Choose this when a diagram needs nothing beyond composition.",
+  "builtin": true,
+  "popular": 1
+ },
+ {
+  "slug": "abelian",
+  "name": "\\mathcal{A}",
+  "size": "",
+  "structure": "abelian category",
+  "description": "An arbitrary abelian category: it has a zero object, finite products and coproducts, kernels and cokernels, and every monomorphism is a kernel and every epimorphism a cokernel.",
+  "builtin": true,
+  "popular": 2
+ },
+ {
+  "slug": "set",
+  "name": "\\mathbf{Set}",
+  "size": "large",
+  "structure": "category",
+  "description": "Sets and functions.",
+  "builtin": true,
+  "popular": 3
+ },
+ {
+  "slug": "ab",
+  "name": "\\mathbf{Ab}",
+  "size": "large",
+  "structure": "abelian category",
+  "description": "Abelian groups and group homomorphisms.",
+  "builtin": true,
+  "popular": 4
+ },
+ {
+  "slug": "r-mod",
+  "name": "R\\text{-}\\mathbf{Mod}",
+  "size": "large",
+  "structure": "abelian category",
+  "description": "Left modules over a ring $R$ and $R$-linear maps.",
+  "builtin": true,
+  "popular": 5
+ },
+ {
+  "slug": "vect",
+  "name": "\\mathbf{Vect}_k",
+  "size": "large",
+  "structure": "abelian category",
+  "description": "Vector spaces over a field $k$ and $k$-linear maps.",
+  "builtin": true,
+  "popular": 6
+ },
+ {
+  "slug": "grp",
+  "name": "\\mathbf{Grp}",
+  "size": "large",
+  "structure": "category",
+  "description": "Groups and group homomorphisms.",
+  "builtin": true,
+  "popular": 7
+ },
+ {
+  "slug": "top",
+  "name": "\\mathbf{Top}",
+  "size": "large",
+  "structure": "category",
+  "description": "Topological spaces and continuous maps.",
+  "builtin": true,
+  "popular": 8
+ },
+ {
+  "slug": "additive",
+  "name": "\\mathcal{B}",
+  "size": "",
+  "structure": "additive category",
+  "description": "An arbitrary additive category: hom-sets are abelian groups, composition is bilinear, and finite biproducts exist.",
+  "builtin": true
+ },
+ {
+  "slug": "cat",
+  "name": "\\mathbf{Cat}",
+  "size": "large",
+  "structure": "2-category",
+  "description": "Small categories, functors, and natural transformations as arrows between arrows.",
+  "builtin": true
+ },
+ {
+  "slug": "ch",
+  "name": "\\mathbf{Ch}(\\mathcal{A})",
+  "size": "",
+  "structure": "abelian category",
+  "description": "Chain complexes in an abelian category $\\mathcal{A}$ and chain maps.",
+  "builtin": true
+ },
+ {
+  "slug": "cring",
+  "name": "\\mathbf{CRing}",
+  "size": "large",
+  "structure": "category",
+  "description": "Commutative rings with unit and unit-preserving homomorphisms.",
+  "builtin": true
+ },
+ {
+  "slug": "pos",
+  "name": "\\mathbf{Pos}",
+  "size": "large",
+  "structure": "category",
+  "description": "Partially ordered sets and order-preserving maps.",
+  "builtin": true
+ },
+ {
+  "slug": "ring",
+  "name": "\\mathbf{Ring}",
+  "size": "large",
+  "structure": "category",
+  "description": "Rings with unit and unit-preserving homomorphisms.",
+  "builtin": true
+ },
+ {
+  "slug": "simplex",
+  "name": "\\Delta",
+  "size": "small",
+  "structure": "category",
+  "description": "The simplex category: the finite non-empty ordinals $[n] = \\{0 < 1 < \\cdots < n\\}$ and order-preserving maps.",
+  "builtin": true
+ },
+ {
+  "slug": "triangulated",
+  "name": "\\mathcal{T}",
+  "size": "",
+  "structure": "triangulated category",
+  "description": "An arbitrary triangulated category: an additive category with a shift functor and distinguished triangles.",
+  "builtin": true
+ }
+]

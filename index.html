@@ -34,13 +34,13 @@
 <body>
   <a class="visually-hidden-focusable btn btn-primary m-2" href="#main" id="skip">Skip to content</a>
 
-  <header class="navbar navbar-expand-md sticky-top site-bar">
+  <header class="navbar navbar-expand-xl sticky-top site-bar">
     <div class="container-xxl">
       <a class="navbar-brand" href="#/">
         <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 5h9M5 8v9" stroke="#1E90FF" stroke-width="2"/><path d="M8 21h9M21 8v9" stroke="#32CD32" stroke-width="2"/><path d="M8 8l10 10" stroke="#FFE600" stroke-width="2" stroke-dasharray="3 2.4"/><g fill="#fff"><circle cx="5" cy="5" r="2.6"/><circle cx="21" cy="5" r="2.6"/><circle cx="5" cy="21" r="2.6"/><circle cx="21" cy="21" r="2.6"/></g></svg>
         Enjoy<b>Math</b>
       </a>
-      <button class="btn btn-primary order-md-3" type="button" data-act="search">Search<span class="btn-long">&nbsp;by diagram</span></button>
+      <button class="btn btn-primary order-xl-3" type="button" data-act="search">Search<span class="btn-long">&nbsp;by diagram</span></button>
       <button class="theme-toggle" type="button" id="theme-toggle" role="switch" aria-label="Dark theme" aria-checked="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
       <nav class="collapse navbar-collapse" id="nav" aria-label="Main">
@@ -48,6 +48,8 @@
           <li class="nav-item"><a class="nav-link" href="#/" data-nav="reference">Reference</a></li>
           <li class="nav-item"><a class="nav-link" href="#/journal" data-nav="journal">Journal</a></li>
           <li class="nav-item"><a class="nav-link" href="#/diagrams" data-nav="diagrams">Diagrams</a></li>
+          <li class="nav-item"><a class="nav-link" href="#/rules" data-nav="rules">Rules</a></li>
+          <li class="nav-item"><a class="nav-link" href="#/categories" data-nav="categories">Categories</a></li>
           <li class="nav-item"><a class="nav-link" href="#/new" data-nav="new">Write</a></li>
           <li class="nav-item"><a class="nav-link" id="issues-link" target="_blank" rel="noopener">Proposals</a></li>
         </ul>
@@ -67,10 +69,21 @@
         </div>
         <div class="modal-body quiver-layout">
           <div class="quiver-pane">
-            <iframe id="quiver-frame" title="Quiver diagram editor"></iframe>
+            <div class="quiver-meta">
+              <div id="commutes-slot"></div>
+              <div class="dropdown">
+                <button class="btn dropdown-toggle menu-button" type="button" id="category-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Category"></button>
+                <ul class="dropdown-menu tex-menu" id="category-menu" aria-labelledby="category-button"></ul>
+              </div>
+            </div>
+            <div class="quiver-stage">
+              <iframe id="quiver-frame" title="Quiver diagram editor"></iframe>
+              <div class="cycle-note" id="cycle-note" role="alert" hidden><strong>Cycles aren’t allowed in a commuting diagram.</strong> Delete or reverse a red arrow, or switch to Non-commutative.</div>
+            </div>
             <div class="quiver-actions">
               <button type="button" class="btn btn-primary" data-act="run-search">Search this shape</button>
               <button type="button" class="btn btn-primary" data-act="insert-diagram" hidden>Insert diagram</button>
+              <button type="button" class="btn btn-outline-primary" data-act="functor-image">Functorial image…</button>
               <button type="button" class="btn btn-outline-primary" data-act="add-diagram">Add to database…</button>
               <button type="button" class="btn btn-link" data-act="clear-sketch">Clear</button>
               <p class="quiver-status" id="quiver-status" role="status">Drag to draw an arrow. Double-click for an object.</p>
@@ -81,6 +94,46 @@
             <section aria-labelledby="results-h"><h3 id="results-h">Matches</h3><div id="results"><p class="quiet">Sketch a diagram and search. Labels, arrow styles and layout don’t matter, only the shape.</p></div></section>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A diagram and its image under a chosen functor -->
+  <div class="modal" id="functor-modal" tabindex="-1" aria-labelledby="functor-title">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="functor-title">Take the functorial image</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="functor-bar">
+            <span id="functor-label">Functor</span>
+            <div class="dropdown">
+              <button class="btn dropdown-toggle menu-button" type="button" id="functor-button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="functor-label functor-button"></button>
+              <ul class="dropdown-menu tex-menu" id="functor-menu" aria-labelledby="functor-button"></ul>
+            </div>
+            <span class="quiet" id="functor-about"></span>
+          </div>
+          <div class="pair" id="functor-body"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary" data-img="copy">Copy image</button>
+          <button type="button" class="btn btn-outline-primary" data-img="open">Open image in editor</button>
+          <button type="button" class="btn btn-primary" data-img="both" hidden>Insert both, side by side</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="info-modal" tabindex="-1" aria-labelledby="info-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="info-title"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="info-body"></div>
       </div>
     </div>
   </div>

@@ -41,4 +41,16 @@ Proofs are always exercises. A theorem, lemma, proposition or corollary with no 
 
 Use **Quiver diagram** in the editor, or paste the HTML embed code from [q.uiver.app](https://q.uiver.app/).
 
+Every diagram carries two badges wherever it appears. A commuting diagram has no directed cycles, so if one is marked as commuting its cycles are drawn in red until you break them. The switch above the drawing says whether it **commutes** or is **non-commutative**, and the menu beside it says which category it lives in, such as “in the abelian category $\mathcal{A}$”. If you paste an embed code from q.uiver.app, open it once with **Edit diagram** to set both.
+
+The menu lists the most used categories, and **More…** opens the [full list](#/categories), where you can also add your own.
+
+## Functors and rules
+
+Point at the corner of any diagram and choose **Take functorial image** to see what a functor does to it. In the editor, **Functorial image…** can put a diagram and its image into the page side by side, and the image is redrawn whenever you change the diagram. A functor's notation marks its argument with a full stop: `\operatorname{Hom}_{\mathcal{C}}(A, .)` sends $X$ to $\operatorname{Hom}_{\mathcal{C}}(A, X)$ and $f$ to $\operatorname{Hom}_{\mathcal{C}}(A, f)$.
+
+[Diagram rules](#/rules) are propositions written as chains, $J_1 \implies J_2 \implies \cdots \implies J_n$, with brackets collecting on the right.
+
+## The database
+
 The diagram database groups diagrams by shape. Two diagrams have the same shape when their objects and arrows match up. Labels, arrow styles, layout, pullback corners and arrows between arrows play no part, so a square finds every other commutative square however it is drawn.

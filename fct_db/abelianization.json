@@ -1,0 +1,13 @@
+{
+ "name": "Abelianization",
+ "notation": ".^{\\mathrm{ab}}",
+ "domain": "grp",
+ "codomain": "ab",
+ "variance": "covariant",
+ "preserves": [
+  "epis",
+  "pushouts"
+ ],
+ "description": "Sends $G$ to $G/[G, G]$. Left adjoint to the inclusion $\\mathbf{Ab} \\to \\mathbf{Grp}$.",
+ "builtin": true
+}

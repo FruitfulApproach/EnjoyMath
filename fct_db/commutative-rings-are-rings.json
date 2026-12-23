@@ -1,0 +1,14 @@
+{
+ "name": "Inclusion of commutative rings",
+ "notation": "I(.)",
+ "domain": "cring",
+ "codomain": "ring",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks"
+ ],
+ "description": "Regards a commutative ring as a ring.",
+ "builtin": true
+}

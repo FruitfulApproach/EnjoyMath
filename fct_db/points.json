@@ -1,0 +1,15 @@
+{
+ "name": "Points of a space",
+ "notation": "U(.)",
+ "domain": "top",
+ "codomain": "set",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Forgets the topology.",
+ "builtin": true
+}

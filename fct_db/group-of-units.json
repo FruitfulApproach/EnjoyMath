@@ -1,0 +1,13 @@
+{
+ "name": "Group of units",
+ "notation": ".^{\\times}",
+ "domain": "ring",
+ "codomain": "grp",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "pullbacks"
+ ],
+ "description": "Sends a ring to its group of invertible elements.",
+ "builtin": true
+}

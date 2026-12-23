@@ -1,3 +1,12 @@
 [
- "pullback-universal-property.json"
+ {
+  "file": "pullback-universal-property.json",
+  "commutes": true,
+  "categories": [
+   "any",
+   "set",
+   "grp",
+   "top"
+  ]
+ }
 ]

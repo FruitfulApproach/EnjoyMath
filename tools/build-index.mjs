@@ -1,14 +1,18 @@
 // A static site cannot list a folder, so this writes the lists the site reads:
-//   content/index.json, cd_db/index.json, and cd_db/<shape>/index.json
+//   content/index.json, cat_db/index.json, fct_db/index.json, rule_db/index.json, cd_db/index.json, and cd_db/<shape>/index.json
 import { readdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { frontMatter } from '../assets/js/format.js';
+import { frontMatter, metaPath } from '../assets/js/format.js';
+import { metaOf, validateCategory, DEFAULT, SLUG } from '../assets/js/categories.js';
+import { validateFunctor } from '../assets/js/functors.js';
+import { validateRule } from '../assets/js/rule.js';
+import { hasCycle } from '../assets/js/cycles.js';
 import { canonicalKey } from '../assets/js/canon.js';
 import { validate, fromUrl } from '../assets/js/qjson.js';
 
 // The first diagram on a page illustrates it in the contents.
-const pick = (body) => { const diagram = fromUrl(body.match(/<iframe class="quiver-embed"[^>]*>/)?.[0] ?? ''); return diagram ? { diagram } : {}; };
+const pick = (body) => { const tag = body.match(/<iframe class="quiver-embed"[^>]*>/)?.[0] ?? '', diagram = fromUrl(tag); return diagram ? { diagram, ...metaOf(tag) } : {}; };
 const write = (file, data) => writeFileSync(file, JSON.stringify(data, null, 1) + '\n');
 
 export function buildIndex(root) {
@@ -20,23 +24,55 @@ export function buildIndex(root) {
   });
   write(join(root, 'content/index.json'), pages);
 
+  const cats = readdirSync(join(root, 'cat_db')).filter((f) => f.endsWith('.json') && f !== 'index.json').map((f) => {
+    const slug = f.slice(0, -5), raw = JSON.parse(readFileSync(join(root, 'cat_db', f), 'utf8'));
+    if (!SLUG.test(slug)) throw new Error(`cat_db/${f}: use lower-case letters, digits and dashes`);
+    try { return { slug, ...validateCategory(raw), ...(raw.builtin && { builtin: true }), ...(raw.popular && { popular: raw.popular }) }; } catch (e) { throw new Error(`cat_db/${f}: ${e.message}`); }
+  }).sort((a, b) => (a.popular ?? 99) - (b.popular ?? 99) || a.slug.localeCompare(b.slug));
+  write(join(root, 'cat_db/index.json'), cats);
+  const known = new Set(cats.map((c) => c.slug));
+  const read = (dir, check) => readdirSync(join(root, dir)).filter((f) => f.endsWith('.json') && f !== 'index.json').sort().map((f) => {
+    if (!SLUG.test(f.slice(0, -5))) throw new Error(`${dir}/${f}: use lower-case letters, digits and dashes`);
+    const raw = JSON.parse(readFileSync(join(root, dir, f), 'utf8'));
+    try { return check(f.slice(0, -5), raw); } catch (e) { throw new Error(`${dir}/${f}: ${e.message}`); }
+  });
+  const must = (slug) => { if (!known.has(slug)) throw new Error(`there is no category “${slug}”`); };
+  const functors = read('fct_db', (slug, raw) => {
+    const f = validateFunctor(raw);
+    must(f.domain); must(f.codomain);
+    return { slug, ...f, ...(raw.builtin && { builtin: true }), ...(raw.popular && { popular: raw.popular }) };
+  }).sort((a, b) => (a.popular ?? 99) - (b.popular ?? 99) || a.name.localeCompare(b.name));
+  write(join(root, 'fct_db/index.json'), functors);
+  const rules = read('rule_db', (slug, raw) => {
+    const r = validateRule(raw);
+    r.steps.forEach((s) => must(s.category));
+    return { slug, title: r.title, steps: r.steps };
+  });
+  write(join(root, 'rule_db/index.json'), rules);
+
   const shapes = [];
   for (const e of readdirSync(join(root, 'cd_db'), { withFileTypes: true }).filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))) {
     const dir = join(root, 'cd_db', e.name);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json').sort();
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.meta.json') && f !== 'index.json').sort();
     if (!files.length) { if (existsSync(join(dir, 'index.json'))) rmSync(dir, { recursive: true }); continue; }
-    for (const f of files) {
-      const key = canonicalKey(validate(JSON.parse(readFileSync(join(dir, f), 'utf8'))));
+    const listed = files.map((f) => {
+      const q = validate(JSON.parse(readFileSync(join(dir, f), 'utf8'))), key = canonicalKey(q);
       if (key !== e.name) throw new Error(`cd_db/${e.name}/${f} belongs in cd_db/${key}/`);
-    }
-    write(join(dir, 'index.json'), files);
-    shapes.push({ key: e.name, files });
+      const side = join(root, metaPath(`cd_db/${e.name}/${f}`));
+      const m = existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : {};
+      const valid = m.categories ?? [DEFAULT.category], lost = valid.filter((c) => !known.has(c));
+      if (m.commutes !== false && hasCycle(q)) throw new Error(`cd_db/${e.name}/${f} is marked as commuting but contains a cycle`);
+      if (lost.length) throw new Error(`cd_db/${e.name}/${f} names a category that does not exist: ${lost.join(', ')}`);
+      return { file: f, commutes: m.commutes !== false, categories: valid };
+    });
+    write(join(dir, 'index.json'), listed);
+    shapes.push({ key: e.name, files: listed });
   }
   write(join(root, 'cd_db/index.json'), shapes);
-  return { pages: pages.length, shapes: shapes.length };
+  return { pages: pages.length, shapes: shapes.length, categories: cats.length, functors: functors.length, rules: rules.length };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const r = buildIndex(join(dirname(fileURLToPath(import.meta.url)), '..'));
-  console.log(`Indexed ${r.pages} pages and ${r.shapes} diagram shapes.`);
+  console.log(`Indexed ${r.pages} pages, ${r.shapes} diagram shapes, ${r.categories} categories, ${r.functors} functors and ${r.rules} rules.`);
 }

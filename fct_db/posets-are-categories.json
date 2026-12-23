@@ -1,0 +1,13 @@
+{
+ "name": "Poset as a category",
+ "notation": "I(.)",
+ "domain": "pos",
+ "codomain": "cat",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "pullbacks"
+ ],
+ "description": "Regards a poset as a category with at most one arrow between any two objects.",
+ "builtin": true
+}

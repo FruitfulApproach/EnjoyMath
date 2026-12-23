@@ -1,0 +1,14 @@
+{
+ "name": "Free group",
+ "notation": "F(.)",
+ "domain": "set",
+ "codomain": "grp",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pushouts"
+ ],
+ "description": "Sends a set to the free group on it. Left adjoint to the forgetful functor $\\mathbf{Grp} \\to \\mathbf{Set}$.",
+ "builtin": true
+}

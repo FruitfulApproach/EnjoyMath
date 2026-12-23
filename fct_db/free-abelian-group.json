@@ -1,0 +1,14 @@
+{
+ "name": "Free abelian group",
+ "notation": "\\mathbb{Z}[.]",
+ "domain": "set",
+ "codomain": "ab",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pushouts"
+ ],
+ "description": "Sends a set to the free abelian group on it. Left adjoint to the forgetful functor $\\mathbf{Ab} \\to \\mathbf{Set}$.",
+ "builtin": true
+}

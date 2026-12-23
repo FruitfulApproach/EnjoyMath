@@ -1,0 +1,9 @@
+{
+ "name": "Prime spectrum",
+ "notation": "\\operatorname{Spec}(.)",
+ "domain": "cring",
+ "codomain": "top",
+ "variance": "contravariant",
+ "description": "Sends a commutative ring to its space of prime ideals with the Zariski topology, and a homomorphism to inverse image.",
+ "builtin": true
+}

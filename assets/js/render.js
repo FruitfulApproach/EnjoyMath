@@ -4,6 +4,12 @@ import config from '../../config.js';
 import { STATEMENTS } from './format.js';
 import { sha256 } from './sha256.js';
 import { themed } from './theme.js';
+import { metaOf } from './categories.js';
+import { badges, functor, tex } from './badges.js';
+import { actions, nameIn } from './actions.js';
+import { labelWidth } from './draw.js';
+import { encode, fromUrl } from './qjson.js';
+import { withRed } from './cycles.js';
 
 const KINDS = [...STATEMENTS, 'definition', 'example', 'remark', 'exercise', 'proof', 'hint'];
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -81,7 +87,7 @@ purifier.addHook('uponSanitizeElement', (node, data) => {
   if (data.tagName === 'iframe' && !node.getAttribute('src')?.startsWith('https://q.uiver.app/#')) node.remove();
 });
 const PURIFY = {
-  ADD_TAGS: ['iframe'], FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
+  ADD_TAGS: ['iframe'], ADD_ATTR: ['data-commutes', 'data-category', 'data-functor'], FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
   FORBID_ATTR: ['style', 'id', 'name', 'data-act', 'data-bs-toggle', 'data-bs-target', 'data-bs-dismiss'], ALLOW_DATA_ATTR: false,
 };
 
@@ -113,7 +119,20 @@ export function renderInto(el, src, opts = {}) {
     f.loading = 'lazy'; f.title = 'Commutative diagram'; f.className = 'quiver-embed'; f.src = themed(f.getAttribute('src'));
     const box = document.createElement('div');
     box.className = 'cd-box';
-    f.replaceWith(box); box.append(f);
+    const meta = metaOf(f.outerHTML), q = fromUrl(f.src), by = f.dataset.functor;
+    // A commuting diagram with a cycle is shown with the cycle in red. The source is left alone.
+    const shown = q && withRed(q, meta.commutes);
+    if (shown !== q) f.src = f.src.replace(/([#&]q=)[^&]+/, (_, k) => k + encode(shown));
+    f.replaceWith(box); box.append(f, badges(meta, { q }));
+    if (q) { box.append(actions(q, meta)); fitLabels(f, q); }
+    // An image sits to the right of the diagram it came from.
+    if (by && box.previousElementSibling?.matches('.cd-box')) {
+      const from = box.previousElementSibling, pair = document.createElement('div'), arrow = document.createElement('a');
+      const fct = functor(by), first = from.querySelector('iframe'), start = metaOf(first.outerHTML).category;
+      pair.className = 'pair'; arrow.className = 'pair-arrow'; arrow.href = `#/functors/${by}`;
+      arrow.append(tex(`\\xrightarrow{\\;${fct ? nameIn(fct, start, fromUrl(first.dataset.src ?? first.src)) : 'F'}\\;}`));
+      from.replaceWith(pair); pair.append(from, arrow, box);
+    }
   }
   for (const t of el.querySelectorAll('table')) { t.className = 'table'; const w = document.createElement('div'); w.className = 'table-responsive'; t.replaceWith(w); w.append(t); }
   const seen = {};
@@ -124,6 +143,26 @@ export function renderInto(el, src, opts = {}) {
     seen[id] = (seen[id] ?? 0) + 1;
     slot.replaceWith(working(`enjoymath.working:${opts.working}:${id}:${seen[id]}`));
   }
+}
+
+// Quiver fits an embed to its grid, not to its labels, so Hom(A, X) at the edge would be cut off.
+// Long labels get an explicit scale, worked out once the frame has a width.
+function fitLabels(f, q) {
+  const vs = q.slice(2, 2 + q[1]), cols = new Map();
+  for (const [x, , label = ''] of vs) cols.set(x, Math.max(cols.get(x) ?? 128, labelWidth(label) * 15 + 64));
+  if (![...cols.values()].some((w) => w > 150)) return;
+  const span = (i) => Math.max(...vs.map((v) => v[i])) - Math.min(...vs.map((v) => v[i])) + 1;
+  const W = [...cols.values()].reduce((a, b) => a + b, 0) + (span(0) - cols.size) * 128 + 40 + 30 * Math.max(0, ...q.slice(2 + q[1]).map((e) => (typeof e[2] === 'string' ? labelWidth(e[2]) : 0))), H = span(1) * 128 + 60;
+  const src = f.src;
+  f.dataset.src = src;
+  f.removeAttribute('src');
+  const seen = new ResizeObserver(() => {
+    if (!f.clientWidth) return;
+    seen.disconnect();
+    const scale = Math.min(0, Math.log2(Math.min(f.clientWidth / W, f.clientHeight / H)));
+    f.src = themed(src).replace('&embed', `&embed&scale=${scale.toFixed(2)}`);
+  });
+  seen.observe(f);
 }
 
 // The squared paper under each exercise: type a proof, click away to typeset it.

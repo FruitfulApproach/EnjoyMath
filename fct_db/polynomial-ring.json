@@ -1,0 +1,15 @@
+{
+ "name": "Polynomial ring",
+ "notation": ".[x]",
+ "domain": "cring",
+ "codomain": "cring",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Sends $R$ to $R[x]$, and a homomorphism to its action on coefficients.",
+ "builtin": true
+}

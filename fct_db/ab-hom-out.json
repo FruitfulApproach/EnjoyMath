@@ -1,0 +1,15 @@
+{
+ "name": "Additive Hom out of an object",
+ "notation": "\\operatorname{Hom}_{\\mathcal{A}}(A, .)",
+ "domain": "abelian",
+ "codomain": "ab",
+ "variance": "covariant",
+ "additive": true,
+ "preserves": [
+  "monos",
+  "pullbacks"
+ ],
+ "description": "The Hom functor with its natural abelian group structure. It is left exact, and exact precisely when $A$ is projective.",
+ "builtin": true,
+ "popular": 3
+}

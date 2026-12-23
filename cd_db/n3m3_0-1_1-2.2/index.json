@@ -1,3 +1,11 @@
 [
- "equalizer.json"
+ {
+  "file": "equalizer.json",
+  "commutes": false,
+  "categories": [
+   "any",
+   "set",
+   "ab"
+  ]
+ }
 ]

@@ -17,6 +17,12 @@ const HEADLINES = {
   'new-page': (m) => `New page \`${m.path}\``,
   'delete-page': (m) => `Delete \`${m.path}\``,
   'add-diagram': (m) => `Add the diagram “${m.name}”`,
+  'edit-diagram': (m) => `Update the badges of “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
+  'add-category': (m) => `Add the category $${m.name}$`,
+  'add-functor': (m) => `Add the functor “${m.name}”`,
+  'add-rule': (m) => `Add the rule “${m.name}”`,
+  'edit-rule': (m) => `Edit the rule “${m.name}”`,
+  'delete-rule': (m) => `Delete the rule “${m.name}”`,
   'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
 };
 
@@ -25,7 +31,7 @@ export function buildIssue(meta, blocks = {}, note = '') {
   const headline = HEADLINES[meta.action](meta);
   const parts = [`**${headline}**`, fence('json enjoymath', JSON.stringify(meta))];
   for (const [label, text] of Object.entries(blocks)) {
-    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${label === 'diagram' ? 'json' : 'markdown'} ${label}`, text));
+    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
   }
   if (note.trim()) parts.push('Note:', note.trim());
   return { title: headline.replaceAll('`', ''), body: parts.join('\n\n') };
@@ -73,4 +79,7 @@ export function missingExercises(src) {
 
 export const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 export const PAGE_PATH = /^content\/(reference|journal)\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.md$/;
+export const RULE_PATH = /^rule_db\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 export const DIAGRAM_PATH = /^cd_db\/n\d+m\d+[0-9a-z_.-]*\/[a-z0-9-]+\.json$/;
+/** A diagram's badges sit beside its Quiver JSON, which stays exactly as Quiver writes it. */
+export const metaPath = (path) => path.replace(/\.json$/, '.meta.json');

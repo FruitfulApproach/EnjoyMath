@@ -1,0 +1,122 @@
+// Diagram rules: view, list and editor. J1 => J2 => ... => Jn, bracketed to the right.
+import { h, propose, noteField, noteValue } from './propose.js';
+import { icon } from './icons.js';
+import { badges, tex } from './badges.js';
+import { roomy } from './draw.js';
+import { actions, copyDiagram, lookAtClipboard, usedUp, waiting } from './actions.js';
+import { openQuiver, resumeQuiver, getJson } from './quiver.js';
+import { bracketed, validateRule } from './rule.js';
+import { embedCode } from './qjson.js';
+import { renderInto } from './render.js';
+import { slugify } from './format.js';
+import { blobSha } from './editor.js';
+
+const implies = () => h('div', { className: 'implies', role: 'img', ariaLabel: 'implies' }, h('span', { className: 'go-right' }, tex('\\Longrightarrow')), h('span', { className: 'go-down' }, tex('\\Big\\Downarrow')));
+const button = (text, cls, onclick) => h('button', { type: 'button', className: `btn ${cls}`, textContent: text, onclick });
+
+function avatar(s, i, tools = null) {
+  return h('figure', { className: 'step' },
+    h('div', { className: 'pic-wrap' }, h('div', { className: 'match-pic' }, roomy(s.diagram, 270, s.commutes)), actions(s.diagram, s), tools),
+    h('figcaption', {}, h('span', { className: 'step-name' }, tex(`J_{${i + 1}}`)), badges(s, { q: s.diagram })));
+}
+const chain = (steps, tools) => h('div', { className: 'chain' }, ...steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, avatar(s, i, tools?.(s, i)))));
+
+/** The "?" button. */
+function readingButton(count) {
+  return h('button', { type: 'button', className: 'btn btn-outline-primary help', textContent: '?', ariaLabel: 'How to read this chain', title: 'How to read this chain', onclick: () => {
+    const n = Math.max(count(), 1), body = h('div', { className: 'prose' });
+    renderInto(body, n === 1 ? 'A single diagram simply asserts that diagram.\n'
+      : `The arrows are **right-associative**: brackets collect on the right.\n\n$$\n${bracketed(n)}\n$$\n\n${n > 2 ? `So this says: given ${n === 3 ? '$J_1$ and then $J_2$' : `$J_1$, then $J_2$, and so on up to $J_{${n - 1}}$`}, conclude $J_{${n}}$. It does **not** say that $J_1 \\implies J_2$ is itself the hypothesis, as $(J_1 \\implies J_2) \\implies J_3$ would.` : 'With three or more diagrams, $J_1 \\implies J_2 \\implies J_3$ means $J_1 \\implies (J_2 \\implies J_3)$: given $J_1$ and then $J_2$, conclude $J_3$.'}\n`);
+    document.getElementById('info-title').textContent = 'How to read this chain';
+    document.getElementById('info-body').replaceChildren(body);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('info-modal')).show();
+  } });
+}
+
+export async function rulesView(main) {
+  const rules = (await getJson('rule_db/index.json')) ?? [];
+  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('h1', { textContent: 'Diagram rules' }), h('p', { textContent: 'Propositions written as chains of diagrams, each implying the next.' })),
+    h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-primary', href: '#/new-rule', textContent: 'Write a rule' }))),
+  h('div', { className: 'rule-list' }, ...rules.map((r) => h('section', { className: 'rule-item' },
+    h('h2', {}, h('a', { href: `#/rules/${r.slug}`, textContent: r.title })), chain(r.steps)))));
+}
+
+const load = async (slug) => { const r = await fetch(`rule_db/${slug}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error('404'); const text = (await r.text()).replace(/\r\n?/g, '\n'); return { text, rule: validateRule(JSON.parse(text)) }; };
+
+export async function ruleView(main, slug) {
+  const { rule } = await load(slug), about = h('div', { className: 'prose' }), exercise = h('div', { className: 'prose' }), path = `rule_db/${slug}.json`;
+  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/rules', textContent: 'Diagram rules' })), h('h1', { textContent: rule.title })),
+    h('div', { className: 'page-acts' }, readingButton(() => rule.steps.length), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
+      button('Delete…', 'btn-outline-primary', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
+  about, chain(rule.steps), exercise);
+  if (rule.description) renderInto(about, rule.description); else about.remove();
+  renderInto(exercise, '::: exercise\nProve this rule.\n:::\n', { working: path });
+  document.title = `${rule.title} · EnjoyMath`;
+}
+
+export async function ruleEditor(main, slug = null) {
+  const saved = slug ? await load(slug) : null, key = `enjoymath.rule:${slug ?? 'new'}`;
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(key)); } catch { /* none */ }
+  const state = draft ?? { ...(saved?.rule ?? { title: '', description: '', steps: [] }), base: saved && await blobSha(saved.text) };
+  const title = h('input', { id: 'rule-title', className: 'form-control form-control-lg', value: state.title, maxLength: 120, autocomplete: 'off' });
+  const about = h('textarea', { id: 'rule-about', className: 'form-control', rows: 3, value: state.description ?? '' });
+  const area = h('div', {}), status = h('span', { className: 'quiet', role: 'status', textContent: draft ? 'Your unsent draft, restored.' : '' });
+  const keep = () => { state.title = title.value; state.description = about.value; try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } };
+  title.oninput = about.oninput = keep;
+  const say = (text, undo) => status.replaceChildren(text, undo ? button('Undo', 'btn-link btn-sm', () => { state.steps = undo; keep(); show(); }) : '');
+  const step = (q, m) => ({ diagram: q, commutes: m.commutes, category: m.category });
+  // place = { at, replace }: survives a trip to the Categories page.
+  const put = ({ at, replace }, q, m) => { state.steps.splice(at, replace ? 1 : 0, step(q, m)); keep(); show(); };
+  const drawAt = (at) => { const place = { at, replace: false }; openQuiver({ place, insert: (q, m) => put(place, q, m) }); };
+  const move = (i, by) => { const [s] = state.steps.splice(i, 1); state.steps.splice(i + by, 0, s); keep(); show(); area.querySelectorAll('.step')[i + by].querySelector(by < 0 ? '[data-t=before]' : '[data-t=after]').focus(); };
+
+  function tools(s, i) {
+    const t = (name, label, onclick, disabled = false) => { const b = h('button', { type: 'button', innerHTML: icon(name), ariaLabel: `${label} J${i + 1}`, title: label, onclick, disabled }); b.dataset.t = name; return b; };
+    const clip = t('copy', 'Copy', () => {
+      const w = pasting();
+      if (w) { usedUp(); put({ at: i + 1, replace: false }, w.q, w.meta); say(`Pasted after J${i + 1}.`); } else { copyDiagram(s.diagram, s); say(`Copied J${i + 1}. Hover another diagram to paste after it.`); relabel(); }
+    });
+    // Copy turns into Paste while a different diagram is waiting on the clipboard.
+    const pasting = () => { const w = waiting(); return w && w.text !== embedCode(s.diagram, s) ? w : null; };
+    clip.refresh = () => { const p = !!pasting(); clip.innerHTML = icon(p ? 'paste' : 'copy'); clip.title = p ? 'Paste after this' : 'Copy'; clip.ariaLabel = p ? `Paste after J${i + 1}` : `Copy J${i + 1}`; };
+    const bar = h('div', { className: 'step-tools', role: 'toolbar', ariaLabel: `Edit J${i + 1}` },
+      t('before', 'Move earlier', () => move(i, -1), i === 0), t('after', 'Move later', () => move(i, 1), i === state.steps.length - 1), clip,
+      t('edit', 'Edit', () => { const place = { at: i, replace: true }; openQuiver({ diagram: s.diagram, meta: s, place, insert: (q, m) => put(place, q, m) }); }),
+      t('trash', 'Delete', () => { const before = [...state.steps]; state.steps.splice(i, 1); keep(); show(); say(`Deleted J${i + 1}.`, before); }));
+    bar.clip = clip;
+    clip.refresh();
+    return bar;
+  }
+  const relabel = () => area.querySelectorAll('.step-tools').forEach((b) => b.clip.refresh());
+  function show() {
+    const c = chain(state.steps, tools);
+    c.querySelectorAll('.step').forEach((f) => { f.onmouseenter = () => lookAtClipboard().then(relabel); });
+    c.append(h('div', { className: 'link' }, state.steps.length ? implies() : null, h('div', { className: 'step-add' },
+      button('Draw a diagram', 'btn-primary', () => drawAt(state.steps.length)),
+      button('Paste', 'btn-outline-primary', async () => { const w = await lookAtClipboard(true); if (w) { usedUp(); put({ at: state.steps.length, replace: false }, w.q, w.meta); } else say('There is no diagram on the clipboard. Copy one here or from q.uiver.app.'); }))));
+    area.replaceChildren(c);
+  }
+  main.replaceChildren(h('div', { className: 'editor-page rule-editor' },
+    h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'rule-title', textContent: slug ? 'Title' : 'Title of the new rule' }), title), readingButton(() => state.steps.length), button('Propose…', 'btn-primary btn-lg', send)),
+    area,
+    h('div', { className: 'mt-4' }, h('label', { className: 'form-label', htmlFor: 'rule-about', textContent: 'In words (optional). Markdown and $…$ work.' }), about),
+    h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } window.dispatchEvent(new HashChangeEvent('hashchange')); }))));
+  show();
+  resumeQuiver(put);
+
+  function send() {
+    let rule;
+    try { rule = validateRule({ title: title.value, description: about.value, steps: state.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
+    propose({
+      title: slug ? `Propose changes to “${saved.rule.title}”` : `Propose “${rule.title}”`,
+      body: [h('p', { textContent: `A chain of ${rule.steps.length} ${rule.steps.length === 1 ? 'diagram' : 'diagrams'}.` }), noteField()],
+      build: () => {
+        if (!slugify(rule.title)) return 'The title needs at least one letter or digit.';
+        if (slug && JSON.stringify(rule) === JSON.stringify(saved.rule)) return 'Nothing has changed yet.';
+        return { meta: slug ? { action: 'edit-rule', path: `rule_db/${slug}.json`, name: rule.title, base: state.base } : { action: 'add-rule', name: rule.title }, blocks: { rule: JSON.stringify(rule) }, note: noteValue() };
+      },
+      onSent: () => say('Sent to GitHub. The draft stays here until you discard it.'),
+    });
+  }
+}

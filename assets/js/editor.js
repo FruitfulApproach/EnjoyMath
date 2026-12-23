@@ -1,7 +1,10 @@
 // Markdown editor with live preview, $ and $$ handling, and Quiver diagrams.
 import { renderInto } from './render.js';
-import { openQuiver } from './quiver.js';
-import { embedCode, fromUrl } from './qjson.js';
+import { openQuiver, resumeQuiver } from './quiver.js';
+import { embedCode, fromUrl, pairCode } from './qjson.js';
+import { functorsFor, imageOf, nameIn } from './actions.js';
+import { metaOf } from './categories.js';
+import { badges, functor, tex } from './badges.js';
 import { canonicalKey, describeKey } from './canon.js';
 import { frontMatter, slugify } from './format.js';
 import { h, propose, noteField, noteValue } from './propose.js';
@@ -11,7 +14,7 @@ const TEMPLATE = {
   journal: '',
 };
 
-async function blobSha(text) { // the name git gives this exact file
+export async function blobSha(text) { // the name git gives this exact file
   const body = new TextEncoder().encode(text), head = new TextEncoder().encode(`blob ${body.length}\0`);
   const all = new Uint8Array(head.length + body.length); all.set(head); all.set(body, head.length);
   return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -95,14 +98,21 @@ export async function editorView(main, { path = null, section = 'reference', sou
 
   // Embed codes are long, so each shows as a button that reopens its diagram.
   const fold = () => {
-    for (const m of cm.getValue().matchAll(/(?:<!-- https:\/\/q\.uiver\.app\/#\S* -->\s*)?<iframe class="quiver-embed"[^>]*><\/iframe>/g)) {
+    for (const m of cm.getValue().matchAll(/(?:<!-- https:\/\/q\.uiver\.app\/#\S* -->\s*)?<iframe class="quiver-embed"(?! data-functor)[^>]*><\/iframe>(?:<iframe class="quiver-embed" data-functor="([\w-]*)"[^>]*><\/iframe>)?/g)) {
       const from = cm.posFromIndex(m.index), to = cm.posFromIndex(m.index + m[0].length);
       if (cm.findMarks(from, to).length) continue;
-      const q = fromUrl(m[0]);
+      const q = fromUrl(m[0]), by = m[1] || null;
       if (!q) continue;
-      const chip = h('button', { type: 'button', className: 'embed-chip', textContent: `Edit diagram (${describeKey(canonicalKey(q))})` });
+      const open = h('button', { type: 'button', className: 'embed-chip' }, `Edit diagram (${describeKey(canonicalKey(q))})`, badges(metaOf(m[0]), { link: false, q }));
+      const chip = h('span', { className: 'embed-chips' }, open);
       const mark = cm.markText(from, to, { replacedWith: chip, atomic: true });
-      chip.onclick = () => openQuiver({ diagram: q, insert: (next) => { const r = mark.find(); if (r) cm.replaceRange(embedCode(next), r.from, r.to); } });
+      const at = () => { const r = mark.find(); return r && { from: cm.indexFromPos(r.from), to: cm.indexFromPos(r.to) }; };
+      open.onclick = () => { const place = at(); if (place) openQuiver({ diagram: q, meta: metaOf(m[0]), place: { ...place, by }, pair: true, insert: (next, meta, f) => putDiagram({ ...place, by }, next, meta, f) }); };
+      if (by) {
+        const f = functor(by);
+        chip.append(h('span', { className: 'embed-image' }, 'and its image under ', f ? tex(nameIn(f, metaOf(m[0]).category, q)) : by,
+          h('button', { type: 'button', className: 'btn btn-sm btn-link', textContent: 'Remove image', onclick: () => { const place = at(); if (place) putDiagram(place, q, metaOf(m[0])); } })));
+      }
     }
   };
 
@@ -124,9 +134,19 @@ export async function editorView(main, { path = null, section = 'reference', sou
   refresh();
 
   function insertDiagram() {
-    const cursor = cm.getCursor();
-    openQuiver({ insert: (q) => { cm.setCursor(cursor); block(`${embedCode(q)}\n`)(); cm.focus(); } });
+    const i = cm.indexFromPos(cm.getCursor()), at = { from: i, to: i };
+    openQuiver({ place: at, pair: true, insert: (q, meta, f) => putDiagram(at, q, meta, f) });
   }
+  // Redrawing a diagram that already has an image beside it redraws the image too.
+  function putDiagram({ from, to, by }, q, meta, f = by) {
+    const fct = functorsFor(meta.category).find((x) => x.slug === f), img = fct && imageOf(q, meta, fct);
+    const code = img ? pairCode(q, meta, img.q, img.meta, f) : embedCode(q, meta);
+    cm.setCursor(cm.posFromIndex(from));
+    if (from === to) block(`${code}\n`)();
+    else cm.replaceRange(code, cm.posFromIndex(from), cm.posFromIndex(to));
+    cm.focus();
+  }
+  resumeQuiver(putDiagram);
 
   function compose() {
     const meta = { ...data, title: title.value.trim() };

@@ -174,8 +174,8 @@ function cmpSig(a, b) {
   return 0;
 }
 
-/** Longest-path depth of each vertex's strongly connected component. */
-function depths(n, out) {
+/** Strongly connected components, in reverse topological order: { comp: vertex -> index, comps }. */
+export function strong(n, out) {
   const index = Array(n).fill(-1), low = Array(n), comp = Array(n).fill(-1);
   const stack = [], comps = [];
   let t = 0;
@@ -194,7 +194,12 @@ function depths(n, out) {
     }
   };
   for (let v = 0; v < n; v++) if (index[v] < 0) visit(v);
-  // Tarjan emits components in reverse topological order.
+  return { comp, comps };
+}
+
+/** Longest-path depth of each vertex's strongly connected component. */
+function depths(n, out) {
+  const { comp, comps } = strong(n, out);
   const d = Array(comps.length).fill(0);
   for (let c = comps.length - 1; c >= 0; c--)
     for (const v of comps[c]) for (const w of out[v])

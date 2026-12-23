@@ -1,14 +1,19 @@
 // Draws a Quiver diagram as a small picture, for lists and recent sketches.
 import config from '../../config.js';
+import { withRed } from './cycles.js';
 const NS = 'http://www.w3.org/2000/svg';
 const S = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 
-const width = (tex) => {
+export const labelWidth = (tex) => {
   const plain = (tex ?? '').replace(/\\(?:times|sqcup|circ|cong|otimes|oplus|to)(?![a-zA-Z])/g, 'MM').replace(/\\(?:operatorname|mathrm|mathbb|mathbf|mathcal|text)\b/g, '').replace(/\\[a-zA-Z]+/g, 'M').replace(/[{}^_\s\\]/g, '');
   return Math.max(1, plain.length);
 };
 
-export function draw(q, { cell = 84, labels = true } = {}) {
+const css = (c) => (Array.isArray(c) && (c[0] || c[1] || c[2]) ? `hsl(${c[0]} ${c[1]}% ${c[2]}% / ${c[3] ?? 1})` : '');
+
+/** commutes: draw any directed cycle in red. */
+export function draw(q, { cell = 84, labels = true, interactive = false, commutes = false } = {}) {
+  q = withRed(q, commutes);
   const n = q[1], vs = q.slice(2, 2 + n), es = q.slice(2 + n);
   const x0 = Math.min(...vs.map((v) => v[0])), y0 = Math.min(...vs.map((v) => v[1]));
   const pad = labels ? 34 : 14, ch = cell * 0.8;
@@ -19,20 +24,21 @@ export function draw(q, { cell = 84, labels = true } = {}) {
   box.style.cssText = `width:${W}px;height:${H}px`;
   const svg = S('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
   box.append(svg);
-  const put = (tex, x, y, cls) => {
+  const put = (tex, x, y, cls, data = {}, colour = '') => {
     const s = document.createElement('span');
-    s.className = cls; s.style.cssText = `left:${x}px;top:${y}px`;
+    s.className = cls; s.style.cssText = `left:${x}px;top:${y}px${colour ? `;color:${colour}` : ''}`;
     katex.render(tex, s, { throwOnError: false, macros: { ...config.macros } });
+    Object.assign(s.dataset, data);
     box.append(s);
   };
   vs.forEach((v, i) => {
-    if (labels && v[2]) put(v[2], ...pos[i], 'cd-v');
+    if (labels && v[2]) put(v[2], ...pos[i], 'cd-v', { v: i }, css(v[3]));
     else svg.append(S('circle', { cx: pos[i][0], cy: pos[i][1], r: labels ? 2.5 : 3.2, fill: 'currentColor' }));
   });
   const mids = [];
   const optsOf = (e) => e.find((o) => o && typeof o === 'object' && !Array.isArray(o)) ?? {};
   es.forEach((e, i) => {
-    const o = optsOf(e), st = o.style ?? {};
+    const o = optsOf(e), st = o.style ?? {}, tint = css(o.colour), ink = css(e.find((x, k) => k > 3 && Array.isArray(x)));
     const end = (k) => (k < n ? pos[k] : mids[k - n]);
     let a = end(e[0]), b = end(e[1]);
     if (!a || !b) return;
@@ -44,10 +50,20 @@ export function draw(q, { cell = 84, labels = true } = {}) {
       return;
     }
     const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
-    if (e[0] === e[1]) { // loop
-      svg.append(S('path', { d: `M${a[0] - 6} ${a[1] - 12}c-14 -26 26 -26 12 0`, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.2 }));
-      mids[i] = [a[0], a[1] - 30];
-      if (labels && e[2]) put(e[2], a[0], a[1] - 34, 'cd-e');
+    if (e[0] === e[1]) { // loop, leaving towards o.angle (clockwise from the top, as in Quiver)
+      const w = (o.angle ?? 0) * Math.PI / 180, d = [Math.sin(w), -Math.cos(w)], m = [-d[1], d[0]];
+      const hw = labels && vs[e[0]]?.[2] ? 6 + labelWidth(vs[e[0]][2]) * 5 : 8, g = Math.min(hw / Math.max(Math.abs(d[0]), 1e-6), 13 / Math.max(Math.abs(d[1]), 1e-6), Math.hypot(hw, 13));
+      const pt = (r, k) => [a[0] + d[0] * (g + r) + m[0] * k, a[1] + d[1] * (g + r) + m[1] * k];
+      const [p0, c1, c2, p3] = [pt(0, -6), pt(38, -24), pt(38, 24), pt(0, 6)];
+      const L = Math.hypot(p3[0] - c2[0], p3[1] - c2[1]), u = [(p3[0] - c2[0]) / L, (p3[1] - c2[1]) / L];
+      const g2 = S('g', { class: 'arrow', 'data-e': i, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      const line = `M${p0}C${c1} ${c2} ${p3}`;
+      if (interactive) g2.append(S('path', { d: line, class: 'hit' }));
+      g2.append(S('path', { d: line, ...(/^dash/.test(st.body?.name) && { 'stroke-dasharray': '5 4' }) }), S('path', { d: `M${p3[0] - u[0] * 5.5 - u[1] * 3.9} ${p3[1] - u[1] * 5.5 + u[0] * 3.9}L${p3}L${p3[0] - u[0] * 5.5 + u[1] * 3.9} ${p3[1] - u[1] * 5.5 - u[0] * 3.9}` }));
+      if (tint) g2.style.color = tint;
+      svg.append(g2);
+      mids[i] = pt(30, 0);
+      if (labels && e[2]) put(e[2], ...pt(36 + Math.abs(d[0]) * labelWidth(e[2]) * 3, 0), 'cd-e cd-over', { e: i }, ink);
       return;
     }
     const t = [dx / len, dy / len], nrm = [t[1], -t[0]]; // left of travel
@@ -56,7 +72,7 @@ export function draw(q, { cell = 84, labels = true } = {}) {
     const gap = (k, t) => {
       if (k >= n) return 7;
       if (!labels || !vs[k][2]) return 8;
-      const hw = 8 + width(vs[k][2]) * 5.4, hh = 13;
+      const hw = 8 + labelWidth(vs[k][2]) * 5.4 + (interactive ? 8 : 0), hh = interactive ? 23 : 13;
       return Math.min(hw / Math.max(Math.abs(t[0]), 1e-6), hh / Math.max(Math.abs(t[1]), 1e-6), Math.hypot(hw, hh));
     };
     // Aim each end at the bend, so curved arrows leave and arrive cleanly.
@@ -66,8 +82,9 @@ export function draw(q, { cell = 84, labels = true } = {}) {
     const p = [a[0] + ta[0] * ga, a[1] + ta[1] * ga], r = [b[0] + tb[0] * gb, b[1] + tb[1] * gb], c = m;
     const mid = [(p[0] + r[0]) / 4 + c[0] / 2, (p[1] + r[1]) / 4 + c[1] / 2];
     mids[i] = mid;
-    const body = st.body?.name, g = S('g', { class: e[0] >= n ? 'cell2' : 'arrow', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    const body = st.body?.name, g = S('g', { class: e[0] >= n ? 'cell2' : 'arrow', 'data-e': i, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     const line = (k) => `M${p[0] + nrm[0] * k} ${p[1] + nrm[1] * k}Q${c[0] + nrm[0] * k} ${c[1] + nrm[1] * k} ${r[0] + nrm[0] * k} ${r[1] + nrm[1] * k}`;
+    if (interactive) g.append(S('path', { d: line(0), class: 'hit' }));
     if (body !== 'none') for (const k of (o.level ?? (e[0] >= n ? 2 : 1)) > 1 ? [-2, 2] : [0]) g.append(S('path', { d: line(k), ...(/^dash/.test(body) && { 'stroke-dasharray': '5 4' }), ...(/^dot/.test(body) && { 'stroke-dasharray': '1 4' }) }));
     const tip = (at, d, s = 5.5) => S('path', { d: `M${at[0] - d[0] * s - d[1] * s * 0.7} ${at[1] - d[1] * s + d[0] * s * 0.7}L${at[0]} ${at[1]}L${at[0] - d[0] * s + d[1] * s * 0.7} ${at[1] - d[1] * s - d[0] * s * 0.7}` });
     const d1 = towards(c, r), d0 = towards(p, c), head = st.head?.name ?? 'arrowhead', tail = st.tail?.name;
@@ -76,15 +93,37 @@ export function draw(q, { cell = 84, labels = true } = {}) {
     if (tail === 'mono') g.append(tip([p[0] + d0[0] * 5, p[1] + d0[1] * 5], d0));
     if (tail === 'hook') { const k = st.tail.side === 'bottom' ? -1 : 1; g.append(S('path', { d: `M${p[0]} ${p[1]}c${-d0[0] * 6} ${-d0[1] * 6} ${-d0[0] * 6 + nrm[0] * 7 * k} ${-d0[1] * 6 + nrm[1] * 7 * k} ${nrm[0] * 7 * k} ${nrm[1] * 7 * k}` })); }
     if (tail === 'maps to') g.append(S('path', { d: `M${p[0] + nrm[0] * 4} ${p[1] + nrm[1] * 4}L${p[0] - nrm[0] * 4} ${p[1] - nrm[1] * 4}` }));
+    if (tint) g.style.color = tint;
     svg.append(g);
     if (labels && e[2]) {
+      const u = (o.label_position ?? 50) / 100, bez = (z) => (1 - u) ** 2 * p[z] + 2 * u * (1 - u) * c[z] + u * u * r[z], mid = [bez(0), bez(1)];
       const side = typeof e[3] === 'number' ? e[3] : 0;
-      const k = side === 1 || side === 3 ? 0 : (side === 2 ? -1 : 1) * (9 + Math.abs(nrm[0]) * width(e[2]) * 3);
-      put(e[2], mid[0] + nrm[0] * k, mid[1] + nrm[1] * k, `cd-e${k ? '' : ' cd-over'}`);
+      const k = side === 1 || side === 3 ? 0 : (side === 2 ? -1 : 1) * (9 + Math.abs(nrm[0]) * labelWidth(e[2]) * 3.5);
+      put(e[2], mid[0] + nrm[0] * k, mid[1] + nrm[1] * k, `cd-e${k ? '' : ' cd-over'}`, { e: i }, ink);
     }
   });
   return box;
 }
 
 /** Wide diagrams are drawn tighter so they fit a card. */
-export const fitted = (q, cell = 84, width = 208) => draw(q, { cell: Math.min(cell, width / Math.max(1, ...q.slice(2, 2 + q[1]).map((v) => v[0]))) });
+export const fitted = (q, commutes = false, cell = 84, width = 208) => draw(q, { commutes, cell: Math.min(cell, width / Math.max(1, ...q.slice(2, 2 + q[1]).map((v) => v[0]))) });
+
+/** Spread out enough for long labels such as Hom(A, X), then shrunk to fit a width. */
+export function roomy(q, max = Infinity, commutes = false) {
+  const n = q[1], vs = q.slice(2, 2 + n), half = (t) => 8 + labelWidth(t ?? '') * 5.4;
+  const need = q.slice(2 + n).filter((e) => e[0] < n && e[1] < n && vs[e[0]][0] !== vs[e[1]][0])
+    .map((e) => (half(vs[e[0]][2]) + half(vs[e[1]][2]) + 26 + (typeof e[2] === 'string' && vs[e[0]][1] === vs[e[1]][1] ? labelWidth(e[2]) * 5 : 0)) / Math.abs(vs[e[0]][0] - vs[e[1]][0]));
+  const d = draw(q, { cell: Math.min(300, Math.max(84, ...need)), commutes });
+  // The end labels may reach past the grid.
+  const xs = vs.map((v) => v[0]), over = (x) => Math.max(0, ...vs.filter((v) => v[0] === x).map((v) => half(v[2]) - 30));
+  // So may the labels of upright arrows along either edge.
+  const beside = (x, dir) => Math.max(0, ...q.slice(2 + n).filter((e) => typeof e[2] === 'string' && vs[e[0]]?.[0] === x && vs[e[1]]?.[0] === x && Math.sign(vs[e[1]][1] - vs[e[0]][1]) * (e[3] === 2 ? -1 : 1) === dir).map((e) => 9 + labelWidth(e[2]) * 6.2 - 26));
+  const lo = Math.min(...xs), hi = Math.max(...xs);
+  const [l, r] = [Math.max(over(lo), beside(lo, -1)), Math.max(over(hi), beside(hi, 1))];
+  const box = document.createElement('div');
+  box.className = 'cd-roomy'; box.style.padding = `0 ${r}px 0 ${l}px`;
+  box.append(d);
+  const w = parseFloat(d.style.width) + l + r;
+  if (w > max) box.style.zoom = Math.max(0.45, max / w);
+  return box;
+}

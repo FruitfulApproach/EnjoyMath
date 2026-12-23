@@ -6,13 +6,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildIssue, parseIssue, missingExercises } from '../assets/js/format.js';
 import { plan, apply, verdict, requestText, codeOf, Refusal } from '../tools/proposals.mjs';
+import { metaOf } from '../assets/js/categories.js';
 import { embedCode, fromUrl } from '../assets/js/qjson.js';
 
 const root = mkdtempSync(join(tmpdir(), 'site-'));
 const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: root, encoding: 'utf8' });
 const page = 'content/reference/a.md';
 const text = '---\ntitle: A\n---\n\nFirst $x$.\n\n::: theorem T\nTrue.\n:::\n\nMiddle.\n\nLast.\n';
-mkdirSync(join(root, 'content/reference'), { recursive: true }); mkdirSync(join(root, 'cd_db'));
+mkdirSync(join(root, 'content/reference'), { recursive: true }); mkdirSync(join(root, 'cd_db')); for (const d of ['cat_db', 'fct_db', 'rule_db']) mkdirSync(join(root, d));
+writeFileSync(join(root, 'cat_db/any.json'), JSON.stringify({ name: 'C', structure: 'category', description: 'x' }));
 writeFileSync(join(root, page), text);
 git('init', '-q'); git('add', '.'); git('commit', '-qm', 'x');
 const base = git('rev-parse', `HEAD:${page}`).trim();
@@ -37,11 +39,11 @@ test('stays inside content/ and cd_db/', () => {
     assert.throws(() => plan(root, { meta: { action: 'delete-diagram', path }, blocks: {} }), Refusal);
 });
 test('files a diagram under its own shape, then deletes it', () => {
-  const add = trip({ action: 'add-diagram', name: 'My Square!' }, { diagram: JSON.stringify(square) });
+  const add = trip({ action: 'add-diagram', name: 'My Square!', commutes: true, categories: ['any'] }, { diagram: JSON.stringify(square) });
   const c = plan(root, add);
   assert.equal(c[0].path, 'cd_db/n4m4_0-1.2_1-3_2-3/my-square.json');
   apply(root, c);
-  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), ['my-square.json']);
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), [{ file: 'my-square.json', commutes: true, categories: ['any'] }]);
   assert.throws(() => plan(root, add), Refusal);
   apply(root, plan(root, trip({ action: 'delete-diagram', path: c[0].path }, {})));
   assert.ok(!existsSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3')));
@@ -68,3 +70,56 @@ test('the request shows the diff, the owner and missing exercises', () => {
   assert.deepEqual(missingExercises('::: lemma\nx\n:::\n\n::: exercise\ny\n:::\n'), []);
 });
 test('embed code round-trips', () => assert.deepEqual(fromUrl(embedCode(square)), square));
+test('categories and badges', () => {
+  
+  writeFileSync(join(root, 'cat_db/any.json'), JSON.stringify({ name: 'C', structure: 'category', description: 'x' }));
+  const cat = (c) => plan(root, trip({ action: 'add-category', name: c.name }, { category: JSON.stringify(c) }));
+  const A = { name: '$\\mathcal{A}$', size: 'large', structure: 'abelian category', description: 'Mine.', builtin: true };
+  const [c] = cat(A);
+  assert.equal(c.path, 'cat_db/a.json');
+  assert.deepEqual(JSON.parse(c.after), { name: '\\mathcal{A}', size: 'large', structure: 'abelian category', description: 'Mine.' });
+  apply(root, [c]);
+  assert.equal(cat(A)[0].path, 'cat_db/abelian-category-a.json');
+  for (const bad of [{ ...A, structure: 'zoo' }, { ...A, name: '' }, { ...A, description: '' }]) assert.throws(() => cat(bad), Refusal);
+  const add = (meta) => plan(root, trip({ action: 'add-diagram', name: 'sq', ...meta }, { diagram: JSON.stringify(square) }));
+  for (const bad of [{}, { commutes: true, categories: [] }, { commutes: 'yes', categories: ['a'] }, { commutes: true, categories: ['nope'] }, { commutes: true, categories: ['../config'] }]) assert.throws(() => add(bad), Refusal);
+  const [d, side] = add({ commutes: false, categories: ['a', 'any'] });
+  apply(root, [d, side]);
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), [{ file: 'sq.json', commutes: false, categories: ['a', 'any'] }]);
+  const [e] = plan(root, trip({ action: 'edit-diagram', path: d.path, commutes: true, categories: ['any'] }, {}));
+  assert.equal(e.after, '{"commutes":true,"categories":["any"]}\n');
+  assert.throws(() => plan(root, trip({ action: 'delete-diagram', path: side.path }, {})), Refusal);
+  apply(root, plan(root, trip({ action: 'delete-diagram', path: d.path }, {})));
+  assert.ok(!existsSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3')));
+});
+test('badge attributes round-trip through the embed code', () => {
+  assert.deepEqual(metaOf(embedCode(square, { commutes: false, category: 'r-mod' })), { commutes: false, category: 'r-mod' });
+  assert.deepEqual(metaOf('<iframe class="quiver-embed" src="x">'), { commutes: true, category: 'any' });
+});
+test('functors and rules go through approval too', () => {
+  const F = { name: 'Doubling', notation: '. \\times .', domain: 'any', codomain: 'any', variance: 'covariant', description: 'x', builtin: true };
+  const fun = (f) => plan(root, trip({ action: 'add-functor', name: f.name }, { functor: JSON.stringify(f) }));
+  const [f] = fun(F);
+  assert.equal(f.path, 'fct_db/doubling.json');
+  assert.equal(JSON.parse(f.after).builtin, undefined);
+  for (const bad of [{ ...F, domain: 'nope' }, { ...F, variance: 'both' }, { ...F, codomain: '../x' }, { ...F, name: '!!' }]) assert.throws(() => fun(bad), Refusal);
+  apply(root, [f]);
+  assert.throws(() => fun(F), Refusal);
+
+  const R = { title: 'Swap', steps: [{ diagram: square, commutes: true, category: 'any' }, { diagram: square, commutes: false, category: 'any' }] };
+  const rule = (meta, r) => plan(root, trip({ name: 'Swap', ...meta }, r ? { rule: JSON.stringify(r) } : {}));
+  const [a] = rule({ action: 'add-rule' }, R);
+  assert.equal(a.path, 'rule_db/swap.json');
+  assert.deepEqual(JSON.parse(a.after), R);
+  apply(root, [a]);
+  assert.throws(() => rule({ action: 'add-rule' }, R), Refusal);
+  assert.throws(() => rule({ action: 'add-rule' }, { ...R, title: 'Other', steps: [] }), Refusal);
+  const edit = { action: 'edit-rule', path: a.path };
+  assert.throws(() => rule({ ...edit, base: '0'.repeat(40) }, R), Refusal);
+  const base = execFileSync('git', ['hash-object', a.path], { cwd: root, encoding: 'utf8' }).trim();
+  apply(root, rule({ ...edit, base }, { ...R, description: 'New.' }));
+  assert.match(readFileSync(join(root, a.path), 'utf8'), /New\./);
+  assert.throws(() => rule({ action: 'delete-rule', path: 'rule_db/../config.json' }), Refusal);
+  apply(root, rule({ action: 'delete-rule', path: a.path }));
+  assert.ok(!existsSync(join(root, a.path)));
+});

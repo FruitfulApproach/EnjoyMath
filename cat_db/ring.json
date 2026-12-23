@@ -1,0 +1,7 @@
+{
+ "name": "\\mathbf{Ring}",
+ "size": "large",
+ "structure": "category",
+ "description": "Rings with unit and unit-preserving homomorphisms.",
+ "builtin": true
+}

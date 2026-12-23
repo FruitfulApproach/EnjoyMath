@@ -1,0 +1,14 @@
+{
+ "name": "Tensor product with a module",
+ "notation": "M \\otimes_R .",
+ "domain": "r-mod",
+ "codomain": "ab",
+ "variance": "covariant",
+ "additive": true,
+ "preserves": [
+  "epis",
+  "pushouts"
+ ],
+ "description": "For a fixed right $R$-module $M$. It is right exact, and exact precisely when $M$ is flat.",
+ "builtin": true
+}

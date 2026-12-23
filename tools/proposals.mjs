@@ -4,12 +4,17 @@
 // Everything in an issue is untrusted: it is read as data and never reaches a shell.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync, appendFileSync, lstatSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { parseIssue, missingExercises, slugify, PAGE_PATH, DIAGRAM_PATH } from '../assets/js/format.js';
+import { parseIssue, missingExercises, slugify, metaPath, RULE_PATH, PAGE_PATH, DIAGRAM_PATH } from '../assets/js/format.js';
 import { canonicalKey } from '../assets/js/canon.js';
 import { validate } from '../assets/js/qjson.js';
+import { validateCategory, plainName, SLUG } from '../assets/js/categories.js';
+import { hasCycle, CYCLE_NOTE } from '../assets/js/cycles.js';
+import { validateFunctor } from '../assets/js/functors.js';
+import { validateRule } from '../assets/js/rule.js';
 import { sha256 } from '../assets/js/sha256.js';
 import { buildIndex } from './build-index.mjs';
 
@@ -27,7 +32,50 @@ export function plan(root, { meta, blocks }) {
     if (!existsSync(f) || !lstatSync(f).isFile()) refuse(`\`${p}\` does not exist (any more).`);
     return lf(readFileSync(f, 'utf8'));
   };
+  // The badges: does it commute, and in which existing categories is it valid?
+  const details = (q) => {
+    if (typeof meta.commutes !== 'boolean') refuse('The issue does not say whether the diagram commutes.');
+    if (meta.commutes && hasCycle(q)) refuse(CYCLE_NOTE);
+    const cats = meta.categories;
+    if (!Array.isArray(cats) || !cats.length || cats.length > 50) refuse('The diagram needs at least one category.');
+    for (const c of cats) if (typeof c !== 'string' || !SLUG.test(c) || !existsSync(join(root, `cat_db/${c}.json`))) refuse(`There is no category “${String(c).replace(/[^\w-]/g, '').slice(0, 40)}” yet. Add it first.`);
+    return JSON.stringify({ commutes: meta.commutes, categories: [...new Set(cats)] }) + '\n';
+  };
+  const diagram = () => (DIAGRAM_PATH.test(meta.path ?? '') && !/\/index\.json$/.test(meta.path) ? meta.path : refuse('That is not a diagram in cd_db/.'));
   switch (meta.action) {
+    case 'add-category': {
+      let c;
+      try { c = validateCategory(JSON.parse(need('category'))); } catch (e) { refuse(e.message); }
+      const base = slugify(plainName(c.name)) || 'category';
+      const slug = [base, `${slugify(c.structure)}-${base}`].find((s) => s !== 'index' && !existsSync(join(root, `cat_db/${s}.json`)));
+      if (!slug) refuse('A category with this name and type already exists.');
+      return [{ path: `cat_db/${slug}.json`, before: null, after: JSON.stringify(c, null, 1) + '\n' }];
+    }
+    case 'add-functor': {
+      let f;
+      try { f = validateFunctor(JSON.parse(need('functor'))); } catch (e) { refuse(e.message); }
+      for (const c of [f.domain, f.codomain]) if (!existsSync(join(root, `cat_db/${c}.json`))) refuse(`There is no category “${c}” yet. Add it first.`);
+      const slug = slugify(f.name) || refuse('The functor needs a name with letters or digits.');
+      if (slug === 'index' || existsSync(join(root, `fct_db/${slug}.json`))) refuse(`There is already a functor called “${slug}”. Pick another name.`);
+      return [{ path: `fct_db/${slug}.json`, before: null, after: JSON.stringify(f, null, 1) + '\n' }];
+    }
+    case 'add-rule': case 'edit-rule': case 'delete-rule': {
+      const old = meta.action !== 'add-rule';
+      if (old && (!RULE_PATH.test(meta.path ?? '') || meta.path === 'rule_db/index.json')) refuse('That is not a rule in rule_db/.');
+      const before = old ? read(meta.path) : null;
+      if (meta.action === 'delete-rule') return [{ path: meta.path, before, after: null }];
+      let r;
+      try { r = validateRule(JSON.parse(need('rule'))); } catch (e) { refuse(e.message); }
+      for (const s of r.steps) if (!existsSync(join(root, `cat_db/${s.category}.json`))) refuse(`There is no category “${s.category}” yet. Add it first.`);
+      if (old && meta.base !== createHash('sha1').update(`blob ${Buffer.byteLength(before)}\0${before}`).digest('hex')) refuse('The rule has changed since this was written. Please propose it again from the current version.');
+      const slug = slugify(r.title);
+      if (!old && (!slug || slug === 'index' || existsSync(join(root, `rule_db/${slug}.json`)))) refuse('There is already a rule with that title, or the title has no letters.');
+      return [{ path: old ? meta.path : `rule_db/${slug}.json`, before, after: ruleText(r) }];
+    }
+    case 'edit-diagram': {
+      const path = diagram(), side = metaPath(path);
+      return [{ path: side, before: existsSync(join(root, side)) ? read(side) : null, after: details(JSON.parse(read(path))) }];
+    }
     case 'comment': return [];
     case 'new-page': {
       const path = page();
@@ -53,15 +101,18 @@ export function plan(root, { meta, blocks }) {
       if (slug === 'index') refuse('“index” is a reserved name.');
       const path = `cd_db/${canonicalKey(q)}/${slug}.json`; // the shape is recomputed here, never trusted
       if (existsSync(join(root, path))) refuse(`\`${path}\` already exists. Pick another name.`);
-      return [{ path, before: null, after: JSON.stringify(q) + '\n' }];
+      return [{ path, before: null, after: JSON.stringify(q) + '\n' }, { path: metaPath(path), before: null, after: details(q) }];
     }
     case 'delete-diagram': {
-      if (!DIAGRAM_PATH.test(meta.path ?? '') || meta.path.endsWith('/index.json')) refuse('That is not a diagram in cd_db/.');
-      return [{ path: meta.path, before: read(meta.path), after: null }];
+      const path = diagram(), side = metaPath(path);
+      return [path, ...(existsSync(join(root, side)) ? [side] : [])].map((p) => ({ path: p, before: read(p), after: null }));
     }
     default: return refuse('Unknown kind of proposal.');
   }
 }
+
+// One diagram per line keeps the approval request readable.
+const ruleText = (r) => `${JSON.stringify({ ...r, steps: [] }, null, 1).replace(/"steps": \[\]\n\}$/, () => `"steps": [\n${r.steps.map((s) => `  ${JSON.stringify(s)}`).join(',\n')}\n ]\n}`)}\n`;
 
 // If the page moved on since the editor was opened, merge three ways.
 function merge(root, current, proposed, base) {
@@ -188,7 +239,7 @@ async function main() {
     if (!changes.length) { await label('accepted'); return close('completed'); }
     apply(root, changes);
     const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' });
-    git('add', '-A', 'content', 'cd_db');
+    git('add', '-A', 'content', 'cd_db', 'cat_db', 'fct_db', 'rule_db');
     git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
       'commit', '-m', `Apply proposal #${issue.number}`, '-m', `Proposed by ${issue.user.login}, approved by ${owner}.`);
     git('push');

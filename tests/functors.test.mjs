@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { applyTo, applies, target, image, display } from '../assets/js/functors.js';
+import { functorGraph } from '../assets/js/graph.js';
+import { hasCycle, withRed, onCycle, RED } from '../assets/js/cycles.js';
+import { bracketed, validateRule } from '../assets/js/rule.js';
+import { validate } from '../assets/js/qjson.js';
+const load = (d) => JSON.parse(readFileSync(new URL(`../${d}/index.json`, import.meta.url)));
+const cats = load('cat_db'), fs = load('fct_db');
+const C = (s) => cats.find((c) => c.slug === s), F = (s) => fs.find((f) => f.slug === s);
+const mono = { style: { tail: { name: 'mono' } } }, epi = { style: { head: { name: 'epi' } } };
+
+test('the full stop is where the argument goes', () => {
+  assert.equal(applyTo('\\operatorname{Hom}_{C}(A, .)', 'X'), '\\operatorname{Hom}_{C}(A, {X})');
+  assert.equal(applyTo('\\text{Hom}_{C}(A, .)', 'g \\circ f'), '\\text{Hom}_{C}(A, {g \\circ f})');
+  assert.equal(applyTo('.^{*}', 'g \\circ f'), '(g \\circ f)^{*}');
+  assert.equal(applyTo('M \\otimes .', 'A \\oplus B'), 'M \\otimes (A \\oplus B)');
+  assert.equal(applyTo('F', 'X'), 'F(X)');
+  assert.equal(applyTo('\\left. x \\right. .', 'X'), '\\left. x \\right. {X}');
+});
+test('generic functors apply in particular categories', () => {
+  assert.ok(applies(F('hom-out'), C('grp')) && applies(F('ab-hom-out'), C('r-mod')) && !applies(F('ab-hom-out'), C('grp')) && !applies(F('dual-space'), C('set')));
+  assert.equal(target(F('identity'), C('grp')), 'grp');
+  assert.equal(display(F('hom-out'), C('grp'), C('any')), '\\operatorname{Hom}_{\\mathbf{Grp}}(A, {\\cdot})');
+  for (const c of cats) assert.ok(fs.some((f) => applies(f, c)), c.slug);
+});
+test('a covariant image keeps directions and only the marks the functor preserves', () => {
+  const q = [0, 3, [0, 0, 'X'], [1, 0, 'Y'], [2, 0, 'Z'], [0, 1, 'f', 0, mono], [1, 2, 'g', 0, epi]];
+  assert.deepEqual(image(q, F('hom-out'), C('set'), C('any')).slice(5), [
+    [0, 1, '\\operatorname{Hom}_{\\mathbf{Set}}(A, {f})', 0, mono], [1, 2, '\\operatorname{Hom}_{\\mathbf{Set}}(A, {g})', 0]]);
+});
+test('a contravariant image reverses arrows, sides and curves, and turns epis into monos', () => {
+  const q = [0, 2, [0, 0, 'X'], [1, 0, 'Y'], [0, 1, 'f', 0, { ...epi, curve: 2 }]];
+  const [, , x, , e] = image(q, F('dual-space'), C('vect'));
+  assert.equal(x[2], '{X}^{*}');
+  assert.deepEqual(e, [1, 0, '{f}^{*}', 2, { curve: -2, style: { tail: { name: 'mono' } } }]);
+});
+test('corners, zero objects, 2-cells and uniqueness marks', () => {
+  const corner = { style: { name: 'corner' } };
+  const pull = [0, 4, [0, 0, 'P'], [1, 0, 'B'], [0, 1, 'A'], [1, 1, 'C'], [0, 1], [0, 2], [1, 3], [2, 3], [0, 3, '', 0, corner]];
+  assert.equal(image(pull, F('hom-out'), C('any')).length, 11);
+  assert.equal(image(pull, F('abelianization'), C('grp')).length, 10);
+  assert.equal(image([0, 1, [0, 0, '0']], F('ab-hom-out'), C('ab'))[2][2], '0');
+  const two = [0, 2, [0, 0, 'C'], [1, 0, 'D'], [0, 1, 'F'], [0, 1, 'G'], [2, 3, 'a']];
+  assert.equal(image(two, F('hom-out'), C('any')).length, 6);
+  assert.deepEqual(image([0, 2, [0, 0, 'T'], [1, 0, 'P'], [0, 1, '\\exists!', 1, { style: { body: { name: 'dashed' } } }]], F('hom-out'), C('any'))[4], [0, 1, '', 1, { style: { body: { name: 'dashed' } } }]);
+});
+test('every functor gives a valid diagram on every stored diagram it applies to', () => {
+  let n = 0;
+  for (const shape of load('cd_db')) for (const { file, categories } of shape.files) {
+    const q = JSON.parse(readFileSync(new URL(`../cd_db/${shape.key}/${file}`, import.meta.url)));
+    for (const s of categories) for (const f of fs.filter((f) => applies(f, C(s)))) { validate(image(q, f, C(s), C(f.domain))); assert.ok(C(target(f, C(s)))); n++; }
+  }
+  assert.ok(n > 100);
+});
+test('the graph of all categories is a valid diagram with nothing on top of anything', () => {
+  const { q, functors } = functorGraph(cats, fs);
+  validate(q);
+  assert.equal(functors.length, fs.length);
+  assert.equal(new Set(q.slice(2, 2 + q[1]).map(([x, y]) => `${x},${y}`)).size, cats.length);
+});
+test('rules bracket to the right', () => {
+  assert.equal(bracketed(2), 'J_1 \\implies J_2');
+  assert.equal(bracketed(4), 'J_1 \\implies (J_2 \\implies (J_3 \\implies J_4))');
+});
+test('cycles are found, marked in red for display, and gone once broken', () => {
+  const tri = [0, 4, [0, 0, 'A'], [1, 0, 'B'], [1, 1, 'C'], [2, 0, 'D'], [0, 1, 'f'], [1, 2, 'g'], [2, 0, 'h'], [1, 3, 'k'], [0, 1, 'e', 2]];
+  assert.deepEqual([...onCycle(tri)].sort(), [0, 1, 2, 4, 5, 6, 8]);
+  const m = withRed(tri, true);
+  validate(m);
+  assert.deepEqual(m[7], [1, 2, 'g', 0, { colour: RED }, RED]);
+  assert.equal(m[9], tri[9]);
+  assert.equal(withRed(tri, false), tri);
+  assert.ok(!hasCycle(tri.filter((_, i) => i !== 8)));
+  assert.ok(hasCycle([0, 1, [0, 0, 'A'], [0, 0, 'l']]));
+  assert.ok(!hasCycle([0, 2, [0, 0, 'A'], [1, 0, 'B'], [0, 1, 'f'], [0, 1, 'g']]));
+  assert.ok(!hasCycle([0, 2, [0, 0, 'P'], [1, 1, 'C'], [0, 1, 'f'], [1, 0, '', 0, { style: { name: 'corner' } }]]));
+  assert.throws(() => validateRule({ title: 'x', steps: [{ diagram: tri, commutes: true, category: 'any' }] }), /cycle/);
+});
+test('the fixed object is renamed when the diagram already uses its letter', () => {
+  const q = [0, 2, [0, 0, 'A'], [1, 0, 'B_1'], [0, 1, 'f']];
+  assert.equal(image(q, F('hom-out'), C('any'))[2][2], '\\operatorname{Hom}_{\\mathcal{C}}(T, {A})');
+  assert.equal(image([0, 1, [0, 0, 'A_1']], F('hom-out'), C('any'))[2][2], '\\operatorname{Hom}_{\\mathcal{C}}(A, {A_1})');
+  assert.equal(image([0, 1, [0, 0, 'M']], F('tensor-modules'), C('r-mod'))[2][2], 'T \\otimes_R {M}');
+  assert.equal(image([0, 1, [0, 0, 'F']], F('free-group'), C('set'))[2][2], 'F({F})');
+});

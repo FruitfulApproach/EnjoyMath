@@ -1,0 +1,8 @@
+{
+ "name": "\\mathbf{Set}",
+ "size": "large",
+ "structure": "category",
+ "description": "Sets and functions.",
+ "builtin": true,
+ "popular": 3
+}

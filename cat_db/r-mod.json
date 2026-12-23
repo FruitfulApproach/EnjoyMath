@@ -1,0 +1,8 @@
+{
+ "name": "R\\text{-}\\mathbf{Mod}",
+ "size": "large",
+ "structure": "abelian category",
+ "description": "Left modules over a ring $R$ and $R$-linear maps.",
+ "builtin": true,
+ "popular": 5
+}

@@ -19,13 +19,21 @@ edit('quiver/ui.mjs', [
   ['href: "KaTeX/katex.css"', `href: "${KATEX}/katex.min.css"`],
   ['    ui.initialise();\n', `    ui.initialise();
     window.enjoymathDiagram = () => ui.quiver.export(
-        "base64", ui.settings, ui.options(), ui.definitions()).data;\n`],
+        "base64", ui.settings, ui.options(), ui.definitions()).data;
+    // Cells are numbered as in the exported diagram: objects first, then arrows.
+    window.enjoymathMark = (cells) => {
+        let i = 0;
+        for (const level of ui.quiver.cells) {
+            for (const cell of level) cell.element.class_list.toggle("em-cycle", cells.has(i++));
+        }
+    };\n`],
 ]);
 // Quiver's dark canvas in the site's off-black.
 edit('quiver/main.css', [
   ['--ui-canvas: hsl(250 20% 10%);', '--ui-canvas: #111411;'],
   ['--ui-grid: hsl(250 20% 25%);', '--ui-grid: #353D35;'],
   ['--cell-colour: hsl(250 20% 95%);', '--cell-colour: #F1F4F1;'],
+  ['/* Arrows */\n', '/* Arrows */\n\n/* EnjoyMath: cycles in a diagram marked as commuting. */\n.em-cycle, .em-cycle > svg, .em-cycle .label {\n    color: hsl(0 85% 50%) !important;\n    fill: hsl(0 85% 50%);\n}\n'],
 ]);
 let html = readFileSync('quiver/index.html', 'utf8');
 html = html.replace(/ *<!-- Web app manifest -->[\s\S]*?<\/script>\n(?=<\/head>)/, '');

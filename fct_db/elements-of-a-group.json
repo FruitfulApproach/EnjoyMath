@@ -1,0 +1,14 @@
+{
+ "name": "Elements of a group",
+ "notation": "U(.)",
+ "domain": "grp",
+ "codomain": "set",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks"
+ ],
+ "description": "Forgets the group structure.",
+ "builtin": true
+}

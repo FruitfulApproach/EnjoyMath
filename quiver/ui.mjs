@@ -8597,6 +8597,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ui.initialise();
     window.enjoymathDiagram = () => ui.quiver.export(
         "base64", ui.settings, ui.options(), ui.definitions()).data;
+    // Cells are numbered as in the exported diagram: objects first, then arrows.
+    window.enjoymathMark = (cells) => {
+        let i = 0;
+        for (const level of ui.quiver.cells) {
+            for (const cell of level) cell.element.class_list.toggle("em-cycle", cells.has(i++));
+        }
+    };
 
     const load_quiver_from_query_string = () => {
         const query_data = url_parameters();

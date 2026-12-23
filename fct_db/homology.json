@@ -1,0 +1,10 @@
+{
+ "name": "Homology",
+ "notation": "H_n(.)",
+ "domain": "ch",
+ "codomain": "abelian",
+ "variance": "covariant",
+ "additive": true,
+ "description": "Sends a chain complex to its $n$-th homology object $\\ker d_n / \\operatorname{im} d_{n+1}$.",
+ "builtin": true
+}

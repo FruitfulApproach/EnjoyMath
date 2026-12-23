@@ -1,0 +1,8 @@
+{
+ "name": "\\mathcal{C}",
+ "size": "",
+ "structure": "category",
+ "description": "An arbitrary category. Choose this when a diagram needs nothing beyond composition.",
+ "builtin": true,
+ "popular": 1
+}

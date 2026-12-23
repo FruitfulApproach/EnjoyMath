@@ -1,0 +1,15 @@
+{
+ "name": "Discrete space",
+ "notation": "\\operatorname{Disc}(.)",
+ "domain": "set",
+ "codomain": "top",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Gives a set the discrete topology. Left adjoint to the forgetful functor $\\mathbf{Top} \\to \\mathbf{Set}$.",
+ "builtin": true
+}

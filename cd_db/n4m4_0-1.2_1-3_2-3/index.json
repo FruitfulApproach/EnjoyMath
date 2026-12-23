@@ -1,5 +1,29 @@
 [
- "commutative-square.json",
- "pullback.json",
- "pushout.json"
+ {
+  "file": "commutative-square.json",
+  "commutes": true,
+  "categories": [
+   "any"
+  ]
+ },
+ {
+  "file": "pullback.json",
+  "commutes": true,
+  "categories": [
+   "any",
+   "set",
+   "grp",
+   "top"
+  ]
+ },
+ {
+  "file": "pushout.json",
+  "commutes": true,
+  "categories": [
+   "any",
+   "set",
+   "ab",
+   "top"
+  ]
+ }
 ]

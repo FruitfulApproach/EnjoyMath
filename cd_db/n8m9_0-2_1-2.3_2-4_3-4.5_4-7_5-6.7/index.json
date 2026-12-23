@@ -1,3 +1,9 @@
 [
- "snake-lemma-starting-cd.json"
+ {
+  "file": "snake-lemma-starting-cd.json",
+  "commutes": true,
+  "categories": [
+   "any"
+  ]
+ }
 ]

@@ -1,4 +1,16 @@
 [
- "natural-transformation.json",
- "parallel-pair.json"
+ {
+  "file": "natural-transformation.json",
+  "commutes": false,
+  "categories": [
+   "cat"
+  ]
+ },
+ {
+  "file": "parallel-pair.json",
+  "commutes": false,
+  "categories": [
+   "any"
+  ]
+ }
 ]

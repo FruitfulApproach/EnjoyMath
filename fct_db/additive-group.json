@@ -1,0 +1,13 @@
+{
+ "name": "Additive group",
+ "notation": "(., +)",
+ "domain": "ring",
+ "codomain": "ab",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "pullbacks"
+ ],
+ "description": "Forgets the multiplication.",
+ "builtin": true
+}

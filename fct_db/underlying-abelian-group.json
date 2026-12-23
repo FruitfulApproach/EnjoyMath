@@ -1,0 +1,16 @@
+{
+ "name": "Underlying abelian group",
+ "notation": "U(.)",
+ "domain": "r-mod",
+ "codomain": "ab",
+ "variance": "covariant",
+ "additive": true,
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Forgets the action of $R$.",
+ "builtin": true
+}

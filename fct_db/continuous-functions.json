@@ -1,0 +1,13 @@
+{
+ "name": "Continuous functions",
+ "notation": "C(., \\mathbb{R})",
+ "domain": "top",
+ "codomain": "cring",
+ "variance": "contravariant",
+ "preserves": [
+  "epis",
+  "pushouts"
+ ],
+ "description": "Sends a space to its ring of real-valued continuous functions, with pointwise operations.",
+ "builtin": true
+}

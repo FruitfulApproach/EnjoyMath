@@ -16,7 +16,7 @@ For the approval emails, check that email is on under [GitHub notification setti
 
 ## How a change gets in
 
-1. A visitor comments on a passage, edits a page, or adds or deletes a diagram. The site opens a GitHub issue, filled in and ready for them to submit.
+1. A visitor comments on a passage, edits a page, adds or deletes a diagram, or adds a category, functor or rule. The site opens a GitHub issue, filled in and ready for them to submit.
 2. The Proposals workflow replies with the exact change and mentions you, so GitHub emails you.
 3. You reply **okay**, on GitHub or straight from the email. The change is committed, the issue closes and the site republishes. **no** closes it unchanged.
 
@@ -28,6 +28,10 @@ Only the repository owner's reply counts. If an issue is edited after you were a
 | --- | --- |
 | `content/reference/`, `content/journal/` | Pages. The site's own “Writing pages” explains the format. |
 | `cd_db/<shape>/<name>.json` | Diagrams in Quiver's JSON format, filed by canonical shape |
+| `cd_db/<shape>/<name>.meta.json` | That diagram's badges: `commutes`, and the `categories` it is valid in |
+| `cat_db/<name>.json` | Categories: name in LaTeX, type, size, description. `popular` orders the editor's menu |
+| `fct_db/<name>.json` | Functors: notation with `.` for the argument, domain, codomain, variance, what they preserve |
+| `rule_db/<name>.json` | Diagram rules: a title and a chain of diagrams, each with its badges |
 | `assets/js/canon.js` | The canonicalizer: directed graph to string |
 | `quiver/` | A copy of the Quiver editor (MIT licence, by varkor) |
 | `tools/`, `tests/` | Index builder, proposal handler, preview server, tests |
@@ -40,7 +44,7 @@ The tests check the canonicalizer against the known number of unlabelled acyclic
 
 ## Why there is a copy of Quiver here
 
-Browsers do not let one site read a frame belonging to another, so a search button could never see what was drawn inside q.uiver.app itself. The pop-up editor is therefore the same open-source program served from this site. Diagrams on pages still use the standard q.uiver.app embed code. To update the copy, replace `quiver/` with Quiver's `src/` and run `node tools/patch-quiver.mjs`.
+Browsers do not let one site read a frame belonging to another, so a search button could never see what was drawn inside q.uiver.app itself. The pop-up editor is therefore the same open-source program served from this site. Diagrams on pages use the standard q.uiver.app embed code, plus `data-commutes` and `data-category` for the badges. To update the copy, replace `quiver/` with Quiver's `src/` and run `node tools/patch-quiver.mjs`.
 
 ## Work on it locally
 

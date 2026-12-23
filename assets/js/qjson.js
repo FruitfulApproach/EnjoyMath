@@ -11,13 +11,19 @@ export function fromUrl(url) {
   try { return validate(decode(m[1])); } catch { return null; }
 }
 
-/** The same HTML that Quiver's own Export > HTML gives. */
-export function embedCode(q) {
+/** Quiver's own Export > HTML, plus two attributes for the badges. */
+export function embedCode(q, { commutes = true, category = 'any' } = {}) {
   const url = `${QUIVER_URL}#q=${encode(q)}`;
   const xs = q.slice(2, 2 + q[1]);
   const span = (i) => Math.max(...xs.map((v) => v[i])) + 1;
   const [w, h] = [span(0) * 160 + 40, span(1) * 128 + 48];
-  return `<!-- ${url} -->\n<iframe class="quiver-embed" src="${url}&embed" width="${w}" height="${h}" style="border-radius: 8px; border: none;"></iframe>`;
+  return `<!-- ${url} -->\n<iframe class="quiver-embed" data-commutes="${commutes}" data-category="${category}" src="${url}&embed" width="${w}" height="${h}" style="border-radius: 8px; border: none;"></iframe>`;
+}
+
+/** A diagram and its image under a functor, side by side. They share one line so they stay one block. */
+export function pairCode(q, meta, img, imgMeta, functor) {
+  const second = embedCode(img, imgMeta).split('\n')[1].replace('<iframe class="quiver-embed"', `<iframe class="quiver-embed" data-functor="${functor}"`);
+  return embedCode(q, meta) + second;
 }
 
 /** Throws unless q is a sane Quiver diagram. Used before anything is stored. */

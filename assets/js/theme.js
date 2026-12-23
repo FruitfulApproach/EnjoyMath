@@ -11,6 +11,7 @@ function set(t) {
   document.documentElement.dataset.bsTheme = t;
   sync();
   for (const f of document.querySelectorAll('iframe.quiver-embed')) {
+    if (!f.src) continue;
     const next = f.cloneNode(); // changing only the part after # would not reload it
     next.src = themed(f.src);
     f.replaceWith(next);

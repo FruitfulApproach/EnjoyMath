@@ -1,9 +1,13 @@
 import { renderInto } from './render.js';
 import { frontMatter } from './format.js';
 import { initPropose, propose, noteField, noteValue, h, repoUrl } from './propose.js';
-import { initQuiver, openQuiver, getJson, card } from './quiver.js';
+import { initQuiver, openQuiver, resumeQuiver, getJson, card } from './quiver.js';
 import { initTheme } from './theme.js';
 import { describeKey } from './canon.js';
+import { badges, setCategories, setFunctors } from './badges.js';
+import { initActions } from './actions.js';
+import { browseView, categoryPage, functorPage } from './explore.js';
+import { rulesView, ruleView, ruleEditor } from './rules.js';
 import { fitted } from './draw.js';
 import { editorView } from './editor.js';
 
@@ -54,8 +58,8 @@ const HERO = `<div><h1>Every proof here is <mark>yours</mark> to write.</h1>
 function listView(section) {
   if (section === 'reference') {
     const tile = (p) => h('a', { className: 'tile', href: `#/read/${toRoute(p.path)}` },
-      h('div', { className: 'tile-pic' }, p.diagram ? fitted(p.diagram, 84, 250) : h('span', { className: 'tile-mark', textContent: '$…$', ariaHidden: 'true' })),
-      h('div', { className: 'tile-text' }, h('h3', { textContent: p.title }), p.summary ? h('p', { textContent: p.summary }) : null));
+      h('div', { className: 'tile-pic' }, p.diagram ? fitted(p.diagram, p.commutes, 84, 250) : h('span', { className: 'tile-mark', textContent: '$…$', ariaHidden: 'true' })),
+      h('div', { className: 'tile-text' }, h('h3', { textContent: p.title }), p.diagram ? badges(p, { link: false, q: p.diagram }) : null, p.summary ? h('p', { textContent: p.summary }) : null));
     main.replaceChildren(h('div', { className: 'hero', innerHTML: HERO }), h('div', { className: 'topics' }, ...contents(section).map(([topic, list]) =>
       h('section', { className: 'topic', style: `--n:${list.length}` }, h('h2', { textContent: topic }), h('div', { className: 'tiles' }, ...list.map(tile))))),
       repoUrl ? h('footer', { className: 'home-foot' }, h('a', { className: 'repo-link', href: repoUrl, target: '_blank', rel: 'noopener', ariaLabel: 'Source code on GitHub', title: 'Source code on GitHub' },
@@ -121,14 +125,14 @@ async function diagramsView() {
   for (const s of shapes) {
     const cards = h('div', { className: 'shape-cards' });
     list.append(h('section', { className: 'shape', style: `--n:${s.files.length}` }, h('h2', { textContent: describeKey(s.key) }), cards));
-    Promise.all(s.files.map((f) => card(`cd_db/${s.key}/${f}`, { inPage: true }))).then((c) => cards.append(...c));
+    Promise.all(s.files.map((f) => card(s.key, f, { inPage: true }))).then((c) => cards.append(...c));
   }
 }
 
 async function route() {
   const [, view = '', ...rest] = decodeURIComponent(location.hash).split('/');
   const arg = rest.join('/');
-  const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : view === 'edit' ? 'new' : view;
+  const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : { edit: 'new', functors: 'categories', graph: 'categories', 'new-rule': 'rules', 'edit-rule': 'rules' }[view] ?? view;
   document.querySelectorAll('[data-nav]').forEach((a) => { const on = a.dataset.nav === nav; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide();
   document.title = 'EnjoyMath';
@@ -136,6 +140,13 @@ async function route() {
     if (view === '' || view === 'journal') listView(view || 'reference');
     else if (view === 'read') await readView(arg);
     else if (view === 'diagrams') { document.title = 'Diagrams · EnjoyMath'; await diagramsView(); }
+    else if (view === 'categories' && arg) categoryPage(main, arg);
+    else if (view === 'functors' && arg) await functorPage(main, arg);
+    else if (['categories', 'functors', 'graph'].includes(view)) { document.title = `${view[0].toUpperCase()}${view.slice(1)} · EnjoyMath`; browseView(main, view, arg); }
+    else if (view === 'rules' && arg) await ruleView(main, arg);
+    else if (view === 'rules') { document.title = 'Diagram rules · EnjoyMath'; await rulesView(main); }
+    else if (view === 'new-rule') await ruleEditor(main);
+    else if (view === 'edit-rule') await ruleEditor(main, arg);
     else if (view === 'new') await editorView(main, { section: rest[0] === 'journal' ? 'journal' : 'reference' });
     else if (view === 'edit') await editorView(main, { path: `content/${arg}.md`, source: await load(`content/${arg}.md`) });
     else throw new Error('404');
@@ -144,6 +155,7 @@ async function route() {
     main.replaceChildren(h('div', { className: 'lede' }, h('h1', { textContent: 'That page isn’t here' }), h('p', {}, 'It may have been renamed or deleted. ', h('a', { href: '#/', textContent: 'See the contents' }))));
   }
   window.scrollTo(0, 0);
+  resumeQuiver();
 }
 
 document.getElementById('skip').onclick = (e) => { e.preventDefault(); main.focus(); };
@@ -152,6 +164,7 @@ if (repoUrl) issues.href = `${repoUrl}/issues`; else issues.parentElement.hidden
 initTheme();
 initPropose();
 initQuiver();
-pages = (await getJson('content/index.json')) ?? [];
+initActions();
+[pages] = await Promise.all([getJson('content/index.json').then((p) => p ?? []), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? []))]);
 window.addEventListener('hashchange', route);
 await route();

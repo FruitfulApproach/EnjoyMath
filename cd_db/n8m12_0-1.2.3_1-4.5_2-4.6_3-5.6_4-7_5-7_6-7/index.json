@@ -1,3 +1,9 @@
 [
- "commutative-cube.json"
+ {
+  "file": "commutative-cube.json",
+  "commutes": true,
+  "categories": [
+   "any"
+  ]
+ }
 ]

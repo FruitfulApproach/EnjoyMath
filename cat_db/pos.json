@@ -1,0 +1,7 @@
+{
+ "name": "\\mathbf{Pos}",
+ "size": "large",
+ "structure": "category",
+ "description": "Partially ordered sets and order-preserving maps.",
+ "builtin": true
+}

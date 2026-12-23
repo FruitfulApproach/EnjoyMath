@@ -1,0 +1,14 @@
+{
+ "name": "Inclusion of abelian groups",
+ "notation": "I(.)",
+ "domain": "ab",
+ "codomain": "grp",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks"
+ ],
+ "description": "Regards an abelian group as a group.",
+ "builtin": true
+}

@@ -1,0 +1,14 @@
+{
+ "name": "Free module",
+ "notation": "R^{(.)}",
+ "domain": "set",
+ "codomain": "r-mod",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pushouts"
+ ],
+ "description": "Sends a set to the free $R$-module on it.",
+ "builtin": true
+}

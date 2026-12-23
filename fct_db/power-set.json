@@ -1,0 +1,13 @@
+{
+ "name": "Power set",
+ "notation": "\\mathcal{P}(.)",
+ "domain": "set",
+ "codomain": "set",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis"
+ ],
+ "description": "Sends a set to its set of subsets, and a function to direct image.",
+ "builtin": true
+}

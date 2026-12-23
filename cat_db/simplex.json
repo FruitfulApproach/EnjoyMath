@@ -1,0 +1,7 @@
+{
+ "name": "\\Delta",
+ "size": "small",
+ "structure": "category",
+ "description": "The simplex category: the finite non-empty ordinals $[n] = \\{0 < 1 < \\cdots < n\\}$ and order-preserving maps.",
+ "builtin": true
+}

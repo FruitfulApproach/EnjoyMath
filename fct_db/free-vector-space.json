@@ -1,0 +1,14 @@
+{
+ "name": "Free vector space",
+ "notation": "k[.]",
+ "domain": "set",
+ "codomain": "vect",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pushouts"
+ ],
+ "description": "Sends a set to the vector space with that set as a basis.",
+ "builtin": true
+}

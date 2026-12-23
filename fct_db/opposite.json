@@ -1,0 +1,15 @@
+{
+ "name": "Opposite category",
+ "notation": ".^{\\mathrm{op}}",
+ "domain": "cat",
+ "codomain": "cat",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Turns every arrow round. It is covariant: a functor $C \\to D$ gives $C^{\\mathrm{op}} \\to D^{\\mathrm{op}}$.",
+ "builtin": true
+}

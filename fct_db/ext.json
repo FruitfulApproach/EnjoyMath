@@ -1,0 +1,10 @@
+{
+ "name": "Ext",
+ "notation": "\\operatorname{Ext}^n_{\\mathcal{A}}(A, .)",
+ "domain": "abelian",
+ "codomain": "ab",
+ "variance": "covariant",
+ "additive": true,
+ "description": "The right derived functors of $\\operatorname{Hom}_{\\mathcal{A}}(A, \\cdot)$, for a fixed $n \\ge 0$. Assumes that $\\mathcal{A}$ has enough injectives.",
+ "builtin": true
+}

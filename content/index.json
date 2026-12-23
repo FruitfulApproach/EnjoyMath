@@ -55,7 +55,9 @@
     "g",
     2
    ]
-  ]
+  ],
+  "commutes": true,
+  "category": "any"
  },
  {
   "path": "content/reference/five-lemma.md",
@@ -184,7 +186,9 @@
     9,
     "h_5"
    ]
-  ]
+  ],
+  "commutes": true,
+  "category": "r-mod"
  },
  {
   "path": "content/reference/pullbacks.md",
@@ -283,7 +287,9 @@
      }
     }
    ]
-  ]
+  ],
+  "commutes": true,
+  "category": "any"
  },
  {
   "path": "content/reference/writing-pages.md",

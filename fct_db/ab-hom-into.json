@@ -1,0 +1,15 @@
+{
+ "name": "Additive Hom into an object",
+ "notation": "\\operatorname{Hom}_{\\mathcal{A}}(., B)",
+ "domain": "abelian",
+ "codomain": "ab",
+ "variance": "contravariant",
+ "additive": true,
+ "preserves": [
+  "epis",
+  "pushouts"
+ ],
+ "description": "The contravariant Hom functor with its natural abelian group structure. It is left exact, and exact precisely when $B$ is injective.",
+ "builtin": true,
+ "popular": 4
+}

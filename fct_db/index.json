@@ -1,0 +1,596 @@
+[
+ {
+  "slug": "hom-out",
+  "name": "Hom out of an object",
+  "notation": "\\operatorname{Hom}_{\\mathcal{C}}(A, .)",
+  "domain": "any",
+  "codomain": "set",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "For a fixed object $A$, sends $X$ to the set of arrows $A \\to X$, and $f \\colon X \\to Y$ to composition with $f$ on the left. It preserves all limits that exist. The category must be locally small.",
+  "builtin": true,
+  "popular": 1
+ },
+ {
+  "slug": "hom-into",
+  "name": "Hom into an object",
+  "notation": "\\operatorname{Hom}_{\\mathcal{C}}(., B)",
+  "domain": "any",
+  "codomain": "set",
+  "variance": "contravariant",
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "For a fixed object $B$, sends $X$ to the set of arrows $X \\to B$, and $f \\colon X \\to Y$ to composition with $f$ on the right. It turns colimits into limits. The category must be locally small.",
+  "builtin": true,
+  "popular": 2
+ },
+ {
+  "slug": "ab-hom-out",
+  "name": "Additive Hom out of an object",
+  "notation": "\\operatorname{Hom}_{\\mathcal{A}}(A, .)",
+  "domain": "abelian",
+  "codomain": "ab",
+  "variance": "covariant",
+  "additive": true,
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "The Hom functor with its natural abelian group structure. It is left exact, and exact precisely when $A$ is projective.",
+  "builtin": true,
+  "popular": 3
+ },
+ {
+  "slug": "ab-hom-into",
+  "name": "Additive Hom into an object",
+  "notation": "\\operatorname{Hom}_{\\mathcal{A}}(., B)",
+  "domain": "abelian",
+  "codomain": "ab",
+  "variance": "contravariant",
+  "additive": true,
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "The contravariant Hom functor with its natural abelian group structure. It is left exact, and exact precisely when $B$ is injective.",
+  "builtin": true,
+  "popular": 4
+ },
+ {
+  "slug": "abelianization",
+  "name": "Abelianization",
+  "notation": ".^{\\mathrm{ab}}",
+  "domain": "grp",
+  "codomain": "ab",
+  "variance": "covariant",
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends $G$ to $G/[G, G]$. Left adjoint to the inclusion $\\mathbf{Ab} \\to \\mathbf{Grp}$.",
+  "builtin": true
+ },
+ {
+  "slug": "additive-group",
+  "name": "Additive group",
+  "notation": "(., +)",
+  "domain": "ring",
+  "codomain": "ab",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Forgets the multiplication.",
+  "builtin": true
+ },
+ {
+  "slug": "degree-zero",
+  "name": "Complex in degree zero",
+  "notation": ".[0]",
+  "domain": "abelian",
+  "codomain": "ch",
+  "variance": "covariant",
+  "additive": true,
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Places an object in degree $0$ of a complex that is zero everywhere else.",
+  "builtin": true
+ },
+ {
+  "slug": "continuous-functions",
+  "name": "Continuous functions",
+  "notation": "C(., \\mathbb{R})",
+  "domain": "top",
+  "codomain": "cring",
+  "variance": "contravariant",
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends a space to its ring of real-valued continuous functions, with pointwise operations.",
+  "builtin": true
+ },
+ {
+  "slug": "discrete-space",
+  "name": "Discrete space",
+  "notation": "\\operatorname{Disc}(.)",
+  "domain": "set",
+  "codomain": "top",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Gives a set the discrete topology. Left adjoint to the forgetful functor $\\mathbf{Top} \\to \\mathbf{Set}$.",
+  "builtin": true
+ },
+ {
+  "slug": "dual-space",
+  "name": "Dual space",
+  "notation": ".^{*}",
+  "domain": "vect",
+  "codomain": "vect",
+  "variance": "contravariant",
+  "additive": true,
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends $V$ to the space of linear maps $V \\to k$, and a linear map to its transpose.",
+  "builtin": true
+ },
+ {
+  "slug": "elements-of-a-group",
+  "name": "Elements of a group",
+  "notation": "U(.)",
+  "domain": "grp",
+  "codomain": "set",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks"
+  ],
+  "description": "Forgets the group structure.",
+  "builtin": true
+ },
+ {
+  "slug": "elements-of-a-poset",
+  "name": "Elements of a poset",
+  "notation": "U(.)",
+  "domain": "pos",
+  "codomain": "set",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks"
+  ],
+  "description": "Forgets the order.",
+  "builtin": true
+ },
+ {
+  "slug": "ext",
+  "name": "Ext",
+  "notation": "\\operatorname{Ext}^n_{\\mathcal{A}}(A, .)",
+  "domain": "abelian",
+  "codomain": "ab",
+  "variance": "covariant",
+  "additive": true,
+  "description": "The right derived functors of $\\operatorname{Hom}_{\\mathcal{A}}(A, \\cdot)$, for a fixed $n \\ge 0$. Assumes that $\\mathcal{A}$ has enough injectives.",
+  "builtin": true
+ },
+ {
+  "slug": "free-abelian-group",
+  "name": "Free abelian group",
+  "notation": "\\mathbb{Z}[.]",
+  "domain": "set",
+  "codomain": "ab",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends a set to the free abelian group on it. Left adjoint to the forgetful functor $\\mathbf{Ab} \\to \\mathbf{Set}$.",
+  "builtin": true
+ },
+ {
+  "slug": "free-group",
+  "name": "Free group",
+  "notation": "F(.)",
+  "domain": "set",
+  "codomain": "grp",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends a set to the free group on it. Left adjoint to the forgetful functor $\\mathbf{Grp} \\to \\mathbf{Set}$.",
+  "builtin": true
+ },
+ {
+  "slug": "free-module",
+  "name": "Free module",
+  "notation": "R^{(.)}",
+  "domain": "set",
+  "codomain": "r-mod",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends a set to the free $R$-module on it.",
+  "builtin": true
+ },
+ {
+  "slug": "free-vector-space",
+  "name": "Free vector space",
+  "notation": "k[.]",
+  "domain": "set",
+  "codomain": "vect",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends a set to the vector space with that set as a basis.",
+  "builtin": true
+ },
+ {
+  "slug": "general-linear-group",
+  "name": "General linear group",
+  "notation": "\\operatorname{GL}_n(.)",
+  "domain": "cring",
+  "codomain": "grp",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Sends a commutative ring to its group of invertible $n \\times n$ matrices.",
+  "builtin": true
+ },
+ {
+  "slug": "group-of-units",
+  "name": "Group of units",
+  "notation": ".^{\\times}",
+  "domain": "ring",
+  "codomain": "grp",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Sends a ring to its group of invertible elements.",
+  "builtin": true
+ },
+ {
+  "slug": "group-ring",
+  "name": "Group ring",
+  "notation": "\\mathbb{Z}[.]",
+  "domain": "grp",
+  "codomain": "ring",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends a group to its integral group ring. Left adjoint to the group of units.",
+  "builtin": true
+ },
+ {
+  "slug": "homology",
+  "name": "Homology",
+  "notation": "H_n(.)",
+  "domain": "ch",
+  "codomain": "abelian",
+  "variance": "covariant",
+  "additive": true,
+  "description": "Sends a chain complex to its $n$-th homology object $\\ker d_n / \\operatorname{im} d_{n+1}$.",
+  "builtin": true
+ },
+ {
+  "slug": "identity",
+  "name": "Identity",
+  "notation": "1_{\\mathcal{C}}(.)",
+  "domain": "any",
+  "codomain": "any",
+  "variance": "covariant",
+  "additive": true,
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends every object and every arrow to itself.",
+  "builtin": true
+ },
+ {
+  "slug": "abelian-groups-are-groups",
+  "name": "Inclusion of abelian groups",
+  "notation": "I(.)",
+  "domain": "ab",
+  "codomain": "grp",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks"
+  ],
+  "description": "Regards an abelian group as a group.",
+  "builtin": true
+ },
+ {
+  "slug": "commutative-rings-are-rings",
+  "name": "Inclusion of commutative rings",
+  "notation": "I(.)",
+  "domain": "cring",
+  "codomain": "ring",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks"
+  ],
+  "description": "Regards a commutative ring as a ring.",
+  "builtin": true
+ },
+ {
+  "slug": "inverse-image",
+  "name": "Inverse image",
+  "notation": "2^{.}",
+  "domain": "set",
+  "codomain": "set",
+  "variance": "contravariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends a set to its set of subsets, and a function $f$ to $f^{-1}$.",
+  "builtin": true
+ },
+ {
+  "slug": "opposite",
+  "name": "Opposite category",
+  "notation": ".^{\\mathrm{op}}",
+  "domain": "cat",
+  "codomain": "cat",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Turns every arrow round. It is covariant: a functor $C \\to D$ gives $C^{\\mathrm{op}} \\to D^{\\mathrm{op}}$.",
+  "builtin": true
+ },
+ {
+  "slug": "ordinals-are-posets",
+  "name": "Ordinal as a poset",
+  "notation": "I(.)",
+  "domain": "simplex",
+  "codomain": "pos",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis"
+  ],
+  "description": "Regards $[n]$ as a totally ordered set.",
+  "builtin": true
+ },
+ {
+  "slug": "path-components",
+  "name": "Path components",
+  "notation": "\\pi_0(.)",
+  "domain": "top",
+  "codomain": "set",
+  "variance": "covariant",
+  "description": "Sends a space to its set of path components.",
+  "builtin": true
+ },
+ {
+  "slug": "points",
+  "name": "Points of a space",
+  "notation": "U(.)",
+  "domain": "top",
+  "codomain": "set",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Forgets the topology.",
+  "builtin": true
+ },
+ {
+  "slug": "polynomial-ring",
+  "name": "Polynomial ring",
+  "notation": ".[x]",
+  "domain": "cring",
+  "codomain": "cring",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends $R$ to $R[x]$, and a homomorphism to its action on coefficients.",
+  "builtin": true
+ },
+ {
+  "slug": "posets-are-categories",
+  "name": "Poset as a category",
+  "notation": "I(.)",
+  "domain": "pos",
+  "codomain": "cat",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Regards a poset as a category with at most one arrow between any two objects.",
+  "builtin": true
+ },
+ {
+  "slug": "power-set",
+  "name": "Power set",
+  "notation": "\\mathcal{P}(.)",
+  "domain": "set",
+  "codomain": "set",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis"
+  ],
+  "description": "Sends a set to its set of subsets, and a function to direct image.",
+  "builtin": true
+ },
+ {
+  "slug": "spectrum",
+  "name": "Prime spectrum",
+  "notation": "\\operatorname{Spec}(.)",
+  "domain": "cring",
+  "codomain": "top",
+  "variance": "contravariant",
+  "description": "Sends a commutative ring to its space of prime ideals with the Zariski topology, and a homomorphism to inverse image.",
+  "builtin": true
+ },
+ {
+  "slug": "objects",
+  "name": "Set of objects",
+  "notation": "\\operatorname{Ob}(.)",
+  "domain": "cat",
+  "codomain": "set",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends a small category to its set of objects.",
+  "builtin": true
+ },
+ {
+  "slug": "shift",
+  "name": "Shift",
+  "notation": "\\Sigma .",
+  "domain": "triangulated",
+  "codomain": "triangulated",
+  "variance": "covariant",
+  "additive": true,
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "The shift, or suspension, that is part of the data of a triangulated category. It is an equivalence.",
+  "builtin": true
+ },
+ {
+  "slug": "singular-cohomology",
+  "name": "Singular cohomology",
+  "notation": "H^n(.; \\mathbb{Z})",
+  "domain": "top",
+  "codomain": "ab",
+  "variance": "contravariant",
+  "description": "The $n$-th singular cohomology group with integer coefficients.",
+  "builtin": true
+ },
+ {
+  "slug": "singular-homology",
+  "name": "Singular homology",
+  "notation": "H_n(.; \\mathbb{Z})",
+  "domain": "top",
+  "codomain": "ab",
+  "variance": "covariant",
+  "description": "The $n$-th singular homology group with integer coefficients.",
+  "builtin": true
+ },
+ {
+  "slug": "tensor-modules",
+  "name": "Tensor product with a module",
+  "notation": "M \\otimes_R .",
+  "domain": "r-mod",
+  "codomain": "ab",
+  "variance": "covariant",
+  "additive": true,
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "For a fixed right $R$-module $M$. It is right exact, and exact precisely when $M$ is flat.",
+  "builtin": true
+ },
+ {
+  "slug": "tensor-abelian-groups",
+  "name": "Tensor product with an abelian group",
+  "notation": "M \\otimes .",
+  "domain": "ab",
+  "codomain": "ab",
+  "variance": "covariant",
+  "additive": true,
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "For a fixed abelian group $M$. It is right exact, and exact precisely when $M$ is torsion-free.",
+  "builtin": true
+ },
+ {
+  "slug": "topological-simplex",
+  "name": "Topological simplex",
+  "notation": "|\\Delta^{.}|",
+  "domain": "simplex",
+  "codomain": "top",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis"
+  ],
+  "description": "Sends $[n]$ to the standard topological $n$-simplex.",
+  "builtin": true
+ },
+ {
+  "slug": "underlying-abelian-group",
+  "name": "Underlying abelian group",
+  "notation": "U(.)",
+  "domain": "r-mod",
+  "codomain": "ab",
+  "variance": "covariant",
+  "additive": true,
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Forgets the action of $R$.",
+  "builtin": true
+ }
+]

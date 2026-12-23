@@ -1,0 +1,16 @@
+{
+ "name": "Identity",
+ "notation": "1_{\\mathcal{C}}(.)",
+ "domain": "any",
+ "codomain": "any",
+ "variance": "covariant",
+ "additive": true,
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Sends every object and every arrow to itself.",
+ "builtin": true
+}

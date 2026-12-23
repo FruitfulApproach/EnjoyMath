@@ -1,3 +1,9 @@
 [
- "span.json"
+ {
+  "file": "span.json",
+  "commutes": true,
+  "categories": [
+   "any"
+  ]
+ }
 ]
