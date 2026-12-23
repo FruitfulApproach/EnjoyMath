@@ -6,10 +6,18 @@ export const STRUCTURES = ['category', 'preadditive category', 'additive categor
 export const DEFAULT = { commutes: true, category: 'any' };
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+// Kinds that are never abelian (apart from trivial cases), so the switch is off for them.
+const NEVER = ['cartesian closed category', 'topos', 'groupoid', 'preorder', '2-category'];
+// Plain additive kinds simply become "abelian category"; a monoidal category, say, stays monoidal and is abelian as well.
+const WEAKER = ['category', 'preadditive category', 'additive category', 'pre-abelian category'];
+export const canBeAbelian = (structure) => !NEVER.includes(structure);
+export const isAbelian = (c) => c.structure === 'abelian category' || c.abelian === true;
+const typeOf = (c) => (c.abelian && c.structure !== 'abelian category' ? `abelian ${c.structure}` : c.structure);
+
 /** "abelian category" -> "in the abelian category"; a small plain one says so. */
-export const phrase = (c) => `in the ${c.structure === 'category' && c.size === 'small' ? 'small category' : c.structure}`;
+export const phrase = (c) => `in the ${c.structure === 'category' && c.size === 'small' ? 'small category' : typeOf(c)}`;
 /** "large abelian category" for lists. */
-export const kindOf = (c) => { const s = [c.size, c.structure].filter(Boolean).join(' '); return s[0].toUpperCase() + s.slice(1); };
+export const kindOf = (c) => { const s = [c.size, typeOf(c)].filter(Boolean).join(' '); return s[0].toUpperCase() + s.slice(1); };
 
 /** \mathcal{A} -> "a", R\text{-}\mathbf{Mod} -> "r-mod" */
 export const plainName = (tex) => tex.replace(/\\(?:math\w+|text\w*|operatorname)\b/g, '').replace(/\\([a-zA-Z]+)/g, ' $1 ').replace(/[{}$]/g, '').trim();
@@ -24,7 +32,9 @@ export function validateCategory(c) {
   ok(Object.hasOwn(SIZES, c.size ?? ''), 'Unknown size.');
   ok(STRUCTURES.includes(c.structure), 'Unknown type of category.');
   ok(description && description.length <= 2000, 'The category needs a description of at most 2000 characters.');
-  return { name, size: c.size ?? '', structure: c.structure, description };
+  ok(c.abelian !== true || c.structure === 'abelian category' || canBeAbelian(c.structure), `A ${c.structure} is not abelian.`);
+  const plain = c.abelian === true && WEAKER.includes(c.structure);
+  return { name, size: c.size ?? '', structure: plain ? 'abelian category' : c.structure, ...(c.abelian === true && !plain && c.structure !== 'abelian category' && { abelian: true }), description };
 }
 
 /** Reads the two badge attributes off a Quiver embed. */

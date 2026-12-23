@@ -453,3 +453,4 @@ legend.form-label { font-size: 1rem; }
 .refused-note { background: #FFD95A; color: #161616; }
 .is-remove-only .quiver-side, .is-remove-only [data-act="run-search"], .is-remove-only [data-act="functor-image"], .is-remove-only [data-act="add-diagram"], .is-remove-only [data-act="clear-sketch"] { display: none; }
 .is-remove-only .quiver-layout { grid-template-columns: minmax(0, 1fr); }
+.barred { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .35rem; }

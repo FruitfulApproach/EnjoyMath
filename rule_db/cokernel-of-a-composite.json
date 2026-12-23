@@ -1,0 +1,9 @@
+{
+ "title": "Cokernel of a composite",
+ "description": "Everything that comes from $b \\circ a$ comes from $b$. So $\\operatorname{coker}(b \\circ a)$ maps onto $\\operatorname{coker} b$, compatibly with the projections from $C$.\n\nFor submodules $b(a(A)) \\subseteq b(B) \\subseteq C$, this is the quotient map $C / b(a(A)) \\to C / b(B)$.",
+ "proof": "::: exercise\nShow that $\\mathrm{p}_b \\circ (b \\circ a) = 0$.\n:::\n\n::: exercise\nFactor $\\mathrm{p}_b$ through $\\operatorname{coker}(b \\circ a)$.\n:::\n\n::: exercise\nShow that the arrow $s$ you found is an epimorphism.\n:::\n\n::: exercise\nWhen is $s$ an isomorphism?\n:::",
+ "steps": [
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"a",0],[1,2,"b",0]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,3,[0,0,"C"],[1,0,"\\operatorname{coker} (b \\circ a)"],[1,1,"\\operatorname{coker} b"],[0,1,"\\mathrm{p}_{b \\circ a}",0,{"style":{"head":{"name":"epi"}}}],[1,2,"s",0,{"style":{"body":{"name":"dashed"}}}],[0,2,"\\mathrm{p}_b",2]],"commutes":true,"category":"abelian"}
+ ]
+}

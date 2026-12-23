@@ -92,3 +92,18 @@ test('a rule proof is optional and is given as exercises', () => {
   assert.throws(() => validateRule({ ...r, proof: 'It is obvious.' }), /exercise/);
   assert.throws(() => validateRule({ ...r, proof: '::: exercise\nAssume the first diagram. What do you have to work with?\n:::\n\n::: exercise\nDeduce the last diagram.\n:::\n' }), /stub/);
 });
+test('"is abelian" opens a category to abelian rules', async () => {
+  const { validateCategory, isAbelian, phrase, kindOf } = await import('../assets/js/categories.js');
+  const { matches } = await import('../assets/js/chase.js');
+  const { applies } = await import('../assets/js/functors.js');
+  const cat = (structure, abelian) => validateCategory({ name: 'X', size: '', structure, description: 'x', abelian });
+  assert.deepEqual([cat('category', true).structure, cat('category', true).abelian], ['abelian category', undefined]);
+  const m = cat('closed monoidal category', true);
+  assert.ok(isAbelian(m) && applies({ domain: 'abelian' }, m) && applies({ domain: 'additive' }, m));
+  assert.equal(phrase(m), 'in the abelian closed monoidal category'); assert.equal(kindOf(m), 'Abelian closed monoidal category');
+  assert.deepEqual(validateCategory(m), m);
+  assert.throws(() => cat('topos', true)); assert.ok(!isAbelian(cat('category', false)));
+  const s = (category) => ({ diagram: [0, 1, [0, 0, 'A']], commutes: true, category }), rule = { steps: [s('abelian'), s('abelian')] };
+  assert.equal(matches(rule, [s('m')], 0, () => m).length, 1);
+  assert.equal(matches(rule, [s('m')], 0, () => cat('category', false)).length, 0);
+});

@@ -73,6 +73,8 @@ Two diagrams can be glued when the right side of one and the left side of the ot
 
 A derived step can only lose arrows or objects, because part of a commuting diagram still commutes. Given diagrams and extra premises can be edited freely; one that says more than the theorem gives becomes an extra premise. The remove-only editor is Quiver itself with `#only=remove` in its address (see `tools/patch-quiver.mjs`).
 
+The rules about kernels and cokernels live in the arbitrary abelian category, so they can be used in every category that is abelian: one whose type is “abelian category”, or that has `"abelian": true` (the “Is abelian” switch).
+
 Popularity is the number of 👍 on the GitHub issue that proposed the chase.
 
 ## Credits

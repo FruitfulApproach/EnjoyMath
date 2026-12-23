@@ -196,3 +196,12 @@ test('a derived step may lose parts but not gain any', () => {
   assert.equal(check([own], ...ctx)[0].is, 'need'); // the goal is part of it
   assert.equal(validateChase({ rule: 'x', title: 'T', steps: [own] }).steps[0].by.as, 'premise');
 });
+test('every proof that ships with the site still checks', async () => {
+  const { readdirSync } = await import('node:fs');
+  const dir = new URL('../chase_db/', import.meta.url);
+  for (const d of readdirSync(dir).filter((x) => !x.endsWith('.json'))) for (const f of readdirSync(new URL(`${d}/`, dir))) {
+    const c = validateChase(JSON.parse(readFileSync(new URL(`${d}/${f}`, dir))));
+    const v = check(c.steps, rule(d), (s) => rule(s), cats, functorOf);
+    assert.ok(!v.some((x) => x.is === 'need' || /not give this diagram/.test(x.why ?? '')), `${d}/${f}`);
+  }
+});

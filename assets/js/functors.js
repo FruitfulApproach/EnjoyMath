@@ -2,13 +2,13 @@
 //
 // A notation marks its argument with a full stop: \operatorname{Hom}_{\mathcal{C}}(A, .)
 // sends X to Hom(A, X) and f to Hom(A, f). With no full stop, F means F(.).
-import { SLUG } from './categories.js';
+import { SLUG, isAbelian } from './categories.js';
 
 // A functor out of "an arbitrary abelian category" can be used in every abelian category, and so on.
 const GENERIC = {
   any: () => true,
-  additive: (c) => ['additive category', 'pre-abelian category', 'abelian category', 'triangulated category'].includes(c.structure),
-  abelian: (c) => c.structure === 'abelian category',
+  additive: (c) => isAbelian(c) || ['additive category', 'pre-abelian category', 'abelian category', 'triangulated category'].includes(c.structure),
+  abelian: isAbelian,
   triangulated: (c) => c.structure === 'triangulated category',
 };
 export const applies = (f, c) => f.domain === c.slug || !!GENERIC[f.domain]?.(c);

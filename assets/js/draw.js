@@ -5,7 +5,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const S = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 
 export const labelWidth = (tex) => {
-  const plain = (tex ?? '').replace(/\\(?:times|sqcup|circ|cong|otimes|oplus|to)(?![a-zA-Z])/g, 'MM').replace(/\\(?:operatorname|mathrm|mathbb|mathbf|mathcal|text)\b/g, '').replace(/\\[a-zA-Z]+/g, 'M').replace(/[{}^_\s\\]/g, '');
+  const plain = (tex ?? '').replace(/\\(ker|dim|hom|lim|deg|det|max|min|sup|inf|log|exp)(?![a-zA-Z])/g, '$1').replace(/\\(?:times|sqcup|circ|cong|otimes|oplus|to)(?![a-zA-Z])/g, 'MM').replace(/\\(?:operatorname|mathrm|mathbb|mathbf|mathcal|text)\b/g, '').replace(/\\[a-zA-Z]+/g, 'M').replace(/[{}^_\s\\]/g, '');
   return Math.max(1, plain.length);
 };
 
@@ -112,7 +112,7 @@ export const fitted = (q, commutes = false, cell = 84, width = 208) => draw(q, {
 export function roomy(q, max = Infinity, commutes = false) {
   const n = q[1], vs = q.slice(2, 2 + n), half = (t) => 8 + labelWidth(t ?? '') * 5.4;
   const need = q.slice(2 + n).filter((e) => e[0] < n && e[1] < n && vs[e[0]][0] !== vs[e[1]][0])
-    .map((e) => (half(vs[e[0]][2]) + half(vs[e[1]][2]) + 26 + (typeof e[2] === 'string' && vs[e[0]][1] === vs[e[1]][1] ? labelWidth(e[2]) * 5 : 0)) / Math.abs(vs[e[0]][0] - vs[e[1]][0]));
+    .map((e) => (half(vs[e[0]][2]) + half(vs[e[1]][2]) + 26 + (/mono|hook|epi/.test(JSON.stringify(e[4]?.style ?? '')) ? 14 : 0) + (typeof e[2] === 'string' && vs[e[0]][1] === vs[e[1]][1] ? labelWidth(e[2]) * 5 : 0)) / Math.abs(vs[e[0]][0] - vs[e[1]][0]));
   const d = draw(q, { cell: Math.min(300, Math.max(84, ...need)), commutes });
   // The end labels may reach past the grid.
   const xs = vs.map((v) => v[0]), over = (x) => Math.max(0, ...vs.filter((v) => v[0] === x).map((v) => half(v[2]) - 30));

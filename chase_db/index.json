@@ -1,1 +1,1928 @@
-[]
+[
+ {
+  "rule": "cokernel-of-a-composite",
+  "slug": "go-round-by-zero",
+  "title": "Go round by zero",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 0,
+  "premises": 0,
+  "length": 10,
+  "rules": [
+   "cokernel-of-an-arrow",
+   "compose-two-arrows",
+   "factoring-through-a-cokernel"
+  ],
+  "largest": 12,
+  "first": {
+   "diagram": [
+    0,
+    3,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     2,
+     0,
+     "C"
+    ],
+    [
+     0,
+     1,
+     "a",
+     0
+    ],
+    [
+     1,
+     2,
+     "b",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    3,
+    [
+     0,
+     0,
+     "C"
+    ],
+    [
+     1,
+     0,
+     "\\operatorname{coker} (b \\circ a)"
+    ],
+    [
+     1,
+     1,
+     "\\operatorname{coker} b"
+    ],
+    [
+     0,
+     1,
+     "\\mathrm{p}_{b \\circ a}",
+     0,
+     {
+      "style": {
+       "head": {
+        "name": "epi"
+       }
+      }
+     }
+    ],
+    [
+     1,
+     2,
+     "s",
+     0,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ],
+    [
+     0,
+     2,
+     "\\mathrm{p}_b",
+     2
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "cokernel-of-an-arrow",
+  "slug": "from-the-axioms",
+  "title": "From the axioms",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 1,
+  "premises": 0,
+  "length": 2,
+  "rules": [],
+  "largest": 8,
+  "first": {
+   "diagram": [
+    0,
+    2,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     0,
+     1,
+     "a",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    4,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "0"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "\\operatorname{coker} a"
+    ],
+    [
+     0,
+     1,
+     "0",
+     0
+    ],
+    [
+     0,
+     2,
+     "a",
+     2
+    ],
+    [
+     1,
+     3,
+     "0",
+     0
+    ],
+    [
+     2,
+     3,
+     "\\mathrm{p}_a",
+     2,
+     {
+      "style": {
+       "head": {
+        "name": "epi"
+       }
+      }
+     }
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "cokernel-row-of-a-rectangle",
+  "slug": "one-square-at-a-time",
+  "title": "One square at a time",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 0,
+  "premises": 0,
+  "length": 4,
+  "rules": [
+   "taking-a-cokernel-row"
+  ],
+  "largest": 21,
+  "first": {
+   "diagram": [
+    0,
+    6,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     2,
+     0,
+     "C"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "B'"
+    ],
+    [
+     2,
+     1,
+     "C'"
+    ],
+    [
+     0,
+     1,
+     "f",
+     0
+    ],
+    [
+     1,
+     2,
+     "g",
+     0
+    ],
+    [
+     3,
+     4,
+     "f'",
+     2
+    ],
+    [
+     4,
+     5,
+     "g'",
+     2
+    ],
+    [
+     0,
+     3,
+     "a",
+     2
+    ],
+    [
+     1,
+     4,
+     "b",
+     0
+    ],
+    [
+     2,
+     5,
+     "c",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    9,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     2,
+     0,
+     "C"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "B'"
+    ],
+    [
+     2,
+     1,
+     "C'"
+    ],
+    [
+     0,
+     2,
+     "\\operatorname{coker} a"
+    ],
+    [
+     1,
+     2,
+     "\\operatorname{coker} b"
+    ],
+    [
+     2,
+     2,
+     "\\operatorname{coker} c"
+    ],
+    [
+     0,
+     1,
+     "f",
+     0
+    ],
+    [
+     1,
+     2,
+     "g",
+     0
+    ],
+    [
+     3,
+     4,
+     "f'",
+     0
+    ],
+    [
+     4,
+     5,
+     "g'",
+     0
+    ],
+    [
+     0,
+     3,
+     "a",
+     2
+    ],
+    [
+     1,
+     4,
+     "b",
+     0
+    ],
+    [
+     2,
+     5,
+     "c",
+     0
+    ],
+    [
+     3,
+     6,
+     "\\mathrm{p}_a",
+     2
+    ],
+    [
+     4,
+     7,
+     "\\mathrm{p}_b",
+     0
+    ],
+    [
+     5,
+     8,
+     "\\mathrm{p}_c",
+     0
+    ],
+    [
+     6,
+     7,
+     "q",
+     2,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ],
+    [
+     7,
+     8,
+     "r",
+     2,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "factoring-through-a-cokernel",
+  "slug": "from-the-universal-property",
+  "title": "From the universal property",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 1,
+  "premises": 0,
+  "length": 2,
+  "rules": [],
+  "largest": 8,
+  "first": {
+   "diagram": [
+    0,
+    4,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "0"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "T"
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2,
+     "a",
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3,
+     "t",
+     2
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    3,
+    [
+     0,
+     0,
+     "A'"
+    ],
+    [
+     1,
+     0,
+     "\\operatorname{coker} a"
+    ],
+    [
+     1,
+     1,
+     "T"
+    ],
+    [
+     0,
+     1,
+     "\\mathrm{p}_a",
+     0,
+     {
+      "style": {
+       "head": {
+        "name": "epi"
+       }
+      }
+     }
+    ],
+    [
+     1,
+     2,
+     "u",
+     0,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ],
+    [
+     0,
+     2,
+     "t",
+     2
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "factoring-through-a-kernel",
+  "slug": "from-the-universal-property",
+  "title": "From the universal property",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 1,
+  "premises": 0,
+  "length": 2,
+  "rules": [],
+  "largest": 8,
+  "first": {
+   "diagram": [
+    0,
+    4,
+    [
+     0,
+     0,
+     "T"
+    ],
+    [
+     1,
+     0,
+     "A"
+    ],
+    [
+     0,
+     1,
+     "0"
+    ],
+    [
+     1,
+     1,
+     "A'"
+    ],
+    [
+     0,
+     1,
+     "t",
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     1,
+     3,
+     "a",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    3,
+    [
+     0,
+     0,
+     "T"
+    ],
+    [
+     1,
+     0,
+     "\\ker a"
+    ],
+    [
+     1,
+     1,
+     "A"
+    ],
+    [
+     0,
+     1,
+     "u",
+     0,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ],
+    [
+     1,
+     2,
+     "\\mathrm{i}_a",
+     0,
+     {
+      "style": {
+       "tail": {
+        "name": "mono"
+       }
+      }
+     }
+    ],
+    [
+     0,
+     2,
+     "t",
+     2
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "kernel-and-cokernel-rows",
+  "slug": "stack-the-two-rectangles",
+  "title": "Stack the two rectangles",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 0,
+  "premises": 0,
+  "length": 5,
+  "rules": [
+   "taking-a-kernel-row",
+   "taking-a-cokernel-row"
+  ],
+  "largest": 18,
+  "first": {
+   "diagram": [
+    0,
+    4,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "B'"
+    ],
+    [
+     0,
+     1,
+     "f",
+     0
+    ],
+    [
+     2,
+     3,
+     "f'",
+     2
+    ],
+    [
+     0,
+     2,
+     "a",
+     2
+    ],
+    [
+     1,
+     3,
+     "b",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    8,
+    [
+     0,
+     0,
+     "\\ker a"
+    ],
+    [
+     1,
+     0,
+     "\\ker b"
+    ],
+    [
+     0,
+     1,
+     "A"
+    ],
+    [
+     1,
+     1,
+     "B"
+    ],
+    [
+     0,
+     2,
+     "A'"
+    ],
+    [
+     1,
+     2,
+     "B'"
+    ],
+    [
+     0,
+     3,
+     "\\operatorname{coker} a"
+    ],
+    [
+     1,
+     3,
+     "\\operatorname{coker} b"
+    ],
+    [
+     0,
+     1,
+     "k",
+     0,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ],
+    [
+     0,
+     2,
+     "\\mathrm{i}_a",
+     2
+    ],
+    [
+     1,
+     3,
+     "\\mathrm{i}_b",
+     0
+    ],
+    [
+     2,
+     3,
+     "f",
+     0
+    ],
+    [
+     4,
+     5,
+     "f'",
+     0
+    ],
+    [
+     2,
+     4,
+     "a",
+     2
+    ],
+    [
+     3,
+     5,
+     "b",
+     0
+    ],
+    [
+     4,
+     6,
+     "\\mathrm{p}_a",
+     2
+    ],
+    [
+     5,
+     7,
+     "\\mathrm{p}_b",
+     0
+    ],
+    [
+     6,
+     7,
+     "q",
+     2,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "kernel-of-a-composite",
+  "slug": "go-round-by-zero",
+  "title": "Go round by zero",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 0,
+  "premises": 0,
+  "length": 9,
+  "rules": [
+   "kernel-of-an-arrow",
+   "compose-two-arrows",
+   "factoring-through-a-kernel"
+  ],
+  "largest": 12,
+  "first": {
+   "diagram": [
+    0,
+    3,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     2,
+     0,
+     "C"
+    ],
+    [
+     0,
+     1,
+     "a",
+     0
+    ],
+    [
+     1,
+     2,
+     "b",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    3,
+    [
+     0,
+     0,
+     "\\ker a"
+    ],
+    [
+     1,
+     0,
+     "\\ker (b \\circ a)"
+    ],
+    [
+     1,
+     1,
+     "A"
+    ],
+    [
+     0,
+     1,
+     "j",
+     0,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ],
+    [
+     1,
+     2,
+     "\\mathrm{i}_{b \\circ a}",
+     0,
+     {
+      "style": {
+       "tail": {
+        "name": "mono"
+       }
+      }
+     }
+    ],
+    [
+     0,
+     2,
+     "\\mathrm{i}_a",
+     2
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "kernel-of-an-arrow",
+  "slug": "from-the-axioms",
+  "title": "From the axioms",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 1,
+  "premises": 0,
+  "length": 2,
+  "rules": [],
+  "largest": 8,
+  "first": {
+   "diagram": [
+    0,
+    2,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "A'"
+    ],
+    [
+     0,
+     1,
+     "a",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    4,
+    [
+     0,
+     0,
+     "\\ker a"
+    ],
+    [
+     1,
+     0,
+     "A"
+    ],
+    [
+     0,
+     1,
+     "0"
+    ],
+    [
+     1,
+     1,
+     "A'"
+    ],
+    [
+     0,
+     1,
+     "\\mathrm{i}_a",
+     0,
+     {
+      "style": {
+       "tail": {
+        "name": "mono"
+       }
+      }
+     }
+    ],
+    [
+     0,
+     2,
+     "0",
+     2
+    ],
+    [
+     2,
+     3,
+     "0",
+     2
+    ],
+    [
+     1,
+     3,
+     "a",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "kernel-row-of-a-rectangle",
+  "slug": "one-square-at-a-time",
+  "title": "One square at a time",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 0,
+  "premises": 0,
+  "length": 4,
+  "rules": [
+   "taking-a-kernel-row"
+  ],
+  "largest": 21,
+  "first": {
+   "diagram": [
+    0,
+    6,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     2,
+     0,
+     "C"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "B'"
+    ],
+    [
+     2,
+     1,
+     "C'"
+    ],
+    [
+     0,
+     1,
+     "f",
+     0
+    ],
+    [
+     1,
+     2,
+     "g",
+     0
+    ],
+    [
+     3,
+     4,
+     "f'",
+     2
+    ],
+    [
+     4,
+     5,
+     "g'",
+     2
+    ],
+    [
+     0,
+     3,
+     "a",
+     2
+    ],
+    [
+     1,
+     4,
+     "b",
+     0
+    ],
+    [
+     2,
+     5,
+     "c",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    9,
+    [
+     0,
+     0,
+     "\\ker a"
+    ],
+    [
+     1,
+     0,
+     "\\ker b"
+    ],
+    [
+     2,
+     0,
+     "\\ker c"
+    ],
+    [
+     0,
+     1,
+     "A"
+    ],
+    [
+     1,
+     1,
+     "B"
+    ],
+    [
+     2,
+     1,
+     "C"
+    ],
+    [
+     0,
+     2,
+     "A'"
+    ],
+    [
+     1,
+     2,
+     "B'"
+    ],
+    [
+     2,
+     2,
+     "C'"
+    ],
+    [
+     0,
+     1,
+     "k",
+     0,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ],
+    [
+     1,
+     2,
+     "l",
+     0,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ],
+    [
+     0,
+     3,
+     "\\mathrm{i}_a",
+     2
+    ],
+    [
+     1,
+     4,
+     "\\mathrm{i}_b",
+     0
+    ],
+    [
+     2,
+     5,
+     "\\mathrm{i}_c",
+     0
+    ],
+    [
+     3,
+     4,
+     "f",
+     0
+    ],
+    [
+     4,
+     5,
+     "g",
+     0
+    ],
+    [
+     6,
+     7,
+     "f'",
+     2
+    ],
+    [
+     7,
+     8,
+     "g'",
+     2
+    ],
+    [
+     3,
+     6,
+     "a",
+     2
+    ],
+    [
+     4,
+     7,
+     "b",
+     0
+    ],
+    [
+     5,
+     8,
+     "c",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "pasting-squares",
+  "slug": "two-composites-and-two-gluings",
+  "title": "Two composites and two gluings",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 0,
+  "premises": 0,
+  "length": 8,
+  "rules": [
+   "compose-two-arrows"
+  ],
+  "largest": 15,
+  "first": {
+   "diagram": [
+    0,
+    6,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     2,
+     0,
+     "C"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "B'"
+    ],
+    [
+     2,
+     1,
+     "C'"
+    ],
+    [
+     0,
+     1,
+     "f"
+    ],
+    [
+     1,
+     2,
+     "g"
+    ],
+    [
+     3,
+     4,
+     "f'",
+     2
+    ],
+    [
+     4,
+     5,
+     "g'",
+     2
+    ],
+    [
+     0,
+     3,
+     "a",
+     2
+    ],
+    [
+     1,
+     4,
+     "b"
+    ],
+    [
+     2,
+     5,
+     "c"
+    ]
+   ],
+   "commutes": true,
+   "category": "any"
+  },
+  "last": {
+   "diagram": [
+    0,
+    4,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     2,
+     0,
+     "C"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     2,
+     1,
+     "C'"
+    ],
+    [
+     0,
+     1,
+     "g \\circ f"
+    ],
+    [
+     0,
+     2,
+     "a",
+     2
+    ],
+    [
+     1,
+     3,
+     "c"
+    ],
+    [
+     2,
+     3,
+     "g' \\circ f'",
+     2
+    ]
+   ],
+   "commutes": true,
+   "category": "any"
+  }
+ },
+ {
+  "rule": "pasting-three-squares",
+  "slug": "paste-twice",
+  "title": "Paste twice",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 0,
+  "premises": 0,
+  "length": 5,
+  "rules": [
+   "pasting-squares"
+  ],
+  "largest": 18,
+  "first": {
+   "diagram": [
+    0,
+    8,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     2,
+     0,
+     "C"
+    ],
+    [
+     3,
+     0,
+     "D"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "B'"
+    ],
+    [
+     2,
+     1,
+     "C'"
+    ],
+    [
+     3,
+     1,
+     "D'"
+    ],
+    [
+     0,
+     1,
+     "f",
+     0
+    ],
+    [
+     1,
+     2,
+     "g",
+     0
+    ],
+    [
+     2,
+     3,
+     "h",
+     0
+    ],
+    [
+     4,
+     5,
+     "f'",
+     2
+    ],
+    [
+     5,
+     6,
+     "g'",
+     2
+    ],
+    [
+     6,
+     7,
+     "h'",
+     2
+    ],
+    [
+     0,
+     4,
+     "a",
+     2
+    ],
+    [
+     1,
+     5,
+     "b",
+     0
+    ],
+    [
+     2,
+     6,
+     "c",
+     0
+    ],
+    [
+     3,
+     7,
+     "d",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "any"
+  },
+  "last": {
+   "diagram": [
+    0,
+    4,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     3,
+     0,
+     "D"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     3,
+     1,
+     "D'"
+    ],
+    [
+     0,
+     1,
+     "h \\circ g \\circ f",
+     0
+    ],
+    [
+     2,
+     3,
+     "h' \\circ g' \\circ f'",
+     2
+    ],
+    [
+     0,
+     2,
+     "a",
+     2
+    ],
+    [
+     1,
+     3,
+     "d",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "any"
+  }
+ },
+ {
+  "rule": "taking-a-cokernel-row",
+  "slug": "pass-f-to-the-quotients",
+  "title": "Pass f to the quotients",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 0,
+  "premises": 0,
+  "length": 9,
+  "rules": [
+   "cokernel-of-an-arrow",
+   "pasting-squares",
+   "factoring-through-a-cokernel",
+   "compose-two-arrows"
+  ],
+  "largest": 13,
+  "first": {
+   "diagram": [
+    0,
+    4,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "B'"
+    ],
+    [
+     0,
+     1,
+     "f",
+     0
+    ],
+    [
+     2,
+     3,
+     "f'",
+     2
+    ],
+    [
+     0,
+     2,
+     "a",
+     2
+    ],
+    [
+     1,
+     3,
+     "b",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    6,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "B'"
+    ],
+    [
+     0,
+     2,
+     "\\operatorname{coker} a"
+    ],
+    [
+     1,
+     2,
+     "\\operatorname{coker} b"
+    ],
+    [
+     0,
+     1,
+     "f",
+     0
+    ],
+    [
+     2,
+     3,
+     "f'",
+     0
+    ],
+    [
+     0,
+     2,
+     "a",
+     2
+    ],
+    [
+     1,
+     3,
+     "b",
+     0
+    ],
+    [
+     2,
+     4,
+     "\\mathrm{p}_a",
+     2
+    ],
+    [
+     3,
+     5,
+     "\\mathrm{p}_b",
+     0
+    ],
+    [
+     4,
+     5,
+     "q",
+     2,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ },
+ {
+  "rule": "taking-a-kernel-row",
+  "slug": "restrict-f-to-the-kernels",
+  "title": "Restrict f to the kernels",
+  "finished": true,
+  "reached": true,
+  "needs": 0,
+  "hand": 0,
+  "premises": 0,
+  "length": 9,
+  "rules": [
+   "kernel-of-an-arrow",
+   "pasting-squares",
+   "factoring-through-a-kernel",
+   "compose-two-arrows"
+  ],
+  "largest": 13,
+  "first": {
+   "diagram": [
+    0,
+    4,
+    [
+     0,
+     0,
+     "A"
+    ],
+    [
+     1,
+     0,
+     "B"
+    ],
+    [
+     0,
+     1,
+     "A'"
+    ],
+    [
+     1,
+     1,
+     "B'"
+    ],
+    [
+     0,
+     1,
+     "f",
+     0
+    ],
+    [
+     2,
+     3,
+     "f'",
+     2
+    ],
+    [
+     0,
+     2,
+     "a",
+     2
+    ],
+    [
+     1,
+     3,
+     "b",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  },
+  "last": {
+   "diagram": [
+    0,
+    6,
+    [
+     0,
+     0,
+     "\\ker a"
+    ],
+    [
+     1,
+     0,
+     "\\ker b"
+    ],
+    [
+     0,
+     1,
+     "A"
+    ],
+    [
+     1,
+     1,
+     "B"
+    ],
+    [
+     0,
+     2,
+     "A'"
+    ],
+    [
+     1,
+     2,
+     "B'"
+    ],
+    [
+     0,
+     1,
+     "k",
+     0,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ],
+    [
+     0,
+     2,
+     "\\mathrm{i}_a",
+     2
+    ],
+    [
+     1,
+     3,
+     "\\mathrm{i}_b",
+     0
+    ],
+    [
+     2,
+     3,
+     "f",
+     0
+    ],
+    [
+     4,
+     5,
+     "f'",
+     2
+    ],
+    [
+     2,
+     4,
+     "a",
+     2
+    ],
+    [
+     3,
+     5,
+     "b",
+     0
+    ]
+   ],
+   "commutes": true,
+   "category": "abelian"
+  }
+ }
+]

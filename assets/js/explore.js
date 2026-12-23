@@ -3,7 +3,7 @@ import { credit } from './credits.js';
 import { split } from './split.js';
 import { h, propose, noteField, noteValue } from './propose.js';
 import { categories, category, categoryBadge, functor, functors, tex } from './badges.js';
-import { SIZES, STRUCTURES, kindOf, phrase, plainName, validateCategory } from './categories.js';
+import { SIZES, STRUCTURES, canBeAbelian, kindOf, phrase, plainName, validateCategory } from './categories.js';
 import { applies, applyTo, display, validateFunctor } from './functors.js';
 import { functorGraph } from './graph.js';
 import { choose, choosing, getJson, openQuiver } from './quiver.js';
@@ -130,17 +130,29 @@ const select = (id, options) => h('select', { id, className: 'form-select' }, ..
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const bare = (s) => s.trim().replace(/^\$+|\$+$/g, '');
 
+/** The badge as it will be once saved, even before the form is complete. */
+const shape = (c) => validateCategory({ ...c, name: 'C', description: 'x' });
+
 export function addCategory() {
   const name = h('input', { id: 'cat-name', className: 'form-control font-monospace', maxLength: 80, autocomplete: 'off', placeholder: '\\mathcal{A}' });
   const structure = select('cat-structure', STRUCTURES.map((s) => [s, cap(s)])), size = select('cat-size', Object.entries(SIZES));
   const about = h('textarea', { id: 'cat-about', className: 'form-control', rows: 5, maxLength: 2000 }), shown = h('div', { className: 'cat-preview' });
-  const value = () => ({ name: name.value, size: size.value, structure: structure.value, description: about.value });
-  const show = () => shown.replaceChildren(h('span', { className: 'cd-badge is-category' }, `${phrase(value())} `, tex(bare(name.value) || '\\ldots')));
-  name.oninput = structure.onchange = size.onchange = show; show();
+  const abelian = h('input', { type: 'checkbox', className: 'form-check-input', id: 'cat-abelian', role: 'switch' });
+  const value = () => ({ name: name.value, size: size.value, structure: structure.value, ...(abelian.checked && { abelian: true }), description: about.value });
+  const show = () => shown.replaceChildren(h('span', { className: 'cd-badge is-category' }, `${phrase(shape(value()))} `, tex(bare(name.value) || '\\ldots')));
+  name.oninput = size.onchange = abelian.onchange = show;
+  let byHand = false;
+  abelian.oninput = () => { byHand = abelian.checked; };
+  structure.onchange = () => { // some types settle the question
+    const is = structure.value === 'abelian category', can = canBeAbelian(structure.value);
+    abelian.disabled = is || !can; abelian.checked = is || (can && byHand); show();
+  };
+  show();
   propose({
     title: 'Add a category',
     body: [field('cat-name', 'Name, in LaTeX', name, 'For example \\textbf{Set} or \\mathcal{A}. No dollar signs needed.'),
       h('div', { className: 'row' }, h('div', { className: 'col-sm-7' }, field('cat-structure', 'Type', structure)), h('div', { className: 'col-sm-5' }, field('cat-size', 'Size', size))),
+      h('div', { className: 'mb-3' }, h('div', { className: 'form-check form-switch' }, abelian, h('label', { className: 'form-check-label', htmlFor: 'cat-abelian', textContent: 'Is abelian' })), h('div', { className: 'form-text', textContent: 'Rules about kernels and cokernels can only be used in abelian categories.' })),
       field('cat-about', 'Description', split(about, renderInto), 'What are its objects and arrows? Markdown and $…$ work.'), h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'Its badge' }), shown), noteField()],
     build: () => {
       let c;

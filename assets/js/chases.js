@@ -8,7 +8,7 @@ import { openQuiver, resumeQuiver, getJson, thumb } from './quiver.js';
 import { renderInto } from './render.js';
 import { markdownEditor } from './mdeditor.js';
 import { slugify } from './format.js';
-import { SLUG } from './categories.js';
+import { SLUG, phrase } from './categories.js';
 import { blobSha } from './editor.js';
 import { credit, creditsOf } from './credits.js';
 import { glue, pathTex, seam } from './glue.js';
@@ -406,7 +406,10 @@ export async function prover(main, rule, slug = null) {
     const at = panelAt, step = now.steps[at], want = find.value.trim().toLowerCase();
     // A rule may not be used to prove itself.
     const hits = rules.filter((r) => r.slug !== rule && r.title.toLowerCase().includes(want)).flatMap((r) => matches(r, now.steps, at, category).map((m) => ({ r, m }))).sort((a, b) => b.m.whole - a.m.whole);
-    list.replaceChildren(...(hits.length ? hits.map(({ r, m }) => result(r, m, at, step)) : [h('p', { textContent: want ? 'No rule with that name starts from this diagram.' : 'No rule in the database starts from this diagram or a part of it.' }), h('p', {}, 'Draw the next step yourself, or ', h('a', { href: '#/new-rule', target: '_blank', rel: 'noopener', textContent: 'write the rule you need' }), '.')]));
+    // Say so when a rule would fit but for the category.
+    const barred = rules.filter((r) => { const c = r.steps[0].category; return r.slug !== rule && c !== step.category && r.title.toLowerCase().includes(want) && !hits.some((x) => x.r === r) && matches(r, now.steps.map((s, k) => (k === at ? { ...s, category: c } : s)), at, category).length; });
+    const elsewhere = barred.length ? h('div', { className: 'result' }, h('h3', { textContent: 'Only in another category' }), h('ul', { className: 'barred' }, ...barred.map((r) => h('li', {}, ruleLink(r.slug), h('span', { className: 'quiet' }, ` ${phrase(category(r.steps[0].category))}`))))) : '';
+    list.replaceChildren(...(hits.length ? hits.map(({ r, m }) => result(r, m, at, step)) : [h('p', { textContent: want ? 'No rule with that name starts from this diagram.' : 'No rule in the database starts from this diagram or a part of it.' }), h('p', {}, 'Draw the next step yourself, or ', h('a', { href: '#/new-rule', target: '_blank', rel: 'noopener', textContent: 'write the rule you need' }), '.')]), elsewhere);
   }
   function result(r, m, at, step) {
     const sub = new Map(m.sub), out = h('div', { className: 'result-chain' }), error = h('p', { className: 'text-danger-emphasis', role: 'alert' });

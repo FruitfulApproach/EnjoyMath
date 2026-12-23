@@ -1,0 +1,16 @@
+{
+ "rule": "taking-a-cokernel-row",
+ "title": "Pass f to the quotients",
+ "description": "Glue the cokernel of $b$ to the right of the square and paste: $\\mathrm{p}_b \\circ f' \\circ a$ goes through zero. So $\\mathrm{p}_b \\circ f'$ factors through the cokernel of $a$, and the factor is the new arrow $q$.",
+ "steps": [
+  {"diagram":[0,4,[0,0,"A"],[1,0,"B"],[0,1,"A'"],[1,1,"B'"],[0,1,"f",0],[2,3,"f'",2],[0,2,"a",2],[1,3,"b",0]],"commutes":true,"category":"abelian","by":{"given":0}},
+  {"diagram":[0,4,[0,0,"B"],[1,0,"0"],[0,1,"B'"],[1,1,"\\operatorname{coker} b"],[0,1,"0",0],[0,2,"b",2],[1,3,"0",0],[2,3,"\\mathrm{p}_{b}",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","by":{"rule":"cokernel-of-an-arrow","from":0,"at":1,"with":{"A":"B","A'":"B'","a":"b"}}},
+  {"diagram":[0,6,[0,0,"A"],[1,0,"B"],[0,1,"A'"],[1,1,"B'"],[2,0,"0"],[2,1,"\\operatorname{coker} b"],[0,1,"f",0],[2,3,"f'",2],[0,2,"a",2],[1,3,"b",0],[1,4,"0",0],[4,5,"0",0],[3,5,"\\mathrm{p}_{b}",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","by":{"glue":[0,1],"side":"right"}},
+  {"diagram":[0,4,[0,0,"A"],[2,0,"0"],[0,1,"A'"],[2,1,"\\operatorname{coker}b"],[0,1,"0 \\circ f"],[0,2,"a",2],[1,3,"0"],[2,3,"\\mathrm{p}_b \\circ f'",2]],"commutes":true,"category":"abelian","by":{"rule":"pasting-squares","from":2,"at":1,"with":{"A":"A","A'":"A'","B":"B","B'":"B'","C":"0","C'":"\\operatorname{coker}b","a":"a","b":"b","c":"0","f":"f","f'":"f'","g":"0","g'":"\\mathrm{p}_b"}}},
+  {"diagram":[0,3,[0,0,"A'"],[1,0,"\\operatorname{coker} a"],[1,1,"\\operatorname{coker}b"],[0,1,"\\mathrm{p}_{a}",0,{"style":{"head":{"name":"epi"}}}],[1,2,"q",0,{"style":{"body":{"name":"dashed"}}}],[0,2,"\\mathrm{p}_b \\circ f'",2]],"commutes":true,"category":"abelian","by":{"rule":"factoring-through-a-cokernel","from":3,"at":1,"with":{"A":"A","A'":"A'","T":"\\operatorname{coker}b","a":"a","t":"\\mathrm{p}_b \\circ f'","u":"q"}}},
+  {"diagram":[0,3,[0,0,"A'"],[1,1,"\\operatorname{coker}b"],[0,1,"B'"],[0,2,"f'",2],[2,1,"\\mathrm{p}_b",2],[0,1,"\\mathrm{p}_b\\circ f'",0,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"abelian","by":{"rule":"compose-two-arrows","from":2,"at":1,"with":{"X":"A'","Y":"B'","Z":"\\operatorname{coker}b","f":"f'","g":"\\mathrm{p}_b"}}},
+  {"diagram":[0,4,[0,0,"A'"],[1,1,"\\operatorname{coker}b"],[0,1,"B'"],[1,0,"\\operatorname{coker} a"],[0,2,"f'",2],[2,1,"\\mathrm{p}_b",2],[0,1,"\\mathrm{p}_b\\circ f'",0],[0,3,"\\mathrm{p}_{a}",0,{"style":{"head":{"name":"epi"}}}],[3,1,"q",0,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"abelian","by":{"glue":[5,4],"side":"right"}},
+  {"diagram":[0,4,[0,0,"A'"],[1,0,"B'"],[0,1,"\\operatorname{coker} a"],[1,1,"\\operatorname{coker} b"],[0,1,"f'",0],[0,2,"\\mathrm{p}_a",2],[1,3,"\\mathrm{p}_b",0],[2,3,"q",2,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"abelian","by":{"from":6}},
+  {"diagram":[0,6,[0,0,"A"],[1,0,"B"],[0,1,"A'"],[1,1,"B'"],[0,2,"\\operatorname{coker} a"],[1,2,"\\operatorname{coker} b"],[0,1,"f",0],[2,3,"f'",0],[0,2,"a",2],[1,3,"b",0],[2,4,"\\mathrm{p}_a",2],[3,5,"\\mathrm{p}_b",0],[4,5,"q",2,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"abelian","by":{"glue":[0,7],"side":"bottom"}}
+ ]
+}
