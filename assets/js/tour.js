@@ -50,6 +50,7 @@ function stop(finished = false) {
   const { tour } = run;
   run = null;
   if (finished) store(DONE, [...new Set([...(store(DONE) ?? []), tour.id])]);
+  name();
   closeDialogs();
   if (tour.practice) { bringBack(); if (location.hash === tour.steps[0].go) window.dispatchEvent(new HashChangeEvent('hashchange')); }
 }
@@ -145,7 +146,28 @@ function chooser(note = '') {
   el.addEventListener('hidden.bs.modal', () => setTimeout(() => { modal.dispose(); el.remove(); }));
   modal.show();
 }
+
+/* ---- tutorial mode: the switch in the settings ---- */
+const MODE = 'enjoymath.tutorial';
+let offer = null;
+/** While the mode is on, every page offers its own tutorial in the corner. */
+function setMode(on) {
+  store(MODE, on || null);
+  document.getElementById('set-tutorial').checked = on;
+  offer?.remove(); offer = null;
+  if (!on) return;
+  const label = h('button', { type: 'button', onclick: () => { const t = here(); if (t) start(t.id); else chooser(); } });
+  offer = h('div', { className: 'tour-offer', role: 'group', ariaLabel: 'Tutorial mode' }, label, h('button', { type: 'button', textContent: '×', ariaLabel: 'Turn off tutorial mode', title: 'Turn off tutorial mode', onclick: () => setMode(false) }));
+  document.body.append(offer);
+  name();
+}
+const here = () => { const fit = TOURS.filter((t) => t.page?.test(location.hash || '#/')), done = store(DONE) ?? []; return fit.find((t) => !done.includes(t.id)) ?? fit[0]; };
+function name() { if (!offer) return; const t = here(); offer.firstChild.textContent = t ? `Tutorial: ${t.title}` : 'Choose a tutorial'; }
+
 export function initTour() {
   bringBack();
+  document.getElementById('set-tutorial').onchange = (e) => { setMode(e.target.checked); if (e.target.checked) { bootstrap.Dropdown.getInstance(document.querySelector('.settings-button'))?.hide(); chooser(); } };
+  setMode(store(MODE) === true);
+  window.addEventListener('hashchange', name);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-tour]')) { e.preventDefault(); bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide(); chooser(); } });
 }

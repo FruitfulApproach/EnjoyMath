@@ -30,7 +30,7 @@ export const TOURS = [
     { open: menu, at: '[data-nav="categories"]', title: 'Categories', text: 'Where diagrams live, and the functors between them.' },
     { open: menu, at: '#issues-link', title: 'Proposals', text: 'Anyone can suggest a change. Suggestions wait here, on GitHub, until the owner of the site says okay.' },
     { at: '.site-bar [data-act="search"]', title: 'Search by diagram', text: 'Draw a shape and find every diagram that has it. This works from any page.' },
-    { at: '.settings-button', title: 'Settings', text: 'Turn on a grid for the diagram editor here. Next to it is the switch between the light and dark theme.' },
+    { at: '.settings-button', title: 'Settings', text: 'Turn tutorial mode on or off here, and the grid in the diagram editor. Next to it is the switch between the light and dark theme.' },
   ] },
   { id: 'read', title: 'Read a page and do an exercise', about: 'Statements, working space and comments.', page: /^#\/read\//, steps: [
     { go: '#/read/reference/pullbacks', at: '.stmt-definition', title: 'A definition', text: 'The bar on the left tells you what you are looking at: gold for a definition, blue for a theorem, orange for something you do.' },

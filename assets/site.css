@@ -361,7 +361,7 @@ legend.form-label { font-size: 1rem; }
 .proposal-pic { width: fit-content; min-width: min(19rem, 100%); max-width: 100%; margin: 0 0 1.5rem; } .proposal-pic figcaption { margin-top: .5rem; }
 
 .settings-button { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 1px solid var(--em-cover-ink); border-radius: 50%; background: transparent; color: var(--em-cover-ink); }
-.settings-button svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.settings-button svg { width: 1.3rem; height: 1.3rem; fill: currentColor; stroke: currentColor; stroke-width: .8; stroke-linejoin: round; }
 .settings-menu { width: 19rem; max-width: 92vw; padding: .9rem 1rem; }
 
 .cd-badge.is-omitted { background: var(--em-orange-tint); color: var(--em-orange-text); }
@@ -474,3 +474,6 @@ legend.form-label { font-size: 1rem; }
 .tour-list { display: grid; gap: .6rem; margin-bottom: 1.25rem; } #tour-modal h3 { font-size: 1.1rem; } .tour-note { font-weight: 600; color: var(--em-green); }
 .tour-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem; padding: .8rem 1rem; text-align: start; color: var(--em-ink); background: var(--em-surface); border: 1px solid var(--em-rule); border-left: 5px solid #FFD95A; border-radius: 6px; } .tour-item:hover { border-color: var(--em-ink); }
 .tour-item b { font: 600 1.15rem var(--em-display); flex-basis: 100%; } .tour-item small { color: var(--em-soft); }
+.tour-offer { position: fixed; right: 1rem; bottom: 1rem; z-index: 1030; display: flex; border: 1px solid #161616; border-radius: 999px; background: #FFD95A; box-shadow: 0 6px 18px -6px rgb(0 0 0 / .5); }
+.tour-offer button { border: 0; background: none; color: #161616; font-weight: 600; padding: .65rem .4rem .65rem 1.2rem; } .tour-offer button + button { padding: .65rem 1.1rem .65rem .6rem; font-size: 1.1rem; line-height: 1; } .tour-offer button:hover { text-decoration: underline; }
+body.has-panel .tour-offer, body:has(.tour-layer) .tour-offer { display: none; }
