@@ -1,0 +1,38 @@
+# Asks the owner about each proposal, and applies it once the owner replies "okay".
+name: Proposals
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: proposals
+  cancel-in-progress: false
+  queue: max
+jobs:
+  proposal:
+    # Skip chatter: for comments, only the owner's start a run.
+    if: >-
+      github.event_name == 'issues' ||
+      (!github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: run
+        run: node tools/proposals.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.run.outputs.applied == 'true'
+        run: gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

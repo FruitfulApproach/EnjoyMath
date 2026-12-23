@@ -1,0 +1,71 @@
+[
+ {
+  "key": "n2m2_0-1.1",
+  "files": [
+   "natural-transformation.json",
+   "parallel-pair.json"
+  ]
+ },
+ {
+  "key": "n3m2_0-1.2",
+  "files": [
+   "span.json"
+  ]
+ },
+ {
+  "key": "n3m2_0-2_1-2",
+  "files": [
+   "cospan.json"
+  ]
+ },
+ {
+  "key": "n3m3_0-1_1-2.2",
+  "files": [
+   "equalizer.json"
+  ]
+ },
+ {
+  "key": "n3m3_0-1.2_1-2",
+  "files": [
+   "composite.json"
+  ]
+ },
+ {
+  "key": "n4m4_0-1.2_1-3_2-3",
+  "files": [
+   "commutative-square.json",
+   "pullback.json",
+   "pushout.json"
+  ]
+ },
+ {
+  "key": "n5m4_0-1_1-2_2-3_3-4",
+  "files": [
+   "short-exact-sequence.json"
+  ]
+ },
+ {
+  "key": "n5m7_0-1.2.3_1-2.3_2-4_3-4",
+  "files": [
+   "pullback-universal-property.json"
+  ]
+ },
+ {
+  "key": "n6m7_0-1.2_1-4_2-3.4_3-5_4-5",
+  "files": [
+   "pasted-squares.json"
+  ]
+ },
+ {
+  "key": "n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7",
+  "files": [
+   "commutative-cube.json"
+  ]
+ },
+ {
+  "key": "n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9",
+  "files": [
+   "five-lemma.json"
+  ]
+ }
+]

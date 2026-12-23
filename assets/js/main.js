@@ -1,0 +1,153 @@
+import { renderInto } from './render.js';
+import { frontMatter } from './format.js';
+import { initPropose, propose, noteField, noteValue, h, repoUrl } from './propose.js';
+import { initQuiver, openQuiver, getJson, card } from './quiver.js';
+import { initTheme } from './theme.js';
+import { fitted } from './draw.js';
+import { editorView } from './editor.js';
+
+const main = document.getElementById('main');
+const toRoute = (path) => path.replace(/^content\//, '').replace(/\.md$/, '');
+let pages;
+
+const crumbs = { reference: 'Reference', journal: 'Journal' };
+const fmtDate = (d) => new Date(`${d}T12:00`).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
+
+function contents(section, active) {
+  const list = pages.filter((p) => p.path.startsWith(`content/${section}/`));
+  if (section === 'journal') {
+    list.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+    return [['', list]];
+  }
+  const groups = new Map();
+  for (const p of list) { const t = p.topic ?? 'General'; groups.set(t, [...(groups.get(t) ?? []), p]); }
+  return [...groups];
+}
+
+function sidebar(section, active) {
+  const nav = h('div', { className: 'side-list' });
+  const fill = (q = '') => nav.replaceChildren(...contents(section).flatMap(([topic, list]) => {
+    const hits = list.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()));
+    return hits.length ? [topic ? h('h2', { textContent: topic }) : null, h('ul', {}, ...hits.map((p) => h('li', {}, h('a', { href: `#/read/${toRoute(p.path)}`, textContent: p.title, ...(p.path === active && { ariaCurrent: 'page' }) }))))].filter(Boolean) : [];
+  }));
+  fill();
+  const filter = h('input', { type: 'search', className: 'form-control', placeholder: 'Filter titles', ariaLabel: 'Filter titles', oninput: (e) => fill(e.target.value) });
+  return h('aside', { className: 'col-lg-3 side' },
+    h('button', { type: 'button', className: 'btn btn-outline-secondary w-100 d-lg-none', 'data-bs-toggle': 'collapse', 'data-bs-target': '#side', 'aria-controls': 'side', 'aria-expanded': 'false', textContent: `${crumbs[section]} contents` }),
+    h('nav', { id: 'side', className: 'collapse d-lg-block', ariaLabel: `${crumbs[section]} contents` }, filter, nav));
+}
+
+const HERO = `<div><h1>Every proof here is <mark>yours</mark> to write.</h1>
+  <p>Definitions and theorems are stated in full. Where a proof would go, there is an exercise and some squared paper.</p>
+  <div class="hero-acts"><a class="btn btn-primary btn-lg" href="#/read/reference/commutative-diagrams">Start reading</a><a class="btn btn-outline-primary btn-lg" href="#/new">Write a page</a></div></div>
+  <svg class="cube" viewBox="0 0 490 470" role="img" aria-label="A commutative cube. Two dots leave one corner by different routes and arrive at the opposite corner together.">
+    <path class="c" d="M104 92H276M268 85l9 7-9 7M82 116V280M75 272l7 9 7-9M302 116V280M295 272l7 9 7-9M104 308H276M268 301l9 7-9 7"/>
+    <path class="a" d="M101 106L168 157M158 156l11 2-4-10M321 106L388 157M378 156l11 2-4-10M101 322L168 373M158 372l11 2-4-10M321 322L388 373M378 372l11 2-4-10"/>
+    <path class="b" d="M210 172H382M374 165l9 7-9 7M188 196V360M181 352l7 9 7-9M408 196V360M401 352l7 9 7-9M210 388H382M374 381l9 7-9 7"/>
+    <text x="82" y="100">A</text><text x="302" y="100">B</text><text x="82" y="316">C</text><text x="302" y="316">D</text>
+    <text x="188" y="180">A′</text><text x="410" y="180">B′</text><text x="188" y="396">C′</text><text x="410" y="396">D′</text>
+    <circle class="pulse p1" r="7"/><circle class="pulse p2" r="7"/>
+  </svg>`;
+
+function listView(section) {
+  if (section === 'reference') {
+    const tile = (p) => h('a', { className: 'tile', href: `#/read/${toRoute(p.path)}` },
+      h('div', { className: 'tile-pic' }, p.diagram ? fitted(p.diagram, 84, 250) : h('span', { className: 'tile-mark', textContent: '$…$', ariaHidden: 'true' })),
+      h('div', { className: 'tile-text' }, h('h3', { textContent: p.title }), p.summary ? h('p', { textContent: p.summary }) : null));
+    main.replaceChildren(h('div', { className: 'hero', innerHTML: HERO }), h('div', { className: 'topics' }, ...contents(section).map(([topic, list]) =>
+      h('section', { className: 'topic', style: `--n:${list.length}` }, h('h2', { textContent: topic }), h('div', { className: 'tiles' }, ...list.map(tile))))));
+    return;
+  }
+  const list = contents(section)[0][1];
+  main.replaceChildren(h('header', { className: 'page-head' }, h('h1', { textContent: 'Journal' }), h('a', { className: 'btn btn-outline-primary', href: '#/new/journal', textContent: 'Write an entry' })),
+    h('div', { className: 'toc' }, list.length ? h('ul', {}, ...list.map((p) => h('li', {}, h('a', { href: `#/read/${toRoute(p.path)}`, textContent: p.title }), p.date ? h('span', { className: 'quiet', textContent: fmtDate(p.date) }) : null, p.summary ? h('p', { textContent: p.summary }) : null))) : h('p', { textContent: 'Nothing here yet.' })));
+}
+
+async function load(path) {
+  const r = await fetch(path, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(String(r.status));
+  return (await r.text()).replace(/\r\n?/g, '\n');
+}
+
+async function readView(route) {
+  const path = `content/${route}.md`, section = route.split('/')[0];
+  const { data, body } = frontMatter(await load(path));
+  const prose = h('div', { className: 'prose' });
+  const comment = h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Comment', ariaPressed: 'false', onclick: () => {
+    const on = prose.classList.toggle('commenting');
+    comment.ariaPressed = String(on); comment.classList.toggle('active', on);
+    comment.textContent = on ? 'Done commenting' : 'Comment';
+  } });
+  main.replaceChildren(h('div', { className: 'row reader' }, sidebar(section, path),
+    h('article', { className: 'col-lg-9' },
+      h('header', { className: 'page-head' },
+        h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route })),
+        h('div', { className: 'page-acts' }, comment, h('a', { className: 'btn btn-outline-primary', href: `#/edit/${route}`, textContent: 'Edit' }))),
+      prose)));
+  document.title = `${data.title} · EnjoyMath`;
+  renderInto(prose, body, { working: path, onComment: (raw) => commentOn(path, raw) });
+}
+
+function commentOn(path, raw) {
+  const quote = h('div', { className: 'prose quoted' });
+  renderInto(quote, raw);
+  const edit = h('textarea', { id: 'edit-src', className: 'form-control font-monospace', rows: Math.min(14, raw.split('\n').length + 2), value: raw });
+  const live = h('div', { className: 'prose quoted mt-2' });
+  const check = h('input', { type: 'checkbox', className: 'form-check-input', id: 'edit-on' });
+  const area = h('div', { hidden: true }, h('label', { className: 'form-label', htmlFor: 'edit-src', textContent: 'Your version, in Markdown' }), edit, live);
+  check.onchange = () => { area.hidden = !check.checked; if (check.checked) { renderInto(live, edit.value); edit.focus(); } };
+  edit.oninput = () => renderInto(live, edit.value);
+  propose({
+    title: 'Comment on this passage',
+    body: [quote, noteField('Your comment'), h('div', { className: 'form-check mb-3' }, check, h('label', { className: 'form-check-label', htmlFor: 'edit-on', textContent: 'Suggest new wording' })), area],
+    build: () => {
+      const note = noteValue();
+      if (check.checked) return edit.value === raw ? 'The wording is unchanged. Edit it, or untick “Suggest new wording”.' : { meta: { action: 'edit-block', path }, blocks: { original: raw, replacement: edit.value }, note };
+      return note.trim() ? { meta: { action: 'comment', path }, blocks: { passage: raw }, note } : 'Write a comment first.';
+    },
+  });
+}
+
+async function diagramsView() {
+  const shapes = (await getJson('cd_db/index.json')) ?? [];
+  const list = h('div', { className: 'shapes' });
+  main.replaceChildren(h('header', { className: 'page-head' },
+    h('div', {}, h('h1', { textContent: 'Diagrams' }), h('p', { textContent: 'Grouped by shape. Two diagrams share a group when their objects and arrows match up, whatever the labels, arrow styles or layout.' })),
+    h('div', { className: 'page-acts' }, h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Add a diagram', onclick: () => openQuiver() }))), list);
+  for (const s of shapes) {
+    const cards = h('div', { className: 'shape-cards' });
+    list.append(h('section', { className: 'shape', style: `--n:${s.files.length}` }, h('h2', { className: 'key' }, h('code', { textContent: s.key })), cards));
+    Promise.all(s.files.map((f) => card(`cd_db/${s.key}/${f}`, { inPage: true }))).then((c) => cards.append(...c));
+  }
+}
+
+async function route() {
+  const [, view = '', ...rest] = decodeURIComponent(location.hash).split('/');
+  const arg = rest.join('/');
+  const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : view === 'edit' ? 'new' : view;
+  document.querySelectorAll('[data-nav]').forEach((a) => { const on = a.dataset.nav === nav; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide();
+  document.title = 'EnjoyMath';
+  try {
+    if (view === '' || view === 'journal') listView(view || 'reference');
+    else if (view === 'read') await readView(arg);
+    else if (view === 'diagrams') { document.title = 'Diagrams · EnjoyMath'; await diagramsView(); }
+    else if (view === 'new') await editorView(main, { section: rest[0] === 'journal' ? 'journal' : 'reference' });
+    else if (view === 'edit') await editorView(main, { path: `content/${arg}.md`, source: await load(`content/${arg}.md`) });
+    else throw new Error('404');
+  } catch (e) {
+    console.error(e);
+    main.replaceChildren(h('div', { className: 'lede' }, h('h1', { textContent: 'That page isn’t here' }), h('p', {}, 'It may have been renamed or deleted. ', h('a', { href: '#/', textContent: 'See the contents' }))));
+  }
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('skip').onclick = (e) => { e.preventDefault(); main.focus(); };
+const issues = document.getElementById('issues-link');
+if (repoUrl) issues.href = `${repoUrl}/issues`; else issues.parentElement.hidden = true;
+initTheme();
+initPropose();
+initQuiver();
+pages = (await getJson('content/index.json')) ?? [];
+window.addEventListener('hashchange', route);
+await route();

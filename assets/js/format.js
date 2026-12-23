@@ -1,0 +1,76 @@
+// The shape of a proposal, shared by the site (which writes it into a GitHub issue)
+// and the workflow (which reads it back). Also: front matter and the
+// "proofs are exercises" check.
+
+export const STATEMENTS = ['theorem', 'lemma', 'proposition', 'corollary'];
+
+const fence = (info, text) => {
+  const run = Math.max(2, ...[...text.matchAll(/`+/g)].map((m) => m[0].length)) + 1;
+  const f = '`'.repeat(run);
+  return `${f}${info}\n${text}\n${f}`;
+};
+
+const HEADLINES = {
+  comment: (m) => `Comment on \`${m.path}\``,
+  'edit-block': (m) => `Edit a passage in \`${m.path}\``,
+  'edit-page': (m) => `Edit \`${m.path}\``,
+  'new-page': (m) => `New page \`${m.path}\``,
+  'delete-page': (m) => `Delete \`${m.path}\``,
+  'add-diagram': (m) => `Add the diagram “${m.name}”`,
+  'delete-diagram': (m) => `Delete the diagram \`${m.path}\``,
+};
+
+/** meta: {action, path?, name?, base?}; blocks: {label: text}; note: free text */
+export function buildIssue(meta, blocks = {}, note = '') {
+  const headline = HEADLINES[meta.action](meta);
+  const parts = [`**${headline}**`, fence('json enjoymath', JSON.stringify(meta))];
+  for (const [label, text] of Object.entries(blocks)) {
+    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${label === 'diagram' ? 'json' : 'markdown'} ${label}`, text));
+  }
+  if (note.trim()) parts.push('Note:', note.trim());
+  return { title: headline.replaceAll('`', ''), body: parts.join('\n\n') };
+}
+
+/** Issue body -> {meta, blocks}, or null when the issue holds no proposal. */
+export function parseIssue(body) {
+  const lines = (body ?? '').replace(/\r\n?/g, '\n').split('\n');
+  let meta = null;
+  const blocks = {};
+  for (let i = 0; i < lines.length; i++) {
+    const open = lines[i].match(/^(`{3,})(.*)$/);
+    if (!open) continue;
+    const close = new RegExp(`^\`{${open[1].length},}\\s*$`);
+    let j = i + 1;
+    while (j < lines.length && !close.test(lines[j])) j++;
+    const text = lines.slice(i + 1, j).join('\n');
+    const label = open[2].trim().split(/\s+/)[1];
+    if (label === 'enjoymath' && !meta) {
+      try { meta = JSON.parse(text); } catch { return null; }
+    } else if (meta && label && !Object.hasOwn(blocks, label)) blocks[label] = text;
+    i = j;
+  }
+  return meta && Object.hasOwn(HEADLINES, meta.action) ? { meta, blocks } : null;
+}
+
+export function frontMatter(src) {
+  const m = src.replace(/\r\n?/g, '\n').match(/^---\n([\s\S]*?)\n---\n?/);
+  const data = {};
+  if (m) for (const line of m[1].split('\n')) {
+    const kv = line.match(/^(\w+):\s*(.*)$/);
+    if (kv) data[kv[1]] = kv[2].replace(/^(["'])(.*)\1$/, '$2').trim();
+  }
+  return { data, body: m ? src.replace(/\r\n?/g, '\n').slice(m[0].length) : src.replace(/\r\n?/g, '\n') };
+}
+
+/** Statements not followed by an exercise. The site adds a default one; this names them. */
+export function missingExercises(src) {
+  const re = /^(:{3,}) *(\w+) *(.*)\n([\s\S]*?)\n\1 *$/gm;
+  const found = [...frontMatter(src).body.matchAll(re)];
+  return found
+    .filter((m, i) => STATEMENTS.includes(m[2]) && !['exercise', 'proof'].includes(found[i + 1]?.[2]))
+    .map((m) => `${m[2]}${m[3] ? ` “${m[3].trim()}”` : ''}`);
+}
+
+export const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+export const PAGE_PATH = /^content\/(reference|journal)\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.md$/;
+export const DIAGRAM_PATH = /^cd_db\/n\d+m\d+[0-9a-z_.-]*\/[a-z0-9-]+\.json$/;

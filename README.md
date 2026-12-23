@@ -1,0 +1,52 @@
+# EnjoyMath
+
+A mathematics reference and journal in which every proof is an exercise. It is a static site on GitHub Pages: Markdown pages, KaTeX math, and commutative diagrams from [Quiver](https://q.uiver.app/).
+
+## Put it online
+
+You need git and the [GitHub CLI](https://cli.github.com/). On Windows, from this folder:
+
+```
+powershell -ExecutionPolicy Bypass -File publish.ps1
+```
+
+This creates the public repository, pushes it and turns on Pages. From then on, every push to `main` runs the tests and publishes the site (`.github/workflows/pages.yml`).
+
+For the approval emails, check that email is on under [GitHub notification settings](https://github.com/settings/notifications), for “Participating, @mentions and custom”.
+
+## How a change gets in
+
+1. A visitor comments on a passage, edits a page, or adds or deletes a diagram. The site opens a GitHub issue, filled in and ready for them to submit.
+2. The Proposals workflow replies with the exact change and mentions you, so GitHub emails you.
+3. You reply **okay**, on GitHub or straight from the email. The change is committed, the issue closes and the site republishes. **no** closes it unchanged.
+
+Only the repository owner's reply counts. If an issue is edited after you were asked, a plain “okay” is refused and you are given a code for the new version. Your own proposals follow the same route. To skip it, edit the files and push.
+
+## Folders
+
+| Path | What it holds |
+| --- | --- |
+| `content/reference/`, `content/journal/` | Pages. The site's own “Writing pages” explains the format. |
+| `cd_db/<shape>/<name>.json` | Diagrams in Quiver's JSON format, filed by canonical shape |
+| `assets/js/canon.js` | The canonicalizer: directed graph to string |
+| `quiver/` | A copy of the Quiver editor (MIT licence, by varkor) |
+| `tools/`, `tests/` | Index builder, proposal handler, preview server, tests |
+
+## Shapes
+
+`n4m4_0-1.2_1-3_2-3` is the commutative square: 4 objects, 4 arrows, 0→1, 0→2, 1→3, 2→3. Two diagrams get the same string exactly when their graphs of objects and arrows are isomorphic. Labels, styles, layout, pullback corners and 2-cells are ignored. Strings over 120 characters are replaced by a hash.
+
+The tests check the canonicalizer against the known number of unlabelled acyclic digraphs on up to 6 vertices (1, 2, 6, 31, 302, 5984).
+
+## Why there is a copy of Quiver here
+
+Browsers do not let one site read a frame belonging to another, so a search button could never see what was drawn inside q.uiver.app itself. The pop-up editor is therefore the same open-source program served from this site. Diagrams on pages still use the standard q.uiver.app embed code. To update the copy, replace `quiver/` with Quiver's `src/` and run `node tools/patch-quiver.mjs`.
+
+## Work on it locally
+
+```
+node tools/serve.mjs      # http://localhost:8000/EnjoyMath/
+npm test
+```
+
+Set `owner` in `config.js` if you use a custom domain, or want proposals to work from the local preview.
