@@ -8612,6 +8612,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    // Remove-only editing (#only=remove): everything Quiver does passes through its history, so any
+    // step there that is not a deletion or a move is taken back at once. The page around it counts them.
+    if (url_parameters().has("only")) {
+        ui.element.class_list.add("em-remove-only");
+        window.enjoymathRefused = 0;
+        const history = ui.history, add = history.add.bind(history), mode = ui.switch_mode.bind(ui);
+        let back_to = null;
+        history.add = (ui, actions, ...rest) => {
+            const before = history.present;
+            add(ui, actions, ...rest);
+            if (back_to !== null || actions.every(({ kind }) => ["delete", "move"].includes(kind))) return;
+            back_to = before;
+            // Quiver finishes what it was doing first.
+            setTimeout(() => {
+                while (history.present > back_to) history.undo(ui);
+                ui.quiver.flush(history.present);
+                history.actions.splice(history.present);
+                history.states.splice(history.present + 1);
+                history.permanentise();
+                back_to = null;
+                ++window.enjoymathRefused;
+                ui.toolbar.update(ui);
+            });
+        };
+        ui.switch_mode = (next) => { if (!(next instanceof UIMode.Connect)) mode(next); };
+    }
+
     const load_quiver_from_query_string = () => {
         const query_data = url_parameters();
 

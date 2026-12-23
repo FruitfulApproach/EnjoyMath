@@ -12,7 +12,7 @@ import { SLUG } from './categories.js';
 import { blobSha } from './editor.js';
 import { credit, creditsOf } from './credits.js';
 import { glue, pathTex, seam } from './glue.js';
-import { canSwap, check, consequences, freshName, functorImage, lettersIn, matches, redirect, same, settle, summary, swapped, validateChase } from './chase.js';
+import { canSwap, check, consequences, follows as partOf, freshName, functorImage, lettersIn, matches, redirect, same, settle, summary, swapped, validateChase } from './chase.js';
 
 const button = (text, cls, onclick) => h('button', { type: 'button', className: `btn ${cls}`, textContent: text, onclick });
 const link = (href, text) => h('a', { href, textContent: text });
@@ -126,15 +126,16 @@ export async function chaseSection(slug) {
 const ruleLink = (slug) => h('a', { href: `#/rules/${slug}`, target: '_blank', rel: 'noopener', textContent: ruleOf(slug)?.title ?? slug });
 const stepName = (k) => `step ${k + 1}`;
 function reason(s, v, steps, long = false) {
+  const rest = v.trimmed ? ' Parts are left out.' : '';
   const p = (...x) => h('p', { className: 'why' }, ...x), used = long && s.by?.with ? Object.entries(s.by.with).filter(([a, b]) => a !== b) : [];
   switch (v.is) {
-    case 'given': return p(h('b', { textContent: 'Given.' }));
+    case 'given': return p(h('b', { textContent: v.trimmed ? 'Part of a given diagram.' : 'Given.' }));
     case 'part': return v.hyp ? p(h('b', { textContent: 'Shown ' }), `by step ${v.step + 1}. Needed by `, ruleLink(v.rule), '.') : p(h('b', { textContent: `Part of step ${v.step + 1}.` }));
-    case 'rule': return h('div', {}, p(h('b', { textContent: 'By ' }), ruleLink(v.rule), `, from step ${v.step + 1}.`), used.length ? h('p', { className: 'bindings' }, 'With ', ...used.map(([a, b]) => h('span', {}, tex(`${a} := ${b}`)))) : null);
-    case 'premise': return p(h('b', { textContent: 'Extra premise. ' }), 'Assumed, because ', ruleLink(v.rule), ' needs it.');
+    case 'rule': return h('div', {}, p(h('b', { textContent: 'By ' }), ruleLink(v.rule), `, from step ${v.step + 1}.${rest}`), used.length ? h('p', { className: 'bindings' }, 'With ', ...used.map(([a, b]) => h('span', {}, tex(`${a} := ${b}`)))) : null);
+    case 'premise': if (!v.rule) return p(h('b', { textContent: 'Extra premise. ' }), 'Assumed by the author.'); return p(h('b', { textContent: 'Extra premise. ' }), 'Assumed, because ', ruleLink(v.rule), ' needs it.');
     case 'need': return p(h('b', { textContent: s.by?.as === 'goal' ? 'Goal. ' : 'Still to show. ' }), v.why ? inline(v.why) : '', v.why ? '' : ['Needed by ', ruleLink(v.rule), '.'].reduce((a, x) => (a.append(x), a), h('span')));
-    case 'functor': return p(h('b', { textContent: 'Image ' }), 'of ', stepName(v.step), ' under ', h('a', { href: `#/functors/${v.functor}`, target: '_blank', rel: 'noopener', textContent: functor(v.functor)?.name ?? v.functor }), '.');
-    case 'glue': { const [a, b] = v.steps.map((k) => steps[k]), at = seam(a, b, s.by.side); return p(h('b', { textContent: 'Glued ' }), `from steps ${v.steps[0] + 1} and ${v.steps[1] + 1} along `, tex(pathTex(a.diagram, at.a)), '.'); }
+    case 'functor': return p(h('b', { textContent: 'Image ' }), 'of ', stepName(v.step), ' under ', h('a', { href: `#/functors/${v.functor}`, target: '_blank', rel: 'noopener', textContent: functor(v.functor)?.name ?? v.functor }), `.${rest}`);
+    case 'glue': { const [a, b] = v.steps.map((k) => steps[k]), at = seam(a, b, s.by.side); return p(h('b', { textContent: 'Glued ' }), `from steps ${v.steps[0] + 1} and ${v.steps[1] + 1} along `, tex(pathTex(a.diagram, at.a)), `.${rest}`); }
     default: return p(h('b', { textContent: 'Exercise: ' }), v.step === undefined ? 'why does this follow?' : `why does this follow from step ${v.step + 1}?`, v.why ? inline(v.why) : '');
   }
 }
@@ -262,18 +263,36 @@ export async function prover(main, rule, slug = null) {
     const vs = verdicts(now.steps, theorem), g = now.steps.findIndex((s, i) => i < at && vs[i].hyp && vs[i].is === 'need' && check([{ diagram: q, commutes: m.commutes, category: m.category }, { ...s, by: {} }], theorem, ruleOf, category)[1].is === 'part');
     return g < 0 ? at - 1 : g - 1;
   };
-  const put = ({ at, replace }, q, m) => change(at, replace ? 1 : 0, [drawn(q, m, replace ? now.steps[at]?.by?.from ?? at - 1 : basis(at, q, m), replace ? now.steps[at]?.by?.note : '')], replace ? `Step ${at + 1} changed.` : `Added step ${at + 1}.`);
-  const draw = (at, from = null, replace = false) => { const place = { at, replace }; openQuiver({ ...(from && { diagram: from.diagram, meta: from }), place, insert: (q, m) => put(place, q, m) }); };
+  const put = ({ at, replace }, q, m) => (replace ? assume(at, q, m) : change(at, 0, [drawn(q, m, basis(at, q, m))], `Added step ${at + 1}.`));
+  const draw = (at, from = null) => { const place = { at, replace: false }; openQuiver({ ...(from && { diagram: from.diagram, meta: from }), place, insert: (q, m) => put(place, q, m) }); };
+
+  /** Hypotheses are the author's to change. One that says more than the theorem gives becomes an extra premise. */
+  function edit(i) { const s = now.steps[i], place = { at: i, replace: true }; openQuiver({ diagram: s.diagram, meta: s, place, insert: (q, m) => put(place, q, m) }); }
+  function assume(i, q, m) {
+    const { given, note } = now.steps[i].by ?? {}, next = { diagram: q, commutes: m.commutes, category: m.category }, known = given !== undefined && partOf(next, theorem.steps[given]);
+    change(i, 1, [{ ...next, by: { ...(known ? { given } : { as: 'premise' }), ...(note && { note }) } }], known ? `Step ${i + 1} changed.` : `Step ${i + 1} now says something the theorem does not give, so it is an extra premise.`);
+  }
+  /** Everything else can only lose parts, so it still holds for the same reason. */
+  function trim(i) {
+    const s = now.steps[i];
+    openQuiver({ diagram: s.diagram, meta: s, removeOnly: `Remove arrows from step ${i + 1}`, insert: (q) => {
+      const next = { ...s, diagram: q };
+      if (!partOf(next, s)) say('That would add something, so nothing was changed.');
+      else if (partOf(s, next)) say('Nothing was removed.');
+      else change(i, 1, [next], `Removed parts of step ${i + 1}.`);
+    } });
+  }
 
   function avatar(s, i, v, vs) {
     const act = (label, onclick, cls = '', name = '') => h('button', { type: 'button', className: cls, ...(name ? { innerHTML: icon(name), title: label } : { textContent: label }), ariaLabel: `${label}, step ${i + 1}`, onclick: (e) => { e.stopPropagation(); onclick(); } });
+    const free = ['given', 'premise'].includes(v.is); // hypotheses may be changed; what is derived may only lose parts
     const pick = () => { selected = i; area.querySelectorAll('.step').forEach((f, k) => { f.classList.toggle('is-picked', k === i); f.querySelector('.pick').ariaPressed = String(k === i); }); if (panelAt !== null) openRules(i); };
     const bar = h('div', { className: 'step-tools prove-tools', role: 'toolbar', ariaLabel: `Step ${i + 1}` },
       act('Rules', () => { pick(); openRules(i); }, 'is-rules'),
       functorButton(s, i, act, pick),
       act('Draw the next step from this one', () => draw(i + 1, s), '', 'plus'),
       act('Copy', () => { copyDiagram(s.diagram, s); say(`Copied step ${i + 1}.`); }, '', 'copy'),
-      act('Edit', () => draw(i, s, true), '', 'edit'),
+      v.is === 'need' ? null : act(free ? 'Edit' : 'Remove arrows', () => (free ? edit(i) : trim(i)), '', 'edit'),
       act('Delete', () => change(i, 1, [], `Deleted step ${i + 1}.`), '', 'trash'));
     const hint = v.is === 'hand' || s.by?.note ? h('input', { className: 'form-control form-control-sm', placeholder: 'Hint for the reader (optional)', ariaLabel: `Hint for step ${i + 1}`, value: s.by?.note ?? '', maxLength: 2000, oninput: (e) => { const { note, ...by } = now.steps[i].by ?? {}; now.steps[i] = { ...now.steps[i], by: { ...by, ...(e.target.value.trim() && { note: e.target.value }) } }; keep(); } }) : null;
     return h('figure', { className: `step is-${v.is}${i === selected ? ' is-picked' : ''}` },
@@ -345,7 +364,7 @@ export async function prover(main, rule, slug = null) {
     const scrolled = area.scrollLeft;
     area.className = `sequence is-${flow}`;
     turn.innerHTML = `${icon(flow === 'row' ? 'swapv' : 'swap')} <span>${flow === 'row' ? 'Stack top to bottom' : 'Lay out left to right'}</span>`;
-    const vs = verdicts(now.steps, theorem), missing = theorem.steps.slice(0, last).map((_, k) => k).filter((k) => !now.steps.some((s, i) => vs[i].is === 'given' && s.by.given === k));
+    const vs = verdicts(now.steps, theorem), missing = theorem.steps.slice(0, last).map((_, k) => k).filter((k) => !now.steps.some((s, i) => s.by?.given === k && same(s, theorem.steps[k])));
     const end = now.steps.length, sum = end ? summary({ steps: now.steps }, theorem, ruleOf, category, functor) : { needs: 0, hand: 0 };
     area.replaceChildren(h('div', { className: 'chain' }, ...now.steps.map((s, i) => h('div', { className: 'link' }, i ? between(i - 1) : null, avatar(s, i, vs[i], vs))),
       h('div', { className: 'link' }, end ? h('div', { className: 'between' }, implies()) : null, h('div', { className: 'step-add' },
@@ -355,7 +374,7 @@ export async function prover(main, rule, slug = null) {
     area.scrollLeft = scrolled;
     const early = now.steps.findIndex((s, i) => vs[i].is !== 'given' && same(s, theorem.steps[last]));
     const line = !end ? 'Nothing here yet.' : sum.finished ? (sum.premises ? `Reached, assuming ${many(sum.premises, 'extra premise')}.` : sum.hand ? `Reached. ${many(sum.hand, 'step')} left to the reader as ${sum.hand === 1 ? 'an exercise' : 'exercises'}.` : 'Reached, and every step is checked.') : sum.reached ? `Reached, but ${many(sum.needs, 'diagram')} still to prove or assume.` : early > 0 ? `Step ${early + 1} is the goal, but a proof has to end with it. Swap it to the end, or delete what follows.` : 'Not reached yet.';
-    const goals = now.steps.map((s, i) => ({ s, i, v: vs[i] })).filter(({ s, v }) => v.hyp && (s.by.as === 'goal' || v.is !== 'part'));
+    const goals = now.steps.map((s, i) => ({ s, i, v: vs[i] })).filter(({ s, v }) => v.is === 'premise' || v.hyp && (s.by.as === 'goal' || v.is !== 'part'));
     const goTo = (i) => { const f = area.querySelectorAll('.step')[i]; f.querySelector('.pick').click(); f.scrollIntoView({ block: 'center', inline: 'center' }); };
     const status = ({ s, v }) => (v.is === 'part' ? ['is-checked', `Proved by step ${v.step + 1}`] : v.is === 'premise' ? ['is-not', 'Assumed'] : s.by.as === 'goal' ? ['is-omitted', 'Open goal'] : ['is-omitted', 'Undecided']);
     goalList.replaceChildren(...(goals.length ? [h('h3', { textContent: 'On the way' }), h('ul', {}, ...goals.map((g) => { const [cls, t] = status(g); return h('li', {}, h('button', { type: 'button', className: 'btn btn-link', textContent: `Step ${g.i + 1}`, onclick: () => goTo(g.i) }), h('span', { className: `cd-badge ${cls}`, textContent: t })); }))] : []));

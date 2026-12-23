@@ -448,3 +448,8 @@ legend.form-label { font-size: 1rem; }
 .film.is-premise { border-bottom-color: var(--em-line); border-bottom-style: dashed; } .stage-text.is-premise { border-top-color: var(--em-line); border-top-style: dashed; } .extra-head { font-size: 1.1rem; }
 .goal-list h3 { font-size: 1rem; margin: 1rem 0 .25rem; } .goal-list ul { list-style: none; margin: 0; padding: 0; } .goal-list li { display: flex; align-items: center; gap: .75rem; } .goal-list .btn { padding: .25rem 0; }
 .follows { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; font-size: .9375rem; } .follows select { width: auto; }
+
+/* taking things away from a step of a proof */
+.refused-note { background: #FFD95A; color: #161616; }
+.is-remove-only .quiver-side, .is-remove-only [data-act="run-search"], .is-remove-only [data-act="functor-image"], .is-remove-only [data-act="add-diagram"], .is-remove-only [data-act="clear-sketch"] { display: none; }
+.is-remove-only .quiver-layout { grid-template-columns: minmax(0, 1fr); }

@@ -34,12 +34,47 @@ edit('quiver/ui.mjs', [
             for (const cell of level) cell.element.class_list.toggle("em-cycle", cells.has(i++));
         }
     };\n`],
+  ['\n    const load_quiver_from_query_string = () => {', `
+    // Remove-only editing (#only=remove): everything Quiver does passes through its history, so any
+    // step there that is not a deletion or a move is taken back at once. The page around it counts them.
+    if (url_parameters().has("only")) {
+        ui.element.class_list.add("em-remove-only");
+        window.enjoymathRefused = 0;
+        const history = ui.history, add = history.add.bind(history), mode = ui.switch_mode.bind(ui);
+        let back_to = null;
+        history.add = (ui, actions, ...rest) => {
+            const before = history.present;
+            add(ui, actions, ...rest);
+            if (back_to !== null || actions.every(({ kind }) => ["delete", "move"].includes(kind))) return;
+            back_to = before;
+            // Quiver finishes what it was doing first.
+            setTimeout(() => {
+                while (history.present > back_to) history.undo(ui);
+                ui.quiver.flush(history.present);
+                history.actions.splice(history.present);
+                history.states.splice(history.present + 1);
+                history.permanentise();
+                back_to = null;
+                ++window.enjoymathRefused;
+                ui.toolbar.update(ui);
+            });
+        };
+        ui.switch_mode = (next) => { if (!(next instanceof UIMode.Connect)) mode(next); };
+    }
+
+    const load_quiver_from_query_string = () => {`],
 ]);
 // Quiver's dark canvas in the site's off-black.
 edit('quiver/main.css', [
   ['--ui-canvas: hsl(250 20% 10%);', '--ui-canvas: #111411;'],
   ['--ui-grid: hsl(250 20% 25%);', '--ui-grid: #353D35;'],
   ['--cell-colour: hsl(250 20% 95%);', '--cell-colour: #F1F4F1;'],
+  ['/* Arrows */\n', `/* EnjoyMath: remove-only editing hides what adds or changes things. */
+.em-remove-only .side.panel, .em-remove-only .focus-point, .em-remove-only .label-input-container, .em-remove-only .action:is([data-name="save"], [data-name="transform"], [data-name="export"], [data-name="Save"], [data-name="Transform"]), .em-remove-only .global.panel, .em-remove-only .port {
+    display: none !important;
+}
+
+/* Arrows */\n`],
   ['/* Arrows */\n', '/* Arrows */\n\n/* EnjoyMath: cycles in a diagram marked as commuting. */\n.em-cycle, .em-cycle > svg, .em-cycle .label {\n    color: hsl(0 85% 50%) !important;\n    fill: hsl(0 85% 50%);\n}\n'],
 ]);
 let html = readFileSync('quiver/index.html', 'utf8');

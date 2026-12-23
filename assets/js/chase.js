@@ -116,6 +116,9 @@ export function within(a, b, loose = false) {
   const same = (x, y, s) => (blank(x) || (blank(y) ? loose : norm(x) === norm(y)) ? [s] : []);
   return !placements(a.diagram, b.diagram, same, 0).next().done;
 }
+/** a says nothing that b does not: b itself, or b with parts left out. */
+export const follows = (a, b) => a.category === b.category && within(a, b);
+const cut = (s, whole) => (s.diagram.length === whole.diagram.length ? {} : { trimmed: true });
 export const same = (a, b) => a.category === b.category && a.commutes === b.commutes && a.diagram.length === b.diagram.length && a.diagram[1] === b.diagram[1] && within(a, b) && within(b, a);
 
 const fits = (ruleCategory, ours, cats) => ruleCategory === ours || applies({ domain: ruleCategory }, cats(ours));
@@ -174,21 +177,21 @@ export const consequences = (slug, rule, sub, at, ours) => rule.steps.slice(1).m
 export function check(steps, theorem, rules, cats, functors = () => null) {
   return steps.map((s, i) => {
     const by = s.by ?? {}, earlier = steps.slice(0, i), from = by.from < i ? steps[by.from] : null;
-    if (by.given !== undefined && by.given < theorem.steps.length - 1 && same(s, theorem.steps[by.given])) return { is: 'given', uses: [] };
+    if (by.given !== undefined && by.given < theorem.steps.length - 1 && follows(s, theorem.steps[by.given])) return { is: 'given', uses: [], ...cut(s, theorem.steps[by.given]) };
     if (by.functor && from) {
       const made = functorImage(from, functors(by.functor), cats);
-      if (made && same(s, made)) return { is: 'functor', functor: by.functor, step: by.from, uses: [by.from] };
+      if (made && s.commutes === made.commutes && follows(s, made)) return { ...cut(s, made), is: 'functor', functor: by.functor, step: by.from, uses: [by.from] };
     }
     if (by.glue?.every((k) => k < i)) {
       const made = glue(...by.glue.map((k) => steps[k]), by.side);
-      if (made && same(s, made)) return { is: 'glue', steps: by.glue, uses: [...by.glue] };
+      if (made && follows(s, made)) return { ...cut(s, made), is: 'glue', steps: by.glue, uses: [...by.glue] };
     }
     const inside = earlier.findIndex((e) => e.category === s.category && within(s, e));
     const r = by.rule && rules(by.rule);
     if (r && from && by.at < r.steps.length) {
       const sub = new Map(Object.entries(by.with ?? {})), last = r.steps.length - 1;
       const holds = (k, e) => fits(r.steps[k].category, e.category, cats) && within(instance(r, k, sub, e.category), e, true);
-      if (holds(0, from) && same(s, instance(r, by.at, sub, from.category))) {
+      if (holds(0, from) && (by.at < last ? same : follows)(s, instance(r, by.at, sub, from.category))) {
         if (by.at < last) {
           const open = { hyp: true, rule: by.rule, uses: [by.from] };
           if (inside >= 0) return { ...open, is: 'part', step: inside, uses: [inside, by.from] };
@@ -202,10 +205,15 @@ export function check(steps, theorem, rules, cats, functors = () => null) {
         if (clash) return { is: 'hand', uses: [by.from], why: `The name $${clash}$ was already in use, but this rule introduces a new one.` };
         const shown = r.steps.slice(1, last).map((_, k) => earlier.findIndex((e) => holds(k + 1, e))), missing = shown.indexOf(-1);
         const uses = [...new Set([by.from, ...shown.filter((k) => k >= 0)])];
-        return missing < 0 ? { is: 'rule', rule: by.rule, step: by.from, uses } : { is: 'need', rule: by.rule, uses, why: `Diagram ${missing + 2} of the rule has to be shown first.` };
+        return missing < 0 ? { ...cut(s, instance(r, last, sub, from.category)), is: 'rule', rule: by.rule, step: by.from, uses } : { is: 'need', rule: by.rule, uses, why: `Diagram ${missing + 2} of the rule has to be shown first.` };
       }
     }
     if (inside >= 0) return { is: 'part', step: inside, uses: [inside] };
+    if (by.as === 'premise' && !by.rule) { // one the author added, not one a rule asked for
+      const goal = theorem.steps.at(-1);
+      if (theorem.steps.slice(0, -1).some((t) => follows(s, t))) return { is: 'given', uses: [], trimmed: true };
+      return follows(goal, s) ? { is: 'need', uses: [], why: 'This contains what is to be proved, so it cannot be assumed.' } : { is: 'premise', uses: [] };
+    }
     const claimed = by.rule ? 'The rule named here does' : by.functor ? 'The functor named here does' : by.glue ? 'Gluing the steps named here does' : '';
     return { is: 'hand', uses: from ? [by.from] : [], ...(from && { step: by.from }), ...(claimed && { why: `${claimed} not give this diagram (any more).` }) };
   });
@@ -311,6 +319,7 @@ export function validateChase(c) {
     else if (b.functor !== undefined) { ok(SLUG.test(b.functor) && small(b.from) && b.from < i, `Step ${i + 1} has a malformed reason.`); by = { functor: b.functor, from: b.from }; }
     else if (b.glue !== undefined) { ok(Array.isArray(b.glue) && b.glue.length === 2 && b.glue.every((k) => small(k) && k < i) && ['right', 'bottom'].includes(b.side), `Step ${i + 1} has a malformed reason.`); by = { glue: [...b.glue], side: b.side }; }
     else if (b.from !== undefined) { ok(small(b.from) && b.from < i, `Step ${i + 1} has a malformed reason.`); by = { from: b.from }; }
+    else if (b.as === 'premise') by = { as: 'premise' };
     if (note) by.note = note;
     return { diagram: s.diagram, commutes: s.commutes, category: s.category, by };
   });

@@ -16,6 +16,7 @@ const el = (id) => document.getElementById(id);
 const RECENT = 'enjoymath.sketches';
 let onInsert = null;
 let withPair = false; // whether a diagram can go in together with its image
+let only = false; // remove-only: nothing can be added or changed
 let place = null; // where in the page being written the diagram goes
 let valid = []; // categories the open diagram is known to be valid in
 const meta = { ...DEFAULT }; // badges of the open diagram
@@ -53,7 +54,7 @@ function load(q, m = null, cats = []) {
   setMeta({ ...DEFAULT, ...(q ? m : { category: meta.category }) });
   const f = el('quiver-frame');
   // A fresh address each time, so Quiver starts clean instead of merging histories.
-  f.src = `quiver/index.html?t=${Date.now()}#theme=${theme()}${q ? `&q=${encode(q)}` : ''}`;
+  f.src = `quiver/index.html?t=${Date.now()}#theme=${theme()}${only ? '&only=remove' : ''}${q ? `&q=${encode(q)}` : ''}`;
 }
 function setMeta(m) {
   Object.assign(meta, { commutes: m.commutes, category: m.category });
@@ -104,16 +105,21 @@ function drawn() {
   return q;
 }
 
-export function openQuiver({ diagram = null, meta: m = null, valid: cats = [], insert = null, place: at = null, pair = false } = {}) {
+export function openQuiver({ diagram = null, meta: m = null, valid: cats = [], insert = null, place: at = null, pair = false, removeOnly = null } = {}) {
+  const was = only;
+  only = !!removeOnly;
+  el('quiver-modal').classList.toggle('is-remove-only', only);
+  commutes.el.querySelector('input').disabled = el('category-button').disabled = only;
+  document.querySelector('[data-act="insert-diagram"]').textContent = only ? 'Keep what is left' : 'Insert diagram';
   onInsert = insert;
   withPair = pair;
   place = at;
-  el('quiver-title').textContent = insert ? 'Insert a diagram' : 'Search by diagram';
+  el('quiver-title').textContent = only ? removeOnly : insert ? 'Insert a diagram' : 'Search by diagram';
   document.querySelector('[data-act="insert-diagram"]').hidden = !insert;
   document.querySelector('[data-act="run-search"]').className = `btn btn-${insert ? 'outline-primary' : 'primary'}`;
-  say('Drag to draw an arrow. Double-click for an object.');
+  say(only ? 'Click an arrow, then press Delete.' : 'Drag to draw an arrow. Double-click for an object.');
   showRecent();
-  if (diagram || insert || !el('quiver-frame').getAttribute('src')) load(diagram, m, cats);
+  if (diagram || insert || was || !el('quiver-frame').getAttribute('src')) load(diagram, m, cats);
   bootstrap.Modal.getOrCreateInstance(el('quiver-modal')).show();
 }
 
@@ -213,18 +219,22 @@ function finishInsert(q, m = { ...meta }) {
 }
 
 // While the editor is open, watch the drawing and keep its cycles red.
-let watch;
+let watch, refused = 0, fade;
 function markCycles() {
   const w = el('quiver-frame').contentWindow;
   if (!w?.enjoymathMark) return;
   const q = fromUrl(w.enjoymathDiagram()), hit = q && meta.commutes ? onCycle(q) : new Set();
   w.enjoymathMark(hit);
   el('cycle-note').hidden = !hit.size;
+  if (only && w.enjoymathRefused !== refused) {
+    refused = w.enjoymathRefused;
+    if (refused) { const n = el('refused-note'); n.hidden = false; clearTimeout(fade); fade = setTimeout(() => { n.hidden = true; }, 5000); }
+  }
 }
 
 export function initQuiver() {
   el('quiver-modal').addEventListener('shown.bs.modal', () => { clearInterval(watch); watch = setInterval(markCycles, 200); });
-  el('quiver-modal').addEventListener('hidden.bs.modal', () => clearInterval(watch));
+  el('quiver-modal').addEventListener('hidden.bs.modal', () => { clearInterval(watch); el('refused-note').hidden = true; });
   commutes = commutesSwitch(true, (v) => { meta.commutes = v; });
   el('commutes-slot').append(commutes.el);
   // Clicks inside the editor frame never reach this page, so close the menu when focus goes there.

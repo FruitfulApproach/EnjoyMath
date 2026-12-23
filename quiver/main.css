@@ -1756,6 +1756,11 @@ label input[type="checkbox"]:checked::before {
     color: var(--ui-black);
 }
 
+/* EnjoyMath: remove-only editing hides what adds or changes things. */
+.em-remove-only .side.panel, .em-remove-only .focus-point, .em-remove-only .label-input-container, .em-remove-only .action:is([data-name="save"], [data-name="transform"], [data-name="export"], [data-name="Save"], [data-name="Transform"]), .em-remove-only .global.panel, .em-remove-only .port {
+    display: none !important;
+}
+
 /* Arrows */
 
 /* EnjoyMath: cycles in a diagram marked as commuting. */

@@ -182,3 +182,17 @@ test('a hypothesis is proved in any order that is not circular, or assumed openl
   R.c = { steps: [P, G, W] };
   assert.equal(check(cheat, ...ctx)[1].is, 'need');
 });
+test('a derived step may lose parts but not gain any', () => {
+  const a = square('A', 'B', 'C', 'D', 'f', 'a', 'b', 'g'), b = square('B', 'X', 'D', 'Y', 'h', 'b', 'c', 'k'), thm = { steps: [a, b, a] }, ctx = [thm, () => null, cats, functorOf];
+  const g = glue(a, b, 'right'), lost = { ...g, diagram: g.diagram.slice(0, -1) }, by = { glue: [0, 1], side: 'right' };
+  const base = [{ ...a, by: { given: 0 } }, { ...b, by: { given: 1 } }], last = (s) => check([...base, s], ...ctx).at(-1);
+  assert.deepEqual([last({ ...lost, by }).is, last({ ...lost, by }).trimmed], ['glue', true]);
+  const more = { ...g, diagram: [...g.diagram, [0, 5, 'new']], by };
+  assert.equal(last(more).is, 'hand');
+  const cutGiven = { ...a, diagram: a.diagram.slice(0, -1), by: { given: 0 } };
+  assert.equal(check([cutGiven], ...ctx)[0].is, 'given');
+  const own = { ...a, diagram: [...a.diagram, [0, 3, 'd']], by: { as: 'premise' } }, other = square('P', 'Q', 'R', 'S', 'p', 'q', 'r', 's');
+  assert.equal(check([{ ...other, by: { as: 'premise' } }], ...ctx)[0].is, 'premise');
+  assert.equal(check([own], ...ctx)[0].is, 'need'); // the goal is part of it
+  assert.equal(validateChase({ rule: 'x', title: 'T', steps: [own] }).steps[0].by.as, 'premise');
+});

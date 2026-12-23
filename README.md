@@ -71,6 +71,8 @@ The checker does not look for circular proofs between rules (A proved with B whi
 
 Two diagrams can be glued when the right side of one and the left side of the other (or bottom and top) are the same path, name by name, in the same category. The result commutes when both parts do. A functor keeps the Commutes or Non-commutative badge as it was. Two neighbouring steps can be swapped when neither depends on the other; a step drawn by hand counts as depending on the step it was drawn from.
 
+A derived step can only lose arrows or objects, because part of a commuting diagram still commutes. Given diagrams and extra premises can be edited freely; one that says more than the theorem gives becomes an extra premise. The remove-only editor is Quiver itself with `#only=remove` in its address (see `tools/patch-quiver.mjs`).
+
 Popularity is the number of 👍 on the GitHub issue that proposed the chase.
 
 ## Credits
