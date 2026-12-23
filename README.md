@@ -56,3 +56,7 @@ npm test
 ```
 
 Set `owner` in `config.js` if you use a custom domain, or want proposals to work from the local preview.
+
+## Rule proofs
+
+A rule may carry a `proof`: Markdown written by a person, made of `::: exercise` blocks, and approved like any other change. A rule without one is labelled “Proof omitted”.

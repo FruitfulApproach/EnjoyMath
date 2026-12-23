@@ -5,7 +5,7 @@ import { badges, tex } from './badges.js';
 import { roomy } from './draw.js';
 import { actions, copyDiagram, lookAtClipboard, usedUp, waiting } from './actions.js';
 import { openQuiver, resumeQuiver, getJson } from './quiver.js';
-import { bracketed, validateRule } from './rule.js';
+import { bracketed, validateRule, PROOF_STUB } from './rule.js';
 import { embedCode } from './qjson.js';
 import { renderInto } from './render.js';
 import { slugify } from './format.js';
@@ -20,6 +20,9 @@ function avatar(s, i, tools = null) {
     h('figcaption', {}, h('span', { className: 'step-name' }, tex(`J_{${i + 1}}`)), badges(s, { q: s.diagram })));
 }
 const chain = (steps, tools) => h('div', { className: 'chain' }, ...steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, avatar(s, i, tools?.(s, i)))));
+
+export const proofLabel = (rule) => h('span', { className: `cd-badge ${rule.proof ? 'is-commutes' : 'is-omitted'}`, textContent: rule.proof ? 'Proof by exercise' : 'Proof omitted' });
+let writingProof = false; // set when the editor is opened to write one
 
 /** The "?" button. */
 function readingButton(count) {
@@ -38,7 +41,7 @@ export async function rulesView(main) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('h1', { textContent: 'Diagram rules' }), h('p', { textContent: 'Propositions written as chains of diagrams, each implying the next.' })),
     h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-primary', href: '#/new-rule', textContent: 'Write a rule' }))),
   h('div', { className: 'rule-list' }, ...rules.map((r) => h('section', { className: 'rule-item' },
-    h('h2', {}, h('a', { href: `#/rules/${r.slug}`, textContent: r.title })), chain(r.steps)))));
+    h('h2', {}, h('a', { href: `#/rules/${r.slug}`, textContent: r.title })), proofLabel(r), chain(r.steps)))));
 }
 
 const load = async (slug) => { const r = await fetch(`rule_db/${slug}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error('404'); const text = (await r.text()).replace(/\r\n?/g, '\n'); return { text, rule: validateRule(JSON.parse(text)) }; };
@@ -50,7 +53,11 @@ export async function ruleView(main, slug) {
       button('Delete…', 'btn-outline-primary', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
   about, chain(rule.steps), exercise);
   if (rule.description) renderInto(about, rule.description); else about.remove();
-  renderInto(exercise, '::: exercise\nProve this rule.\n:::\n', { working: path });
+  const proof = h('div', { className: 'prose' });
+  exercise.className = 'rule-proof';
+  exercise.append(h('div', { className: 'proof-head' }, h('h2', { textContent: 'Proof' }), proofLabel(rule),
+    rule.proof ? '' : h('button', { type: 'button', className: 'btn btn-outline-primary btn-sm', textContent: 'Write the proof', onclick: () => { writingProof = true; location.hash = `#/edit-rule/${slug}`; } })), proof);
+  renderInto(proof, rule.proof ?? '::: exercise\nProve this rule.\n:::\n', { working: path });
   document.title = `${rule.title} · EnjoyMath`;
 }
 
@@ -61,9 +68,13 @@ export async function ruleEditor(main, slug = null) {
   const state = draft ?? { ...(saved?.rule ?? { title: '', description: '', steps: [] }), base: saved && await blobSha(saved.text) };
   const title = h('input', { id: 'rule-title', className: 'form-control form-control-lg', value: state.title, maxLength: 120, autocomplete: 'off' });
   const about = h('textarea', { id: 'rule-about', className: 'form-control', rows: 3, value: state.description ?? '' });
+  const proofBox = h('textarea', { id: 'rule-proof', className: 'form-control font-monospace', rows: 8, value: state.proof ?? '', placeholder: 'Leave empty to show “Proof omitted”.' });
+  const proofView = h('div', { className: 'prose' });
+  const drawProof = () => renderInto(proofView, proofBox.value);
   const area = h('div', {}), status = h('span', { className: 'quiet', role: 'status', textContent: draft ? 'Your unsent draft, restored.' : '' });
-  const keep = () => { state.title = title.value; state.description = about.value; try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } };
+  const keep = () => { state.title = title.value; state.description = about.value; state.proof = proofBox.value; try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } };
   title.oninput = about.oninput = keep;
+  proofBox.oninput = () => { keep(); drawProof(); };
   const say = (text, undo) => status.replaceChildren(text, undo ? button('Undo', 'btn-link btn-sm', () => { state.steps = undo; keep(); show(); }) : '');
   const step = (q, m) => ({ diagram: q, commutes: m.commutes, category: m.category });
   // place = { at, replace }: survives a trip to the Categories page.
@@ -101,13 +112,18 @@ export async function ruleEditor(main, slug = null) {
     h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'rule-title', textContent: slug ? 'Title' : 'Title of the new rule' }), title), readingButton(() => state.steps.length), button('Propose…', 'btn-primary btn-lg', send)),
     area,
     h('div', { className: 'mt-4' }, h('label', { className: 'form-label', htmlFor: 'rule-about', textContent: 'In words (optional). Markdown and $…$ work.' }), about),
+    h('div', { className: 'mt-4' }, h('div', { className: 'proof-head' }, h('label', { className: 'form-label', htmlFor: 'rule-proof', textContent: 'Proof, as exercises (optional)' }),
+      button('Start from a stub', 'btn-outline-primary btn-sm', () => { if (!proofBox.value.trim()) proofBox.value = PROOF_STUB; keep(); drawProof(); proofBox.focus(); })), proofBox,
+      h('p', { className: 'form-text', textContent: 'Guide the reader with “::: exercise” blocks, closed by “:::”.' }), proofView),
     h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } window.dispatchEvent(new HashChangeEvent('hashchange')); }))));
   show();
+  drawProof();
   resumeQuiver(put);
+  if (writingProof) { writingProof = false; if (!proofBox.value.trim()) proofBox.value = PROOF_STUB; drawProof(); setTimeout(() => { proofBox.scrollIntoView({ block: 'center' }); proofBox.focus(); }); }
 
   function send() {
     let rule;
-    try { rule = validateRule({ title: title.value, description: about.value, steps: state.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
+    try { rule = validateRule({ title: title.value, description: about.value, proof: proofBox.value, steps: state.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
     propose({
       title: slug ? `Propose changes to “${saved.rule.title}”` : `Propose “${rule.title}”`,
       body: [h('p', { textContent: `A chain of ${rule.steps.length} ${rule.steps.length === 1 ? 'diagram' : 'diagrams'}.` }), noteField()],

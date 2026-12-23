@@ -3,12 +3,27 @@ import { validate } from './qjson.js';
 import { SLUG } from './categories.js';
 import { hasCycle } from './cycles.js';
 
+/** What a new proof starts from. */
+export const PROOF_STUB = `::: exercise
+Assume the first diagram. What do you have to work with?
+:::
+
+::: exercise
+Deduce the last diagram.
+:::
+`;
+
 export function validateRule(r) {
   const ok = (cond, why) => { if (!cond) throw new Error(why); };
   ok(r && typeof r === 'object', 'Not a rule.');
   const title = String(r.title ?? '').trim(), description = String(r.description ?? '').trim();
   ok(title && title.length <= 120 && !/\n/.test(title), 'The rule needs a title.');
   ok(description.length <= 8000, 'The description is too long.');
+  // A proof is written by a person, approved like any change, and given as exercises.
+  const proof = String(r.proof ?? '').replace(/\r\n?/g, '\n').trim();
+  ok(proof.length <= 20000, 'The proof is too long.');
+  ok(proof !== PROOF_STUB.trim(), 'The proof is still the unedited stub. Write it, or clear the box.');
+  ok(!proof || /^:{3,} *exercise\b/m.test(proof), 'A proof is given as exercises: it needs at least one “::: exercise” block.');
   ok(Array.isArray(r.steps) && r.steps.length >= 1 && r.steps.length <= 30, 'A rule needs between 1 and 30 diagrams.');
   const steps = r.steps.map((s, i) => {
     try { validate(s.diagram); } catch { throw new Error(`Diagram ${i + 1} is not a Quiver diagram.`); }
@@ -16,7 +31,7 @@ export function validateRule(r) {
     ok(!s.commutes || !hasCycle(s.diagram), `Diagram ${i + 1} is marked as commuting but contains a cycle.`);
     return { diagram: s.diagram, commutes: s.commutes, category: s.category };
   });
-  return { title, ...(description && { description }), steps };
+  return { title, ...(description && { description }), ...(proof && { proof }), steps };
 }
 
 /** KaTeX for the reading with every bracket shown, e.g. J_1 => (J_2 => J_3). */

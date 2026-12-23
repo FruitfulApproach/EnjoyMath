@@ -24,7 +24,7 @@ const gone = () => h('p', { textContent: 'It is no longer on the site.' });
 const json = async (path) => { const t = await file(path); return t === null ? null : JSON.parse(t); };
 
 function rule(r) {
-  return [h('h3', { textContent: r.title }), r.description ? prose(r.description) : '',
+  return [h('h3', { textContent: r.title }), r.description ? prose(r.description) : '', part(r.proof ? 'Proof by exercise' : 'Proof omitted', ...(r.proof ? [prose(r.proof)] : [])),
     h('div', { className: 'chain' }, ...r.steps.map((s, i) => h('div', { className: 'link' }, i ? h('span', { className: 'implies' }, tex('\\Longrightarrow')) : '', picture(s.diagram, s, 'step'))))];
 }
 

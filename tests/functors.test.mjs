@@ -85,3 +85,10 @@ test('the fixed object is renamed when the diagram already uses its letter', () 
   assert.equal(image([0, 1, [0, 0, 'M']], F('tensor-modules'), C('r-mod'))[2][2], 'T \\otimes_R {M}');
   assert.equal(image([0, 1, [0, 0, 'F']], F('free-group'), C('set'))[2][2], 'F({F})');
 });
+test('a rule proof is optional and is given as exercises', () => {
+  const r = { title: 'T', steps: [{ diagram: [0, 1, [0, 0, 'A']], commutes: true, category: 'any' }] };
+  assert.equal(validateRule(r).proof, undefined);
+  assert.equal(validateRule({ ...r, proof: '::: exercise\r\nDo it.\r\n:::\n' }).proof, '::: exercise\nDo it.\n:::');
+  assert.throws(() => validateRule({ ...r, proof: 'It is obvious.' }), /exercise/);
+  assert.throws(() => validateRule({ ...r, proof: '::: exercise\nAssume the first diagram. What do you have to work with?\n:::\n\n::: exercise\nDeduce the last diagram.\n:::\n' }), /stub/);
+});

@@ -370,3 +370,7 @@ legend.form-label { font-size: 1rem; }
 .settings-button { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 1px solid #3A423A; border-radius: 8px; background: transparent; color: #F1F4F1; }
 .settings-button svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .settings-menu { width: 19rem; max-width: 92vw; padding: .9rem 1rem; }
+
+.cd-badge.is-omitted { border: 1px solid var(--em-rule); background: var(--em-yellow); color: #111411; }
+.proof-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .75rem; } .proof-head h2, .proof-head .form-label { margin: 0; }
+.rule-proof { margin-top: 2rem; }
