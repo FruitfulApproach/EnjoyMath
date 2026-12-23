@@ -35,7 +35,8 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
     if (labels && v[2]) put(v[2], ...pos[i], 'cd-v', { v: i }, css(v[3]));
     else svg.append(S('circle', { cx: pos[i][0], cy: pos[i][1], r: labels ? 2.5 : 3.2, fill: 'currentColor' }));
   });
-  const mids = [];
+  const mids = [], lines = [];
+  box.geometry = { pos, lines }; // for lighting up paths afterwards
   const optsOf = (e) => e.find((o) => o && typeof o === 'object' && !Array.isArray(o)) ?? {};
   es.forEach((e, i) => {
     const o = optsOf(e), st = o.style ?? {}, tint = css(o.colour), ink = css(e.find((x, k) => k > 3 && Array.isArray(x)));
@@ -80,6 +81,7 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
     const towards = (from, to) => { const L = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1; return [(to[0] - from[0]) / L, (to[1] - from[1]) / L]; };
     const ta = towards(a, m), tb = towards(b, m), ga = gap(e[0], ta), gb = gap(e[1], tb);
     const p = [a[0] + ta[0] * ga, a[1] + ta[1] * ga], r = [b[0] + tb[0] * gb, b[1] + tb[1] * gb], c = m;
+    lines[i] = [p, c, r];
     const mid = [(p[0] + r[0]) / 4 + c[0] / 2, (p[1] + r[1]) / 4 + c[1] / 2];
     mids[i] = mid;
     const body = st.body?.name, g = S('g', { class: e[0] >= n ? 'cell2' : 'arrow', 'data-e': i, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });

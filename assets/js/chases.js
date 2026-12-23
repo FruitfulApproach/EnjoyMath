@@ -166,7 +166,7 @@ export function carousel(chase, theorem) {
   requestAnimationFrame(go);
   return el;
 }
-const statement = (theorem) => h('div', { className: 'chain is-small' }, ...theorem.steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, h('span', { className: 'step-name' }, tex(`J_{${i + 1}}`)), badges(s, { short: true, link: false, q: s.diagram }))))));
+const statement = (theorem) => h('div', { className: 'chain is-small' }, ...theorem.steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, h('figure', { className: 'step' }, h('div', { className: 'pic-wrap' }, pic(s, 190), actions(s.diagram, s, { pathsOnly: true })), h('figcaption', {}, h('span', { className: 'step-name' }, tex(`J_{${i + 1}}`)), badges(s, { short: true, link: false, q: s.diagram }))))));
 
 async function load(rule, slug) {
   if (!SLUG.test(rule) || !SLUG.test(slug)) throw new Error('404');
@@ -296,7 +296,7 @@ export async function prover(main, rule, slug = null) {
       act('Delete', () => change(i, 1, [], `Deleted step ${i + 1}.`), '', 'trash'));
     const hint = v.is === 'hand' || s.by?.note ? h('input', { className: 'form-control form-control-sm', placeholder: 'Hint for the reader (optional)', ariaLabel: `Hint for step ${i + 1}`, value: s.by?.note ?? '', maxLength: 2000, oninput: (e) => { const { note, ...by } = now.steps[i].by ?? {}; now.steps[i] = { ...now.steps[i], by: { ...by, ...(e.target.value.trim() && { note: e.target.value }) } }; keep(); } }) : null;
     return h('figure', { className: `step is-${v.is}${i === selected ? ' is-picked' : ''}` },
-      h('div', { className: 'pic-wrap' }, h('button', { type: 'button', className: 'pick', ariaPressed: String(i === selected), ariaLabel: `Select step ${i + 1}`, onclick: pick }, pic(s, 270)), bar),
+      h('div', { className: 'pic-wrap' }, h('button', { type: 'button', className: 'pick', ariaPressed: String(i === selected), ariaLabel: `Select step ${i + 1}`, onclick: pick }, pic(s, 270)), actions(s.diagram, s, { pathsOnly: true }), bar),
       h('figcaption', {}, h('div', { className: 'stage-line' }, h('b', { textContent: i + 1 }), badges(s, { q: s.diagram })), reason(s, v, now.steps), obligation(s, i, v), follows(s, i, v, vs), hint));
   }
   /** "F(.)": pick a functor and its image goes to the end of the proof. */
@@ -378,7 +378,7 @@ export async function prover(main, rule, slug = null) {
     const goTo = (i) => { const f = area.querySelectorAll('.step')[i]; f.querySelector('.pick').click(); f.scrollIntoView({ block: 'center', inline: 'center' }); };
     const status = ({ s, v }) => (v.is === 'part' ? ['is-checked', `Proved by step ${v.step + 1}`] : v.is === 'premise' ? ['is-not', 'Assumed'] : s.by.as === 'goal' ? ['is-omitted', 'Open goal'] : ['is-omitted', 'Undecided']);
     goalList.replaceChildren(...(goals.length ? [h('h3', { textContent: 'On the way' }), h('ul', {}, ...goals.map((g) => { const [cls, t] = status(g); return h('li', {}, h('button', { type: 'button', className: 'btn btn-link', textContent: `Step ${g.i + 1}`, onclick: () => goTo(g.i) }), h('span', { className: `cd-badge ${cls}`, textContent: t })); }))] : []));
-    goal.replaceChildren(h('h2', { textContent: 'Goal' }), pic(theorem.steps[last], 230), h('p', { className: `goal-state${sum.finished && !sum.premises ? ' is-done' : ''}`, role: 'status', textContent: line }), goalList);
+    goal.replaceChildren(h('h2', { textContent: 'Goal' }), h('div', { className: 'pic-wrap' }, pic(theorem.steps[last], 230), actions(theorem.steps[last].diagram, theorem.steps[last], { pathsOnly: true })), h('p', { className: `goal-state${sum.finished && !sum.premises ? ' is-done' : ''}`, role: 'status', textContent: line }), goalList);
     undo.disabled = !past.length;
     if (panelAt !== null) (panelAt < end ? openRules(Math.min(selected, end - 1)) : panel.hide());
   }

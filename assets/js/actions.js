@@ -7,6 +7,8 @@ import { applies, display, fresh, image, imageMeta } from './functors.js';
 import { embedCode, fromUrl, validate } from './qjson.js';
 import { metaOf } from './categories.js';
 import { roomy } from './draw.js';
+import { hasCycle } from './cycles.js';
+import { showPaths } from './equal.js';
 import { openQuiver } from './quiver.js';
 
 const el = (id) => document.getElementById(id);
@@ -17,12 +19,16 @@ export const nameIn = (f, slug, q = null) => display(fresh(f, q), category(slug)
 export const imageOf = (q, meta, f) => ({ q: image(q, f, category(meta.category), category(f.domain)), meta: imageMeta(meta, f, category(meta.category)) });
 
 /** A button in the corner of a picture; hovering or focusing it shows the action badges. */
-export function actions(q, meta) {
+export function actions(q, meta, { pathsOnly = false } = {}) {
   const act = (label, onclick, cls = '') => h('button', { type: 'button', className: `act-badge ${cls}`, textContent: label, onclick: (e) => { onclick(e.currentTarget); } });
+  const paths = meta.commutes && !hasCycle(q) ? act('Equal paths', (b) => { const box = b.closest('.cd-actions'); showPaths(q, box.parentElement, box.querySelector('.act-open')); }) : null;
+  if (pathsOnly && !paths) return null;
+  if (pathsOnly) return h('div', { className: 'cd-actions' }, h('button', { type: 'button', className: 'act-open', ariaLabel: 'Actions for this diagram', title: 'Actions', innerHTML: icon('more') }), h('div', { className: 'act-pop' }, paths));
   return h('div', { className: 'cd-actions' },
     h('button', { type: 'button', className: 'act-open', ariaLabel: 'Actions for this diagram', title: 'Actions', innerHTML: icon('more') }),
     h('div', { className: 'act-pop' },
       functorsFor(meta.category).length ? act('Take functorial image', () => openImage(q, meta), 'is-main') : null,
+      paths,
       act('Open in editor', () => openQuiver({ diagram: q, meta })),
       act('Copy', (b) => { copyDiagram(q, meta); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); })));
 }

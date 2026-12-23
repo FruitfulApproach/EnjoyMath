@@ -34,7 +34,7 @@ export const TOURS = [
   ] },
   { id: 'read', title: 'Read a page and do an exercise', about: 'Statements, working space and comments.', page: /^#\/read\//, steps: [
     { go: '#/read/reference/pullbacks', at: '.stmt-definition', title: 'A definition', text: 'The bar on the left tells you what you are looking at: gold for a definition, blue for a theorem, orange for something you do.' },
-    { go: '#/read/reference/pullbacks', at: '.cd-box .cd-actions', title: 'Every diagram is live', text: 'Open this menu to copy the diagram, change it in the editor, or take its image under a functor.' },
+    { go: '#/read/reference/pullbacks', at: '.cd-box .cd-actions', title: 'Every diagram is live', text: 'Open this menu to list its equal paths and light them up, copy the diagram, change it in the editor, or take its image under a functor.' },
     { go: '#/read/reference/pullbacks', at: '.stmt-exercise .split', title: 'Your working space', text: 'Write your proof on the left and see it set on the right. Put mathematics between dollar signs, as in $f \\circ g$.\n\nIt is saved in this browser only. Nobody else sees it.' },
     { go: '#/read/reference/pullbacks', at: button('.page-acts', 'Comment'), title: 'Suggest an improvement', text: 'Press Comment, then pick a passage. You can leave a remark or offer new wording.' },
     { go: '#/read/reference/pullbacks', at: button('.page-acts', 'Edit'), title: 'Or edit the whole page', text: 'Edit opens the page’s source. Your version goes to the owner as a proposal.' },

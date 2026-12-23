@@ -7,6 +7,7 @@ import { validateFunctor } from './functors.js';
 import { validateRule } from './rule.js';
 import { renderInto } from './render.js';
 import { badges, tex } from './badges.js';
+import { withActions } from './actions.js';
 import { roomy } from './draw.js';
 import { validateChase, CHASE_PATH } from './chase.js';
 import { chasePreview } from './chases.js';
@@ -17,7 +18,7 @@ const link = (href, text, extra = {}) => h('a', { href, textContent: text, ...ex
 const part = (title, ...body) => h('section', { className: 'fct-part' }, h('h2', { textContent: title }), ...body);
 const prose = (md) => { const d = h('div', { className: 'prose' }); renderInto(d, md); return d; };
 const page = (src) => { const { data, body } = frontMatter(src); return [h('h3', { textContent: data.title ?? 'Untitled' }), prose(body)]; };
-const picture = (q, meta, cls = 'proposal-pic') => h('figure', { className: cls }, h('div', { className: 'match-pic' }, roomy(q, cls === 'step' ? 290 : 900, meta.commutes)), h('figcaption', {}, badges(meta, { link: false, q })));
+const picture = (q, meta, cls = 'proposal-pic') => h('figure', { className: cls }, withActions(h('div', { className: 'match-pic' }, roomy(q, cls === 'step' ? 290 : 900, meta.commutes)), q, { commutes: meta.commutes, category: meta.category ?? meta.categories?.[0] ?? 'any' }), h('figcaption', {}, badges(meta, { link: false, q })));
 
 async function file(path) {
   const r = await fetch(path, { cache: 'no-cache' });
