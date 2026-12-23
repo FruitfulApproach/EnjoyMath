@@ -374,3 +374,5 @@ legend.form-label { font-size: 1rem; }
 .editor { border-inline: 0; }
 @media (max-width: 699.98px) { .split { grid-template-columns: minmax(0, 1fr); } .split-src { border-right: 0; border-bottom: 1px solid var(--em-rule); } }
 @media (max-width: 479.98px) { .site-bar .container-xxl { column-gap: .3rem; padding-inline: .6rem; } .site-bar .navbar-brand { font-size: 1.05rem; margin-right: 0; gap: .35rem; } .site-bar .navbar-brand svg { width: 22px; height: 22px; } .settings-button { width: 2.1rem; height: 2.1rem; } .site-bar .navbar-toggler { padding: .2rem .4rem; font-size: 1rem; } .site-bar .btn-primary { padding-inline: .55rem; } }
+.doc-tabs { gap: .15rem; margin-bottom: .25rem; } .doc-tabs .nav-link { font-weight: 600; }
+.md-editor > .form-text { margin-top: .5rem; } .md-editor .editor-tools [hidden] { display: none; }
