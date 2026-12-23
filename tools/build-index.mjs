@@ -46,7 +46,7 @@ export function buildIndex(root) {
   const rules = read('rule_db', (slug, raw) => {
     const r = validateRule(raw);
     r.steps.forEach((s) => must(s.category));
-    return { slug, title: r.title, steps: r.steps };
+    return { slug, title: r.title, ...(r.proof && { proof: true }), steps: r.steps };
   });
   write(join(root, 'rule_db/index.json'), rules);
 

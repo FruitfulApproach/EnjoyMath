@@ -134,3 +134,13 @@ test('issues carry links a person can open', () => {
   assert.match(out, /^<!-- enjoymath [0-9a-f]{8} -->\n### \[View it rendered\]/);
   assert.equal(liveRoute(plan(root, parseIssue(b))), '#/read/journal/n');
 });
+test('the rules list knows which rules have a proof', async () => {
+  const { readFileSync } = await import('node:fs');
+  const step = { diagram: [0, 1, [0, 0, 'A']], commutes: true, category: 'any' };
+  writeFileSync(join(root, 'rule_db/with.json'), JSON.stringify({ title: 'With', proof: '::: exercise\nDo it.\n:::', steps: [step] }));
+  writeFileSync(join(root, 'rule_db/without.json'), JSON.stringify({ title: 'Without', steps: [step] }));
+  apply(root, []);
+  const list = JSON.parse(readFileSync(join(root, 'rule_db/index.json'), 'utf8'));
+  assert.equal(list.find((r) => r.slug === 'with').proof, true);
+  assert.equal(list.find((r) => r.slug === 'without').proof, undefined);
+});
