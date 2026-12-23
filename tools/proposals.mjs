@@ -163,16 +163,31 @@ export function verdict(comment) {
 export const codeOf = (body) => sha256(lf(body ?? '')).slice(0, 8);
 const marker = (code) => `<!-- enjoymath ${code} -->`;
 
-export function requestText(owner, body, changes, proposal, edited) {
+/** The published site. A project lives under its owner's github.io address. */
+export function siteUrl(repo) {
+  const [owner, name] = repo.split('/'), host = `${owner.toLowerCase()}.github.io`;
+  return `https://${host}/${name.toLowerCase() === host ? '' : `${name}/`}`;
+}
+/** Where the applied content can be read. */
+export function liveRoute([first]) {
+  const { path, after } = first;
+  if (after === null) return '';
+  const [dir] = path.split('/'), rest = path.slice(dir.length + 1).replace(/\.(md|json)$/, '');
+  if (dir === 'content') return `#/read/${rest}`;
+  return { rule_db: `#/rules/${rest}`, fct_db: `#/functors/${rest}`, cat_db: `#/categories/${rest}`, cd_db: '#/diagrams' }[dir] ?? '';
+}
+
+export function requestText(owner, body, changes, proposal, edited, view = '') {
   const code = codeOf(body);
   const say = edited ? `okay ${code}` : 'okay';
   const lines = [marker(code)];
+  if (view) lines.push(`### [View it rendered](${view})`, '');
   if (edited) lines.push('**This issue was edited after it was opened.** This is the change as it stands now.', '');
   if (changes.length) {
     let d = diff(changes);
     if (d.length > 50000) d = d.slice(0, 50000) + '\n… cut here; the full text is in the issue above.';
     const run = '`'.repeat(Math.max(2, ...[...d.matchAll(/`+/g)].map((m) => m[0].length)) + 1);
-    lines.push(`@${owner}, this would change the site:`, '', `${run}diff`, d, run, '');
+    lines.push(`@${owner}, this would change the site.`, '', '<details><summary>Exact file changes</summary>', '', `${run}diff`, d, run, '', '</details>', '');
     const gaps = changes.flatMap((c) => (c.path.endsWith('.md') && c.after ? missingExercises(c.after) : []));
     if (gaps.length) lines.push(`Statements without a proof exercise: ${gaps.join(', ').replaceAll('@', '')}. The site will add “Prove this” for each.`, '');
     lines.push(`Reply **${say}** to publish it, or **no** to close it. Replying to the email works too.`);
@@ -192,6 +207,7 @@ async function main() {
     if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${await r.text()}`);
     return r.status === 204 ? null : r.json();
   };
+  const site = siteUrl(repo), view = `${site}#/proposal/${issue.number}`;
   const say = (text) => api('POST', `/issues/${issue.number}/comments`, { body: text });
   const close = (reason) => api('PATCH', `/issues/${issue.number}`, { state: 'closed', state_reason: reason });
   const label = (name) => api('POST', `/issues/${issue.number}/labels`, { labels: [name] });
@@ -212,12 +228,12 @@ async function main() {
     const shown = await codesShown();
     if (shown.at(-1) === codeOf(body)) return;
     try {
-      const text = requestText(owner, body, plan(root, proposal), proposal, event.action === 'edited');
+      const text = requestText(owner, body, plan(root, proposal), proposal, event.action === 'edited', view);
       await say(text);
       await label(proposal.meta.action === 'comment' ? 'comment' : 'proposal');
     } catch (e) {
       if (!(e instanceof Refusal)) throw e;
-      await say(`This can’t be applied: ${e.message}`);
+      await say(`This can’t be applied: ${e.message}\n\n[View it rendered](${view})`);
     }
     return;
   }
@@ -245,7 +261,7 @@ async function main() {
     git('push');
     const sha = git('rev-parse', 'HEAD').trim();
     appendFileSync(process.env.GITHUB_OUTPUT, 'applied=true\n');
-    await say(`Done in ${sha}. The site updates in a minute or two.`);
+    await say(`Done in ${sha}. The site updates in a minute or two.\n\n**[View it on the site](${site}${liveRoute(changes) || (changes[0].after === null ? '' : `#/proposal/${issue.number}`)})** · [this proposal, rendered](${view})`);
     await label('accepted');
     await close('completed');
   } catch (e) {

@@ -9,6 +9,7 @@ import { initActions } from './actions.js';
 import { browseView, categoryPage, functorPage } from './explore.js';
 import { rulesView, ruleView, ruleEditor } from './rules.js';
 import { fitted } from './draw.js';
+import { proposalView } from './preview.js';
 import { editorView } from './editor.js';
 
 const main = document.getElementById('main');
@@ -145,6 +146,7 @@ async function route() {
     else if (['categories', 'functors', 'graph'].includes(view)) { document.title = `${view[0].toUpperCase()}${view.slice(1)} · EnjoyMath`; browseView(main, view, arg); }
     else if (view === 'rules' && arg) await ruleView(main, arg);
     else if (view === 'rules') { document.title = 'Diagram rules · EnjoyMath'; await rulesView(main); }
+    else if (view === 'proposal') await proposalView(main, arg);
     else if (view === 'new-rule') await ruleEditor(main);
     else if (view === 'edit-rule') await ruleEditor(main, arg);
     else if (view === 'new') await editorView(main, { section: rest[0] === 'journal' ? 'journal' : 'reference' });

@@ -9,7 +9,7 @@ export const labelWidth = (tex) => {
   return Math.max(1, plain.length);
 };
 
-const css = (c) => (Array.isArray(c) && (c[0] || c[1] || c[2]) ? `hsl(${c[0]} ${c[1]}% ${c[2]}% / ${c[3] ?? 1})` : '');
+const css = (c) => (Array.isArray(c) && c.every((x) => typeof x === 'number') && (c[0] || c[1] || c[2]) ? `hsl(${c[0]} ${c[1]}% ${c[2]}% / ${c[3] ?? 1})` : '');
 
 /** commutes: draw any directed cycle in red. */
 export function draw(q, { cell = 84, labels = true, interactive = false, commutes = false } = {}) {

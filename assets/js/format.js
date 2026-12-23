@@ -2,6 +2,8 @@
 // and the workflow (which reads it back). Also: front matter and the
 // "proofs are exercises" check.
 
+import { encode } from './qjson.js';
+
 export const STATEMENTS = ['theorem', 'lemma', 'proposition', 'corollary'];
 
 const fence = (info, text) => {
@@ -26,10 +28,22 @@ const HEADLINES = {
   'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
 };
 
+// GitHub shows a diagram only as numbers, so the issue also links to a drawing of it.
+function drawings(blocks) {
+  const at = (q, text) => `[${text}](https://q.uiver.app/#q=${encode(q)})`;
+  try {
+    if (blocks.diagram) return at(JSON.parse(blocks.diagram), 'View the diagram');
+    if (blocks.rule) return JSON.parse(blocks.rule).steps.map((s, i) => at(s.diagram, `View diagram ${i + 1}`)).join(' ⟹ ');
+  } catch { /* the workflow will say what is wrong with it */ }
+  return '';
+}
+
 /** meta: {action, path?, name?, base?}; blocks: {label: text}; note: free text */
 export function buildIssue(meta, blocks = {}, note = '') {
   const headline = HEADLINES[meta.action](meta);
   const parts = [`**${headline}**`, fence('json enjoymath', JSON.stringify(meta))];
+  const links = drawings(blocks);
+  if (links) parts.splice(1, 0, links);
   for (const [label, text] of Object.entries(blocks)) {
     parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
   }

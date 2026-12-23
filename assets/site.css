@@ -365,3 +365,4 @@ legend.form-label { font-size: 1rem; }
 @media (max-width: 575.98px) { .prose { font-size: 1.125rem; } .modal-footer .btn { width: 100%; } .page-acts .btn { min-height: 44px; } }
 .match-acts .btn { display: inline-flex; align-items: center; }
 @media (max-width: 575.98px) { .navbar-brand, .navbar-brand:hover, .navbar-brand:focus { font-size: 1.15rem; gap: .4rem; } .navbar-brand b { margin-left: -.4rem; } .site-bar .container-xxl { flex-wrap: wrap; gap: .35rem; } .site-bar .btn-primary { font-size: .875rem; padding: .55rem .6rem; } .btn-long { display: none; } .navbar-toggler { padding: .35rem .5rem; } }
+.proposal-pic { width: fit-content; min-width: min(19rem, 100%); max-width: 100%; margin: 0 0 1.5rem; } .proposal-pic figcaption { margin-top: .5rem; }

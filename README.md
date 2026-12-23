@@ -22,6 +22,8 @@ For the approval emails, check that email is on under [GitHub notification setti
 
 Only the repository owner's reply counts. If an issue is edited after you were asked, a plain “okay” is refused and you are given a code for the new version. Your own proposals follow the same route. To skip it, edit the files and push.
 
+Every proposal can be read as a drawn page at `#/proposal/<issue number>`. The bot links to it at the top of its request, and issues with diagrams also link to each one on q.uiver.app.
+
 ## Folders
 
 | Path | What it holds |

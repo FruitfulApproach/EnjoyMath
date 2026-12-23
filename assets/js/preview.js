@@ -1,0 +1,82 @@
+// A proposal, rendered: what the GitHub issue would put on the site, readable by a person.
+// Anyone can open an issue, so everything in it is treated as untrusted.
+import { parseIssue, PAGE_PATH, RULE_PATH, DIAGRAM_PATH, frontMatter, metaPath } from './format.js';
+import { validate } from './qjson.js';
+import { validateCategory, metaOf } from './categories.js';
+import { validateFunctor } from './functors.js';
+import { validateRule } from './rule.js';
+import { renderInto } from './render.js';
+import { badges, tex } from './badges.js';
+import { roomy } from './draw.js';
+import { h, repoUrl } from './propose.js';
+
+const link = (href, text, extra = {}) => h('a', { href, textContent: text, ...extra });
+const part = (title, ...body) => h('section', { className: 'fct-part' }, h('h2', { textContent: title }), ...body);
+const prose = (md) => { const d = h('div', { className: 'prose' }); renderInto(d, md); return d; };
+const page = (src) => { const { data, body } = frontMatter(src); return [h('h3', { textContent: data.title ?? 'Untitled' }), prose(body)]; };
+const picture = (q, meta, cls = 'proposal-pic') => h('figure', { className: cls }, h('div', { className: 'match-pic' }, roomy(q, cls === 'step' ? 290 : 900, meta.commutes)), h('figcaption', {}, badges(meta, { link: false, q })));
+
+async function file(path) {
+  const r = await fetch(path, { cache: 'no-cache' });
+  return r.ok ? r.text() : null;
+}
+const gone = () => h('p', { textContent: 'It is no longer on the site.' });
+const json = async (path) => { const t = await file(path); return t === null ? null : JSON.parse(t); };
+
+function rule(r) {
+  return [h('h3', { textContent: r.title }), r.description ? prose(r.description) : '',
+    h('div', { className: 'chain' }, ...r.steps.map((s, i) => h('div', { className: 'link' }, i ? h('span', { className: 'implies' }, tex('\\Longrightarrow')) : '', picture(s.diagram, s, 'step'))))];
+}
+
+/** The content of a proposal as nodes. Throws if it is malformed. */
+async function content({ meta, blocks }) {
+  const safe = (re) => (typeof meta.path === 'string' && re.test(meta.path) && !meta.path.includes('..') ? meta.path : null);
+  const cats = { commutes: meta.commutes !== false, categories: (Array.isArray(meta.categories) ? meta.categories : []).filter((c) => /^[a-z0-9-]+$/.test(c)) };
+  switch (meta.action) {
+    case 'add-diagram': return [picture(validate(JSON.parse(blocks.diagram)), cats)];
+    case 'edit-diagram': case 'delete-diagram': {
+      const p = safe(DIAGRAM_PATH), q = p && await json(p);
+      if (!q) return [gone()];
+      const now = (await json(metaPath(p))) ?? { commutes: true, categories: ['any'] };
+      return [picture(validate(q), meta.action === 'edit-diagram' ? cats : now)];
+    }
+    case 'new-page': case 'edit-page': return page(blocks.page ?? '');
+    case 'edit-block': return [part('Now reads', prose(blocks.original ?? '')), part('Proposed', prose(blocks.replacement ?? ''))];
+    case 'comment': return [part('About this passage', prose(blocks.passage ?? ''))];
+    case 'delete-page': { const p = safe(PAGE_PATH), t = p && await file(p); return t ? page(t) : [gone()]; }
+    case 'add-category': {
+      const c = validateCategory(JSON.parse(blocks.category));
+      return [h('h3', {}, tex(c.name)), h('p', { textContent: `${c.size} ${c.structure}`.trim() }), prose(c.description)];
+    }
+    case 'add-functor': {
+      const f = validateFunctor(JSON.parse(blocks.functor));
+      return [h('h3', {}, tex(f.notation.replaceAll('.', '{\\cdot}'))), h('p', { textContent: `${f.variance}, from “${f.domain}” to “${f.codomain}”` }), prose(f.description)];
+    }
+    case 'add-rule': case 'edit-rule': return rule(validateRule(JSON.parse(blocks.rule)));
+    case 'delete-rule': { const p = safe(RULE_PATH), r = p && await json(p); return r ? rule(validateRule(r)) : [gone()]; }
+    default: return [];
+  }
+}
+
+export async function proposalView(main, number) {
+  if (!/^\d{1,9}$/.test(number) || !repoUrl) throw new Error('404');
+  const issueUrl = `${repoUrl}/issues/${number}`;
+  const say = (title, text) => main.replaceChildren(h('div', { className: 'lede' }, h('h1', { textContent: title }), h('p', {}, `${text} `, link(issueUrl, 'Open it on GitHub'))));
+  say(`Proposal #${number}`, 'Loading…');
+  const r = await fetch(`${repoUrl.replace('https://github.com/', 'https://api.github.com/repos/')}/issues/${number}`, { headers: { accept: 'application/vnd.github+json' } });
+  if (!r.ok) return say(`Proposal #${number}`, r.status === 403 || r.status === 429 ? 'GitHub is limiting requests from your network. Try again in a while.' : 'GitHub did not return this issue.');
+  const issue = await r.json(), proposal = !issue.pull_request && parseIssue(issue.body);
+  if (!proposal) return say(`Issue #${number}`, 'This issue holds no proposal.');
+  let nodes;
+  try { nodes = await content(proposal); } catch (e) { console.error(e); return say(`Proposal #${number}`, 'This proposal is not well formed, so it cannot be drawn.'); }
+  const note = issue.body.replace(/\r\n?/g, '\n').split('\n\nNote:\n\n')[1];
+  const published = issue.labels.some((l) => l.name === 'accepted');
+  const state = published ? 'Accepted' : issue.state === 'open' ? 'Waiting for approval' : 'Closed without being published';
+  main.replaceChildren(
+    h('header', { className: 'page-head' }, h('div', {},
+      h('p', { className: 'quiet', textContent: `Proposal #${number} by ${issue.user.login} · ${state}${published ? '' : ' · not part of the site'}` }),
+      h('h1', { textContent: issue.title })),
+    h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-outline-primary', href: issueUrl, textContent: 'Discuss on GitHub' }))),
+    ...nodes, ...(note ? [part('Note', h('p', { textContent: note }))] : []));
+  document.title = `Proposal #${number} · EnjoyMath`;
+}

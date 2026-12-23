@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildIssue, parseIssue, missingExercises } from '../assets/js/format.js';
-import { plan, apply, verdict, requestText, codeOf, Refusal } from '../tools/proposals.mjs';
+import { plan, apply, verdict, requestText, siteUrl, liveRoute, codeOf, Refusal } from '../tools/proposals.mjs';
 import { metaOf } from '../assets/js/categories.js';
 import { embedCode, fromUrl } from '../assets/js/qjson.js';
 
@@ -122,4 +122,15 @@ test('functors and rules go through approval too', () => {
   assert.throws(() => rule({ action: 'delete-rule', path: 'rule_db/../config.json' }), Refusal);
   apply(root, rule({ action: 'delete-rule', path: a.path }));
   assert.ok(!existsSync(join(root, a.path)));
+});
+test('issues carry links a person can open', () => {
+  const { body } = buildIssue({ action: 'add-diagram', name: 'S' }, { diagram: JSON.stringify(square) });
+  assert.deepEqual(fromUrl(body.match(/\[View the diagram\]\(([^)]+)\)/)[1]), square);
+  assert.deepEqual(JSON.parse(parseIssue(body).blocks.diagram), square);
+  const view = `${siteUrl('Me/EnjoyMath')}#/proposal/7`;
+  assert.equal(view, 'https://me.github.io/EnjoyMath/#/proposal/7');
+  const b = buildIssue({ action: 'new-page', path: 'content/journal/n.md' }, { page: 'Hi.' }).body;
+  const out = requestText('me', b, plan(root, parseIssue(b)), parseIssue(b), false, view);
+  assert.match(out, /^<!-- enjoymath [0-9a-f]{8} -->\n### \[View it rendered\]/);
+  assert.equal(liveRoute(plan(root, parseIssue(b))), '#/read/journal/n');
 });
