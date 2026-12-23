@@ -50,8 +50,9 @@ const HERO = `<div><h1>Every proof here is <mark>yours</mark> to write.</h1>
 function listView(section) {
   if (section === 'reference') {
     const tile = (p) => h('a', { className: 'tile', href: `#/read/${toRoute(p.path)}` },
+      h('h3', { textContent: p.title }),
       h('div', { className: 'tile-pic' }, p.diagram ? fitted(p.diagram, p.commutes, 84, 250) : h('span', { className: 'tile-mark', textContent: '$…$', ariaHidden: 'true' })),
-      h('div', { className: 'tile-text' }, h('h3', { textContent: p.title }), p.diagram ? badges(p, { link: false, q: p.diagram }) : null, p.summary ? h('p', { textContent: p.summary }) : null));
+      h('div', { className: 'tile-text' }, p.diagram ? badges(p, { link: false, q: p.diagram }) : null, p.summary ? h('p', { textContent: p.summary }) : null));
     main.replaceChildren(h('div', { className: 'hero', innerHTML: HERO }), h('div', { className: 'topics' }, ...contents(section).map(([topic, list]) =>
       h('section', { className: 'topic', style: `--n:${list.length}` }, h('h2', { textContent: topic }), h('div', { className: 'tiles' }, ...list.map(tile))))),
       repoUrl ? h('footer', { className: 'home-foot' }, h('a', { className: 'repo-link', href: repoUrl, target: '_blank', rel: 'noopener', ariaLabel: 'Source code on GitHub', title: 'Source code on GitHub' },
