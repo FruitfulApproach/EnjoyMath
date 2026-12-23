@@ -123,6 +123,95 @@
   ]
  },
  {
+  "slug": "compose-two-arrows",
+  "title": "Compose two arrows",
+  "steps": [
+   {
+    "diagram": [
+     0,
+     3,
+     [
+      0,
+      0,
+      "X"
+     ],
+     [
+      1,
+      1,
+      "Z"
+     ],
+     [
+      0,
+      1,
+      "Y"
+     ],
+     [
+      0,
+      2,
+      "f",
+      2
+     ],
+     [
+      2,
+      1,
+      "g",
+      2
+     ]
+    ],
+    "commutes": true,
+    "category": "any"
+   },
+   {
+    "diagram": [
+     0,
+     3,
+     [
+      0,
+      0,
+      "X"
+     ],
+     [
+      1,
+      1,
+      "Z"
+     ],
+     [
+      0,
+      1,
+      "Y"
+     ],
+     [
+      0,
+      2,
+      "f",
+      2
+     ],
+     [
+      2,
+      1,
+      "g",
+      2
+     ],
+     [
+      0,
+      1,
+      "g\\circ f",
+      0,
+      {
+       "style": {
+        "body": {
+         "name": "dashed"
+        }
+       }
+      }
+     ]
+    ],
+    "commutes": true,
+    "category": "any"
+   }
+  ]
+ },
+ {
   "slug": "monomorphisms-compose",
   "title": "Monomorphisms compose",
   "steps": [
