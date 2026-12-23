@@ -169,3 +169,10 @@ test('diagram chases are stored under their rule, credited, and go with it', () 
   apply(root, gone); credit(root, gone, who);
   assert.deepEqual(credits(), {});
 });
+test('every credit names a file that exists, and edits keep the first author', () => {
+  const all = JSON.parse(readFileSync(new URL('../credits.json', import.meta.url), 'utf8'));
+  for (const p of Object.keys(all)) assert.ok(existsSync(new URL(`../${p}`, import.meta.url)), p);
+  writeFileSync(join(root, 'credits.json'), JSON.stringify({ 'rule_db/x.json': [{ author: 'claude', date: '2026-12-23' }] }));
+  credit(root, [{ path: 'rule_db/x.json', before: 'a', after: 'b' }], { login: 'bob', issue: 3, date: '2026-12-24' });
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'credits.json'), 'utf8'))['rule_db/x.json'].map((c) => c.author ?? c.login), ['claude', 'bob']);
+});

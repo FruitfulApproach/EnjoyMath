@@ -10,7 +10,7 @@ import { markdownEditor } from './mdeditor.js';
 import { slugify } from './format.js';
 import { SLUG, phrase } from './categories.js';
 import { blobSha } from './editor.js';
-import { credit, creditsOf } from './credits.js';
+import { credit, creditsOf, nameOf } from './credits.js';
 import { glue, pathTex, seam } from './glue.js';
 import { canSwap, check, consequences, follows as partOf, freshName, functorImage, lettersIn, matches, redirect, same, settle, summary, swapped, validateChase } from './chase.js';
 
@@ -74,7 +74,7 @@ const SORTS = {
   checked: ['Fewest exercises left', (a, b) => b.finished - a.finished || !!a.premises - !!b.premises || a.hand + a.needs - b.hand - b.needs],
   rules: ['Fewest rules used', (a, b) => a.rules.length - b.rules.length],
   small: ['Smallest diagrams', (a, b) => a.largest - b.largest],
-  author: ['Author', (a, b) => (origin(a)?.login ?? '~').localeCompare(origin(b)?.login ?? '~')],
+  author: ['Author', (a, b) => (nameOf(origin(a)) ?? '~').localeCompare(nameOf(origin(b)) ?? '~')],
   name: ['Name', (a, b) => a.title.localeCompare(b.title)],
 };
 let sorting = 'popular', finishedOnly = false;

@@ -89,4 +89,4 @@ Popularity is the number of 👍 on the GitHub issue that proposed the chase.
 
 ## Credits
 
-When a proposal is applied, the workflow records the GitHub account that opened the issue in `credits.json` and adds a `Co-authored-by` line to the commit. Files you push yourself are not listed there; add a line by hand if you want one shown.
+When a proposal is applied, the workflow records the GitHub account that opened the issue in `credits.json` and adds a `Co-authored-by` line to the commit. Files you push yourself are not listed there; add a line by hand if you want one shown. Rules and proofs written by Claude are listed as `{"author": "claude"}`.
