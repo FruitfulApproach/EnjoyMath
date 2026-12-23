@@ -9,6 +9,14 @@ export const setFunctors = (all) => { fcts = all; };
 export const functors = () => fcts;
 export const functor = (slug) => fcts.find((f) => f.slug === slug);
 
+// Topics are gold, so they are never taken for the badges that say something about a diagram.
+let known = [];
+export const setTopics = (all) => { known = all; };
+export const topics = () => known;
+export const topicName = (tag) => known.find((t) => t.tag === tag)?.name ?? tag;
+export const topicUrl = (tag) => `#/tags/${tag.replaceAll(' ', '_')}`;
+export const topicBadge = (tag, link = true) => h(link ? 'a' : 'span', { className: 'cd-badge is-topic', textContent: topicName(tag), ...(link && { href: topicUrl(tag) }) });
+
 let list = [];
 export const setCategories = (all) => { list = all; };
 export const categories = () => list;

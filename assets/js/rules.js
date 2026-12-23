@@ -16,6 +16,7 @@ import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
 import { splitTags } from './tags.js';
+import { tagRow } from './tagging.js';
 import { slugify } from './format.js';
 import { blobSha } from './editor.js';
 
@@ -54,13 +55,12 @@ export async function rulesView(main) {
     h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-primary', href: '#/new-rule', textContent: 'Write a rule' }))),
   ruleList(rules));
 }
-export const tagLinks = (tags) => (tags?.length ? h('p', { className: 'tag-links' }, ...tags.map((t) => h('a', { href: `#/tags/${t.replaceAll(' ', '_')}`, textContent: t }))) : null);
 /** Rules with a filter; the diagrams are drawn as they come into view. */
 export function ruleList(rules, filter = rules.length > 8) {
   const list = h('div', { className: 'rule-list' }), none = h('p', { textContent: 'No rule matches that.', hidden: true });
   const find = h('input', { type: 'search', className: 'form-control cat-filter', placeholder: `Filter ${rules.length} rules by name or tag`, ariaLabel: 'Filter rules', oninput: () => { const w = find.value.trim().toLowerCase().split(/\s+/); let n = 0; [...list.children].forEach((el, i) => { const r = rules[i], hay = `${r.title} ${(r.tags ?? []).join(' ')}`.toLowerCase(); el.hidden = !w.every((x) => hay.includes(x)); if (!el.hidden) n++; }); none.hidden = n > 0; } });
   list.append(...rules.map((r) => lazy(h('section', { className: 'rule-item' }), () => [...h('div', {},
-    h('h2', {}, h('a', { href: `#/rules/${r.slug}`, textContent: r.title })), credit(`rule_db/${r.slug}.json`), proofLabel(r), tagLinks(r.tags), chain(r.steps)).childNodes])));
+    h('h2', {}, h('a', { href: `#/rules/${r.slug}`, textContent: r.title })), credit(`rule_db/${r.slug}.json`), proofLabel(r), tagRow(r.tags), chain(r.steps)).childNodes])));
   return h('div', {}, filter ? find : null, none, list);
 }
 
@@ -72,7 +72,7 @@ export async function ruleView(main, slug) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/rules', textContent: 'Diagram rules' })), h('h1', { textContent: rule.title }), credit(path)),
     h('div', { className: 'page-acts' }, readingButton(() => rule.steps.length), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
       button('Delete…', 'btn-outline-primary', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
-  tagLinks(rule.tags) ?? '', about, chain(rule.steps), exercise, chases, citationSection(rule.citations, path, rule.title));
+  tagRow(rule.tags, { path, name: rule.title }), about, chain(rule.steps), exercise, chases, citationSection(rule.citations, path, rule.title));
   if (rule.description) renderInto(about, rule.description); else about.remove();
   const proof = h('div', { className: 'prose' });
   exercise.className = 'rule-proof';

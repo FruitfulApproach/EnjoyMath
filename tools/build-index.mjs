@@ -7,7 +7,7 @@ import { frontMatter, metaPath } from '../assets/js/format.js';
 import { metaOf, validateCategory, DEFAULT, SLUG } from '../assets/js/categories.js';
 import { validateFunctor } from '../assets/js/functors.js';
 import { validateRule } from '../assets/js/rule.js';
-import { validateTags, splitTags } from '../assets/js/tags.js';
+import { validateTags, splitTags, validateTag, tagSlug, statements } from '../assets/js/tags.js';
 import { validateChase, summary, CHASE_PATH } from '../assets/js/chase.js';
 import { hasCycle } from '../assets/js/cycles.js';
 import { canonicalKey } from '../assets/js/canon.js';
@@ -19,12 +19,15 @@ const pick = (body) => { const tag = body.match(/<iframe class="quiver-embed"[^>
 const lines = (file, list) => writeFileSync(file, list.length ? `[\n${list.map((x) => ` ${JSON.stringify(x)}`).join(',\n')}\n]\n` : '[]\n');
 const write = (file, data) => writeFileSync(file, JSON.stringify(data, null, 1) + '\n');
 
+// Statements with tags of their own, so a tag can lead to them.
+const marked = (body) => { const list = statements(body).filter((s) => s.tags).map(({ kind, name, tags, key }) => ({ kind, name, tags, key })); return list.length ? { statements: list } : {}; };
+
 export function buildIndex(root) {
   const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.md') ? [`${dir}/${e.name}`] : []);
   const pages = walk('content').sort().map((path) => {
     const { data, body } = frontMatter(readFileSync(join(root, path), 'utf8'));
-    return { path, title: data.title ?? path.split('/').pop().replace(/\.md$/, ''), ...(data.date && { date: data.date }), ...(data.summary && { summary: data.summary }), ...(data.topic && { topic: data.topic }), ...(data.tags && { tags: validateTags(splitTags(data.tags)) }), ...pick(body) };
+    return { path, title: data.title ?? path.split('/').pop().replace(/\.md$/, ''), ...(data.date && { date: data.date }), ...(data.summary && { summary: data.summary }), ...(data.topic && { topic: data.topic }), ...(data.tags && { tags: validateTags(splitTags(data.tags)) }), ...marked(body), ...pick(body) };
   });
   write(join(root, 'content/index.json'), pages);
 
@@ -68,7 +71,7 @@ export function buildIndex(root) {
       if (!rule) throw new Error(`there is no rule “${d}”`);
       c.steps.forEach((s) => must(s.category)); cited(c.citations);
       const pic = ({ diagram, commutes, category, exact }) => ({ diagram, commutes, category, ...(exact && { exact }) });
-      chases.push({ rule: d, slug: f.slice(0, -5), title: c.title, ...summary(c, rule, ruleOf, catOf, (slug) => functors.find((x) => x.slug === slug)), first: pic(c.steps[0]), last: pic(c.steps.at(-1)) });
+      chases.push({ rule: d, slug: f.slice(0, -5), title: c.title, ...(c.tags && { tags: c.tags }), ...summary(c, rule, ruleOf, catOf, (slug) => functors.find((x) => x.slug === slug)), first: pic(c.steps[0]), last: pic(c.steps.at(-1)) });
     } catch (e) { throw new Error(`${path}: ${e.message}`); }
   }
   lines(join(chaseDir, 'index.json'), chases);
@@ -77,10 +80,11 @@ export function buildIndex(root) {
 
   // How much there is under each tag, and which tags go together: for the cloud on the front page.
   const tally = new Map();
-  const count = (tags, kind, n = 1) => { for (const t of tags ?? []) { const e = tally.get(t) ?? { tag: t, count: 0, rules: 0, proofs: 0, pages: 0, near: {} }; e.count += n; e[kind] += n; for (const u of tags) if (u !== t) e.near[u] = (e.near[u] ?? 0) + n; tally.set(t, e); } };
-  for (const r of rules) { count(r.tags, 'rules'); for (const c of chases) if (c.rule === r.slug) count(r.tags, 'proofs'); }
+  const blank = (tag) => ({ tag, count: 0, rules: 0, proofs: 0, pages: 0, diagrams: 0, near: {} });
+  const count = (tags, kind, n = 1) => { for (const t of tags ?? []) { const e = tally.get(t) ?? blank(t); e.count += n; e[kind] += n; for (const u of tags) if (u !== t) e.near[u] = (e.near[u] ?? 0) + n; tally.set(t, e); } };
+  for (const r of rules) { count(r.tags, 'rules'); for (const c of chases) if (c.rule === r.slug) count([...new Set([...(r.tags ?? []), ...(c.tags ?? [])])], 'proofs'); }
+  for (const p of pages) for (const s of p.statements ?? []) count(s.tags.filter((t) => !p.tags?.includes(t)), 'pages');
   for (const p of pages) if (p.tags) count(p.tags, 'pages', Math.max(1, (readFileSync(join(root, p.path), 'utf8').match(/^:{3,} *(definition|theorem|lemma|proposition|corollary|example)\b/gm) ?? []).length));
-  lines(join(root, 'tags.json'), [...tally.values()].sort((a, b) => b.count - a.count || (a.tag < b.tag ? -1 : 1)));
 
   const shapes = [];
   for (const e of readdirSync(join(root, 'cd_db'), { withFileTypes: true }).filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))) {
@@ -95,12 +99,21 @@ export function buildIndex(root) {
       const valid = m.categories ?? [DEFAULT.category], lost = valid.filter((c) => !known.has(c));
       if (m.commutes !== false && hasCycle(q)) throw new Error(`cd_db/${e.name}/${f} is marked as commuting but contains a cycle`);
       if (lost.length) throw new Error(`cd_db/${e.name}/${f} names a category that does not exist: ${lost.join(', ')}`);
-      return { file: f, commutes: m.commutes !== false, categories: valid };
+      return { file: f, commutes: m.commutes !== false, categories: valid, ...(m.tags && { tags: validateTags(m.tags) }) };
     });
     write(join(dir, 'index.json'), listed);
     shapes.push({ key: e.name, files: listed });
   }
   write(join(root, 'cd_db/index.json'), shapes);
+  for (const s of shapes) for (const f of s.files) count(f.tags, 'diagrams');
+
+  // tag_db/<slug>.json says how a tag is written. A tag in use without a file is simply shown as it is.
+  if (existsSync(join(root, 'tag_db'))) for (const [slug, t] of read('tag_db', (slug, raw) => [slug, validateTag(raw)])) {
+    if (tagSlug(t.name) !== slug) throw new Error(`tag_db/${slug}.json is about “${t.name}”, so it belongs in tag_db/${tagSlug(t.name)}.json`);
+    const key = t.name.toLowerCase(), e = tally.get(key) ?? blank(key);
+    tally.set(key, { tag: key, ...(t.name !== key && { name: t.name }), ...(t.description && { description: t.description }), ...e });
+  }
+  lines(join(root, 'tags.json'), [...tally.values()].sort((a, b) => b.count - a.count || (a.tag < b.tag ? -1 : 1)));
   return { pages: pages.length, shapes: shapes.length, categories: cats.length, functors: functors.length, rules: rules.length, chases: chases.length };
 }
 

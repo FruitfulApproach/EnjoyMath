@@ -3,6 +3,7 @@
 // "proofs are exercises" check.
 
 import { encode } from './qjson.js';
+import { splitLabel } from './tags.js';
 
 export const STATEMENTS = ['theorem', 'lemma', 'proposition', 'corollary'];
 
@@ -29,6 +30,8 @@ const HEADLINES = {
   'edit-chase': (m) => `Edit the diagram chase “${m.name}”`,
   'delete-chase': (m) => `Delete the diagram chase “${m.name}”`,
   'add-citation': (m) => `Add a citation to “${m.name}”`,
+  'add-tag': (m) => `Add the tag “${m.name}”`,
+  'edit-tags': (m) => `Tag “${m.name}”`,
   'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
 };
 
@@ -50,7 +53,7 @@ export function buildIssue(meta, blocks = {}, note = '') {
   const links = drawings(blocks);
   if (links) parts.splice(1, 0, links);
   for (const [label, text] of Object.entries(blocks)) {
-    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule', 'chase', 'citation'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
+    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule', 'chase', 'citation', 'tag'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
   }
   if (note.trim()) parts.push('Note:', note.trim());
   return { title: headline.replaceAll('`', ''), body: parts.join('\n\n') };
@@ -93,7 +96,7 @@ export function missingExercises(src) {
   const found = [...frontMatter(src).body.matchAll(re)];
   return found
     .filter((m, i) => STATEMENTS.includes(m[2]) && !['exercise', 'proof'].includes(found[i + 1]?.[2]))
-    .map((m) => `${m[2]}${m[3] ? ` “${m[3].trim()}”` : ''}`);
+    .map((m) => `${m[2]}${splitLabel(m[3]).name ? ` “${splitLabel(m[3]).name}”` : ''}`);
 }
 
 export const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);

@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { parseIssue, missingExercises, slugify, metaPath, RULE_PATH, PAGE_PATH, DIAGRAM_PATH } from '../assets/js/format.js';
+import { parseIssue, frontMatter, missingExercises, slugify, metaPath, RULE_PATH, PAGE_PATH, DIAGRAM_PATH } from '../assets/js/format.js';
 import { canonicalKey } from '../assets/js/canon.js';
 import { validate } from '../assets/js/qjson.js';
 import { validateCategory, plainName, SLUG } from '../assets/js/categories.js';
@@ -16,6 +16,7 @@ import { hasCycle, CYCLE_NOTE } from '../assets/js/cycles.js';
 import { validateFunctor } from '../assets/js/functors.js';
 import { validateChase, CHASE_PATH } from '../assets/js/chase.js';
 import { validateCitation } from '../assets/js/cite.js';
+import { validateTag, validateTags, tagSlug, splitTags, statements, TAGGABLE } from '../assets/js/tags.js';
 import { validateRule } from '../assets/js/rule.js';
 import { sha256 } from '../assets/js/sha256.js';
 import { LOGIN } from '../assets/js/credits.js';
@@ -38,17 +39,63 @@ export function plan(root, { meta, blocks }) {
     return lf(readFileSync(f, 'utf8'));
   };
   // The badges: does it commute, and in which existing categories is it valid?
-  const details = (q) => {
+  const details = (q, tags) => {
     if (typeof meta.commutes !== 'boolean') refuse('The issue does not say whether the diagram commutes.');
     if (meta.commutes && hasCycle(q)) refuse(CYCLE_NOTE);
     const cats = meta.categories;
     if (!Array.isArray(cats) || !cats.length || cats.length > 50) refuse('The diagram needs at least one category.');
     for (const c of cats) if (typeof c !== 'string' || !SLUG.test(c) || !existsSync(join(root, `cat_db/${c}.json`))) refuse(`There is no category “${String(c).replace(/[^\w-]/g, '').slice(0, 40)}” yet. Add it first.`);
-    return JSON.stringify({ commutes: meta.commutes, categories: [...new Set(cats)] }) + '\n';
+    return JSON.stringify({ commutes: meta.commutes, categories: [...new Set(cats)], ...(tags && { tags }) }) + '\n';
   };
   const diagram = () => (DIAGRAM_PATH.test(meta.path ?? '') && !/\/index\.json$/.test(meta.path) ? meta.path : refuse('That is not a diagram in cd_db/.'));
   const known = (list) => { const bib = existsSync(join(root, 'bib_db.json')) ? JSON.parse(readFileSync(join(root, 'bib_db.json'), 'utf8')) : {}; for (const c of list ?? []) if (c.source && !Object.hasOwn(bib, c.source)) refuse(`There is no work “${c.source}” in bib_db.json. Describe it in words instead.`); };
+  // Tags that are used for the first time get a file of their own.
+  const register = (names) => names.map((n) => validateTag({ name: n })).flatMap((t) => {
+    const path = `tag_db/${tagSlug(t.name)}.json`, have = existsSync(join(root, path)) ? JSON.parse(read(path)).name : null;
+    if (!tagSlug(t.name) || (have && have.toLowerCase() !== t.name.toLowerCase())) refuse(`The tag “${t.name}” is too close to “${have}”. Use that one, or pick another name.`);
+    return have ? [] : [{ path, before: null, after: JSON.stringify(t, null, 1) + '\n' }];
+  });
   switch (meta.action) {
+    case 'add-tag': {
+      let t;
+      try { t = validateTag(JSON.parse(need('tag'))); } catch (e) { refuse(e.message); }
+      const [c] = register([t.name]);
+      if (!c) refuse(`There is already a tag “${t.name}”.`);
+      return [{ ...c, after: JSON.stringify(t, null, 1) + '\n' }];
+    }
+    case 'edit-tags': {
+      const p = String(meta.path ?? ''), names = (l) => (l === undefined ? [] : Array.isArray(l) && l.length <= 20 ? l.map(String) : refuse('The list of tags is malformed.'));
+      let add, off;
+      try { add = names(meta.add).map((n) => validateTag({ name: n }).name); off = validateTags(names(meta.remove)) ?? []; } catch (e) { refuse(e.message); }
+      const change = (old = []) => {
+        const now = [...old.filter((t) => !off.includes(t)), ...add.map((t) => t.toLowerCase())];
+        let next; try { next = validateTags(now) ?? []; } catch (e) { refuse(e.message); }
+        if (next.join() === old.join()) refuse('It has exactly these tags already.');
+        return next;
+      };
+      const done = (path, before, after) => [{ path, before, after }, ...register(add)];
+      if ((RULE_PATH.test(p) && p !== 'rule_db/index.json') || CHASE_PATH.test(p)) {
+        const before = read(p), old = JSON.parse(before);
+        return done(p, before, ruleText((RULE_PATH.test(p) ? validateRule : validateChase)({ ...old, tags: change(old.tags) })));
+      }
+      if (DIAGRAM_PATH.test(p) && !/\/index\.json$/.test(p)) {
+        read(p);
+        const side = metaPath(p), before = existsSync(join(root, side)) ? read(side) : null, { tags: old, ...rest } = before ? JSON.parse(before) : { commutes: true, categories: ['any'] }, tags = change(old);
+        return done(side, before, JSON.stringify({ ...rest, ...(tags.length && { tags }) }) + '\n');
+      }
+      if (!PAGE_PATH.test(p)) refuse('Tags go on rules, proofs, diagrams, pages and the statements on pages.');
+      const before = read(p);
+      if (meta.key !== undefined || meta.statement !== undefined) {
+        if (!TAGGABLE.includes(meta.statement)) refuse('That is not a statement that can have tags.');
+        const hits = statements(before).filter((s) => s.kind === meta.statement && s.key === meta.key);
+        if (hits.length !== 1) refuse(hits.length ? 'The page has this statement twice.' : 'That statement has changed since the proposal was written.');
+        const [s] = hits, tags = change(s.tags), line = [s.colons, s.kind, s.name, tags.length ? `{tags: ${tags.join(', ')}}` : ''].filter(Boolean).join(' ');
+        return done(p, before, before.slice(0, s.at) + line + before.slice(s.at + s.line.length));
+      }
+      const { data, body } = frontMatter(before), tags = change(data.tags ? splitTags(data.tags) : []), row = tags.length ? `tags: ${tags.join(', ')}\n` : '';
+      const head = before.slice(0, before.length - body.length);
+      return done(p, before, !head ? `---\n${row}---\n\n${body}` : (data.tags === undefined ? head.replace(/\n---\n?$/, (end) => `\n${row}${end.slice(1)}`) : head.replace(/^tags:.*\n/m, () => row)) + body);
+    }
     case 'add-category': {
       let c;
       try { c = validateCategory(JSON.parse(need('category'))); } catch (e) { refuse(e.message); }
@@ -113,7 +160,8 @@ export function plan(root, { meta, blocks }) {
     }
     case 'edit-diagram': {
       const path = diagram(), side = metaPath(path);
-      return [{ path: side, before: existsSync(join(root, side)) ? read(side) : null, after: details(JSON.parse(read(path))) }];
+      const before = existsSync(join(root, side)) ? read(side) : null;
+      return [{ path: side, before, after: details(JSON.parse(read(path)), before && JSON.parse(before).tags) }];
     }
     case 'comment': return [];
     case 'new-page': {
@@ -229,7 +277,7 @@ export function liveRoute([first]) {
   if (after === null) return '';
   const [dir] = path.split('/'), rest = path.slice(dir.length + 1).replace(/\.(md|json)$/, '');
   if (dir === 'content') return `#/read/${rest}`;
-  return { rule_db: `#/rules/${rest}`, chase_db: `#/chases/${rest}`, fct_db: `#/functors/${rest}`, cat_db: `#/categories/${rest}`, cd_db: '#/diagrams' }[dir] ?? '';
+  return { rule_db: `#/rules/${rest}`, chase_db: `#/chases/${rest}`, fct_db: `#/functors/${rest}`, cat_db: `#/categories/${rest}`, cd_db: '#/diagrams', tag_db: dir === 'tag_db' && `#/tags/${JSON.parse(after).name.toLowerCase().replaceAll(' ', '_')}` }[dir] ?? '';
 }
 
 export function requestText(owner, body, changes, proposal, edited, view = '') {
@@ -313,7 +361,7 @@ async function main() {
     apply(root, changes);
     credit(root, changes, { login, issue: issue.number, date: new Date().toISOString().slice(0, 10) });
     const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' });
-    git('add', '-A', 'content', 'cd_db', 'cat_db', 'fct_db', 'rule_db', 'chase_db', 'credits.json', 'tags.json');
+    git('add', '-A', 'content', 'cd_db', 'cat_db', 'fct_db', 'rule_db', 'chase_db', 'tag_db', 'credits.json', 'tags.json');
     git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
       'commit', '-m', `Apply proposal #${issue.number}`, '-m', `Proposed by ${issue.user.login}, approved by ${owner}.`,
       // GitHub reads this line and credits the person on the commit and in the contributors list.

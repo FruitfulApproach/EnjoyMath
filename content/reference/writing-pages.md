@@ -37,6 +37,18 @@ The kinds are `definition`, `theorem`, `lemma`, `proposition`, `corollary`, `exa
 
 Proofs are always exercises. A theorem, lemma, proposition or corollary with no exercise after it gets one automatically.
 
+## Topics
+
+Gold badges are [topics](#/tags). They can go on a page, on a single statement, on a diagram, a rule or a proof: use **+ Tag** beside it. If the topic does not exist yet, type its name and create it there. In the text of a page, the tags of a statement come after its name:
+
+```
+::: theorem Lagrange {tags: group theory}
+The order of a subgroup divides the order of a finite group.
+:::
+```
+
+The tags of a whole page are a line `tags: group theory, homology` between the dashes at the top of the file.
+
 ## Diagrams
 
 Use **Quiver diagram** in the editor, or paste the HTML embed code from [q.uiver.app](https://q.uiver.app/).

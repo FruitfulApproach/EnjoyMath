@@ -13,6 +13,7 @@ import { validateChase, CHASE_PATH } from './chase.js';
 import { chasePreview } from './chases.js';
 import { citation, loadBib } from './citations.js';
 import { validateCitation } from './cite.js';
+import { validateTag } from './tags.js';
 import { person } from './credits.js';
 import { h, repoUrl } from './propose.js';
 
@@ -65,6 +66,14 @@ async function content({ meta, blocks }) {
     case 'add-chase': case 'edit-chase': return chasePreview(validateChase(JSON.parse(blocks.chase)));
     case 'delete-chase': { const p = safe(CHASE_PATH), c = p && await json(p); return c ? chasePreview(validateChase(c)) : [gone()]; }
     case 'add-citation': { await loadBib(); const p = safe(RULE_PATH) ?? safe(CHASE_PATH); return [h('p', {}, citation(validateCitation(JSON.parse(blocks.citation)))), p ? h('p', {}, 'For ', link(p.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : `#/chases/${p.slice(9, -5)}`, String(meta.name ?? p))) : gone()]; }
+    case 'add-tag': { const t = validateTag(JSON.parse(blocks.tag)); return [h('div', { className: 'cd-badges' }, h('span', { className: 'cd-badge is-topic', textContent: t.name })), t.description ? h('p', { className: 'mt-3', textContent: t.description }) : '']; }
+    case 'edit-tags': {
+      const p = safe(RULE_PATH) ?? safe(CHASE_PATH) ?? safe(PAGE_PATH) ?? safe(DIAGRAM_PATH), list = (l) => (Array.isArray(l) ? l.slice(0, 20).map((t) => validateTag({ name: t }).name) : []);
+      const row = (title, tags) => (tags.length ? part(title, h('div', { className: 'cd-badges' }, ...tags.map((t) => h('span', { className: 'cd-badge is-topic', textContent: t })))) : '');
+      const to = p?.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : p?.startsWith('chase_db') ? `#/chases/${p.slice(9, -5)}` : p?.startsWith('content') ? `#/read/${p.slice(8, -3)}${/^[0-9a-f]{12}$/.test(meta.key ?? '') ? `@${meta.key}` : ''}` : null;
+      const q = p?.startsWith('cd_db') && await json(p);
+      return [row('Add', list(meta.add)), row('Take off', list(meta.remove)), p ? h('p', { className: 'mt-3' }, 'On ', to ? link(to, String(meta.name ?? p)) : String(meta.name ?? p)) : gone(), q ? picture(validate(q), (await json(metaPath(p))) ?? { commutes: true, categories: ['any'] }) : ''];
+    }
     default: return [];
   }
 }

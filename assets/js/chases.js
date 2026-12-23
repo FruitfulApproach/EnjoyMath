@@ -9,6 +9,7 @@ import { renderInto } from './render.js';
 import { markdownEditor } from './mdeditor.js';
 import { slugify } from './format.js';
 import { SLUG, phrase } from './categories.js';
+import { tagRow } from './tagging.js';
 import { citationList, citationSection, loadBib } from './citations.js';
 import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
@@ -91,7 +92,7 @@ function chaseList(all, { theorem = true } = {}) {
     h('div', { className: 'chase-about' }, h('h3', {}, link(`#/chases/${c.rule}/${c.slug}`, c.title)),
       theorem ? h('p', {}, 'Proves ', link(`#/rules/${c.rule}`, ruleOf(c.rule)?.title ?? c.rule)) : null,
       credit(pathOf(c)), h('p', { className: 'quiet', textContent: [many(c.length, 'step'), many(c.rules.length, 'rule') + ' used', origin(c)?.date && new Date(`${origin(c).date}T12:00`).toLocaleDateString('en', { dateStyle: 'medium' })].filter(Boolean).join(' · ') }),
-      h('div', { className: 'chase-foot' }, state(c), voteLink(c)))).childNodes];
+      tagRow(c.tags), h('div', { className: 'chase-foot' }, state(c), voteLink(c)))).childNodes];
   const draw = () => {
     const list = all.filter((c) => !finishedOnly || (c.finished && !c.premises)).sort((a, b) => SORTS[sorting][1](a, b) || newest(a, b) || a.title.localeCompare(b.title));
     box.replaceChildren(...(list.length ? list.map(row) : [h('p', { textContent: 'No finished proofs yet.' })]));
@@ -125,6 +126,13 @@ export async function chaseSection(slug) {
   return h('section', { className: 'rule-proof' }, h('div', { className: 'proof-head' }, h('h2', { textContent: 'Diagram chases' }),
     h('a', { className: 'btn btn-primary btn-sm', href: `#/prove/${slug}`, textContent: 'Prove it by diagram chase' }), all.length > 1 ? link(`#/chases/${slug}`, 'Listing page') : null),
   all.length ? chaseList(all, { theorem: false }) : h('p', { textContent: 'Nobody has proved this by diagram chase yet.' }));
+}
+
+/** Proofs with a tag of their own, for the page of that tag. */
+export async function chasesTagged(tag) {
+  await loadRules();
+  const all = ((await getJson('chase_db/index.json')) ?? []).filter((c) => c.tags?.includes(tag));
+  return all.length ? chaseList(all) : null;
 }
 
 /* ---- why a step holds ---- */
@@ -193,6 +201,7 @@ export async function chaseView(main, rule, slug) {
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),
     extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null),
   citationSection(chase.citations, path, chase.title));
+  main.querySelector('.page-head').after(tagRow(chase.tags, { path, name: chase.title }));
   if (chase.description) renderInto(intro, chase.description, { working: path });
   document.title = `${chase.title} · EnjoyMath`;
   loadVotes().then(() => { const v = voteLink({ rule, slug }); if (v) { v.classList.remove('btn-sm'); vote.replaceWith(v); } });
@@ -458,7 +467,7 @@ export async function prover(main, rule, slug = null) {
 
   function send() {
     let chase;
-    try { chase = validateChase({ rule, title: title.value, description: text.get('about'), citations: cites.get(), steps: now.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
+    try { chase = validateChase({ rule, title: title.value, description: text.get('about'), citations: cites.get(), ...(saved?.chase.tags && { tags: saved.chase.tags }), steps: now.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
     const sum = summary(chase, theorem, ruleOf, category, functor);
     propose({
       title: slug ? `Propose changes to “${saved.chase.title}”` : `Propose a proof of “${theorem.title}”`,

@@ -1,5 +1,6 @@
 // The pop-up Quiver editor: search the database by shape, reuse a recent sketch,
 // propose a new diagram, or insert one into the page being written.
+import { tagRow } from './tagging.js';
 import { canonicalKey, describeKey } from './canon.js';
 import { encode, fromUrl, validate } from './qjson.js';
 import { DEFAULT } from './categories.js';
@@ -141,7 +142,7 @@ async function runSearch(q) {
 }
 
 /** One stored diagram with its actions. */
-export async function card(key, { file, commutes: on, categories: cats }, { inPage = false } = {}) {
+export async function card(key, { file, commutes: on, categories: cats, tags }, { inPage = false } = {}) {
   const path = `cd_db/${key}/${file}`, stored = { commutes: on, categories: cats };
   // Keep the category already chosen if the diagram is valid there.
   const pick = () => ({ commutes: on, category: cats.includes(meta.category) ? meta.category : cats[0] });
@@ -153,7 +154,8 @@ export async function card(key, { file, commutes: on, categories: cats }, { inPa
       inPage ? withActions(h('div', { className: 'match-pic' }, fitted(q, on)), q, pick()) : h('div', { className: 'match-pic' }, fitted(q, on)),
       h('h4', { textContent: titleOf(path) }),
       badges(stored, { q }),
-      credit(path),
+      tagRow(tags, { path, name: titleOf(path) }),
+      credit(path) ?? '',
       h('div', { className: 'match-acts' },
         !inPage && onInsert ? b('Insert', () => finishInsert(q, pick()), 'btn-primary') : null,
         b('Open', () => (inPage ? openQuiver({ diagram: q, meta: pick(), valid: cats }) : load(q, pick(), cats))),

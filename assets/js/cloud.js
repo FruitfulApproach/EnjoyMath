@@ -1,11 +1,11 @@
 // The tag cloud on the front page. The area of a word grows with how much there is under its tag;
 // words are packed along a spiral from the middle. Pointing at one draws arrows to the tags it shares content with.
 import { h } from './propose.js';
+import { topicUrl as tagUrl } from './badges.js';
 
 const NS = 'http://www.w3.org/2000/svg', FONT = '"STIX Two Text", "Times New Roman", serif';
-export const tagUrl = (t) => `#/tags/${t.replaceAll(' ', '_')}`;
 const many = (n, one, more) => (n ? `${n} ${n === 1 ? one : more}` : null);
-export const amount = (t) => [many(t.rules, 'rule', 'rules'), many(t.proofs, 'diagram proof', 'diagram proofs'), many(t.pages, 'statement on a page', 'statements on pages')].filter(Boolean).join(', ');
+export const amount = (t) => [many(t.rules, 'rule', 'rules'), many(t.proofs, 'diagram proof', 'diagram proofs'), many(t.pages, 'statement on a page', 'statements on pages'), many(t.diagrams, 'diagram', 'diagrams')].filter(Boolean).join(', ');
 
 /** Places boxes [{w, h}] around the origin without overlaps. ratio: how much wider than tall. */
 export function pack(boxes, ratio, gap = 6) {
@@ -24,19 +24,20 @@ export function pack(boxes, ratio, gap = 6) {
   return done;
 }
 
-export function cloud(tags) {
+export function cloud(all) {
+  const tags = all.filter((t) => t.count), nameOf = (t) => t.name ?? t.tag;
   const list = h('ul', { className: 'cloud-words' }), lines = document.createElementNS(NS, 'svg'), note = h('p', { className: 'cloud-note', ariaLive: 'polite' });
   const rest = 'The bigger the word, the more there is to read. Blue words are mostly diagram rules, the others mostly pages.';
   lines.setAttribute('class', 'cloud-arrows'); lines.setAttribute('aria-hidden', 'true');
   note.textContent = rest;
   const field = h('div', { className: 'cloud-field' }, lines, list), words = new Map(), ctx = document.createElement('canvas').getContext('2d');
   tags.forEach((t, i) => {
-    const a = h('a', { href: tagUrl(t.tag), textContent: t.tag, title: '' }), li = h('li', { className: t.rules + t.proofs > t.pages ? 'is-rules' : 'is-pages' }, a);
-    a.setAttribute('aria-label', `${t.tag}: ${amount(t)}`); li.style.setProperty('--i', i);
+    const a = h('a', { href: tagUrl(t.tag), textContent: nameOf(t), title: '' }), li = h('li', { className: t.rules + t.proofs > t.pages ? 'is-rules' : 'is-pages' }, a);
+    a.setAttribute('aria-label', `${nameOf(t)}: ${amount(t)}`); li.style.setProperty('--i', i);
     a.onpointerenter = a.onfocus = () => show(t); a.onpointerleave = a.onblur = () => show(null);
     words.set(t.tag, { t, li }); list.append(li);
   });
-  const el = h('section', { className: 'cloud', ariaLabel: 'Subjects' }, h('div', { className: 'cloud-head' }, h('h2', { textContent: 'Find your way in' }), h('a', { href: '#/tags', textContent: 'All subjects' })), field, note);
+  const el = h('section', { className: 'cloud', ariaLabel: 'Topics' }, h('div', { className: 'cloud-head' }, h('h2', { textContent: 'Find your way in' }), h('a', { href: '#/tags', textContent: 'All topics' })), field, note);
 
   let width = 0;
   function layout() {
@@ -46,7 +47,7 @@ export function cloud(tags) {
     const phone = W < 600, shown = tags.slice(0, phone ? 26 : 60), top = tags[0].count, H = phone ? 520 : Math.max(400, Math.min(540, W * 0.42)), least = phone ? 13 : 15;
     const at = (scale) => pack(shown.map((t) => {
       const size = Math.max(least, scale * Math.sqrt(t.count / top)); ctx.font = `600 ${size}px ${FONT}`;
-      const m = ctx.measureText(t.tag), deep = /[gjpqy]/.test(t.tag); return { t, size, w: m.width, h: size * (deep ? 1.0 : 0.86) };
+      const m = ctx.measureText(nameOf(t)), deep = /[gjpqy]/.test(nameOf(t)); return { t, size, w: m.width, h: size * (deep ? 1.0 : 0.86) };
     }), W / H * 0.9, phone ? 5 : 8);
     const span = (p, k, s) => Math.max(...p.map((b) => Math.abs(b[k]) + b[s] / 2)) * 2;
     let lo = 20, hi = phone ? 90 : 170, best = at(lo);
@@ -66,7 +67,7 @@ export function cloud(tags) {
   function show(t) {
     lines.replaceChildren(); field.classList.toggle('is-picked', !!t);
     for (const w of words.values()) w.li.classList.remove('is-on', 'is-near');
-    note.textContent = t ? `${t.tag}: ${amount(t)}` : rest;
+    note.textContent = t ? `${nameOf(t)}: ${amount(t)}` : rest;
     if (!t) return;
     const from = words.get(t.tag); from.li.classList.add('is-on');
     const near = Object.entries(t.near).sort((a, b) => b[1] - a[1]).filter(([k]) => words.get(k)?.box).slice(0, 7);

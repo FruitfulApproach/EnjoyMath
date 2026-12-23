@@ -10,6 +10,8 @@ import { badges, functor, tex } from './badges.js';
 import { actions, nameIn } from './actions.js';
 import { labelWidth } from './draw.js';
 import { encode, fromUrl } from './qjson.js';
+import { TAGGABLE, splitLabel, statementKey } from './tags.js';
+import { tagRow } from './tagging.js';
 import { withRed } from './cycles.js';
 
 const KINDS = [...STATEMENTS, 'definition', 'example', 'remark', 'exercise', 'proof', 'hint'];
@@ -46,7 +48,8 @@ const md = new marked.Marked({
       tokenizer(s) {
         const m = s.match(/^(:{3,}) *(\w+) *(.*)\n([\s\S]*?)\n\1 *(?:\n|$)/);
         if (!m || !KINDS.includes(m[2])) return;
-        return { type: 'directive', raw: m[0], kind: m[2], label: m[3].trim(), tokens: this.lexer.blockTokens(m[4], []), labelTokens: this.lexer.inlineTokens(m[3].trim()) };
+        const { name, tags } = splitLabel(m[3]);
+        return { type: 'directive', raw: m[0], kind: m[2], label: name, tags, body: m[4], tokens: this.lexer.blockTokens(m[4], []), labelTokens: this.lexer.inlineTokens(name) };
       },
       renderer(t) {
         const inner = this.parser.parse(t.tokens), name = this.parser.parseInline(t.labelTokens);
@@ -74,7 +77,7 @@ function blocks(src) {
       const series = t.kind === 'exercise' ? 'exercise' : 'statement';
       t.number = counts[series] = (counts[series] ?? 0) + 1;
     }
-    out.push({ html: md.parser([t]), raw: t.raw.replace(/\n+$/, '') });
+    out.push({ html: md.parser([t]), raw: t.raw.replace(/\n+$/, ''), ...(t.type === 'directive' && TAGGABLE.includes(t.kind) && { tags: t.tags, key: statementKey(t.kind, t.label, t.body), kind: t.kind, name: t.label, number: t.number }) });
     const next = real[i + 1];
     if (t.type === 'directive' && STATEMENTS.includes(t.kind) && !(next?.type === 'directive' && ['exercise', 'proof'].includes(next.kind))) {
       out.push({ html: statement('proof', '', `<p>Prove ${cap(t.kind)} ${t.number}.</p>`), raw: null });
@@ -101,11 +104,16 @@ export function typeset(root) {
 
 /** Render source into el. opts.working keeps private notes; opts.onComment adds comment buttons. */
 export function renderInto(el, src, opts = {}) {
-  el.replaceChildren(...blocks(src).map(({ html, raw }) => {
+  el.replaceChildren(...blocks(src).map(({ html, raw, tags, key, kind, name, number }) => {
     const div = document.createElement('div');
     div.className = 'blk';
     div.innerHTML = purifier.sanitize(html, PURIFY);
     if (!div.childNodes.length || (!div.textContent.trim() && !div.querySelector('img,iframe,hr'))) div.hidden = true;
+    if (key) {
+      div.dataset.key = key;
+      const row = tagRow(tags, opts.tagging ? { path: opts.tagging, name: name || `${cap(kind)}${number ? ` ${number}` : ''}`, statement: kind, key } : null);
+      if (row) div.querySelector('.stmt-label').append(row);
+    }
     if (raw !== null && opts.onComment && !div.hidden) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'blk-comment'; b.textContent = 'Comment';

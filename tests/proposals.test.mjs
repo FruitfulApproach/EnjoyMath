@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { buildIssue, parseIssue, missingExercises } from '../assets/js/format.js';
 import { plan, apply, verdict, requestText, siteUrl, liveRoute, codeOf, credit, Refusal } from '../tools/proposals.mjs';
 import { metaOf } from '../assets/js/categories.js';
+import { statements, statementKey } from '../assets/js/tags.js';
 import { embedCode, fromUrl } from '../assets/js/qjson.js';
 
 const root = mkdtempSync(join(tmpdir(), 'site-'));
@@ -180,4 +181,48 @@ test('every credit names a file that exists, and edits keep the first author', (
   writeFileSync(join(root, 'credits.json'), JSON.stringify({ 'rule_db/x.json': [{ author: 'claude', date: '2026-12-23' }] }));
   credit(root, [{ path: 'rule_db/x.json', before: 'a', after: 'b' }], { login: 'bob', issue: 3, date: '2026-12-24' });
   assert.deepEqual(JSON.parse(readFileSync(join(root, 'credits.json'), 'utf8'))['rule_db/x.json'].map((c) => c.author ?? c.login), ['claude', 'bob']);
+});
+test('tags: new ones, and tagging rules, proofs, diagrams, pages and statements', () => {
+  const has = (p) => readFileSync(join(root, p), 'utf8'), ask = (meta, blocks) => plan(root, trip(meta, blocks)), list = () => JSON.parse(has('tags.json'));
+  const fresh = (t) => ask({ action: 'add-tag', name: 'x' }, { tag: JSON.stringify(t) });
+  const made = fresh({ name: 'Galois theory', description: 'Fields and groups.' });
+  assert.equal(made[0].path, 'tag_db/galois-theory.json'); assert.equal(liveRoute(made), '#/tags/galois_theory');
+  apply(root, made);
+  assert.deepEqual(list().filter((t) => t.tag === 'galois theory').map((t) => [t.name, t.count]), [['Galois theory', 0]]);
+  for (const t of [{ name: 'galois Theory' }, { name: 'galois-theory' }, { name: 'x' }, { name: '<b>' }, { name: '../x' }, { name: 'ok', description: 'a\nb' }]) assert.throws(() => fresh(t), Refusal);
+
+  assert.deepEqual(statements('```\n::: theorem A\nx\n:::\n```\n\n::: theorem B\n```\ncode\n```\n:::\n').map((s) => [s.name, s.key]), [['B', statementKey('theorem', 'B', '```\ncode\n```')]]);
+  const src = '---\ntitle: P\ntopic: T\n---\n\n::: theorem Big *one*\nTrue $x$.\n:::\n\n::: definition\nA thing.\n:::\n', path = 'content/reference/p.md';
+  const [th, df] = statements(src);
+  writeFileSync(join(root, path), src);
+  apply(root, ask({ action: 'edit-tags', path, name: 'P', add: ['group theory'] }));
+  assert.match(has(path), /^---\ntitle: P\ntopic: T\ntags: group theory\n---\n\n:::/);
+  assert.equal(JSON.parse(has('tag_db/group-theory.json')).name, 'group theory'); // first use makes the tag
+  apply(root, ask({ action: 'edit-tags', path, name: 'T', statement: 'theorem', key: th.key, add: ['Galois theory', 'Abelian groups'] }));
+  apply(root, ask({ action: 'edit-tags', path, name: 'D', statement: 'definition', key: df.key, add: ['group theory'] }));
+  assert.match(has(path), /^::: theorem Big \*one\* \{tags: galois theory, abelian groups\}$/m); assert.match(has(path), /^::: definition \{tags: group theory\}$/m);
+  assert.deepEqual(statements(has(path)).map((s) => s.key), [th.key, df.key]); // tags are not part of what it says
+  assert.deepEqual(missingExercises(has(path)), ['theorem “Big *one*”']);
+  assert.deepEqual(JSON.parse(has('content/index.json')).find((p) => p.path === path).statements.map((s) => s.tags.length), [2, 1]);
+  apply(root, ask({ action: 'edit-tags', path, name: 'T', statement: 'theorem', key: th.key, remove: ['galois theory', 'abelian groups'] }));
+  apply(root, ask({ action: 'edit-tags', path, name: 'D', statement: 'definition', key: df.key, remove: ['group theory'] }));
+  apply(root, ask({ action: 'edit-tags', path, name: 'P', remove: ['group theory'] }));
+  assert.equal(has(path), src);
+  assert.throws(() => ask({ action: 'edit-tags', path, name: 'T', statement: 'theorem', key: '0'.repeat(12), add: ['sheaves'] }), Refusal);
+
+  apply(root, ask({ action: 'add-diagram', name: 'Tagged', commutes: true, categories: ['any'] }, { diagram: JSON.stringify(square) }));
+  const d = JSON.parse(has('cd_db/index.json')).flatMap((s) => s.files.map((f) => `cd_db/${s.key}/${f.file}`)).find((p) => p.endsWith('/tagged.json'));
+  apply(root, ask({ action: 'edit-tags', path: d, name: 'Tagged', add: ['group theory'] }));
+  apply(root, ask({ action: 'edit-diagram', path: d, commutes: false, categories: ['any'] })); // badges and tags don't disturb each other
+  assert.deepEqual(JSON.parse(has(d.replace('.json', '.meta.json'))), { commutes: false, categories: ['any'], tags: ['group theory'] });
+  assert.equal(list().find((t) => t.tag === 'group theory').diagrams, 1);
+
+  const R = { title: 'Tagged rule', steps: [{ diagram: square, commutes: true, category: 'any' }, { diagram: square, commutes: false, category: 'any' }] };
+  apply(root, ask({ action: 'add-rule', name: 'x' }, { rule: JSON.stringify(R) }));
+  apply(root, ask({ action: 'add-chase', name: 'x' }, { chase: JSON.stringify({ rule: 'tagged-rule', title: 'Look', steps: [{ ...R.steps[0], by: { given: 0 } }] }) }));
+  apply(root, ask({ action: 'edit-tags', path: 'rule_db/tagged-rule.json', name: 'x', add: ['group theory'] }));
+  apply(root, ask({ action: 'edit-tags', path: 'chase_db/tagged-rule/look.json', name: 'x', add: ['sheaves'] }));
+  assert.deepEqual([list().find((t) => t.tag === 'group theory').rules, list().find((t) => t.tag === 'sheaves').proofs, JSON.parse(has('chase_db/index.json'))[0].tags], [1, 1, ['sheaves']]);
+  for (const bad of [{ path: 'config.js' }, { path: 'rule_db/index.json' }, { path: 'cd_db/../config.json' }, { path: 'rule_db/tagged-rule.json', add: ['group theory'] }, { path: 'rule_db/tagged-rule.json', add: 'abc' }, { path: 'rule_db/tagged-rule.json', add: ['a{b}'] }, { path: 'rule_db/tagged-rule.json', add: [...'abcdefgh'].map((x) => `t${x}`) }])
+    assert.throws(() => ask({ action: 'edit-tags', name: 'x', add: ['sheaves'], ...bad }), Refusal);
 });

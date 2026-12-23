@@ -35,6 +35,7 @@ Every proposal can be read as a drawn page at `#/proposal/<issue number>`. The b
 | `fct_db/<name>.json` | Functors: notation with `.` for the argument, domain, codomain, variance, what they preserve |
 | `rule_db/<name>.json` | Diagram rules: a title and a chain of diagrams, each with its badges |
 | `chase_db/<rule>/<name>.json` | Diagram chases: proofs of that rule, step by step |
+| `tag_db/<name>.json` | Topics: how each tag is written, and a line about it |
 | `credits.json` | Who proposed each file, by GitHub account. Written by the workflow |
 | `assets/js/canon.js` | The canonicalizer: directed graph to string |
 | `quiver/` | A copy of the Quiver editor (MIT licence, by varkor) |
@@ -91,7 +92,7 @@ A step of a proof that is not a rule can still be checked (`assets/js/derive.js`
 
 Rules and diagram chases can have `"citations"`: `{"source": "weibel", "where": "Lemma 1.3.2", "url": "…"}`, where the source is a work in `bib_db.json`, or `{"text": "Author, Title", "where": "…"}` for any other work. *Add a citation* on a rule or chase proposes one, and the Markdown editor has a button that inserts one into the text.
 
-Rules have `"tags"`, and pages a line `tags: sheaves, topos theory` in their front matter. `tags.json` counts rules, proofs and the statements on pages under each tag. The cloud on the front page gives each tag an area in proportion to its count.
+Tags are topics, and have gold badges. Rules, diagram chases and the `.meta.json` files of diagrams have `"tags"`; pages have a line `tags: sheaves, topos theory` in their front matter; a single statement has them after its name, as in `::: theorem Pasting {tags: sheaves, topos theory}`. *+ Tag* beside any of these proposes a change, and *Ask for a new tag* on the Topics page proposes a tag by itself. `tag_db/` has a file for each tag, with its spelling and a line about it; a tag that is new gets one when the proposal is approved. `tags.json` counts rules, proofs, diagrams and the statements on pages under each tag. The cloud on the front page gives each tag an area in proportion to its count.
 
 ## Tutorials
 
