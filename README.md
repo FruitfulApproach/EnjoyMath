@@ -34,6 +34,8 @@ Every proposal can be read as a drawn page at `#/proposal/<issue number>`. The b
 | `cat_db/<name>.json` | Categories: name in LaTeX, type, size, description. `popular` orders the editor's menu |
 | `fct_db/<name>.json` | Functors: notation with `.` for the argument, domain, codomain, variance, what they preserve |
 | `rule_db/<name>.json` | Diagram rules: a title and a chain of diagrams, each with its badges |
+| `chase_db/<rule>/<name>.json` | Diagram chases: proofs of that rule, step by step |
+| `credits.json` | Who proposed each file, by GitHub account. Written by the workflow |
 | `assets/js/canon.js` | The canonicalizer: directed graph to string |
 | `quiver/` | A copy of the Quiver editor (MIT licence, by varkor) |
 | `tools/`, `tests/` | Index builder, proposal handler, preview server, tests |
@@ -60,3 +62,15 @@ Set `owner` in `config.js` if you use a custom domain, or want proposals to work
 ## Rule proofs
 
 A rule may carry a `proof`: Markdown written by a person, made of `::: exercise` blocks, and approved like any other change. A rule without one is labelled “Proof omitted”.
+
+## Diagram chases
+
+A chase proves one rule and is stored under it, so a rule can have many. Each step says why it holds, and the site and the workflow both check that: it is given, it is part of an earlier step, or a rule gives it. A rule applies when its first diagram matches a step, or part of one, after renaming its variables. Any further hypotheses are marked “Still to show” until an earlier step provides them. A step that nothing accounts for becomes an exercise for the reader.
+
+The checker does not look for circular proofs between rules (A proved with B while B is proved with A). It only stops a rule from being used in its own proof.
+
+Popularity is the number of 👍 on the GitHub issue that proposed the chase.
+
+## Credits
+
+When a proposal is applied, the workflow records the GitHub account that opened the issue in `credits.json` and adds a `Co-authored-by` line to the commit. Files you push yourself are not listed there; add a line by hand if you want one shown.

@@ -25,6 +25,9 @@ const HEADLINES = {
   'add-rule': (m) => `Add the rule “${m.name}”`,
   'edit-rule': (m) => `Edit the rule “${m.name}”`,
   'delete-rule': (m) => `Delete the rule “${m.name}”`,
+  'add-chase': (m) => `Prove “${m.name}” by diagram chase`,
+  'edit-chase': (m) => `Edit the diagram chase “${m.name}”`,
+  'delete-chase': (m) => `Delete the diagram chase “${m.name}”`,
   'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
 };
 
@@ -34,6 +37,7 @@ function drawings(blocks) {
   try {
     if (blocks.diagram) return at(JSON.parse(blocks.diagram), 'View the diagram');
     if (blocks.rule) return JSON.parse(blocks.rule).steps.map((s, i) => at(s.diagram, `View diagram ${i + 1}`)).join(' ⟹ ');
+    if (blocks.chase) { const { steps } = JSON.parse(blocks.chase); return [at(steps[0].diagram, 'View the first diagram'), at(steps.at(-1).diagram, 'View the last diagram')].join(' ⟹ … ⟹ '); }
   } catch { /* the workflow will say what is wrong with it */ }
   return '';
 }
@@ -45,7 +49,7 @@ export function buildIssue(meta, blocks = {}, note = '') {
   const links = drawings(blocks);
   if (links) parts.splice(1, 0, links);
   for (const [label, text] of Object.entries(blocks)) {
-    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
+    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule', 'chase'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
   }
   if (note.trim()) parts.push('Note:', note.trim());
   return { title: headline.replaceAll('`', ''), body: parts.join('\n\n') };

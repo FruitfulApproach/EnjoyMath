@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildIssue, parseIssue, missingExercises } from '../assets/js/format.js';
-import { plan, apply, verdict, requestText, siteUrl, liveRoute, codeOf, Refusal } from '../tools/proposals.mjs';
+import { plan, apply, verdict, requestText, siteUrl, liveRoute, codeOf, credit, Refusal } from '../tools/proposals.mjs';
 import { metaOf } from '../assets/js/categories.js';
 import { embedCode, fromUrl } from '../assets/js/qjson.js';
 
@@ -143,4 +143,29 @@ test('the rules list knows which rules have a proof', async () => {
   const list = JSON.parse(readFileSync(join(root, 'rule_db/index.json'), 'utf8'));
   assert.equal(list.find((r) => r.slug === 'with').proof, true);
   assert.equal(list.find((r) => r.slug === 'without').proof, undefined);
+});
+test('diagram chases are stored under their rule, credited, and go with it', () => {
+  const s = (label) => ({ diagram: [0, 2, [0, 0, 'A'], [1, 0, 'B'], [0, 1, label]], commutes: true, category: 'any' });
+  apply(root, plan(root, trip({ action: 'add-rule', name: 'Goal' }, { rule: JSON.stringify({ title: 'Goal', steps: [s('f'), s('g')] }) })));
+  const C = { rule: 'goal', title: 'My proof', steps: [{ ...s('f'), by: { given: 0 } }, { ...s('g'), by: { note: 'Why?' } }] };
+  const add = (c) => plan(root, trip({ action: 'add-chase', name: 'Goal' }, { chase: JSON.stringify(c) }));
+  const who = { login: 'ada-l', issue: 9, date: '2026-12-23' }, credits = () => JSON.parse(readFileSync(join(root, 'credits.json'), 'utf8'));
+  const one = add(C); apply(root, one); credit(root, one, who);
+  assert.equal(one[0].path, 'chase_db/goal/my-proof.json');
+  assert.equal(liveRoute(one), '#/chases/goal/my-proof');
+  assert.deepEqual(credits()[one[0].path], [who]);
+  assert.equal(add(C)[0].path, 'chase_db/goal/my-proof-2.json');
+  const [row] = JSON.parse(readFileSync(join(root, 'chase_db/index.json'), 'utf8'));
+  assert.deepEqual([row.finished, row.hand, row.length], [true, 1, 2]);
+  assert.equal(JSON.parse(readFileSync(join(root, 'rule_db/index.json'), 'utf8')).find((r) => r.slug === 'goal').chases, 1);
+  for (const bad of [{ ...C, rule: 'nope' }, { ...C, rule: '../x' }, { ...C, steps: [] }, { ...C, title: '!!' }, { ...C, rule: 'index' }]) assert.throws(() => add(bad), Refusal);
+  const base = execFileSync('git', ['hash-object', one[0].path], { cwd: root, encoding: 'utf8' }).trim();
+  const edit = plan(root, trip({ action: 'edit-chase', path: one[0].path, name: 'x', base }, { chase: JSON.stringify({ ...C, description: 'New' }) }));
+  apply(root, edit); credit(root, edit, { ...who, login: 'bob' }); credit(root, edit, { ...who, login: 'evil](x)' });
+  assert.deepEqual(credits()[one[0].path].map((c) => [c.login, !!c.edit]), [['ada-l', false], ['bob', true]]);
+  assert.throws(() => plan(root, trip({ action: 'edit-chase', path: one[0].path, name: 'x', base }, { chase: JSON.stringify(C) })), Refusal);
+  const gone = plan(root, trip({ action: 'delete-rule', path: 'rule_db/goal.json', name: 'Goal' }));
+  assert.equal(gone.length, 2);
+  apply(root, gone); credit(root, gone, who);
+  assert.deepEqual(credits(), {});
 });

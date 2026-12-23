@@ -1,12 +1,13 @@
 // A static site cannot list a folder, so this writes the lists the site reads:
-//   content/index.json, cat_db/index.json, fct_db/index.json, rule_db/index.json, cd_db/index.json, and cd_db/<shape>/index.json
-import { readdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+//   content/index.json, cat_db/index.json, fct_db/index.json, rule_db/index.json, chase_db/index.json, cd_db/index.json, and cd_db/<shape>/index.json
+import { readdirSync, readFileSync, writeFileSync, existsSync, rmSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { frontMatter, metaPath } from '../assets/js/format.js';
 import { metaOf, validateCategory, DEFAULT, SLUG } from '../assets/js/categories.js';
 import { validateFunctor } from '../assets/js/functors.js';
 import { validateRule } from '../assets/js/rule.js';
+import { validateChase, summary, CHASE_PATH } from '../assets/js/chase.js';
 import { hasCycle } from '../assets/js/cycles.js';
 import { canonicalKey } from '../assets/js/canon.js';
 import { validate, fromUrl } from '../assets/js/qjson.js';
@@ -48,6 +49,25 @@ export function buildIndex(root) {
     r.steps.forEach((s) => must(s.category));
     return { slug, title: r.title, ...(r.proof && { proof: true }), steps: r.steps };
   });
+
+  // Diagram chases: chase_db/<rule>/<name>.json. The list carries what sorting and avatars need.
+  const ruleOf = (slug) => rules.find((r) => r.slug === slug), catOf = (slug) => cats.find((c) => c.slug === slug) ?? { slug };
+  const chaseDir = join(root, 'chase_db'), chases = [];
+  mkdirSync(chaseDir, { recursive: true });
+  for (const d of readdirSync(chaseDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) for (const f of readdirSync(join(chaseDir, d)).sort()) {
+    const path = `chase_db/${d}/${f}`;
+    try {
+      if (!CHASE_PATH.test(path)) throw new Error('use lower-case letters, digits and dashes');
+      const c = validateChase(JSON.parse(readFileSync(join(root, path), 'utf8'))), rule = ruleOf(c.rule);
+      if (c.rule !== d) throw new Error(`it proves “${c.rule}”, so it belongs in chase_db/${c.rule}/`);
+      if (!rule) throw new Error(`there is no rule “${d}”`);
+      c.steps.forEach((s) => must(s.category));
+      const pic = ({ diagram, commutes, category }) => ({ diagram, commutes, category });
+      chases.push({ rule: d, slug: f.slice(0, -5), title: c.title, ...summary(c, rule, ruleOf, catOf), first: pic(c.steps[0]), last: pic(c.steps.at(-1)) });
+    } catch (e) { throw new Error(`${path}: ${e.message}`); }
+  }
+  write(join(chaseDir, 'index.json'), chases);
+  for (const r of rules) { const n = chases.filter((c) => c.rule === r.slug && c.finished).length; if (n) r.chases = n; }
   write(join(root, 'rule_db/index.json'), rules);
 
   const shapes = [];
@@ -69,10 +89,10 @@ export function buildIndex(root) {
     shapes.push({ key: e.name, files: listed });
   }
   write(join(root, 'cd_db/index.json'), shapes);
-  return { pages: pages.length, shapes: shapes.length, categories: cats.length, functors: functors.length, rules: rules.length };
+  return { pages: pages.length, shapes: shapes.length, categories: cats.length, functors: functors.length, rules: rules.length, chases: chases.length };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const r = buildIndex(join(dirname(fileURLToPath(import.meta.url)), '..'));
-  console.log(`Indexed ${r.pages} pages, ${r.shapes} diagram shapes, ${r.categories} categories, ${r.functors} functors and ${r.rules} rules.`);
+  console.log(`Indexed ${r.pages} pages, ${r.shapes} diagram shapes, ${r.categories} categories, ${r.functors} functors, ${r.rules} rules and ${r.chases} diagram chases.`);
 }

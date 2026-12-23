@@ -2,7 +2,7 @@
 //   issue opened or edited -> comment with the exact change and ask the owner
 //   owner comments "okay"  -> apply the change, commit, publish, close the issue
 // Everything in an issue is untrusted: it is read as data and never reaches a shell.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync, appendFileSync, lstatSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync, readdirSync, appendFileSync, lstatSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
@@ -14,14 +14,18 @@ import { validate } from '../assets/js/qjson.js';
 import { validateCategory, plainName, SLUG } from '../assets/js/categories.js';
 import { hasCycle, CYCLE_NOTE } from '../assets/js/cycles.js';
 import { validateFunctor } from '../assets/js/functors.js';
+import { validateChase, CHASE_PATH } from '../assets/js/chase.js';
 import { validateRule } from '../assets/js/rule.js';
 import { sha256 } from '../assets/js/sha256.js';
+import { LOGIN } from '../assets/js/credits.js';
 import { buildIndex } from './build-index.mjs';
 
 export class Refusal extends Error {}
 const refuse = (why) => { throw new Refusal(why); };
 const lf = (s) => s.replace(/\r\n?/g, '\n');
 const endNL = (s) => lf(s).replace(/\n*$/, '\n');
+
+const gitBlob = (text) => createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex');
 
 /** What a proposal would do: [{path, before, after}]. Touches nothing. */
 export function plan(root, { meta, blocks }) {
@@ -63,14 +67,34 @@ export function plan(root, { meta, blocks }) {
       const old = meta.action !== 'add-rule';
       if (old && (!RULE_PATH.test(meta.path ?? '') || meta.path === 'rule_db/index.json')) refuse('That is not a rule in rule_db/.');
       const before = old ? read(meta.path) : null;
-      if (meta.action === 'delete-rule') return [{ path: meta.path, before, after: null }];
+      if (meta.action === 'delete-rule') { // its diagram chases go with it
+        const dir = `chase_db/${meta.path.slice(8, -5)}`;
+        const chases = existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => CHASE_PATH.test(`${dir}/${f}`)).sort() : [];
+        return [{ path: meta.path, before, after: null }, ...chases.map((f) => ({ path: `${dir}/${f}`, before: read(`${dir}/${f}`), after: null }))];
+      }
       let r;
       try { r = validateRule(JSON.parse(need('rule'))); } catch (e) { refuse(e.message); }
       for (const s of r.steps) if (!existsSync(join(root, `cat_db/${s.category}.json`))) refuse(`There is no category “${s.category}” yet. Add it first.`);
-      if (old && meta.base !== createHash('sha1').update(`blob ${Buffer.byteLength(before)}\0${before}`).digest('hex')) refuse('The rule has changed since this was written. Please propose it again from the current version.');
+      if (old && meta.base !== gitBlob(before)) refuse('The rule has changed since this was written. Please propose it again from the current version.');
       const slug = slugify(r.title);
       if (!old && (!slug || slug === 'index' || existsSync(join(root, `rule_db/${slug}.json`)))) refuse('There is already a rule with that title, or the title has no letters.');
       return [{ path: old ? meta.path : `rule_db/${slug}.json`, before, after: ruleText(r) }];
+    }
+    case 'add-chase': case 'edit-chase': case 'delete-chase': {
+      const old = meta.action !== 'add-chase';
+      if (old && !CHASE_PATH.test(meta.path ?? '')) refuse('That is not a diagram chase in chase_db/.');
+      const before = old ? read(meta.path) : null;
+      if (meta.action === 'delete-chase') return [{ path: meta.path, before, after: null }];
+      let c;
+      try { c = validateChase(JSON.parse(need('chase'))); } catch (e) { refuse(e.message); }
+      if (!existsSync(join(root, `rule_db/${c.rule}.json`)) || c.rule === 'index') refuse(`There is no rule “${c.rule}” to prove.`);
+      for (const s of c.steps) if (!existsSync(join(root, `cat_db/${s.category}.json`))) refuse(`There is no category “${s.category}” yet. Add it first.`);
+      if (old && meta.path.split('/')[1] !== c.rule) refuse('An edit cannot move a proof to another rule.');
+      if (old && meta.base !== gitBlob(before)) refuse('The proof has changed since this was written. Please propose it again from the current version.');
+      const base = slugify(c.title) || refuse('The name of the proof has no letters.');
+      let slug = base; // a rule may have many proofs, even with the same name
+      for (let n = 2; !old && existsSync(join(root, `chase_db/${c.rule}/${slug}.json`)); n++) slug = `${base}-${n}`;
+      return [{ path: old ? meta.path : `chase_db/${c.rule}/${slug}.json`, before, after: ruleText(c) }];
     }
     case 'edit-diagram': {
       const path = diagram(), side = metaPath(path);
@@ -139,6 +163,22 @@ export function apply(root, changes) {
   buildIndex(root);
 }
 
+/**
+ * Records who proposed each change, by GitHub account, in credits.json: {path: [{login, issue, date, edit?}]}.
+ * The name comes from GitHub's own record of who opened the issue, never from the issue's text.
+ */
+export function credit(root, changes, { login, issue, date }) {
+  const file = join(root, 'credits.json'), all = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  const paths = new Set(changes.map((c) => c.path.replace(/\.meta\.json$/, '.json')));
+  for (const path of paths) {
+    const own = changes.find((c) => c.path === path), entry = { login, issue, date };
+    if (own?.after === null) delete all[path];
+    else if (LOGIN.test(login)) all[path] = own?.before === null ? [entry] : [...(all[path] ?? []), { ...entry, edit: true }];
+  }
+  const lines = Object.keys(all).sort().map((p) => ` ${JSON.stringify(p)}: ${JSON.stringify(all[p])}`);
+  writeFileSync(file, lines.length ? `{\n${lines.join(',\n')}\n}\n` : '{}\n');
+}
+
 export function diff(changes) {
   const dir = mkdtempSync(join(tmpdir(), 'diff-'));
   const out = changes.map(({ path, before, after }) => {
@@ -174,7 +214,7 @@ export function liveRoute([first]) {
   if (after === null) return '';
   const [dir] = path.split('/'), rest = path.slice(dir.length + 1).replace(/\.(md|json)$/, '');
   if (dir === 'content') return `#/read/${rest}`;
-  return { rule_db: `#/rules/${rest}`, fct_db: `#/functors/${rest}`, cat_db: `#/categories/${rest}`, cd_db: '#/diagrams' }[dir] ?? '';
+  return { rule_db: `#/rules/${rest}`, chase_db: `#/chases/${rest}`, fct_db: `#/functors/${rest}`, cat_db: `#/categories/${rest}`, cd_db: '#/diagrams' }[dir] ?? '';
 }
 
 export function requestText(owner, body, changes, proposal, edited, view = '') {
@@ -231,6 +271,7 @@ async function main() {
       const text = requestText(owner, body, plan(root, proposal), proposal, event.action === 'edited', view);
       await say(text);
       await label(proposal.meta.action === 'comment' ? 'comment' : 'proposal');
+      if (proposal.meta.action === 'add-chase') await label('chase'); // votes are counted on these issues
     } catch (e) {
       if (!(e instanceof Refusal)) throw e;
       await say(`This can’t be applied: ${e.message}\n\n[View it rendered](${view})`);
@@ -253,11 +294,15 @@ async function main() {
   try {
     const changes = plan(root, proposal);
     if (!changes.length) { await label('accepted'); return close('completed'); }
+    const { login, id } = issue.user;
     apply(root, changes);
+    credit(root, changes, { login, issue: issue.number, date: new Date().toISOString().slice(0, 10) });
     const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' });
-    git('add', '-A', 'content', 'cd_db', 'cat_db', 'fct_db', 'rule_db');
+    git('add', '-A', 'content', 'cd_db', 'cat_db', 'fct_db', 'rule_db', 'chase_db', 'credits.json');
     git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
-      'commit', '-m', `Apply proposal #${issue.number}`, '-m', `Proposed by ${issue.user.login}, approved by ${owner}.`);
+      'commit', '-m', `Apply proposal #${issue.number}`, '-m', `Proposed by ${issue.user.login}, approved by ${owner}.`,
+      // GitHub reads this line and credits the person on the commit and in the contributors list.
+      ...(LOGIN.test(login) && Number.isInteger(id) ? ['-m', `Co-authored-by: ${login} <${id}+${login}@users.noreply.github.com>`] : []));
     git('push');
     const sha = git('rev-parse', 'HEAD').trim();
     appendFileSync(process.env.GITHUB_OUTPUT, 'applied=true\n');

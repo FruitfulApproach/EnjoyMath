@@ -1,4 +1,5 @@
 // Categories and functors: the two lists, the graph, a page for each, and the forms that add them.
+import { credit } from './credits.js';
 import { split } from './split.js';
 import { h, propose, noteField, noteValue } from './propose.js';
 import { categories, category, categoryBadge, functor, functors, tex } from './badges.js';
@@ -94,7 +95,7 @@ export function categoryPage(main, slug) {
   if (!c) throw new Error('404');
   const out = functors().filter((f) => f.domain === slug), into = functors().filter((f) => f.codomain === slug), generic = functors().filter((f) => f.domain !== slug && applies(f, c));
   const part = (title, list) => (list ? h('section', { className: 'fct-part' }, h('h2', {}, ...title), list) : null);
-  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/categories', 'Categories')), h('h1', { className: 'math-title' }, tex(c.name)), h('p', { textContent: kindOf(c) })),
+  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/categories', 'Categories')), h('h1', { className: 'math-title' }, tex(c.name)), h('p', { textContent: kindOf(c) }), credit(`cat_db/${slug}.json`)),
     h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'lead-text' }, prose(c.description)),
   ...[part(['Functors from ', tex(c.name)], out.length ? functorList(out, 'codomain') : null), part(['Functors to ', tex(c.name)], into.length ? functorList(into, 'domain') : null),
@@ -110,7 +111,7 @@ export async function functorPage(main, slug) {
   if (op) { if (p.includes('epis')) says.push('epimorphisms to monomorphisms'); if (p.includes('monos')) says.push('monomorphisms to epimorphisms'); if (p.includes('pushouts')) says.push('pushouts to pullbacks'); if (p.includes('pullbacks')) says.push('pullbacks to pushouts'); } else for (const [k, w] of [['monos', 'monomorphisms'], ['epis', 'epimorphisms'], ['pullbacks', 'pullbacks'], ['pushouts', 'pushouts']]) if (p.includes(k)) says.push(w);
   const joined = says.length > 1 ? `${says.slice(0, -1).join(', ')} and ${says.at(-1)}` : says[0];
   const demo = h('section', { className: 'fct-part' }, h('h2', { textContent: 'What it does to a square' }));
-  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/functors', 'Functors')), h('h1', { textContent: f.name })),
+  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/functors', 'Functors')), h('h1', { textContent: f.name }), credit(`fct_db/${slug}.json`)),
     h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-outline-primary', href: `#/graph/${f.domain}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'fct-headline' }, tex(`${display(f)} \\colon`), arrow(f)),
   h('div', { className: 'lead-text' }, prose(f.description)),

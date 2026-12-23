@@ -10,6 +10,8 @@ import { badges, setCategories, setFunctors } from './badges.js';
 import { initActions } from './actions.js';
 import { browseView, categoryPage, functorPage } from './explore.js';
 import { rulesView, ruleView, ruleEditor } from './rules.js';
+import { chasesView, chaseView, prover } from './chases.js';
+import { credit, setCredits } from './credits.js';
 import { fitted } from './draw.js';
 import { proposalView } from './preview.js';
 import { editorView } from './editor.js';
@@ -79,7 +81,7 @@ async function readView(route) {
   main.replaceChildren(h('div', { className: 'row reader' },
     h('article', { className: 'col-lg-9 mx-auto' },
       h('header', { className: 'page-head' },
-        h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route })),
+        h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route }), credit(path)),
         h('div', { className: 'page-acts' }, comment, h('a', { className: 'btn btn-outline-primary', href: `#/edit/${route}`, textContent: 'Edit' }))),
       prose)));
   document.title = `${data.title} · EnjoyMath`;
@@ -120,7 +122,7 @@ async function diagramsView() {
 async function route() {
   const [, view = '', ...rest] = decodeURIComponent(location.hash).split('/');
   const arg = rest.join('/');
-  const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : { edit: 'new', functors: 'categories', graph: 'categories', 'new-rule': 'rules', 'edit-rule': 'rules' }[view] ?? view;
+  const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : { edit: 'new', functors: 'categories', graph: 'categories', 'new-rule': 'rules', 'edit-rule': 'rules', prove: 'chases' }[view] ?? view;
   document.querySelectorAll('[data-nav]').forEach((a) => { const on = a.dataset.nav === nav; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide();
   document.title = 'EnjoyMath';
@@ -133,6 +135,9 @@ async function route() {
     else if (['categories', 'functors', 'graph'].includes(view)) { document.title = `${view[0].toUpperCase()}${view.slice(1)} · EnjoyMath`; browseView(main, view, arg); }
     else if (view === 'rules' && arg) await ruleView(main, arg);
     else if (view === 'rules') { document.title = 'Diagram rules · EnjoyMath'; await rulesView(main); }
+    else if (view === 'chases' && rest.length > 1) await chaseView(main, rest[0], rest[1]);
+    else if (view === 'chases') { document.title = 'Diagram chases · EnjoyMath'; await chasesView(main, arg); }
+    else if (view === 'prove') await prover(main, rest[0], rest[1]);
     else if (view === 'proposal') await proposalView(main, arg);
     else if (view === 'new-rule') await ruleEditor(main);
     else if (view === 'edit-rule') await ruleEditor(main, arg);
@@ -155,6 +160,6 @@ initSettings();
 initPropose();
 initQuiver();
 initActions();
-[pages] = await Promise.all([getJson('content/index.json').then((p) => p ?? []), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? []))]);
+[pages] = await Promise.all([getJson('content/index.json').then((p) => p ?? []), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
 window.addEventListener('hashchange', route);
 await route();

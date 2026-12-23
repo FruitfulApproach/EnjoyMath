@@ -125,6 +125,7 @@
  {
   "slug": "compose-two-arrows",
   "title": "Compose two arrows",
+  "proof": true,
   "steps": [
    {
     "diagram": [

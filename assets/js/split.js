@@ -7,7 +7,9 @@ export function bleed(el) {
     if (!parent?.clientWidth) return;
     const left = parent.getBoundingClientRect().left + parent.clientLeft + parseFloat(getComputedStyle(parent).paddingLeft);
     el.style.marginLeft = `${-left}px`;
-    el.style.width = `${document.documentElement.clientWidth}px`;
+    // The prover's side panel takes its own share of the window.
+    const panel = innerWidth >= 1200 && document.body.classList.contains('has-panel') && el.closest('main') ? document.getElementById('rules-panel')?.offsetWidth ?? 0 : 0;
+    el.style.width = `${document.documentElement.clientWidth - panel}px`;
   };
   // Also runs when el first gets a size, and again when a hidden box around it is shown.
   const watch = new ResizeObserver(() => {

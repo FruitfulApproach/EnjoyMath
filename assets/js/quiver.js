@@ -9,6 +9,7 @@ import { draw, fitted } from './draw.js';
 import { theme, onTheme } from './theme.js';
 import { slugify } from './format.js';
 import { functorsFor, openImage, withActions } from './actions.js';
+import { credit } from './credits.js';
 import { h, propose, noteField, noteValue } from './propose.js';
 
 const el = (id) => document.getElementById(id);
@@ -146,6 +147,7 @@ export async function card(key, { file, commutes: on, categories: cats }, { inPa
       inPage ? withActions(h('div', { className: 'match-pic' }, fitted(q, on)), q, pick()) : h('div', { className: 'match-pic' }, fitted(q, on)),
       h('h4', { textContent: titleOf(path) }),
       badges(stored, { q }),
+      credit(path),
       h('div', { className: 'match-acts' },
         !inPage && onInsert ? b('Insert', () => finishInsert(q, pick()), 'btn-primary') : null,
         b('Open', () => (inPage ? openQuiver({ diagram: q, meta: pick(), valid: cats }) : load(q, pick(), cats))),

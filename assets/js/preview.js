@@ -8,6 +8,9 @@ import { validateRule } from './rule.js';
 import { renderInto } from './render.js';
 import { badges, tex } from './badges.js';
 import { roomy } from './draw.js';
+import { validateChase, CHASE_PATH } from './chase.js';
+import { chasePreview } from './chases.js';
+import { person } from './credits.js';
 import { h, repoUrl } from './propose.js';
 
 const link = (href, text, extra = {}) => h('a', { href, textContent: text, ...extra });
@@ -54,6 +57,8 @@ async function content({ meta, blocks }) {
     }
     case 'add-rule': case 'edit-rule': return rule(validateRule(JSON.parse(blocks.rule)));
     case 'delete-rule': { const p = safe(RULE_PATH), r = p && await json(p); return r ? rule(validateRule(r)) : [gone()]; }
+    case 'add-chase': case 'edit-chase': return chasePreview(validateChase(JSON.parse(blocks.chase)));
+    case 'delete-chase': { const p = safe(CHASE_PATH), c = p && await json(p); return c ? chasePreview(validateChase(c)) : [gone()]; }
     default: return [];
   }
 }
@@ -74,7 +79,7 @@ export async function proposalView(main, number) {
   const state = published ? 'Accepted' : issue.state === 'open' ? 'Waiting for approval' : 'Closed without being published';
   main.replaceChildren(
     h('header', { className: 'page-head' }, h('div', {},
-      h('p', { className: 'quiet', textContent: `Proposal #${number} by ${issue.user.login} · ${state}${published ? '' : ' · not part of the site'}` }),
+      h('p', { className: 'quiet' }, `Proposal #${number} by `, person(issue.user.login), ` · ${state}${published ? '' : ' · not part of the site'}`),
       h('h1', { textContent: issue.title })),
     h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-outline-primary', href: issueUrl, textContent: 'Discuss on GitHub' }))),
     ...nodes, ...(note ? [part('Note', h('p', { textContent: note }))] : []));

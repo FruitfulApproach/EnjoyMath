@@ -9,6 +9,8 @@ import { bracketed, validateRule, PROOF_STUB } from './rule.js';
 import { embedCode } from './qjson.js';
 import { renderInto } from './render.js';
 import { markdownEditor } from './mdeditor.js';
+import { chaseSection, finishedFor } from './chases.js';
+import { credit } from './credits.js';
 import { slugify } from './format.js';
 import { blobSha } from './editor.js';
 
@@ -22,7 +24,10 @@ function avatar(s, i, tools = null) {
 }
 const chain = (steps, tools) => h('div', { className: 'chain' }, ...steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, avatar(s, i, tools?.(s, i)))));
 
-export const proofLabel = (rule) => h('span', { className: `cd-badge ${rule.proof ? 'is-commutes' : 'is-omitted'}`, textContent: rule.proof ? 'Proof by exercise' : 'Proof omitted' });
+const label = (cls, text) => h('span', { className: `cd-badge ${cls}`, textContent: text });
+/** What proofs a rule has. "Proof omitted" only when there is none of any kind. */
+export const proofLabel = (rule) => h('div', { className: 'cd-badges' }, rule.proof ? label('is-commutes', 'Proof by exercise') : null,
+  rule.chases ? h('a', { className: 'cd-badge is-checked', href: `#/chases/${rule.slug}`, textContent: `${rule.chases} diagram ${rule.chases === 1 ? 'chase' : 'chases'}` }) : null, rule.proof || rule.chases ? null : label('is-omitted', 'Proof omitted'));
 let writingProof = false; // set when the editor is opened to write one
 
 /** The "?" button. */
@@ -42,21 +47,21 @@ export async function rulesView(main) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('h1', { textContent: 'Diagram rules' }), h('p', { textContent: 'Propositions written as chains of diagrams, each implying the next.' })),
     h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-primary', href: '#/new-rule', textContent: 'Write a rule' }))),
   h('div', { className: 'rule-list' }, ...rules.map((r) => h('section', { className: 'rule-item' },
-    h('h2', {}, h('a', { href: `#/rules/${r.slug}`, textContent: r.title })), proofLabel(r), chain(r.steps)))));
+    h('h2', {}, h('a', { href: `#/rules/${r.slug}`, textContent: r.title })), credit(`rule_db/${r.slug}.json`), proofLabel(r), chain(r.steps)))));
 }
 
 const load = async (slug) => { const r = await fetch(`rule_db/${slug}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error('404'); const text = (await r.text()).replace(/\r\n?/g, '\n'); return { text, rule: validateRule(JSON.parse(text)) }; };
 
 export async function ruleView(main, slug) {
-  const { rule } = await load(slug), about = h('div', { className: 'prose' }), exercise = h('div', { className: 'prose' }), path = `rule_db/${slug}.json`;
-  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/rules', textContent: 'Diagram rules' })), h('h1', { textContent: rule.title })),
+  const { rule } = await load(slug), about = h('div', { className: 'prose' }), exercise = h('div', { className: 'prose' }), path = `rule_db/${slug}.json`, chases = await chaseSection(slug);
+  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/rules', textContent: 'Diagram rules' })), h('h1', { textContent: rule.title }), credit(path)),
     h('div', { className: 'page-acts' }, readingButton(() => rule.steps.length), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
       button('Delete…', 'btn-outline-primary', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
-  about, chain(rule.steps), exercise);
+  about, chain(rule.steps), exercise, chases);
   if (rule.description) renderInto(about, rule.description); else about.remove();
   const proof = h('div', { className: 'prose' });
   exercise.className = 'rule-proof';
-  exercise.append(h('div', { className: 'proof-head' }, h('h2', { textContent: 'Proof' }), proofLabel(rule),
+  exercise.append(h('div', { className: 'proof-head' }, h('h2', { textContent: 'Proof' }), proofLabel({ ...rule, slug, chases: finishedFor(slug) }),
     rule.proof ? '' : h('button', { type: 'button', className: 'btn btn-outline-primary btn-sm', textContent: 'Write the proof', onclick: () => { writingProof = true; location.hash = `#/edit-rule/${slug}`; } })), proof);
   renderInto(proof, rule.proof ?? '::: exercise\nProve this rule.\n:::\n', { working: path });
   document.title = `${rule.title} · EnjoyMath`;
