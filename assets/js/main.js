@@ -38,6 +38,7 @@ function sidebar(section, active) {
     h('nav', { id: 'side', className: 'collapse d-lg-block', ariaLabel: `${crumbs[section]} contents` }, filter, nav));
 }
 
+const GITHUB_ICON = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/icons/github.svg';
 const HERO = `<div><h1>Every proof here is <mark>yours</mark> to write.</h1>
   <p>Definitions and theorems are stated in full. Where a proof would go, there is an exercise and some squared paper.</p>
   <div class="hero-acts"><a class="btn btn-primary btn-lg" href="#/read/reference/commutative-diagrams">Start reading</a><a class="btn btn-outline-primary btn-lg" href="#/new">Write a page</a></div></div>
@@ -56,7 +57,9 @@ function listView(section) {
       h('div', { className: 'tile-pic' }, p.diagram ? fitted(p.diagram, 84, 250) : h('span', { className: 'tile-mark', textContent: '$…$', ariaHidden: 'true' })),
       h('div', { className: 'tile-text' }, h('h3', { textContent: p.title }), p.summary ? h('p', { textContent: p.summary }) : null));
     main.replaceChildren(h('div', { className: 'hero', innerHTML: HERO }), h('div', { className: 'topics' }, ...contents(section).map(([topic, list]) =>
-      h('section', { className: 'topic', style: `--n:${list.length}` }, h('h2', { textContent: topic }), h('div', { className: 'tiles' }, ...list.map(tile))))));
+      h('section', { className: 'topic', style: `--n:${list.length}` }, h('h2', { textContent: topic }), h('div', { className: 'tiles' }, ...list.map(tile))))),
+      repoUrl ? h('footer', { className: 'home-foot' }, h('a', { className: 'repo-link', href: repoUrl, target: '_blank', rel: 'noopener', ariaLabel: 'Source code on GitHub', title: 'Source code on GitHub' },
+        h('img', { src: GITHUB_ICON, width: 28, height: 28, alt: '' }))) : '');
     return;
   }
   const list = contents(section)[0][1];

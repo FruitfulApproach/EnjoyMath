@@ -109,6 +109,11 @@ main:focus { outline: none; }
 .toc li p { flex-basis: 100%; font: 1.1rem/1.5 var(--em-read); margin: 0; max-width: 40rem; }
 .toc-new { padding-top: 2.5rem; }
 
+.home-foot { display: flex; justify-content: center; margin-top: 4.5rem; padding-top: 1.5rem; border-top: 1px solid var(--em-rule); }
+.repo-link { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; }
+.repo-link:hover { background: var(--em-wash); }
+[data-bs-theme="dark"] .repo-link img { filter: invert(1); }
+
 /* reading */
 .reader { padding-top: 2rem; }
 .side { font-size: .95rem; margin-bottom: 1.5rem; }
