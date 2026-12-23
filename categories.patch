@@ -1,0 +1,2011 @@
+From 1a169c2867b6d339a448586384b4adb26a744ecd Mon Sep 17 00:00:00 2001
+From: Totopos <fruitfulapproach@gmail.com>
+Date: Tue, 22 Dec 2026 22:27:06 -1000
+Subject: [PATCH] Add categories and diagram badges
+
+---
+ .github/workflows/pages.yml                   |   2 +-
+ README.md                                     |   6 +-
+ assets/js/badges.js                           |  49 +++++++
+ assets/js/categories.js                       |  35 +++++
+ assets/js/editor.js                           |  24 ++-
+ assets/js/format.js                           |   6 +-
+ assets/js/main.js                             |  67 ++++++++-
+ assets/js/qjson.js                            |   6 +-
+ assets/js/quiver.js                           | 122 +++++++++++++---
+ assets/js/render.js                           |   6 +-
+ assets/site.css                               |  47 +++++-
+ categories/ab.json                            |   8 +
+ categories/abelian.json                       |   8 +
+ categories/additive.json                      |   7 +
+ categories/any.json                           |   8 +
+ categories/cat.json                           |   7 +
+ categories/ch.json                            |   7 +
+ categories/cring.json                         |   7 +
+ categories/grp.json                           |   8 +
+ categories/index.json                         | 138 ++++++++++++++++++
+ categories/pos.json                           |   7 +
+ categories/r-mod.json                         |   8 +
+ categories/ring.json                          |   7 +
+ categories/set.json                           |   8 +
+ categories/simplex.json                       |   7 +
+ categories/top.json                           |   8 +
+ categories/triangulated.json                  |   7 +
+ categories/vect.json                          |   8 +
+ cd_db/index.json                              | 129 ++++++++++++++--
+ .../five-lemma.meta.json                      |   1 +
+ .../index.json                                |  11 +-
+ cd_db/n2m2_0-1.1/index.json                   |  16 +-
+ .../natural-transformation.meta.json          |   1 +
+ cd_db/n2m2_0-1.1/parallel-pair.meta.json      |   1 +
+ cd_db/n3m2_0-1.2/index.json                   |   8 +-
+ cd_db/n3m2_0-1.2/span.meta.json               |   1 +
+ cd_db/n3m2_0-2_1-2/cospan.meta.json           |   1 +
+ cd_db/n3m2_0-2_1-2/index.json                 |   8 +-
+ cd_db/n3m3_0-1.2_1-2/composite.meta.json      |   1 +
+ cd_db/n3m3_0-1.2_1-2/index.json               |   8 +-
+ cd_db/n3m3_0-1_1-2.2/equalizer.meta.json      |   1 +
+ cd_db/n3m3_0-1_1-2.2/index.json               |  10 +-
+ .../commutative-square.meta.json              |   1 +
+ cd_db/n4m4_0-1.2_1-3_2-3/index.json           |  30 +++-
+ cd_db/n4m4_0-1.2_1-3_2-3/pullback.meta.json   |   1 +
+ cd_db/n4m4_0-1.2_1-3_2-3/pushout.meta.json    |   1 +
+ cd_db/n5m4_0-1_1-2_2-3_3-4/index.json         |  11 +-
+ .../short-exact-sequence.meta.json            |   1 +
+ cd_db/n5m7_0-1.2.3_1-2.3_2-4_3-4/index.json   |  11 +-
+ .../pullback-universal-property.meta.json     |   1 +
+ cd_db/n6m7_0-1.2_1-4_2-3.4_3-5_4-5/index.json |   8 +-
+ .../pasted-squares.meta.json                  |   1 +
+ .../commutative-cube.meta.json                |   1 +
+ .../index.json                                |   8 +-
+ content/index.json                            |  12 +-
+ content/reference/commutative-diagrams.md     |   4 +-
+ content/reference/five-lemma.md               |   2 +-
+ content/reference/pullbacks.md                |   4 +-
+ content/reference/writing-pages.md            |   4 +
+ index.html                                    |  12 +-
+ quiver/icon.png                               | Bin
+ tests/proposals.test.mjs                      |  34 ++++-
+ tools/build-index.mjs                         |  34 +++--
+ tools/proposals.mjs                           |  33 ++++-
+ 64 files changed, 938 insertions(+), 101 deletions(-)
+ create mode 100644 assets/js/badges.js
+ create mode 100644 assets/js/categories.js
+ create mode 100644 categories/ab.json
+ create mode 100644 categories/abelian.json
+ create mode 100644 categories/additive.json
+ create mode 100644 categories/any.json
+ create mode 100644 categories/cat.json
+ create mode 100644 categories/ch.json
+ create mode 100644 categories/cring.json
+ create mode 100644 categories/grp.json
+ create mode 100644 categories/index.json
+ create mode 100644 categories/pos.json
+ create mode 100644 categories/r-mod.json
+ create mode 100644 categories/ring.json
+ create mode 100644 categories/set.json
+ create mode 100644 categories/simplex.json
+ create mode 100644 categories/top.json
+ create mode 100644 categories/triangulated.json
+ create mode 100644 categories/vect.json
+ create mode 100644 cd_db/n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9/five-lemma.meta.json
+ create mode 100644 cd_db/n2m2_0-1.1/natural-transformation.meta.json
+ create mode 100644 cd_db/n2m2_0-1.1/parallel-pair.meta.json
+ create mode 100644 cd_db/n3m2_0-1.2/span.meta.json
+ create mode 100644 cd_db/n3m2_0-2_1-2/cospan.meta.json
+ create mode 100644 cd_db/n3m3_0-1.2_1-2/composite.meta.json
+ create mode 100644 cd_db/n3m3_0-1_1-2.2/equalizer.meta.json
+ create mode 100644 cd_db/n4m4_0-1.2_1-3_2-3/commutative-square.meta.json
+ create mode 100644 cd_db/n4m4_0-1.2_1-3_2-3/pullback.meta.json
+ create mode 100644 cd_db/n4m4_0-1.2_1-3_2-3/pushout.meta.json
+ create mode 100644 cd_db/n5m4_0-1_1-2_2-3_3-4/short-exact-sequence.meta.json
+ create mode 100644 cd_db/n5m7_0-1.2.3_1-2.3_2-4_3-4/pullback-universal-property.meta.json
+ create mode 100644 cd_db/n6m7_0-1.2_1-4_2-3.4_3-5_4-5/pasted-squares.meta.json
+ create mode 100644 cd_db/n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7/commutative-cube.meta.json
+ mode change 100644 => 100755 quiver/icon.png
+
+diff --git a/.github/workflows/pages.yml b/.github/workflows/pages.yml
+index 8051d15..82a2da3 100644
+--- a/.github/workflows/pages.yml
++++ b/.github/workflows/pages.yml
+@@ -27,7 +27,7 @@ jobs:
+       - run: npm run index
+       - run: |
+           mkdir _site
+-          cp -r index.html config.js assets content cd_db quiver _site/
++          cp -r index.html config.js assets content categories cd_db quiver _site/
+       - uses: actions/configure-pages@v6
+       - uses: actions/upload-pages-artifact@v5
+         with:
+diff --git a/README.md b/README.md
+index 392d9cb..23702a0 100644
+--- a/README.md
++++ b/README.md
+@@ -16,7 +16,7 @@ For the approval emails, check that email is on under [GitHub notification setti
+ 
+ ## How a change gets in
+ 
+-1. A visitor comments on a passage, edits a page, or adds or deletes a diagram. The site opens a GitHub issue, filled in and ready for them to submit.
++1. A visitor comments on a passage, edits a page, adds or deletes a diagram, or adds a category. The site opens a GitHub issue, filled in and ready for them to submit.
+ 2. The Proposals workflow replies with the exact change and mentions you, so GitHub emails you.
+ 3. You reply **okay**, on GitHub or straight from the email. The change is committed, the issue closes and the site republishes. **no** closes it unchanged.
+ 
+@@ -28,6 +28,8 @@ Only the repository owner's reply counts. If an issue is edited after you were a
+ | --- | --- |
+ | `content/reference/`, `content/journal/` | Pages. The site's own “Writing pages” explains the format. |
+ | `cd_db/<shape>/<name>.json` | Diagrams in Quiver's JSON format, filed by canonical shape |
++| `cd_db/<shape>/<name>.meta.json` | That diagram's badges: `commutes`, and the `categories` it is valid in |
++| `categories/<name>.json` | Categories: name in LaTeX, type, size, description. `popular` orders the editor's menu |
+ | `assets/js/canon.js` | The canonicalizer: directed graph to string |
+ | `quiver/` | A copy of the Quiver editor (MIT licence, by varkor) |
+ | `tools/`, `tests/` | Index builder, proposal handler, preview server, tests |
+@@ -40,7 +42,7 @@ The tests check the canonicalizer against the known number of unlabelled acyclic
+ 
+ ## Why there is a copy of Quiver here
+ 
+-Browsers do not let one site read a frame belonging to another, so a search button could never see what was drawn inside q.uiver.app itself. The pop-up editor is therefore the same open-source program served from this site. Diagrams on pages still use the standard q.uiver.app embed code. To update the copy, replace `quiver/` with Quiver's `src/` and run `node tools/patch-quiver.mjs`.
++Browsers do not let one site read a frame belonging to another, so a search button could never see what was drawn inside q.uiver.app itself. The pop-up editor is therefore the same open-source program served from this site. Diagrams on pages use the standard q.uiver.app embed code, plus `data-commutes` and `data-category` for the badges. To update the copy, replace `quiver/` with Quiver's `src/` and run `node tools/patch-quiver.mjs`.
+ 
+ ## Work on it locally
+ 
+diff --git a/assets/js/badges.js b/assets/js/badges.js
+new file mode 100644
+index 0000000..f6d446c
+--- /dev/null
++++ b/assets/js/badges.js
+@@ -0,0 +1,49 @@
++import config from '../../config.js';
++import { phrase } from './categories.js';
++import { h } from './propose.js';
++
++let list = [];
++export const setCategories = (all) => { list = all; };
++export const categories = () => list;
++// A category that was proposed but isn't published yet still gets a readable badge.
++export const category = (slug) => list.find((c) => c.slug === slug) ?? { slug, name: `\\text{${slug}}`, structure: 'category', size: '', missing: true };
++
++export function tex(source) {
++  const s = h('span', { className: 'cat-name' });
++  katex.render(source, s, { throwOnError: false, macros: { ...config.macros } });
++  return s;
++}
++export const commutesBadge = (on) => h('span', { className: `cd-badge ${on ? 'is-commutes' : 'is-not'}`, textContent: on ? 'Commutes' : 'Non-commutative' });
++export function categoryBadge(slug, { link = true, short = false } = {}) {
++  const c = category(slug);
++  return h(link ? 'a' : 'span', { className: 'cd-badge is-category', ...(link && { href: `#/categories/${slug}` }) }, ...(short ? [] : [`${phrase(c)} `]), tex(c.name));
++}
++
++/** meta is {commutes, category} on a page, or {commutes, categories} in the database. */
++export function badges(meta, { link = true, short = false } = {}) {
++  const box = h('div', { className: 'cd-badges' }, commutesBadge(meta.commutes));
++  if (meta.categories?.length > 1) box.append(h('span', { className: 'cd-valid' }, 'Valid in ', ...meta.categories.map((s) => categoryBadge(s, { link, short: true }))));
++  else box.append(categoryBadge(meta.category ?? meta.categories?.[0] ?? 'any', { link, short }));
++  return box;
++}
++
++let ids = 0;
++/** The switch itself, with the badge it controls. */
++export function commutesSwitch(on, onchange = () => {}) {
++  const id = `commutes-${++ids}`, out = h('label', { className: 'form-check-label', htmlFor: id }, commutesBadge(on));
++  const box = h('input', { type: 'checkbox', className: 'form-check-input', id, checked: on, role: 'switch', ariaLabel: 'Commutes' });
++  box.onchange = () => { out.replaceChildren(commutesBadge(box.checked)); onchange(box.checked); };
++  const el = h('div', { className: 'form-check form-switch commutes-switch' }, box, out);
++  return { el, get value() { return box.checked; }, set value(v) { box.checked = v; out.replaceChildren(commutesBadge(v)); } };
++}
++
++/** Tick boxes for the set of categories a diagram is valid in. */
++export function categoryPicker(chosen) {
++  const boxes = list.map((c) => {
++    const box = h('input', { type: 'checkbox', className: 'form-check-input', id: `valid-${c.slug}`, value: c.slug, checked: chosen.includes(c.slug) });
++    return { box, row: h('div', { className: 'form-check' }, box, h('label', { className: 'form-check-label', htmlFor: box.id }, tex(c.name), h('span', { className: 'quiet', textContent: c.structure }))) };
++  });
++  boxes.sort((a, b) => b.box.checked - a.box.checked);
++  return { el: h('fieldset', { className: 'mb-3' }, h('legend', { className: 'form-label', textContent: 'Valid in' }), h('div', { className: 'cat-picker' }, ...boxes.map((b) => b.row))),
++    get value() { return boxes.filter((b) => b.box.checked).map((b) => b.box.value); } };
++}
+diff --git a/assets/js/categories.js b/assets/js/categories.js
+new file mode 100644
+index 0000000..f8e2f46
+--- /dev/null
++++ b/assets/js/categories.js
+@@ -0,0 +1,35 @@
++// Categories, and the badges every diagram carries: does it commute, and where does it live?
++// This half has no page code in it, so the workflow can use it too.
++export const SIZES = { '': 'Not specified', small: 'Small', 'essentially small': 'Essentially small', 'locally small': 'Locally small', large: 'Large' };
++export const STRUCTURES = ['category', 'preadditive category', 'additive category', 'pre-abelian category', 'abelian category', 'triangulated category',
++  'monoidal category', 'symmetric monoidal category', 'closed monoidal category', 'cartesian closed category', 'topos', 'model category', 'groupoid', 'preorder', '2-category'];
++export const DEFAULT = { commutes: true, category: 'any' };
++export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
++
++/** "abelian category" -> "in the abelian category"; a small plain one says so. */
++export const phrase = (c) => `in the ${c.structure === 'category' && c.size === 'small' ? 'small category' : c.structure}`;
++/** "large abelian category" for lists. */
++export const kindOf = (c) => { const s = [c.size, c.structure].filter(Boolean).join(' '); return s[0].toUpperCase() + s.slice(1); };
++
++/** \mathcal{A} -> "a", R\text{-}\mathbf{Mod} -> "r-mod" */
++export const plainName = (tex) => tex.replace(/\\(?:math\w+|text\w*|operatorname)\b/g, '').replace(/\\([a-zA-Z]+)/g, ' $1 ').replace(/[{}$]/g, '').trim();
++
++/** Throws unless c is a well-formed category; returns only the known fields. */
++export function validateCategory(c) {
++  const ok = (cond, why) => { if (!cond) throw new Error(why); };
++  ok(c && typeof c === 'object', 'Not a category.');
++  const name = String(c.name ?? '').trim().replace(/^\$+|\$+$/g, '').trim();
++  const description = String(c.description ?? '').trim();
++  ok(name && name.length <= 80 && !/[\n$]/.test(name), 'The category needs a short name.');
++  ok(Object.hasOwn(SIZES, c.size ?? ''), 'Unknown size.');
++  ok(STRUCTURES.includes(c.structure), 'Unknown type of category.');
++  ok(description && description.length <= 2000, 'The category needs a description of at most 2000 characters.');
++  return { name, size: c.size ?? '', structure: c.structure, description };
++}
++
++/** Reads the two badge attributes off a Quiver embed. */
++export function metaOf(html) {
++  const get = (k) => html.match(new RegExp(`\\sdata-${k}="([^"]*)"`))?.[1];
++  const category = get('category');
++  return { commutes: get('commutes') !== 'false', category: SLUG.test(category ?? '') ? category : DEFAULT.category };
++}
+diff --git a/assets/js/editor.js b/assets/js/editor.js
+index f5bf818..6d7b819 100644
+--- a/assets/js/editor.js
++++ b/assets/js/editor.js
+@@ -1,7 +1,9 @@
+ // Markdown editor with live preview, $ and $$ handling, and Quiver diagrams.
+ import { renderInto } from './render.js';
+-import { openQuiver } from './quiver.js';
++import { openQuiver, resumeQuiver } from './quiver.js';
+ import { embedCode, fromUrl } from './qjson.js';
++import { metaOf } from './categories.js';
++import { badges } from './badges.js';
+ import { canonicalKey, describeKey } from './canon.js';
+ import { frontMatter, slugify } from './format.js';
+ import { h, propose, noteField, noteValue } from './propose.js';
+@@ -100,9 +102,14 @@ export async function editorView(main, { path = null, section = 'reference', sou
+       if (cm.findMarks(from, to).length) continue;
+       const q = fromUrl(m[0]);
+       if (!q) continue;
+-      const chip = h('button', { type: 'button', className: 'embed-chip', textContent: `Edit diagram (${describeKey(canonicalKey(q))})` });
++      const chip = h('button', { type: 'button', className: 'embed-chip' }, `Edit diagram (${describeKey(canonicalKey(q))})`, badges(metaOf(m[0]), { link: false }));
+       const mark = cm.markText(from, to, { replacedWith: chip, atomic: true });
+-      chip.onclick = () => openQuiver({ diagram: q, insert: (next) => { const r = mark.find(); if (r) cm.replaceRange(embedCode(next), r.from, r.to); } });
++      chip.onclick = () => {
++        const r = mark.find();
++        if (!r) return;
++        const at = { from: cm.indexFromPos(r.from), to: cm.indexFromPos(r.to) };
++        openQuiver({ diagram: q, meta: metaOf(m[0]), place: at, insert: (next, meta) => putDiagram(at, next, meta) });
++      };
+     }
+   };
+ 
+@@ -124,9 +131,16 @@ export async function editorView(main, { path = null, section = 'reference', sou
+   refresh();
+ 
+   function insertDiagram() {
+-    const cursor = cm.getCursor();
+-    openQuiver({ insert: (q) => { cm.setCursor(cursor); block(`${embedCode(q)}\n`)(); cm.focus(); } });
++    const i = cm.indexFromPos(cm.getCursor()), at = { from: i, to: i };
++    openQuiver({ place: at, insert: (q, meta) => putDiagram(at, q, meta) });
+   }
++  function putDiagram({ from, to }, q, meta) {
++    cm.setCursor(cm.posFromIndex(from));
++    if (from === to) block(`${embedCode(q, meta)}\n`)();
++    else cm.replaceRange(embedCode(q, meta), cm.posFromIndex(from), cm.posFromIndex(to));
++    cm.focus();
++  }
++  resumeQuiver(putDiagram);
+ 
+   function compose() {
+     const meta = { ...data, title: title.value.trim() };
+diff --git a/assets/js/format.js b/assets/js/format.js
+index fa74539..aa3e491 100644
+--- a/assets/js/format.js
++++ b/assets/js/format.js
+@@ -17,6 +17,8 @@ const HEADLINES = {
+   'new-page': (m) => `New page \`${m.path}\``,
+   'delete-page': (m) => `Delete \`${m.path}\``,
+   'add-diagram': (m) => `Add the diagram “${m.name}”`,
++  'edit-diagram': (m) => `Update the badges of “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
++  'add-category': (m) => `Add the category $${m.name}$`,
+   'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
+ };
+ 
+@@ -25,7 +27,7 @@ export function buildIssue(meta, blocks = {}, note = '') {
+   const headline = HEADLINES[meta.action](meta);
+   const parts = [`**${headline}**`, fence('json enjoymath', JSON.stringify(meta))];
+   for (const [label, text] of Object.entries(blocks)) {
+-    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${label === 'diagram' ? 'json' : 'markdown'} ${label}`, text));
++    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
+   }
+   if (note.trim()) parts.push('Note:', note.trim());
+   return { title: headline.replaceAll('`', ''), body: parts.join('\n\n') };
+@@ -74,3 +76,5 @@ export function missingExercises(src) {
+ export const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+ export const PAGE_PATH = /^content\/(reference|journal)\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.md$/;
+ export const DIAGRAM_PATH = /^cd_db\/n\d+m\d+[0-9a-z_.-]*\/[a-z0-9-]+\.json$/;
++/** A diagram's badges sit beside its Quiver JSON, which stays exactly as Quiver writes it. */
++export const metaPath = (path) => path.replace(/\.json$/, '.meta.json');
+diff --git a/assets/js/main.js b/assets/js/main.js
+index be7c3e9..fd729e7 100644
+--- a/assets/js/main.js
++++ b/assets/js/main.js
+@@ -1,9 +1,11 @@
+ import { renderInto } from './render.js';
+ import { frontMatter } from './format.js';
+ import { initPropose, propose, noteField, noteValue, h, repoUrl } from './propose.js';
+-import { initQuiver, openQuiver, getJson, card } from './quiver.js';
++import { initQuiver, openQuiver, resumeQuiver, choosing, choose, getJson, card } from './quiver.js';
+ import { initTheme } from './theme.js';
+ import { describeKey } from './canon.js';
++import { SIZES, STRUCTURES, kindOf, validateCategory } from './categories.js';
++import { badges, categories, categoryBadge, setCategories, tex } from './badges.js';
+ import { fitted } from './draw.js';
+ import { editorView } from './editor.js';
+ 
+@@ -55,7 +57,7 @@ function listView(section) {
+   if (section === 'reference') {
+     const tile = (p) => h('a', { className: 'tile', href: `#/read/${toRoute(p.path)}` },
+       h('div', { className: 'tile-pic' }, p.diagram ? fitted(p.diagram, 84, 250) : h('span', { className: 'tile-mark', textContent: '$…$', ariaHidden: 'true' })),
+-      h('div', { className: 'tile-text' }, h('h3', { textContent: p.title }), p.summary ? h('p', { textContent: p.summary }) : null));
++      h('div', { className: 'tile-text' }, h('h3', { textContent: p.title }), p.diagram ? badges(p, { link: false }) : null, p.summary ? h('p', { textContent: p.summary }) : null));
+     main.replaceChildren(h('div', { className: 'hero', innerHTML: HERO }), h('div', { className: 'topics' }, ...contents(section).map(([topic, list]) =>
+       h('section', { className: 'topic', style: `--n:${list.length}` }, h('h2', { textContent: topic }), h('div', { className: 'tiles' }, ...list.map(tile))))),
+       repoUrl ? h('footer', { className: 'home-foot' }, h('a', { className: 'repo-link', href: repoUrl, target: '_blank', rel: 'noopener', ariaLabel: 'Source code on GitHub', title: 'Source code on GitHub' },
+@@ -121,10 +123,62 @@ async function diagramsView() {
+   for (const s of shapes) {
+     const cards = h('div', { className: 'shape-cards' });
+     list.append(h('section', { className: 'shape', style: `--n:${s.files.length}` }, h('h2', { textContent: describeKey(s.key) }), cards));
+-    Promise.all(s.files.map((f) => card(`cd_db/${s.key}/${f}`, { inPage: true }))).then((c) => cards.append(...c));
++    Promise.all(s.files.map((f) => card(s.key, f, { inPage: true }))).then((c) => cards.append(...c));
+   }
+ }
+ 
++function categoriesView(focus) {
++  const p = choosing(), list = h('div', { className: 'cats' });
++  const make = (c) => {
++    const text = h('div', { className: 'prose' });
++    renderInto(text, c.description);
++    return h('article', { className: 'cat', id: `cat-${c.slug}` }, h('h3', {}, tex(c.name)), h('p', { className: 'quiet', textContent: kindOf(c) }), text,
++      p ? h('button', { type: 'button', className: 'btn btn-primary', textContent: 'Use this category', onclick: () => choose(c.slug) }) : null);
++  };
++  const fill = (q = '') => {
++    const hit = (c) => `${c.name} ${c.slug} ${kindOf(c)} ${c.description}`.toLowerCase().includes(q.trim().toLowerCase());
++    const part = (title, cs, none) => h('section', {}, h('h2', { textContent: title }), cs.length ? h('div', { className: 'cat-grid' }, ...cs.map(make)) : h('p', { textContent: none }));
++    const all = categories().filter(hit);
++    list.replaceChildren(part('Added here', all.filter((c) => !c.builtin), q ? 'None match.' : 'None yet. Add the first one.'), part('Built in', all.filter((c) => c.builtin), 'None match.'));
++  };
++  fill();
++  main.replaceChildren(h('header', { className: 'page-head' },
++    h('div', {}, h('h1', { textContent: 'Categories' }), h('p', { textContent: 'Every diagram on this site lives in one of these.' })),
++    h('div', { className: 'page-acts' }, h('button', { type: 'button', className: 'btn btn-primary', textContent: 'Add a category', onclick: addCategory }))),
++  p ? h('div', { className: 'choosing', role: 'status' }, p.q ? h('div', { className: 'match-pic' }, fitted(p.q)) : null, h('div', {}, h('p', { textContent: 'Choosing a category for your diagram. It is currently' }), categoryBadge(p.meta.category, { link: false })),
++    h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Back to the diagram', onclick: () => choose(null) })) : '',
++  h('input', { type: 'search', className: 'form-control cat-filter', placeholder: 'Filter categories', ariaLabel: 'Filter categories', oninput: (e) => fill(e.target.value) }), list);
++  return focus && document.getElementById(`cat-${focus}`);
++}
++
++function addCategory() {
++  const field = (id, label, input, hint) => h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: id, textContent: label }), input, hint ? h('div', { className: 'form-text', textContent: hint }) : null);
++  const name = h('input', { id: 'cat-name', className: 'form-control font-monospace', maxLength: 80, autocomplete: 'off', placeholder: '\\mathcal{A}' });
++  const select = (id, options) => h('select', { id, className: 'form-select' }, ...options.map(([v, t]) => h('option', { value: v, textContent: t })));
++  const structure = select('cat-structure', STRUCTURES.map((s) => [s, s[0].toUpperCase() + s.slice(1)]));
++  const size = select('cat-size', Object.entries(SIZES));
++  const about = h('textarea', { id: 'cat-about', className: 'form-control', rows: 5, maxLength: 2000 });
++  const shown = h('div', { className: 'cat-preview' });
++  const value = () => ({ name: name.value, size: size.value, structure: structure.value, description: about.value });
++  const show = () => {
++    const c = value();
++    shown.replaceChildren(h('span', { className: 'cd-badge is-category' }, `in the ${c.structure === 'category' && c.size === 'small' ? 'small category' : c.structure} `, tex(c.name.trim().replace(/^\$+|\$+$/g, '') || '\\ldots')));
++  };
++  name.oninput = structure.onchange = size.onchange = show; show();
++  propose({
++    title: 'Add a category',
++    body: [field('cat-name', 'Name, in LaTeX', name, 'For example \\textbf{Set} or \\mathcal{A}. No dollar signs needed.'),
++      h('div', { className: 'row' }, h('div', { className: 'col-sm-7' }, field('cat-structure', 'Type', structure)), h('div', { className: 'col-sm-5' }, field('cat-size', 'Size', size))),
++      field('cat-about', 'Description', about, 'What are its objects and arrows? Markdown and $…$ work.'),
++      h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'Its badge' }), shown), noteField()],
++    build: () => {
++      let c;
++      try { c = validateCategory(value()); } catch (e) { return e.message; }
++      return { meta: { action: 'add-category', name: c.name }, blocks: { category: JSON.stringify(c, null, 1) }, note: noteValue() };
++    },
++  });
++}
++
+ async function route() {
+   const [, view = '', ...rest] = decodeURIComponent(location.hash).split('/');
+   const arg = rest.join('/');
+@@ -132,10 +186,12 @@ async function route() {
+   document.querySelectorAll('[data-nav]').forEach((a) => { const on = a.dataset.nav === nav; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+   bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide();
+   document.title = 'EnjoyMath';
++  let target = null;
+   try {
+     if (view === '' || view === 'journal') listView(view || 'reference');
+     else if (view === 'read') await readView(arg);
+     else if (view === 'diagrams') { document.title = 'Diagrams · EnjoyMath'; await diagramsView(); }
++    else if (view === 'categories') { document.title = 'Categories · EnjoyMath'; target = categoriesView(arg); }
+     else if (view === 'new') await editorView(main, { section: rest[0] === 'journal' ? 'journal' : 'reference' });
+     else if (view === 'edit') await editorView(main, { path: `content/${arg}.md`, source: await load(`content/${arg}.md`) });
+     else throw new Error('404');
+@@ -143,7 +199,8 @@ async function route() {
+     console.error(e);
+     main.replaceChildren(h('div', { className: 'lede' }, h('h1', { textContent: 'That page isn’t here' }), h('p', {}, 'It may have been renamed or deleted. ', h('a', { href: '#/', textContent: 'See the contents' }))));
+   }
+-  window.scrollTo(0, 0);
++  if (target) { target.classList.add('is-target'); target.scrollIntoView({ block: 'center' }); } else window.scrollTo(0, 0);
++  resumeQuiver();
+ }
+ 
+ document.getElementById('skip').onclick = (e) => { e.preventDefault(); main.focus(); };
+@@ -152,6 +209,6 @@ if (repoUrl) issues.href = `${repoUrl}/issues`; else issues.parentElement.hidden
+ initTheme();
+ initPropose();
+ initQuiver();
+-pages = (await getJson('content/index.json')) ?? [];
++[pages] = await Promise.all([getJson('content/index.json').then((p) => p ?? []), getJson('categories/index.json').then((c) => setCategories(c ?? []))]);
+ window.addEventListener('hashchange', route);
+ await route();
+diff --git a/assets/js/qjson.js b/assets/js/qjson.js
+index 1c1d094..b5d9ceb 100644
+--- a/assets/js/qjson.js
++++ b/assets/js/qjson.js
+@@ -11,13 +11,13 @@ export function fromUrl(url) {
+   try { return validate(decode(m[1])); } catch { return null; }
+ }
+ 
+-/** The same HTML that Quiver's own Export > HTML gives. */
+-export function embedCode(q) {
++/** Quiver's own Export > HTML, plus two attributes for the badges. */
++export function embedCode(q, { commutes = true, category = 'any' } = {}) {
+   const url = `${QUIVER_URL}#q=${encode(q)}`;
+   const xs = q.slice(2, 2 + q[1]);
+   const span = (i) => Math.max(...xs.map((v) => v[i])) + 1;
+   const [w, h] = [span(0) * 160 + 40, span(1) * 128 + 48];
+-  return `<!-- ${url} -->\n<iframe class="quiver-embed" src="${url}&embed" width="${w}" height="${h}" style="border-radius: 8px; border: none;"></iframe>`;
++  return `<!-- ${url} -->\n<iframe class="quiver-embed" data-commutes="${commutes}" data-category="${category}" src="${url}&embed" width="${w}" height="${h}" style="border-radius: 8px; border: none;"></iframe>`;
+ }
+ 
+ /** Throws unless q is a sane Quiver diagram. Used before anything is stored. */
+diff --git a/assets/js/quiver.js b/assets/js/quiver.js
+index b7fee43..be8e7a4 100644
+--- a/assets/js/quiver.js
++++ b/assets/js/quiver.js
+@@ -2,6 +2,8 @@
+ // propose a new diagram, or insert one into the page being written.
+ import { canonicalKey, describeKey } from './canon.js';
+ import { encode, fromUrl, validate } from './qjson.js';
++import { DEFAULT } from './categories.js';
++import { badges, categories, category, categoryBadge, categoryPicker, commutesSwitch, tex } from './badges.js';
+ import { draw, fitted } from './draw.js';
+ import { theme, onTheme } from './theme.js';
+ import { slugify } from './format.js';
+@@ -10,21 +12,26 @@ import { h, propose, noteField, noteValue } from './propose.js';
+ const el = (id) => document.getElementById(id);
+ const RECENT = 'enjoymath.sketches';
+ let onInsert = null;
++let place = null; // where in the page being written the diagram goes
++let valid = []; // categories the open diagram is known to be valid in
++const meta = { ...DEFAULT }; // badges of the open diagram
++let commutes; // the switch
++let pending = null; // set while the visitor is choosing on the Categories page
+ 
+ export const titleOf = (file) => { const s = file.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' '); return s[0].toUpperCase() + s.slice(1); };
+ export const getJson = async (path) => { const r = await fetch(path, { cache: 'no-cache' }); if (r.status === 404) return null; if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); };
+ const say = (t) => { el('quiver-status').textContent = t; };
+ 
+-const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT) ?? '[]'); } catch { return []; } };
++const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT) ?? '[]').map((r) => (Array.isArray(r) ? { q: r, meta: { ...DEFAULT } } : r)); } catch { return []; } };
+ function remember(q) {
+   const code = JSON.stringify(q);
+-  try { localStorage.setItem(RECENT, JSON.stringify([q, ...recent().filter((r) => JSON.stringify(r) !== code)].slice(0, 12))); } catch { /* full or blocked */ }
++  try { localStorage.setItem(RECENT, JSON.stringify([{ q, meta: { ...meta } }, ...recent().filter((r) => JSON.stringify(r.q) !== code)].slice(0, 12))); } catch { /* full or blocked */ }
+   showRecent();
+ }
+ function showRecent() {
+   const list = recent();
+-  el('recent').replaceChildren(...(list.length ? list.map((q, i) =>
+-    h('button', { type: 'button', className: 'sketch', ariaLabel: `Open recent sketch ${i + 1}, ${describeKey(canonicalKey(q))}`, onclick: () => load(q) }, thumb(q)))
++  el('recent').replaceChildren(...(list.length ? list.map(({ q, meta: m }, i) =>
++    h('button', { type: 'button', className: 'sketch', ariaLabel: `Open recent sketch ${i + 1}, ${describeKey(canonicalKey(q))}`, onclick: () => load(q, m) }, thumb(q), badges(m, { link: false, short: true })))
+     : [h('p', { className: 'quiet', textContent: 'Diagrams you search for or insert are kept here.' })]));
+ }
+ /** A label-free drawing scaled to a fixed tile. */
+@@ -37,29 +44,72 @@ export function thumb(q) {
+   return d;
+ }
+ 
+-function load(q) {
++function load(q, m = null, cats = []) {
++  valid = cats;
++  setMeta({ ...DEFAULT, ...(q ? m : { category: meta.category }) });
+   const f = el('quiver-frame');
+   // A fresh address each time, so Quiver starts clean instead of merging histories.
+   f.src = `quiver/index.html?t=${Date.now()}#theme=${theme()}${q ? `&q=${encode(q)}` : ''}`;
+ }
++function setMeta(m) {
++  Object.assign(meta, { commutes: m.commutes, category: m.category });
++  if (commutes) commutes.value = meta.commutes;
++  const c = category(meta.category);
++  el('category-button').replaceChildren(categoryBadge(meta.category, { link: false }));
++  const item = (x) => h('li', {}, h('button', { type: 'button', className: `dropdown-item${x.slug === c.slug ? ' active' : ''}`, onclick: () => setMeta({ ...meta, category: x.slug }) }, tex(x.name), h('span', { textContent: x.structure })));
++  const popular = categories().filter((x) => x.popular && !valid.includes(x.slug));
++  if (!valid.includes(c.slug) && !popular.includes(c)) popular.unshift(c);
++  el('category-menu').replaceChildren(
++    ...(valid.length ? [h('li', {}, h('h6', { className: 'dropdown-header', textContent: 'Listed as valid for this diagram' })), ...valid.map((s) => item(category(s))), h('li', {}, h('hr', { className: 'dropdown-divider' }))] : []),
++    ...popular.map(item), h('li', {}, h('hr', { className: 'dropdown-divider' })),
++    h('li', {}, h('button', { type: 'button', className: 'dropdown-item more', textContent: 'More…', onclick: chooseElsewhere })));
++}
++
++// "More…" leaves for the Categories page and comes back with everything in place.
++function chooseElsewhere() {
++  const q = sketch();
++  pending = { hash: location.hash || '#/', q, meta: { ...meta }, valid, place, inserting: !!onInsert };
++  hideThen(() => { location.hash = '#/categories'; });
++}
++export const choosing = () => pending;
++export function choose(slug) {
++  const p = pending;
++  pending = null;
++  if (slug) p.meta.category = slug;
++  resume = p;
++  location.hash = p.hash;
++}
++let resume = null;
++/** Called once a view is up. An editor passes its own way to insert. */
++export function resumeQuiver(insertAt = null) {
++  const p = resume;
++  if (!p || (p.inserting && !insertAt)) return;
++  resume = null;
++  openQuiver({ diagram: p.q, meta: p.meta, valid: p.valid, place: p.place, insert: p.inserting ? (q, m) => insertAt(p.place, q, m) : null });
++}
++
+ function sketch() {
+   const read = el('quiver-frame').contentWindow?.enjoymathDiagram;
+   if (!read) { say('The editor is still loading.'); return null; }
+   const q = fromUrl(read());
+-  if (!q) say('Draw something first.');
++  return q;
++}
++function drawn() {
++  const q = sketch();
++  if (!q && el('quiver-frame').contentWindow?.enjoymathDiagram) say('Draw something first.');
+   return q;
+ }
+ 
+-export function openQuiver({ diagram = null, insert = null, search = false } = {}) {
++export function openQuiver({ diagram = null, meta: m = null, valid: cats = [], insert = null, place: at = null } = {}) {
+   onInsert = insert;
++  place = at;
+   el('quiver-title').textContent = insert ? 'Insert a diagram' : 'Search by diagram';
+   document.querySelector('[data-act="insert-diagram"]').hidden = !insert;
+   document.querySelector('[data-act="run-search"]').className = `btn btn-${insert ? 'outline-primary' : 'primary'}`;
+   say('Drag to draw an arrow. Double-click for an object.');
+   showRecent();
+-  if (diagram || insert || !el('quiver-frame').getAttribute('src')) load(diagram);
++  if (diagram || insert || !el('quiver-frame').getAttribute('src')) load(diagram, m, cats);
+   bootstrap.Modal.getOrCreateInstance(el('quiver-modal')).show();
+-  if (diagram && search) runSearch(diagram);
+ }
+ 
+ async function runSearch(q) {
+@@ -75,12 +125,15 @@ async function runSearch(q) {
+     box.replaceChildren(h('p', { textContent: 'No diagram of this shape yet. “Add to database” proposes this one.' }));
+     return;
+   }
+-  box.replaceChildren(...await Promise.all(files.map((f) => card(`cd_db/${key}/${f}`))));
++  box.replaceChildren(...await Promise.all(files.map((f) => card(key, f))));
+   box.scrollIntoView({ block: 'nearest' });
+ }
+ 
+ /** One stored diagram with its actions. */
+-export async function card(path, { inPage = false } = {}) {
++export async function card(key, { file, commutes: on, categories: cats }, { inPage = false } = {}) {
++  const path = `cd_db/${key}/${file}`, stored = { commutes: on, categories: cats };
++  // Keep the category already chosen if the diagram is valid there.
++  const pick = () => ({ commutes: on, category: cats.includes(meta.category) ? meta.category : cats[0] });
+   const art = h('article', { className: 'match' });
+   try {
+     const q = validate(await getJson(path));
+@@ -88,30 +141,46 @@ export async function card(path, { inPage = false } = {}) {
+     art.append(
+       h('div', { className: 'match-pic' }, fitted(q)),
+       h('h4', { textContent: titleOf(path) }),
++      badges(stored),
+       h('div', { className: 'match-acts' },
+-        !inPage && onInsert ? b('Insert', () => finishInsert(q), 'btn-primary') : null,
+-        b('Open in editor', () => (inPage ? openQuiver({ diagram: q }) : load(q))),
++        !inPage && onInsert ? b('Insert', () => finishInsert(q, pick()), 'btn-primary') : null,
++        b('Open', () => (inPage ? openQuiver({ diagram: q, meta: pick(), valid: cats }) : load(q, pick(), cats))),
+         h('a', { className: 'btn btn-sm btn-link', href: path, textContent: 'JSON', download: '' }),
+-        b('Delete…', () => proposeDelete(path, q))));
++        b('Badges…', () => proposeDetails(path, q, stored)),
++        b('Delete…', () => proposeDelete(path, q, stored))));
+   } catch { art.append(h('p', { textContent: `${titleOf(path)} could not be read.` })); }
+   return art;
+ }
+ 
+-function proposeDelete(path, q) {
++function proposeDetails(path, q, stored) {
++  const on = commutesSwitch(stored.commutes), cats = categoryPicker(stored.categories);
++  hideThen(() => propose({
++    title: `Badges of “${titleOf(path)}”`,
++    body: [h('div', { className: 'match-pic mb-3' }, draw(q)), on.el, cats.el, noteField()],
++    build: () => {
++      if (!cats.value.length) return 'Tick at least one category.';
++      if (on.value === stored.commutes && [...cats.value].sort().join() === [...stored.categories].sort().join()) return 'Nothing has changed yet.';
++      return { meta: { action: 'edit-diagram', path, commutes: on.value, categories: cats.value }, note: noteValue() };
++    },
++  }));
++}
++
++function proposeDelete(path, q, stored) {
+   hideThen(() => propose({
+     title: `Delete “${titleOf(path)}”?`,
+-    body: [h('div', { className: 'match-pic mb-3' }, draw(q)), noteField('Why should it go? (optional)')],
++    body: [h('div', { className: 'match-pic' }, draw(q)), badges(stored, { link: false }), noteField('Why should it go? (optional)')],
+     build: () => ({ meta: { action: 'delete-diagram', path }, note: noteValue() }),
+   }));
+ }
+ 
+ export function proposeAdd(q) {
++  const on = commutesSwitch(meta.commutes), cats = categoryPicker([...new Set([meta.category, ...valid])]);
+   const name = h('input', { id: 'diagram-name', className: 'form-control', maxLength: 60, autocomplete: 'off' });
+   hideThen(() => propose({
+     title: 'Add this diagram to the database',
+     body: [h('div', { className: 'match-pic mb-3' }, draw(q)),
+-      h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: 'diagram-name', textContent: 'Name' }), name), noteField()],
+-    build: () => (slugify(name.value) ? { meta: { action: 'add-diagram', name: name.value.trim() }, blocks: { diagram: JSON.stringify(q) }, note: noteValue() } : 'Give the diagram a name.'),
++      h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: 'diagram-name', textContent: 'Name' }), name), on.el, cats.el, noteField()],
++    build: () => (!cats.value.length ? 'Tick at least one category.' : slugify(name.value) ? { meta: { action: 'add-diagram', name: name.value.trim(), commutes: on.value, categories: cats.value }, blocks: { diagram: JSON.stringify(q) }, note: noteValue() } : 'Give the diagram a name.'),
+   }));
+ }
+ 
+@@ -122,24 +191,29 @@ function hideThen(next) {
+   m.addEventListener('hidden.bs.modal', next, { once: true });
+   bootstrap.Modal.getInstance(m).hide();
+ }
+-function finishInsert(q) {
++function finishInsert(q, m = { ...meta }) {
++  Object.assign(meta, m);
+   remember(q);
+   const done = onInsert;
+-  hideThen(() => done(q));
++  hideThen(() => done(q, m));
+ }
+ 
+ export function initQuiver() {
++  commutes = commutesSwitch(true, (v) => { meta.commutes = v; });
++  el('commutes-slot').append(commutes.el);
++  // Clicks inside the editor frame never reach this page, so close the menu when focus goes there.
++  window.addEventListener('blur', () => bootstrap.Dropdown.getInstance(el('category-button'))?.hide());
+   onTheme(() => {
+     const f = el('quiver-frame');
+-    if (f.getAttribute('src')) load(fromUrl(f.contentWindow?.enjoymathDiagram?.() ?? ''));
++    if (f.getAttribute('src')) load(fromUrl(f.contentWindow?.enjoymathDiagram?.() ?? ''), { ...meta }, valid);
+   });
+   // Skip Quiver's own welcome screen; the line under the canvas covers it.
+   try { if (!localStorage.getItem('version-previous-use')) localStorage.setItem('version-previous-use', '1.7.0'); } catch { /* fine */ }
+   const act = {
+     search: () => openQuiver(),
+-    'run-search': () => runSearch(sketch()),
+-    'insert-diagram': () => { const q = sketch(); if (q) finishInsert(q); },
+-    'add-diagram': () => { const q = sketch(); if (q) { remember(q); proposeAdd(q); } },
++    'run-search': () => runSearch(drawn()),
++    'insert-diagram': () => { const q = drawn(); if (q) finishInsert(q); },
++    'add-diagram': () => { const q = drawn(); if (q) { remember(q); proposeAdd(q); } },
+     'clear-sketch': () => load(null),
+   };
+   document.addEventListener('click', (e) => act[e.target.closest('[data-act]')?.dataset.act]?.());
+diff --git a/assets/js/render.js b/assets/js/render.js
+index aec7a52..458e6f0 100644
+--- a/assets/js/render.js
++++ b/assets/js/render.js
+@@ -4,6 +4,8 @@ import config from '../../config.js';
+ import { STATEMENTS } from './format.js';
+ import { sha256 } from './sha256.js';
+ import { themed } from './theme.js';
++import { metaOf } from './categories.js';
++import { badges } from './badges.js';
+ 
+ const KINDS = [...STATEMENTS, 'definition', 'example', 'remark', 'exercise', 'proof', 'hint'];
+ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+@@ -81,7 +83,7 @@ purifier.addHook('uponSanitizeElement', (node, data) => {
+   if (data.tagName === 'iframe' && !node.getAttribute('src')?.startsWith('https://q.uiver.app/#')) node.remove();
+ });
+ const PURIFY = {
+-  ADD_TAGS: ['iframe'], FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
++  ADD_TAGS: ['iframe'], ADD_ATTR: ['data-commutes', 'data-category'], FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
+   FORBID_ATTR: ['style', 'id', 'name', 'data-act', 'data-bs-toggle', 'data-bs-target', 'data-bs-dismiss'], ALLOW_DATA_ATTR: false,
+ };
+ 
+@@ -113,7 +115,7 @@ export function renderInto(el, src, opts = {}) {
+     f.loading = 'lazy'; f.title = 'Commutative diagram'; f.className = 'quiver-embed'; f.src = themed(f.getAttribute('src'));
+     const box = document.createElement('div');
+     box.className = 'cd-box';
+-    f.replaceWith(box); box.append(f);
++    f.replaceWith(box); box.append(f, badges(metaOf(f.outerHTML)));
+   }
+   for (const t of el.querySelectorAll('table')) { t.className = 'table'; const w = document.createElement('div'); w.className = 'table-responsive'; t.replaceWith(w); w.append(t); }
+   const seen = {};
+diff --git a/assets/site.css b/assets/site.css
+index 7e65be7..05d8352 100644
+--- a/assets/site.css
++++ b/assets/site.css
+@@ -66,7 +66,7 @@ main:focus { outline: none; }
+ [data-bs-theme="dark"] .theme-toggle::before { transform: translateX(30px); background: var(--em-dodger); }
+ [data-bs-theme="dark"] .theme-toggle .sun { stroke: #C4CBC4; } [data-bs-theme="dark"] .theme-toggle .moon { stroke: #111411; }
+ @media (prefers-reduced-motion: reduce) { .theme-toggle::before { transition: none; } }
+-@media (min-width: 768px) { .navbar-brand { margin-right: 1.5rem; } .theme-toggle { order: 4; } }
++@media (min-width: 992px) { .navbar-brand { margin-right: 1.5rem; } .theme-toggle { order: 4; } }
+ 
+ /* the opening: a cube that commutes. Two pulses take different routes and land together. */
+ .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 2rem; padding: 3.5rem 0; background: var(--em-black); box-shadow: 0 0 0 100vmax var(--em-black); clip-path: inset(0 -100vmax); }
+@@ -196,7 +196,50 @@ main > .page-head { padding-top: 2.5rem; }
+ .shape { width: min(100%, calc(var(--n) * 18.4rem + (var(--n) - 1) * 1.5rem)); }
+ .shape-cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+ 
++/* badges: on every view of every diagram */
++.cd-badges, .cd-valid { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .4rem; font: 500 .875rem/1.4 var(--bs-body-font-family); font-style: normal; }
++.cd-badges { margin-top: .6rem; }
++.cd-badge, a.cd-badge.cd-badge { display: inline-flex; align-items: baseline; gap: .35em; padding: .12rem .6rem; border-radius: 4px; border: 1px solid transparent; font: 600 .875rem/1.5 var(--bs-body-font-family); text-decoration: none; }
++.cd-badge.is-commutes { background: var(--em-dodger); color: #111411; }
++.cd-badge.is-not { background: #C3C9C3; color: #111411; }
++.cd-badge.is-category, a.cd-badge.is-category.is-category { background: var(--em-surface); border-color: var(--em-line); color: var(--em-ink); font-weight: 500; }
++a.cd-badge.is-category.is-category:hover { border-color: var(--em-lime); color: var(--em-ink); }
++.cd-badge .katex { font-size: 1.05em; }
++.cd-valid { color: var(--em-soft); }
++.cd-box .cd-badges { justify-content: center; margin: 0; padding: .7rem; border-top: 1px solid var(--em-rule); background: var(--em-surface); }
++.match .cd-badges { margin: .3rem 0 .15rem; }
++.tile .cd-badges { margin: .5rem 0 .1rem; }
++.embed-chip .cd-badges { display: inline-flex; margin: 0 0 0 .6rem; vertical-align: baseline; } .embed-chip .cd-badge { font-size: .8rem; padding-block: 0; }
++.sketch .cd-badges { margin: 0; gap: .25rem; flex-wrap: nowrap; } .sketch .cd-badge { font-size: .75rem; padding: 0 .35rem; }
++.commutes-switch { display: flex; align-items: center; gap: .6rem; min-height: 0; margin: 0 0 1rem; padding: 0; }
++.commutes-switch .form-check-input { float: none; margin: 0; width: 2.9rem; height: 1.5rem; flex: none; cursor: pointer; background-color: #8B948B; border-color: #8B948B; --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e"); }
++.commutes-switch .form-check-input:checked { background-color: var(--em-dodger); border-color: var(--em-dodger); }
++.commutes-switch label { cursor: pointer; }
++legend.form-label { font-size: 1rem; }
++.cat-picker { max-height: 14rem; overflow: auto; border: 1px solid var(--em-rule); border-radius: 6px; padding: .5rem .9rem; }
++.cat-picker .form-check { margin: 0; padding-block: .35rem; } .cat-picker label { display: flex; align-items: baseline; gap: .8rem; }
++
++/* categories */
++.cat-filter { max-width: 24rem; }
++.cats section { padding-top: 2.25rem; } .cats h2 { font-size: 1.35rem; margin-bottom: 1rem; }
++.cat-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(18.5rem, 100%), 1fr)); }
++.cat { background: var(--em-surface); border: 1px solid var(--em-rule); border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; align-items: flex-start; }
++.cat.is-target { border-color: var(--em-lime); box-shadow: 0 0 0 2px var(--em-lime); }
++.cat h3 { font-size: 1.75rem; font-weight: 400; margin: 0 0 .35rem; } .cat .katex { font-size: 1.05em; }
++.cat .prose { font-size: 1.0625rem; line-height: 1.5; margin-top: .6rem; } .cat .blk { margin: 0; }
++.cat .btn { margin-top: auto; } .cat .prose { margin-bottom: 1rem; } .cat .prose:last-child { margin-bottom: 0; }
++.choosing { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 1rem; margin-bottom: 1.5rem; border: 2px solid var(--em-dodger); border-radius: 10px; }
++.choosing p { margin: 0 0 .4rem; } .choosing .match-pic { min-height: 0; } .choosing .btn { margin-left: auto; }
++.cat-preview { min-height: 2rem; }
++
+ /* the Quiver window */
++.quiver-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .6rem 1rem; border-bottom: 1px solid var(--em-rule); }
++.quiver-meta .commutes-switch { margin: 0; } #commutes-slot { min-width: 13.5rem; }
++#category-button { display: inline-flex; align-items: center; gap: .5rem; border-color: var(--em-line); padding: .3rem .75rem; } #category-button:hover, #category-button.show { border-color: var(--em-lime); }
++#category-button .cd-badge { border: 0; padding: 0; background: none; font-size: .95rem; }
++#category-menu { max-height: 60vh; overflow: auto; min-width: 19rem; --bs-dropdown-link-active-bg: var(--em-select); --bs-dropdown-link-active-color: var(--em-select-ink); --bs-dropdown-bg: var(--em-surface); }
++#category-menu .dropdown-item { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding-block: .45rem; } #category-menu .dropdown-item span:last-child:not(.cat-name) { font-size: .85rem; color: var(--em-soft); }
++#category-menu .more { font-weight: 600; }
+ .modal-content { background: var(--em-bg); } .modal-title { font-size: 1.4rem; }
+ .modal-footer { padding: 1rem; gap: .75rem; } .modal-footer > * { margin: 0; }
+ .form-check-input:checked { background-color: var(--em-forest); border-color: var(--em-forest); }
+@@ -210,7 +253,7 @@ main > .page-head { padding-top: 2.5rem; }
+ .quiver-side section + section { margin-top: 1.75rem; }
+ .quiver-side .match + .match { margin-top: 1.5rem; }
+ .recent { display: flex; gap: .5rem; overflow-x: auto; padding: 4px; margin: -4px; }
+-.sketch { flex: none; width: 104px; height: 76px; display: grid; place-items: center; background: var(--em-paper); border: 1px solid var(--em-rule); border-radius: 4px; }
++.sketch { flex: none; min-width: 124px; height: 108px; display: grid; justify-items: center; align-content: space-evenly; padding: 4px 6px; color: var(--em-ink); background: var(--em-paper); border: 1px solid var(--em-rule); border-radius: 4px; }
+ .sketch:hover { border-color: var(--em-lime); }
+ @media (max-width: 991.98px) {
+   .quiver-layout { display: block; overflow: auto; }
+diff --git a/categories/ab.json b/categories/ab.json
+new file mode 100644
+index 0000000..fc460c6
+--- /dev/null
++++ b/categories/ab.json
+@@ -0,0 +1,8 @@
++{
++ "name": "\\mathbf{Ab}",
++ "size": "large",
++ "structure": "abelian category",
++ "description": "Abelian groups and group homomorphisms.",
++ "builtin": true,
++ "popular": 4
++}
+diff --git a/categories/abelian.json b/categories/abelian.json
+new file mode 100644
+index 0000000..996809c
+--- /dev/null
++++ b/categories/abelian.json
+@@ -0,0 +1,8 @@
++{
++ "name": "\\mathcal{A}",
++ "size": "",
++ "structure": "abelian category",
++ "description": "An arbitrary abelian category: it has a zero object, finite products and coproducts, kernels and cokernels, and every monomorphism is a kernel and every epimorphism a cokernel.",
++ "builtin": true,
++ "popular": 2
++}
+diff --git a/categories/additive.json b/categories/additive.json
+new file mode 100644
+index 0000000..dd0c5d8
+--- /dev/null
++++ b/categories/additive.json
+@@ -0,0 +1,7 @@
++{
++ "name": "\\mathcal{B}",
++ "size": "",
++ "structure": "additive category",
++ "description": "An arbitrary additive category: hom-sets are abelian groups, composition is bilinear, and finite biproducts exist.",
++ "builtin": true
++}
+diff --git a/categories/any.json b/categories/any.json
+new file mode 100644
+index 0000000..48091fc
+--- /dev/null
++++ b/categories/any.json
+@@ -0,0 +1,8 @@
++{
++ "name": "\\mathcal{C}",
++ "size": "",
++ "structure": "category",
++ "description": "An arbitrary category. Choose this when a diagram needs nothing beyond composition.",
++ "builtin": true,
++ "popular": 1
++}
+diff --git a/categories/cat.json b/categories/cat.json
+new file mode 100644
+index 0000000..e99bbac
+--- /dev/null
++++ b/categories/cat.json
+@@ -0,0 +1,7 @@
++{
++ "name": "\\mathbf{Cat}",
++ "size": "large",
++ "structure": "2-category",
++ "description": "Small categories, functors, and natural transformations as arrows between arrows.",
++ "builtin": true
++}
+diff --git a/categories/ch.json b/categories/ch.json
+new file mode 100644
+index 0000000..cc25e06
+--- /dev/null
++++ b/categories/ch.json
+@@ -0,0 +1,7 @@
++{
++ "name": "\\mathbf{Ch}(\\mathcal{A})",
++ "size": "",
++ "structure": "abelian category",
++ "description": "Chain complexes in an abelian category $\\mathcal{A}$ and chain maps.",
++ "builtin": true
++}
+diff --git a/categories/cring.json b/categories/cring.json
+new file mode 100644
+index 0000000..358f34b
+--- /dev/null
++++ b/categories/cring.json
+@@ -0,0 +1,7 @@
++{
++ "name": "\\mathbf{CRing}",
++ "size": "large",
++ "structure": "category",
++ "description": "Commutative rings with unit and unit-preserving homomorphisms.",
++ "builtin": true
++}
+diff --git a/categories/grp.json b/categories/grp.json
+new file mode 100644
+index 0000000..c1f0555
+--- /dev/null
++++ b/categories/grp.json
+@@ -0,0 +1,8 @@
++{
++ "name": "\\mathbf{Grp}",
++ "size": "large",
++ "structure": "category",
++ "description": "Groups and group homomorphisms.",
++ "builtin": true,
++ "popular": 7
++}
+diff --git a/categories/index.json b/categories/index.json
+new file mode 100644
+index 0000000..46e6601
+--- /dev/null
++++ b/categories/index.json
+@@ -0,0 +1,138 @@
++[
++ {
++  "slug": "any",
++  "name": "\\mathcal{C}",
++  "size": "",
++  "structure": "category",
++  "description": "An arbitrary category. Choose this when a diagram needs nothing beyond composition.",
++  "builtin": true,
++  "popular": 1
++ },
++ {
++  "slug": "abelian",
++  "name": "\\mathcal{A}",
++  "size": "",
++  "structure": "abelian category",
++  "description": "An arbitrary abelian category: it has a zero object, finite products and coproducts, kernels and cokernels, and every monomorphism is a kernel and every epimorphism a cokernel.",
++  "builtin": true,
++  "popular": 2
++ },
++ {
++  "slug": "set",
++  "name": "\\mathbf{Set}",
++  "size": "large",
++  "structure": "category",
++  "description": "Sets and functions.",
++  "builtin": true,
++  "popular": 3
++ },
++ {
++  "slug": "ab",
++  "name": "\\mathbf{Ab}",
++  "size": "large",
++  "structure": "abelian category",
++  "description": "Abelian groups and group homomorphisms.",
++  "builtin": true,
++  "popular": 4
++ },
++ {
++  "slug": "r-mod",
++  "name": "R\\text{-}\\mathbf{Mod}",
++  "size": "large",
++  "structure": "abelian category",
++  "description": "Left modules over a ring $R$ and $R$-linear maps.",
++  "builtin": true,
++  "popular": 5
++ },
++ {
++  "slug": "vect",
++  "name": "\\mathbf{Vect}_k",
++  "size": "large",
++  "structure": "abelian category",
++  "description": "Vector spaces over a field $k$ and $k$-linear maps.",
++  "builtin": true,
++  "popular": 6
++ },
++ {
++  "slug": "grp",
++  "name": "\\mathbf{Grp}",
++  "size": "large",
++  "structure": "category",
++  "description": "Groups and group homomorphisms.",
++  "builtin": true,
++  "popular": 7
++ },
++ {
++  "slug": "top",
++  "name": "\\mathbf{Top}",
++  "size": "large",
++  "structure": "category",
++  "description": "Topological spaces and continuous maps.",
++  "builtin": true,
++  "popular": 8
++ },
++ {
++  "slug": "additive",
++  "name": "\\mathcal{B}",
++  "size": "",
++  "structure": "additive category",
++  "description": "An arbitrary additive category: hom-sets are abelian groups, composition is bilinear, and finite biproducts exist.",
++  "builtin": true
++ },
++ {
++  "slug": "cat",
++  "name": "\\mathbf{Cat}",
++  "size": "large",
++  "structure": "2-category",
++  "description": "Small categories, functors, and natural transformations as arrows between arrows.",
++  "builtin": true
++ },
++ {
++  "slug": "ch",
++  "name": "\\mathbf{Ch}(\\mathcal{A})",
++  "size": "",
++  "structure": "abelian category",
++  "description": "Chain complexes in an abelian category $\\mathcal{A}$ and chain maps.",
++  "builtin": true
++ },
++ {
++  "slug": "cring",
++  "name": "\\mathbf{CRing}",
++  "size": "large",
++  "structure": "category",
++  "description": "Commutative rings with unit and unit-preserving homomorphisms.",
++  "builtin": true
++ },
++ {
++  "slug": "pos",
++  "name": "\\mathbf{Pos}",
++  "size": "large",
++  "structure": "category",
++  "description": "Partially ordered sets and order-preserving maps.",
++  "builtin": true
++ },
++ {
++  "slug": "ring",
++  "name": "\\mathbf{Ring}",
++  "size": "large",
++  "structure": "category",
++  "description": "Rings with unit and unit-preserving homomorphisms.",
++  "builtin": true
++ },
++ {
++  "slug": "simplex",
++  "name": "\\Delta",
++  "size": "small",
++  "structure": "category",
++  "description": "The simplex category: the finite non-empty ordinals $[n] = \\{0 < 1 < \\cdots < n\\}$ and order-preserving maps.",
++  "builtin": true
++ },
++ {
++  "slug": "triangulated",
++  "name": "\\mathcal{T}",
++  "size": "",
++  "structure": "triangulated category",
++  "description": "An arbitrary triangulated category: an additive category with a shift functor and distinguished triangles.",
++  "builtin": true
++ }
++]
+diff --git a/categories/pos.json b/categories/pos.json
+new file mode 100644
+index 0000000..7025335
+--- /dev/null
++++ b/categories/pos.json
+@@ -0,0 +1,7 @@
++{
++ "name": "\\mathbf{Pos}",
++ "size": "large",
++ "structure": "category",
++ "description": "Partially ordered sets and order-preserving maps.",
++ "builtin": true
++}
+diff --git a/categories/r-mod.json b/categories/r-mod.json
+new file mode 100644
+index 0000000..e51904b
+--- /dev/null
++++ b/categories/r-mod.json
+@@ -0,0 +1,8 @@
++{
++ "name": "R\\text{-}\\mathbf{Mod}",
++ "size": "large",
++ "structure": "abelian category",
++ "description": "Left modules over a ring $R$ and $R$-linear maps.",
++ "builtin": true,
++ "popular": 5
++}
+diff --git a/categories/ring.json b/categories/ring.json
+new file mode 100644
+index 0000000..b245c21
+--- /dev/null
++++ b/categories/ring.json
+@@ -0,0 +1,7 @@
++{
++ "name": "\\mathbf{Ring}",
++ "size": "large",
++ "structure": "category",
++ "description": "Rings with unit and unit-preserving homomorphisms.",
++ "builtin": true
++}
+diff --git a/categories/set.json b/categories/set.json
+new file mode 100644
+index 0000000..46db2c7
+--- /dev/null
++++ b/categories/set.json
+@@ -0,0 +1,8 @@
++{
++ "name": "\\mathbf{Set}",
++ "size": "large",
++ "structure": "category",
++ "description": "Sets and functions.",
++ "builtin": true,
++ "popular": 3
++}
+diff --git a/categories/simplex.json b/categories/simplex.json
+new file mode 100644
+index 0000000..a07daa9
+--- /dev/null
++++ b/categories/simplex.json
+@@ -0,0 +1,7 @@
++{
++ "name": "\\Delta",
++ "size": "small",
++ "structure": "category",
++ "description": "The simplex category: the finite non-empty ordinals $[n] = \\{0 < 1 < \\cdots < n\\}$ and order-preserving maps.",
++ "builtin": true
++}
+diff --git a/categories/top.json b/categories/top.json
+new file mode 100644
+index 0000000..0c9a328
+--- /dev/null
++++ b/categories/top.json
+@@ -0,0 +1,8 @@
++{
++ "name": "\\mathbf{Top}",
++ "size": "large",
++ "structure": "category",
++ "description": "Topological spaces and continuous maps.",
++ "builtin": true,
++ "popular": 8
++}
+diff --git a/categories/triangulated.json b/categories/triangulated.json
+new file mode 100644
+index 0000000..3b5b960
+--- /dev/null
++++ b/categories/triangulated.json
+@@ -0,0 +1,7 @@
++{
++ "name": "\\mathcal{T}",
++ "size": "",
++ "structure": "triangulated category",
++ "description": "An arbitrary triangulated category: an additive category with a shift functor and distinguished triangles.",
++ "builtin": true
++}
+diff --git a/categories/vect.json b/categories/vect.json
+new file mode 100644
+index 0000000..ec92ddd
+--- /dev/null
++++ b/categories/vect.json
+@@ -0,0 +1,8 @@
++{
++ "name": "\\mathbf{Vect}_k",
++ "size": "large",
++ "structure": "abelian category",
++ "description": "Vector spaces over a field $k$ and $k$-linear maps.",
++ "builtin": true,
++ "popular": 6
++}
+diff --git a/cd_db/index.json b/cd_db/index.json
+index 9679202..627f953 100644
+--- a/cd_db/index.json
++++ b/cd_db/index.json
+@@ -2,70 +2,171 @@
+  {
+   "key": "n2m2_0-1.1",
+   "files": [
+-   "natural-transformation.json",
+-   "parallel-pair.json"
++   {
++    "file": "natural-transformation.json",
++    "commutes": false,
++    "categories": [
++     "cat"
++    ]
++   },
++   {
++    "file": "parallel-pair.json",
++    "commutes": false,
++    "categories": [
++     "any"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n3m2_0-1.2",
+   "files": [
+-   "span.json"
++   {
++    "file": "span.json",
++    "commutes": true,
++    "categories": [
++     "any"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n3m2_0-2_1-2",
+   "files": [
+-   "cospan.json"
++   {
++    "file": "cospan.json",
++    "commutes": true,
++    "categories": [
++     "any"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n3m3_0-1_1-2.2",
+   "files": [
+-   "equalizer.json"
++   {
++    "file": "equalizer.json",
++    "commutes": true,
++    "categories": [
++     "any",
++     "set",
++     "ab"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n3m3_0-1.2_1-2",
+   "files": [
+-   "composite.json"
++   {
++    "file": "composite.json",
++    "commutes": true,
++    "categories": [
++     "any"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n4m4_0-1.2_1-3_2-3",
+   "files": [
+-   "commutative-square.json",
+-   "pullback.json",
+-   "pushout.json"
++   {
++    "file": "commutative-square.json",
++    "commutes": true,
++    "categories": [
++     "any"
++    ]
++   },
++   {
++    "file": "pullback.json",
++    "commutes": true,
++    "categories": [
++     "any",
++     "set",
++     "grp",
++     "top"
++    ]
++   },
++   {
++    "file": "pushout.json",
++    "commutes": true,
++    "categories": [
++     "any",
++     "set",
++     "ab",
++     "top"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n5m4_0-1_1-2_2-3_3-4",
+   "files": [
+-   "short-exact-sequence.json"
++   {
++    "file": "short-exact-sequence.json",
++    "commutes": true,
++    "categories": [
++     "abelian",
++     "ab",
++     "r-mod",
++     "vect"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n5m7_0-1.2.3_1-2.3_2-4_3-4",
+   "files": [
+-   "pullback-universal-property.json"
++   {
++    "file": "pullback-universal-property.json",
++    "commutes": true,
++    "categories": [
++     "any",
++     "set",
++     "grp",
++     "top"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n6m7_0-1.2_1-4_2-3.4_3-5_4-5",
+   "files": [
+-   "pasted-squares.json"
++   {
++    "file": "pasted-squares.json",
++    "commutes": true,
++    "categories": [
++     "any"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7",
+   "files": [
+-   "commutative-cube.json"
++   {
++    "file": "commutative-cube.json",
++    "commutes": true,
++    "categories": [
++     "any"
++    ]
++   }
+   ]
+  },
+  {
+   "key": "n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9",
+   "files": [
+-   "five-lemma.json"
++   {
++    "file": "five-lemma.json",
++    "commutes": true,
++    "categories": [
++     "abelian",
++     "ab",
++     "r-mod",
++     "vect"
++    ]
++   }
+   ]
+  }
+ ]
+diff --git a/cd_db/n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9/five-lemma.meta.json b/cd_db/n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9/five-lemma.meta.json
+new file mode 100644
+index 0000000..acf96c2
+--- /dev/null
++++ b/cd_db/n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9/five-lemma.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["abelian","ab","r-mod","vect"]}
+diff --git a/cd_db/n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9/index.json b/cd_db/n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9/index.json
+index d878cd3..ad1ff07 100644
+--- a/cd_db/n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9/index.json
++++ b/cd_db/n10m13_0-1.2_1-3_2-3.4_3-5_4-5.6_5-8_6-7.8_7-9_8-9/index.json
+@@ -1,3 +1,12 @@
+ [
+- "five-lemma.json"
++ {
++  "file": "five-lemma.json",
++  "commutes": true,
++  "categories": [
++   "abelian",
++   "ab",
++   "r-mod",
++   "vect"
++  ]
++ }
+ ]
+diff --git a/cd_db/n2m2_0-1.1/index.json b/cd_db/n2m2_0-1.1/index.json
+index 9748518..e0651e6 100644
+--- a/cd_db/n2m2_0-1.1/index.json
++++ b/cd_db/n2m2_0-1.1/index.json
+@@ -1,4 +1,16 @@
+ [
+- "natural-transformation.json",
+- "parallel-pair.json"
++ {
++  "file": "natural-transformation.json",
++  "commutes": false,
++  "categories": [
++   "cat"
++  ]
++ },
++ {
++  "file": "parallel-pair.json",
++  "commutes": false,
++  "categories": [
++   "any"
++  ]
++ }
+ ]
+diff --git a/cd_db/n2m2_0-1.1/natural-transformation.meta.json b/cd_db/n2m2_0-1.1/natural-transformation.meta.json
+new file mode 100644
+index 0000000..12409d8
+--- /dev/null
++++ b/cd_db/n2m2_0-1.1/natural-transformation.meta.json
+@@ -0,0 +1 @@
++{"commutes":false,"categories":["cat"]}
+diff --git a/cd_db/n2m2_0-1.1/parallel-pair.meta.json b/cd_db/n2m2_0-1.1/parallel-pair.meta.json
+new file mode 100644
+index 0000000..1c835b6
+--- /dev/null
++++ b/cd_db/n2m2_0-1.1/parallel-pair.meta.json
+@@ -0,0 +1 @@
++{"commutes":false,"categories":["any"]}
+diff --git a/cd_db/n3m2_0-1.2/index.json b/cd_db/n3m2_0-1.2/index.json
+index 5fe3690..f7f0dc1 100644
+--- a/cd_db/n3m2_0-1.2/index.json
++++ b/cd_db/n3m2_0-1.2/index.json
+@@ -1,3 +1,9 @@
+ [
+- "span.json"
++ {
++  "file": "span.json",
++  "commutes": true,
++  "categories": [
++   "any"
++  ]
++ }
+ ]
+diff --git a/cd_db/n3m2_0-1.2/span.meta.json b/cd_db/n3m2_0-1.2/span.meta.json
+new file mode 100644
+index 0000000..5e767e6
+--- /dev/null
++++ b/cd_db/n3m2_0-1.2/span.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any"]}
+diff --git a/cd_db/n3m2_0-2_1-2/cospan.meta.json b/cd_db/n3m2_0-2_1-2/cospan.meta.json
+new file mode 100644
+index 0000000..5e767e6
+--- /dev/null
++++ b/cd_db/n3m2_0-2_1-2/cospan.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any"]}
+diff --git a/cd_db/n3m2_0-2_1-2/index.json b/cd_db/n3m2_0-2_1-2/index.json
+index 5479cce..1b20149 100644
+--- a/cd_db/n3m2_0-2_1-2/index.json
++++ b/cd_db/n3m2_0-2_1-2/index.json
+@@ -1,3 +1,9 @@
+ [
+- "cospan.json"
++ {
++  "file": "cospan.json",
++  "commutes": true,
++  "categories": [
++   "any"
++  ]
++ }
+ ]
+diff --git a/cd_db/n3m3_0-1.2_1-2/composite.meta.json b/cd_db/n3m3_0-1.2_1-2/composite.meta.json
+new file mode 100644
+index 0000000..5e767e6
+--- /dev/null
++++ b/cd_db/n3m3_0-1.2_1-2/composite.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any"]}
+diff --git a/cd_db/n3m3_0-1.2_1-2/index.json b/cd_db/n3m3_0-1.2_1-2/index.json
+index dab847b..868b0ba 100644
+--- a/cd_db/n3m3_0-1.2_1-2/index.json
++++ b/cd_db/n3m3_0-1.2_1-2/index.json
+@@ -1,3 +1,9 @@
+ [
+- "composite.json"
++ {
++  "file": "composite.json",
++  "commutes": true,
++  "categories": [
++   "any"
++  ]
++ }
+ ]
+diff --git a/cd_db/n3m3_0-1_1-2.2/equalizer.meta.json b/cd_db/n3m3_0-1_1-2.2/equalizer.meta.json
+new file mode 100644
+index 0000000..48ba767
+--- /dev/null
++++ b/cd_db/n3m3_0-1_1-2.2/equalizer.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any","set","ab"]}
+diff --git a/cd_db/n3m3_0-1_1-2.2/index.json b/cd_db/n3m3_0-1_1-2.2/index.json
+index 836d97d..84ff93b 100644
+--- a/cd_db/n3m3_0-1_1-2.2/index.json
++++ b/cd_db/n3m3_0-1_1-2.2/index.json
+@@ -1,3 +1,11 @@
+ [
+- "equalizer.json"
++ {
++  "file": "equalizer.json",
++  "commutes": true,
++  "categories": [
++   "any",
++   "set",
++   "ab"
++  ]
++ }
+ ]
+diff --git a/cd_db/n4m4_0-1.2_1-3_2-3/commutative-square.meta.json b/cd_db/n4m4_0-1.2_1-3_2-3/commutative-square.meta.json
+new file mode 100644
+index 0000000..5e767e6
+--- /dev/null
++++ b/cd_db/n4m4_0-1.2_1-3_2-3/commutative-square.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any"]}
+diff --git a/cd_db/n4m4_0-1.2_1-3_2-3/index.json b/cd_db/n4m4_0-1.2_1-3_2-3/index.json
+index 5f79003..f4e8c59 100644
+--- a/cd_db/n4m4_0-1.2_1-3_2-3/index.json
++++ b/cd_db/n4m4_0-1.2_1-3_2-3/index.json
+@@ -1,5 +1,29 @@
+ [
+- "commutative-square.json",
+- "pullback.json",
+- "pushout.json"
++ {
++  "file": "commutative-square.json",
++  "commutes": true,
++  "categories": [
++   "any"
++  ]
++ },
++ {
++  "file": "pullback.json",
++  "commutes": true,
++  "categories": [
++   "any",
++   "set",
++   "grp",
++   "top"
++  ]
++ },
++ {
++  "file": "pushout.json",
++  "commutes": true,
++  "categories": [
++   "any",
++   "set",
++   "ab",
++   "top"
++  ]
++ }
+ ]
+diff --git a/cd_db/n4m4_0-1.2_1-3_2-3/pullback.meta.json b/cd_db/n4m4_0-1.2_1-3_2-3/pullback.meta.json
+new file mode 100644
+index 0000000..d3b0729
+--- /dev/null
++++ b/cd_db/n4m4_0-1.2_1-3_2-3/pullback.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any","set","grp","top"]}
+diff --git a/cd_db/n4m4_0-1.2_1-3_2-3/pushout.meta.json b/cd_db/n4m4_0-1.2_1-3_2-3/pushout.meta.json
+new file mode 100644
+index 0000000..0a74c66
+--- /dev/null
++++ b/cd_db/n4m4_0-1.2_1-3_2-3/pushout.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any","set","ab","top"]}
+diff --git a/cd_db/n5m4_0-1_1-2_2-3_3-4/index.json b/cd_db/n5m4_0-1_1-2_2-3_3-4/index.json
+index 9b73c89..6ea019d 100644
+--- a/cd_db/n5m4_0-1_1-2_2-3_3-4/index.json
++++ b/cd_db/n5m4_0-1_1-2_2-3_3-4/index.json
+@@ -1,3 +1,12 @@
+ [
+- "short-exact-sequence.json"
++ {
++  "file": "short-exact-sequence.json",
++  "commutes": true,
++  "categories": [
++   "abelian",
++   "ab",
++   "r-mod",
++   "vect"
++  ]
++ }
+ ]
+diff --git a/cd_db/n5m4_0-1_1-2_2-3_3-4/short-exact-sequence.meta.json b/cd_db/n5m4_0-1_1-2_2-3_3-4/short-exact-sequence.meta.json
+new file mode 100644
+index 0000000..acf96c2
+--- /dev/null
++++ b/cd_db/n5m4_0-1_1-2_2-3_3-4/short-exact-sequence.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["abelian","ab","r-mod","vect"]}
+diff --git a/cd_db/n5m7_0-1.2.3_1-2.3_2-4_3-4/index.json b/cd_db/n5m7_0-1.2.3_1-2.3_2-4_3-4/index.json
+index 2499840..586769f 100644
+--- a/cd_db/n5m7_0-1.2.3_1-2.3_2-4_3-4/index.json
++++ b/cd_db/n5m7_0-1.2.3_1-2.3_2-4_3-4/index.json
+@@ -1,3 +1,12 @@
+ [
+- "pullback-universal-property.json"
++ {
++  "file": "pullback-universal-property.json",
++  "commutes": true,
++  "categories": [
++   "any",
++   "set",
++   "grp",
++   "top"
++  ]
++ }
+ ]
+diff --git a/cd_db/n5m7_0-1.2.3_1-2.3_2-4_3-4/pullback-universal-property.meta.json b/cd_db/n5m7_0-1.2.3_1-2.3_2-4_3-4/pullback-universal-property.meta.json
+new file mode 100644
+index 0000000..d3b0729
+--- /dev/null
++++ b/cd_db/n5m7_0-1.2.3_1-2.3_2-4_3-4/pullback-universal-property.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any","set","grp","top"]}
+diff --git a/cd_db/n6m7_0-1.2_1-4_2-3.4_3-5_4-5/index.json b/cd_db/n6m7_0-1.2_1-4_2-3.4_3-5_4-5/index.json
+index e8741bd..bc59430 100644
+--- a/cd_db/n6m7_0-1.2_1-4_2-3.4_3-5_4-5/index.json
++++ b/cd_db/n6m7_0-1.2_1-4_2-3.4_3-5_4-5/index.json
+@@ -1,3 +1,9 @@
+ [
+- "pasted-squares.json"
++ {
++  "file": "pasted-squares.json",
++  "commutes": true,
++  "categories": [
++   "any"
++  ]
++ }
+ ]
+diff --git a/cd_db/n6m7_0-1.2_1-4_2-3.4_3-5_4-5/pasted-squares.meta.json b/cd_db/n6m7_0-1.2_1-4_2-3.4_3-5_4-5/pasted-squares.meta.json
+new file mode 100644
+index 0000000..5e767e6
+--- /dev/null
++++ b/cd_db/n6m7_0-1.2_1-4_2-3.4_3-5_4-5/pasted-squares.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any"]}
+diff --git a/cd_db/n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7/commutative-cube.meta.json b/cd_db/n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7/commutative-cube.meta.json
+new file mode 100644
+index 0000000..5e767e6
+--- /dev/null
++++ b/cd_db/n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7/commutative-cube.meta.json
+@@ -0,0 +1 @@
++{"commutes":true,"categories":["any"]}
+diff --git a/cd_db/n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7/index.json b/cd_db/n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7/index.json
+index db77a83..2fbde56 100644
+--- a/cd_db/n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7/index.json
++++ b/cd_db/n8m12_0-1.2.3_1-4.5_2-4.6_3-5.6_4-7_5-7_6-7/index.json
+@@ -1,3 +1,9 @@
+ [
+- "commutative-cube.json"
++ {
++  "file": "commutative-cube.json",
++  "commutes": true,
++  "categories": [
++   "any"
++  ]
++ }
+ ]
+diff --git a/content/index.json b/content/index.json
+index d3a5ec5..6819e42 100644
+--- a/content/index.json
++++ b/content/index.json
+@@ -55,7 +55,9 @@
+     "g",
+     2
+    ]
+-  ]
++  ],
++  "commutes": true,
++  "category": "any"
+  },
+  {
+   "path": "content/reference/five-lemma.md",
+@@ -184,7 +186,9 @@
+     9,
+     "h_5"
+    ]
+-  ]
++  ],
++  "commutes": true,
++  "category": "r-mod"
+  },
+  {
+   "path": "content/reference/pullbacks.md",
+@@ -283,7 +287,9 @@
+      }
+     }
+    ]
+-  ]
++  ],
++  "commutes": true,
++  "category": "any"
+  },
+  {
+   "path": "content/reference/writing-pages.md",
+diff --git a/content/reference/commutative-diagrams.md b/content/reference/commutative-diagrams.md
+index 698f1a8..61d420b 100644
+--- a/content/reference/commutative-diagrams.md
++++ b/content/reference/commutative-diagrams.md
+@@ -14,14 +14,14 @@ A diagram **commutes** if, for any two objects $X$ and $Y$ in it, all composites
+ The square below commutes exactly when $v \circ f = g \circ u$.
+ 
+ <!-- https://q.uiver.app/#q=WzAsNCxbMCwwLCJBIl0sWzEsMCwiQiJdLFswLDEsIkMiXSxbMSwxLCJEIl0sWzAsMSwiZiJdLFswLDIsInUiLDJdLFsxLDMsInYiXSxbMiwzLCJnIiwyXV0= -->
+-<iframe class="quiver-embed" src="https://q.uiver.app/#q=WzAsNCxbMCwwLCJBIl0sWzEsMCwiQiJdLFswLDEsIkMiXSxbMSwxLCJEIl0sWzAsMSwiZiJdLFswLDIsInUiLDJdLFsxLDMsInYiXSxbMiwzLCJnIiwyXV0=&embed" width="360" height="304" style="border-radius: 8px; border: none;"></iframe>
++<iframe class="quiver-embed" data-commutes="true" data-category="any" src="https://q.uiver.app/#q=WzAsNCxbMCwwLCJBIl0sWzEsMCwiQiJdLFswLDEsIkMiXSxbMSwxLCJEIl0sWzAsMSwiZiJdLFswLDIsInUiLDJdLFsxLDMsInYiXSxbMiwzLCJnIiwyXV0=&embed" width="360" height="304" style="border-radius: 8px; border: none;"></iframe>
+ :::
+ 
+ ::: proposition Pasting
+ In the diagram below, if the left and right squares commute, then so does the outer rectangle: $c \circ (g \circ f) = (g' \circ f') \circ a$.
+ 
+ <!-- https://q.uiver.app/#q=WzAsNixbMCwwLCJBIl0sWzEsMCwiQiJdLFsyLDAsIkMiXSxbMCwxLCJBJyJdLFsxLDEsIkInIl0sWzIsMSwiQyciXSxbMCwxLCJmIl0sWzEsMiwiZyJdLFszLDQsImYnIiwyXSxbNCw1LCJnJyIsMl0sWzAsMywiYSIsMl0sWzEsNCwiYiJdLFsyLDUsImMiXV0= -->
+-<iframe class="quiver-embed" src="https://q.uiver.app/#q=WzAsNixbMCwwLCJBIl0sWzEsMCwiQiJdLFsyLDAsIkMiXSxbMCwxLCJBJyJdLFsxLDEsIkInIl0sWzIsMSwiQyciXSxbMCwxLCJmIl0sWzEsMiwiZyJdLFszLDQsImYnIiwyXSxbNCw1LCJnJyIsMl0sWzAsMywiYSIsMl0sWzEsNCwiYiJdLFsyLDUsImMiXV0=&embed" width="520" height="304" style="border-radius: 8px; border: none;"></iframe>
++<iframe class="quiver-embed" data-commutes="true" data-category="any" src="https://q.uiver.app/#q=WzAsNixbMCwwLCJBIl0sWzEsMCwiQiJdLFsyLDAsIkMiXSxbMCwxLCJBJyJdLFsxLDEsIkInIl0sWzIsMSwiQyciXSxbMCwxLCJmIl0sWzEsMiwiZyJdLFszLDQsImYnIiwyXSxbNCw1LCJnJyIsMl0sWzAsMywiYSIsMl0sWzEsNCwiYiJdLFsyLDUsImMiXV0=&embed" width="520" height="304" style="border-radius: 8px; border: none;"></iframe>
+ :::
+ 
+ :::: exercise
+diff --git a/content/reference/five-lemma.md b/content/reference/five-lemma.md
+index dec21b0..aaec2fe 100644
+--- a/content/reference/five-lemma.md
++++ b/content/reference/five-lemma.md
+@@ -14,7 +14,7 @@ A sequence $A \xrightarrow{f} B \xrightarrow{g} C$ is **exact** at $B$ if $\im f
+ Suppose the diagram below commutes and has exact rows. If $h_2$ and $h_4$ are isomorphisms, $h_1$ is surjective and $h_5$ is injective, then $h_3$ is an isomorphism.
+ 
+ <!-- https://q.uiver.app/#q=WzAsMTAsWzAsMCwiQV8xIl0sWzEsMCwiQV8yIl0sWzIsMCwiQV8zIl0sWzMsMCwiQV80Il0sWzQsMCwiQV81Il0sWzAsMSwiQl8xIl0sWzEsMSwiQl8yIl0sWzIsMSwiQl8zIl0sWzMsMSwiQl80Il0sWzQsMSwiQl81Il0sWzAsMSwiZl8xIl0sWzEsMiwiZl8yIl0sWzIsMywiZl8zIl0sWzMsNCwiZl80Il0sWzUsNiwiZ18xIiwyXSxbNiw3LCJnXzIiLDJdLFs3LDgsImdfMyIsMl0sWzgsOSwiZ180IiwyXSxbMCw1LCJoXzEiXSxbMSw2LCJoXzIiXSxbMiw3LCJoXzMiXSxbMyw4LCJoXzQiXSxbNCw5LCJoXzUiXV0= -->
+-<iframe class="quiver-embed" src="https://q.uiver.app/#q=WzAsMTAsWzAsMCwiQV8xIl0sWzEsMCwiQV8yIl0sWzIsMCwiQV8zIl0sWzMsMCwiQV80Il0sWzQsMCwiQV81Il0sWzAsMSwiQl8xIl0sWzEsMSwiQl8yIl0sWzIsMSwiQl8zIl0sWzMsMSwiQl80Il0sWzQsMSwiQl81Il0sWzAsMSwiZl8xIl0sWzEsMiwiZl8yIl0sWzIsMywiZl8zIl0sWzMsNCwiZl80Il0sWzUsNiwiZ18xIiwyXSxbNiw3LCJnXzIiLDJdLFs3LDgsImdfMyIsMl0sWzgsOSwiZ180IiwyXSxbMCw1LCJoXzEiXSxbMSw2LCJoXzIiXSxbMiw3LCJoXzMiXSxbMyw4LCJoXzQiXSxbNCw5LCJoXzUiXV0=&embed" width="840" height="304" style="border-radius: 8px; border: none;"></iframe>
++<iframe class="quiver-embed" data-commutes="true" data-category="r-mod" src="https://q.uiver.app/#q=WzAsMTAsWzAsMCwiQV8xIl0sWzEsMCwiQV8yIl0sWzIsMCwiQV8zIl0sWzMsMCwiQV80Il0sWzQsMCwiQV81Il0sWzAsMSwiQl8xIl0sWzEsMSwiQl8yIl0sWzIsMSwiQl8zIl0sWzMsMSwiQl80Il0sWzQsMSwiQl81Il0sWzAsMSwiZl8xIl0sWzEsMiwiZl8yIl0sWzIsMywiZl8zIl0sWzMsNCwiZl80Il0sWzUsNiwiZ18xIiwyXSxbNiw3LCJnXzIiLDJdLFs3LDgsImdfMyIsMl0sWzgsOSwiZ180IiwyXSxbMCw1LCJoXzEiXSxbMSw2LCJoXzIiXSxbMiw3LCJoXzMiXSxbMyw4LCJoXzQiXSxbNCw5LCJoXzUiXV0=&embed" width="840" height="304" style="border-radius: 8px; border: none;"></iframe>
+ :::
+ 
+ ::::: exercise
+diff --git a/content/reference/pullbacks.md b/content/reference/pullbacks.md
+index 30ecd9a..d5e1041 100644
+--- a/content/reference/pullbacks.md
++++ b/content/reference/pullbacks.md
+@@ -10,7 +10,7 @@ Fix arrows $f \colon A \to C$ and $g \colon B \to C$ in a category $\mathcal{C}$
+ A **pullback** of $f$ and $g$ is an object $P$ with arrows $p_A \colon P \to A$ and $p_B \colon P \to B$ satisfying $f p_A = g p_B$, such that for every $T$ with $a \colon T \to A$ and $b \colon T \to B$ satisfying $fa = gb$ there is a unique $T \to P$ making the diagram commute.
+ 
+ <!-- https://q.uiver.app/#q=WzAsNSxbMCwwLCJUIl0sWzEsMSwiUCJdLFsyLDEsIkIiXSxbMSwyLCJBIl0sWzIsMiwiQyJdLFsxLDIsInBfQiJdLFsxLDMsInBfQSIsMl0sWzIsNCwiZyJdLFszLDQsImYiLDJdLFswLDIsImIiLDAseyJjdXJ2ZSI6LTJ9XSxbMCwzLCJhIiwyLHsiY3VydmUiOjJ9XSxbMCwxLCJcXGV4aXN0cyEiLDEseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJkYXNoZWQifX19XSxbMSw0LCIiLDAseyJzdHlsZSI6eyJuYW1lIjoiY29ybmVyIn19XV0= -->
+-<iframe class="quiver-embed" src="https://q.uiver.app/#q=WzAsNSxbMCwwLCJUIl0sWzEsMSwiUCJdLFsyLDEsIkIiXSxbMSwyLCJBIl0sWzIsMiwiQyJdLFsxLDIsInBfQiJdLFsxLDMsInBfQSIsMl0sWzIsNCwiZyJdLFszLDQsImYiLDJdLFswLDIsImIiLDAseyJjdXJ2ZSI6LTJ9XSxbMCwzLCJhIiwyLHsiY3VydmUiOjJ9XSxbMCwxLCJcXGV4aXN0cyEiLDEseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJkYXNoZWQifX19XSxbMSw0LCIiLDAseyJzdHlsZSI6eyJuYW1lIjoiY29ybmVyIn19XV0=&embed" width="520" height="432" style="border-radius: 8px; border: none;"></iframe>
++<iframe class="quiver-embed" data-commutes="true" data-category="any" src="https://q.uiver.app/#q=WzAsNSxbMCwwLCJUIl0sWzEsMSwiUCJdLFsyLDEsIkIiXSxbMSwyLCJBIl0sWzIsMiwiQyJdLFsxLDIsInBfQiJdLFsxLDMsInBfQSIsMl0sWzIsNCwiZyJdLFszLDQsImYiLDJdLFswLDIsImIiLDAseyJjdXJ2ZSI6LTJ9XSxbMCwzLCJhIiwyLHsiY3VydmUiOjJ9XSxbMCwxLCJcXGV4aXN0cyEiLDEseyJzdHlsZSI6eyJib2R5Ijp7Im5hbWUiOiJkYXNoZWQifX19XSxbMSw0LCIiLDAseyJzdHlsZSI6eyJuYW1lIjoiY29ybmVyIn19XV0=&embed" width="520" height="432" style="border-radius: 8px; border: none;"></iframe>
+ :::
+ 
+ ::: example Sets
+@@ -41,7 +41,7 @@ Prove it, then decide whether the same holds for epimorphisms in the category of
+ Suppose both squares below commute and the right-hand square is a pullback. Then the left-hand square is a pullback if and only if the outer rectangle is.
+ 
+ <!-- https://q.uiver.app/#q=WzAsNixbMCwwLCJBIl0sWzEsMCwiQiJdLFsyLDAsIkMiXSxbMCwxLCJBJyJdLFsxLDEsIkInIl0sWzIsMSwiQyciXSxbMCwxLCJmIl0sWzEsMiwiZyJdLFszLDQsImYnIiwyXSxbNCw1LCJnJyIsMl0sWzAsMywiYSIsMl0sWzEsNCwiYiJdLFsyLDUsImMiXV0= -->
+-<iframe class="quiver-embed" src="https://q.uiver.app/#q=WzAsNixbMCwwLCJBIl0sWzEsMCwiQiJdLFsyLDAsIkMiXSxbMCwxLCJBJyJdLFsxLDEsIkInIl0sWzIsMSwiQyciXSxbMCwxLCJmIl0sWzEsMiwiZyJdLFszLDQsImYnIiwyXSxbNCw1LCJnJyIsMl0sWzAsMywiYSIsMl0sWzEsNCwiYiJdLFsyLDUsImMiXV0=&embed" width="520" height="304" style="border-radius: 8px; border: none;"></iframe>
++<iframe class="quiver-embed" data-commutes="true" data-category="any" src="https://q.uiver.app/#q=WzAsNixbMCwwLCJBIl0sWzEsMCwiQiJdLFsyLDAsIkMiXSxbMCwxLCJBJyJdLFsxLDEsIkInIl0sWzIsMSwiQyciXSxbMCwxLCJmIl0sWzEsMiwiZyJdLFszLDQsImYnIiwyXSxbNCw1LCJnJyIsMl0sWzAsMywiYSIsMl0sWzEsNCwiYiJdLFsyLDUsImMiXV0=&embed" width="520" height="304" style="border-radius: 8px; border: none;"></iframe>
+ :::
+ 
+ :::: exercise
+diff --git a/content/reference/writing-pages.md b/content/reference/writing-pages.md
+index b4a8392..7c9bffd 100644
+--- a/content/reference/writing-pages.md
++++ b/content/reference/writing-pages.md
+@@ -41,4 +41,8 @@ Proofs are always exercises. A theorem, lemma, proposition or corollary with no
+ 
+ Use **Quiver diagram** in the editor, or paste the HTML embed code from [q.uiver.app](https://q.uiver.app/).
+ 
++Every diagram carries two badges wherever it appears. The switch above the drawing says whether it **commutes** or is **non-commutative**, and the menu beside it says which category it lives in, such as “in the abelian category $\mathcal{A}$”. If you paste an embed code from q.uiver.app, open it once with **Edit diagram** to set both.
++
++The menu lists the most used categories, and **More…** opens the [full list](#/categories), where you can also add your own.
++
+ The diagram database groups diagrams by shape. Two diagrams have the same shape when their objects and arrows match up. Labels, arrow styles, layout, pullback corners and arrows between arrows play no part, so a square finds every other commutative square however it is drawn.
+diff --git a/index.html b/index.html
+index 034db31..befe280 100644
+--- a/index.html
++++ b/index.html
+@@ -34,13 +34,13 @@
+ <body>
+   <a class="visually-hidden-focusable btn btn-primary m-2" href="#main" id="skip">Skip to content</a>
+ 
+-  <header class="navbar navbar-expand-md sticky-top site-bar">
++  <header class="navbar navbar-expand-lg sticky-top site-bar">
+     <div class="container-xxl">
+       <a class="navbar-brand" href="#/">
+         <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 5h9M5 8v9" stroke="#1E90FF" stroke-width="2"/><path d="M8 21h9M21 8v9" stroke="#32CD32" stroke-width="2"/><path d="M8 8l10 10" stroke="#FFE600" stroke-width="2" stroke-dasharray="3 2.4"/><g fill="#fff"><circle cx="5" cy="5" r="2.6"/><circle cx="21" cy="5" r="2.6"/><circle cx="5" cy="21" r="2.6"/><circle cx="21" cy="21" r="2.6"/></g></svg>
+         Enjoy<b>Math</b>
+       </a>
+-      <button class="btn btn-primary order-md-3" type="button" data-act="search">Search<span class="btn-long">&nbsp;by diagram</span></button>
++      <button class="btn btn-primary order-lg-3" type="button" data-act="search">Search<span class="btn-long">&nbsp;by diagram</span></button>
+       <button class="theme-toggle" type="button" id="theme-toggle" role="switch" aria-label="Dark theme" aria-checked="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+       <nav class="collapse navbar-collapse" id="nav" aria-label="Main">
+@@ -48,6 +48,7 @@
+           <li class="nav-item"><a class="nav-link" href="#/" data-nav="reference">Reference</a></li>
+           <li class="nav-item"><a class="nav-link" href="#/journal" data-nav="journal">Journal</a></li>
+           <li class="nav-item"><a class="nav-link" href="#/diagrams" data-nav="diagrams">Diagrams</a></li>
++          <li class="nav-item"><a class="nav-link" href="#/categories" data-nav="categories">Categories</a></li>
+           <li class="nav-item"><a class="nav-link" href="#/new" data-nav="new">Write</a></li>
+           <li class="nav-item"><a class="nav-link" id="issues-link" target="_blank" rel="noopener">Proposals</a></li>
+         </ul>
+@@ -67,6 +68,13 @@
+         </div>
+         <div class="modal-body quiver-layout">
+           <div class="quiver-pane">
++            <div class="quiver-meta">
++              <div id="commutes-slot"></div>
++              <div class="dropdown">
++                <button class="btn dropdown-toggle" type="button" id="category-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Category"></button>
++                <ul class="dropdown-menu" id="category-menu" aria-labelledby="category-button"></ul>
++              </div>
++            </div>
+             <iframe id="quiver-frame" title="Quiver diagram editor"></iframe>
+             <div class="quiver-actions">
+               <button type="button" class="btn btn-primary" data-act="run-search">Search this shape</button>
+diff --git a/quiver/icon.png b/quiver/icon.png
+old mode 100644
+new mode 100755
+diff --git a/tests/proposals.test.mjs b/tests/proposals.test.mjs
+index 4f0ba84..c03c00b 100644
+--- a/tests/proposals.test.mjs
++++ b/tests/proposals.test.mjs
+@@ -6,13 +6,15 @@ import { tmpdir } from 'node:os';
+ import { join } from 'node:path';
+ import { buildIssue, parseIssue, missingExercises } from '../assets/js/format.js';
+ import { plan, apply, verdict, requestText, codeOf, Refusal } from '../tools/proposals.mjs';
++import { metaOf } from '../assets/js/categories.js';
+ import { embedCode, fromUrl } from '../assets/js/qjson.js';
+ 
+ const root = mkdtempSync(join(tmpdir(), 'site-'));
+ const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: root, encoding: 'utf8' });
+ const page = 'content/reference/a.md';
+ const text = '---\ntitle: A\n---\n\nFirst $x$.\n\n::: theorem T\nTrue.\n:::\n\nMiddle.\n\nLast.\n';
+-mkdirSync(join(root, 'content/reference'), { recursive: true }); mkdirSync(join(root, 'cd_db'));
++mkdirSync(join(root, 'content/reference'), { recursive: true }); mkdirSync(join(root, 'cd_db')); mkdirSync(join(root, 'categories'));
++writeFileSync(join(root, 'categories/any.json'), JSON.stringify({ name: 'C', structure: 'category', description: 'x' }));
+ writeFileSync(join(root, page), text);
+ git('init', '-q'); git('add', '.'); git('commit', '-qm', 'x');
+ const base = git('rev-parse', `HEAD:${page}`).trim();
+@@ -37,11 +39,11 @@ test('stays inside content/ and cd_db/', () => {
+     assert.throws(() => plan(root, { meta: { action: 'delete-diagram', path }, blocks: {} }), Refusal);
+ });
+ test('files a diagram under its own shape, then deletes it', () => {
+-  const add = trip({ action: 'add-diagram', name: 'My Square!' }, { diagram: JSON.stringify(square) });
++  const add = trip({ action: 'add-diagram', name: 'My Square!', commutes: true, categories: ['any'] }, { diagram: JSON.stringify(square) });
+   const c = plan(root, add);
+   assert.equal(c[0].path, 'cd_db/n4m4_0-1.2_1-3_2-3/my-square.json');
+   apply(root, c);
+-  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), ['my-square.json']);
++  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), [{ file: 'my-square.json', commutes: true, categories: ['any'] }]);
+   assert.throws(() => plan(root, add), Refusal);
+   apply(root, plan(root, trip({ action: 'delete-diagram', path: c[0].path }, {})));
+   assert.ok(!existsSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3')));
+@@ -68,3 +70,29 @@ test('the request shows the diff, the owner and missing exercises', () => {
+   assert.deepEqual(missingExercises('::: lemma\nx\n:::\n\n::: exercise\ny\n:::\n'), []);
+ });
+ test('embed code round-trips', () => assert.deepEqual(fromUrl(embedCode(square)), square));
++test('categories and badges', () => {
++  mkdirSync(join(root, 'categories'), { recursive: true });
++  writeFileSync(join(root, 'categories/any.json'), JSON.stringify({ name: 'C', structure: 'category', description: 'x' }));
++  const cat = (c) => plan(root, trip({ action: 'add-category', name: c.name }, { category: JSON.stringify(c) }));
++  const A = { name: '$\\mathcal{A}$', size: 'large', structure: 'abelian category', description: 'Mine.', builtin: true };
++  const [c] = cat(A);
++  assert.equal(c.path, 'categories/a.json');
++  assert.deepEqual(JSON.parse(c.after), { name: '\\mathcal{A}', size: 'large', structure: 'abelian category', description: 'Mine.' });
++  apply(root, [c]);
++  assert.equal(cat(A)[0].path, 'categories/abelian-category-a.json');
++  for (const bad of [{ ...A, structure: 'zoo' }, { ...A, name: '' }, { ...A, description: '' }]) assert.throws(() => cat(bad), Refusal);
++  const add = (meta) => plan(root, trip({ action: 'add-diagram', name: 'sq', ...meta }, { diagram: JSON.stringify(square) }));
++  for (const bad of [{}, { commutes: true, categories: [] }, { commutes: 'yes', categories: ['a'] }, { commutes: true, categories: ['nope'] }, { commutes: true, categories: ['../config'] }]) assert.throws(() => add(bad), Refusal);
++  const [d, side] = add({ commutes: false, categories: ['a', 'any'] });
++  apply(root, [d, side]);
++  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), [{ file: 'sq.json', commutes: false, categories: ['a', 'any'] }]);
++  const [e] = plan(root, trip({ action: 'edit-diagram', path: d.path, commutes: true, categories: ['any'] }, {}));
++  assert.equal(e.after, '{"commutes":true,"categories":["any"]}\n');
++  assert.throws(() => plan(root, trip({ action: 'delete-diagram', path: side.path }, {})), Refusal);
++  apply(root, plan(root, trip({ action: 'delete-diagram', path: d.path }, {})));
++  assert.ok(!existsSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3')));
++});
++test('badge attributes round-trip through the embed code', () => {
++  assert.deepEqual(metaOf(embedCode(square, { commutes: false, category: 'r-mod' })), { commutes: false, category: 'r-mod' });
++  assert.deepEqual(metaOf('<iframe class="quiver-embed" src="x">'), { commutes: true, category: 'any' });
++});
+diff --git a/tools/build-index.mjs b/tools/build-index.mjs
+index e4a9068..41fd605 100644
+--- a/tools/build-index.mjs
++++ b/tools/build-index.mjs
+@@ -1,14 +1,15 @@
+ // A static site cannot list a folder, so this writes the lists the site reads:
+-//   content/index.json, cd_db/index.json, and cd_db/<shape>/index.json
++//   content/index.json, categories/index.json, cd_db/index.json, and cd_db/<shape>/index.json
+ import { readdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+ import { join, dirname } from 'node:path';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+-import { frontMatter } from '../assets/js/format.js';
++import { frontMatter, metaPath } from '../assets/js/format.js';
++import { metaOf, validateCategory, DEFAULT, SLUG } from '../assets/js/categories.js';
+ import { canonicalKey } from '../assets/js/canon.js';
+ import { validate, fromUrl } from '../assets/js/qjson.js';
+ 
+ // The first diagram on a page illustrates it in the contents.
+-const pick = (body) => { const diagram = fromUrl(body.match(/<iframe class="quiver-embed"[^>]*>/)?.[0] ?? ''); return diagram ? { diagram } : {}; };
++const pick = (body) => { const tag = body.match(/<iframe class="quiver-embed"[^>]*>/)?.[0] ?? '', diagram = fromUrl(tag); return diagram ? { diagram, ...metaOf(tag) } : {}; };
+ const write = (file, data) => writeFileSync(file, JSON.stringify(data, null, 1) + '\n');
+ 
+ export function buildIndex(root) {
+@@ -20,23 +21,36 @@ export function buildIndex(root) {
+   });
+   write(join(root, 'content/index.json'), pages);
+ 
++  const cats = readdirSync(join(root, 'categories')).filter((f) => f.endsWith('.json') && f !== 'index.json').map((f) => {
++    const slug = f.slice(0, -5), raw = JSON.parse(readFileSync(join(root, 'categories', f), 'utf8'));
++    if (!SLUG.test(slug)) throw new Error(`categories/${f}: use lower-case letters, digits and dashes`);
++    try { return { slug, ...validateCategory(raw), ...(raw.builtin && { builtin: true }), ...(raw.popular && { popular: raw.popular }) }; } catch (e) { throw new Error(`categories/${f}: ${e.message}`); }
++  }).sort((a, b) => (a.popular ?? 99) - (b.popular ?? 99) || a.slug.localeCompare(b.slug));
++  write(join(root, 'categories/index.json'), cats);
++  const known = new Set(cats.map((c) => c.slug));
++
+   const shapes = [];
+   for (const e of readdirSync(join(root, 'cd_db'), { withFileTypes: true }).filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))) {
+     const dir = join(root, 'cd_db', e.name);
+-    const files = readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json').sort();
++    const files = readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.meta.json') && f !== 'index.json').sort();
+     if (!files.length) { if (existsSync(join(dir, 'index.json'))) rmSync(dir, { recursive: true }); continue; }
+-    for (const f of files) {
++    const listed = files.map((f) => {
+       const key = canonicalKey(validate(JSON.parse(readFileSync(join(dir, f), 'utf8'))));
+       if (key !== e.name) throw new Error(`cd_db/${e.name}/${f} belongs in cd_db/${key}/`);
+-    }
+-    write(join(dir, 'index.json'), files);
+-    shapes.push({ key: e.name, files });
++      const side = join(root, metaPath(`cd_db/${e.name}/${f}`));
++      const m = existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : {};
++      const valid = m.categories ?? [DEFAULT.category], lost = valid.filter((c) => !known.has(c));
++      if (lost.length) throw new Error(`cd_db/${e.name}/${f} names a category that does not exist: ${lost.join(', ')}`);
++      return { file: f, commutes: m.commutes !== false, categories: valid };
++    });
++    write(join(dir, 'index.json'), listed);
++    shapes.push({ key: e.name, files: listed });
+   }
+   write(join(root, 'cd_db/index.json'), shapes);
+-  return { pages: pages.length, shapes: shapes.length };
++  return { pages: pages.length, shapes: shapes.length, categories: cats.length };
+ }
+ 
+ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+   const r = buildIndex(join(dirname(fileURLToPath(import.meta.url)), '..'));
+-  console.log(`Indexed ${r.pages} pages and ${r.shapes} diagram shapes.`);
++  console.log(`Indexed ${r.pages} pages, ${r.shapes} diagram shapes and ${r.categories} categories.`);
+ }
+diff --git a/tools/proposals.mjs b/tools/proposals.mjs
+index d908a05..1801f5a 100644
+--- a/tools/proposals.mjs
++++ b/tools/proposals.mjs
+@@ -7,9 +7,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
+ import { join, dirname } from 'node:path';
+ import { tmpdir } from 'node:os';
+ import { pathToFileURL } from 'node:url';
+-import { parseIssue, missingExercises, slugify, PAGE_PATH, DIAGRAM_PATH } from '../assets/js/format.js';
++import { parseIssue, missingExercises, slugify, metaPath, PAGE_PATH, DIAGRAM_PATH } from '../assets/js/format.js';
+ import { canonicalKey } from '../assets/js/canon.js';
+ import { validate } from '../assets/js/qjson.js';
++import { validateCategory, plainName, SLUG } from '../assets/js/categories.js';
+ import { sha256 } from '../assets/js/sha256.js';
+ import { buildIndex } from './build-index.mjs';
+ 
+@@ -27,7 +28,29 @@ export function plan(root, { meta, blocks }) {
+     if (!existsSync(f) || !lstatSync(f).isFile()) refuse(`\`${p}\` does not exist (any more).`);
+     return lf(readFileSync(f, 'utf8'));
+   };
++  // The badges: does it commute, and in which existing categories is it valid?
++  const details = () => {
++    if (typeof meta.commutes !== 'boolean') refuse('The issue does not say whether the diagram commutes.');
++    const cats = meta.categories;
++    if (!Array.isArray(cats) || !cats.length || cats.length > 50) refuse('The diagram needs at least one category.');
++    for (const c of cats) if (typeof c !== 'string' || !SLUG.test(c) || !existsSync(join(root, `categories/${c}.json`))) refuse(`There is no category “${String(c).replace(/[^\w-]/g, '').slice(0, 40)}” yet. Add it first.`);
++    return JSON.stringify({ commutes: meta.commutes, categories: [...new Set(cats)] }) + '\n';
++  };
++  const diagram = () => (DIAGRAM_PATH.test(meta.path ?? '') && !/\/index\.json$/.test(meta.path) ? meta.path : refuse('That is not a diagram in cd_db/.'));
+   switch (meta.action) {
++    case 'add-category': {
++      let c;
++      try { c = validateCategory(JSON.parse(need('category'))); } catch (e) { refuse(e.message); }
++      const base = slugify(plainName(c.name)) || 'category';
++      const slug = [base, `${slugify(c.structure)}-${base}`].find((s) => s !== 'index' && !existsSync(join(root, `categories/${s}.json`)));
++      if (!slug) refuse('A category with this name and type already exists.');
++      return [{ path: `categories/${slug}.json`, before: null, after: JSON.stringify(c, null, 1) + '\n' }];
++    }
++    case 'edit-diagram': {
++      const path = diagram(), side = metaPath(path);
++      read(path);
++      return [{ path: side, before: existsSync(join(root, side)) ? read(side) : null, after: details() }];
++    }
+     case 'comment': return [];
+     case 'new-page': {
+       const path = page();
+@@ -53,11 +76,11 @@ export function plan(root, { meta, blocks }) {
+       if (slug === 'index') refuse('“index” is a reserved name.');
+       const path = `cd_db/${canonicalKey(q)}/${slug}.json`; // the shape is recomputed here, never trusted
+       if (existsSync(join(root, path))) refuse(`\`${path}\` already exists. Pick another name.`);
+-      return [{ path, before: null, after: JSON.stringify(q) + '\n' }];
++      return [{ path, before: null, after: JSON.stringify(q) + '\n' }, { path: metaPath(path), before: null, after: details() }];
+     }
+     case 'delete-diagram': {
+-      if (!DIAGRAM_PATH.test(meta.path ?? '') || meta.path.endsWith('/index.json')) refuse('That is not a diagram in cd_db/.');
+-      return [{ path: meta.path, before: read(meta.path), after: null }];
++      const path = diagram(), side = metaPath(path);
++      return [path, ...(existsSync(join(root, side)) ? [side] : [])].map((p) => ({ path: p, before: read(p), after: null }));
+     }
+     default: return refuse('Unknown kind of proposal.');
+   }
+@@ -188,7 +211,7 @@ async function main() {
+     if (!changes.length) { await label('accepted'); return close('completed'); }
+     apply(root, changes);
+     const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' });
+-    git('add', '-A', 'content', 'cd_db');
++    git('add', '-A', 'content', 'cd_db', 'categories');
+     git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
+       'commit', '-m', `Apply proposal #${issue.number}`, '-m', `Proposed by ${issue.user.login}, approved by ${owner}.`);
+     git('push');
+-- 
+2.43.0
+
