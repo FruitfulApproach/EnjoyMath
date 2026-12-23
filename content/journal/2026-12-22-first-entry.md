@@ -1,6 +1,7 @@
 ---
 title: First entry
 date: 2026-12-22
+search: no
 summary: A placeholder to write over.
 ---
 

@@ -1,4 +1,5 @@
 // Writing or editing a page.
+import { reroute } from './nav.js';
 import { resumeQuiver } from './quiver.js';
 import { markdownEditor } from './mdeditor.js';
 import { frontMatter, slugify } from './format.js';
@@ -51,7 +52,7 @@ export async function editorView(main, { path = null, section = 'reference', sou
   title.oninput = save;
   const forget = () => { clearTimeout(timer); try { localStorage.removeItem(draftKey); } catch { /* fine */ } };
   let armed = false;
-  discard.onclick = () => { if (!armed) { armed = true; discard.textContent = 'Discard it for good?'; return; } forget(); window.dispatchEvent(new HashChangeEvent('hashchange')); };
+  discard.onclick = () => { if (!armed) { armed = true; discard.textContent = 'Discard it for good?'; return; } forget(); reroute(); };
   resumeQuiver(text.putDiagram);
 
   function compose() {

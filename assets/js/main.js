@@ -1,3 +1,4 @@
+import { BASE, here, initNav, cleanLinks } from './nav.js';
 import { renderInto } from './render.js';
 import { frontMatter } from './format.js';
 import { initPropose, propose, noteField, noteValue, h, repoUrl } from './propose.js';
@@ -22,7 +23,7 @@ import { splitTags } from './tags.js';
 import { editorView } from './editor.js';
 
 const main = document.getElementById('main');
-const toRoute = (path) => path.replace(/^content\//, '').replace(/\.md$/, '');
+const pageOf = (path) => path.replace(/^content\//, '').replace(/\.md$/, '');
 let pages, tags = [];
 
 const crumbs = { reference: 'Reference', journal: 'Journal' };
@@ -41,7 +42,7 @@ function contents(section) {
 
 const GITHUB_ICON = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/icons/github.svg';
 const HERO = `<div><h1>Every proof here is <mark>yours</mark> to write.</h1>
-  <p>Definitions and theorems are stated in full. Where a proof would go, there is an exercise and room to work.</p>
+  <p>A free reference for homological algebra and topos theory, and an app for diagram chasing that checks your steps. Theorems are stated in full. Where a proof would go, there is an exercise and room to work.</p>
   <div class="hero-acts"><a class="btn btn-primary btn-lg" href="#/read/reference/commutative-diagrams">Start reading</a><a class="btn btn-outline-primary btn-lg" href="#/new">Write a page</a><button type="button" class="btn btn-link btn-lg hero-tour" data-tour>Take a tutorial</button></div></div>
   <svg class="cube" viewBox="0 0 490 470" role="img" aria-label="A commutative cube. Two dots leave one corner by different routes and arrive at the opposite corner together.">
     <path class="c" d="M104 92H276M268 85l9 7-9 7M82 116V280M75 272l7 9 7-9M302 116V280M295 272l7 9 7-9M104 308H276M268 301l9 7-9 7"/>
@@ -54,11 +55,11 @@ const HERO = `<div><h1>Every proof here is <mark>yours</mark> to write.</h1>
 
 function listView(section) {
   if (section === 'reference') {
-    const tile = (p) => h('a', { className: 'tile', href: `#/read/${toRoute(p.path)}` },
+    const tile = (p) => h('a', { className: 'tile', href: `#/read/${pageOf(p.path)}` },
       h('h3', { textContent: p.title }),
       h('div', { className: 'tile-pic' }, p.diagram ? fitted(p.diagram, p.commutes, 84, 250) : h('span', { className: 'tile-mark', textContent: '$…$', ariaHidden: 'true' })),
       h('div', { className: 'tile-text' }, p.diagram ? badges(p, { link: false, q: p.diagram }) : null, p.summary ? h('p', { textContent: p.summary }) : null));
-    main.replaceChildren(h('div', { className: 'hero', innerHTML: HERO }), tags.length ? cloud(tags) : '', h('div', { className: 'topics' }, ...contents(section).map(([topic, list]) =>
+    main.replaceChildren(cleanLinks(h('div', { className: 'hero', innerHTML: HERO })), tags.length ? cloud(tags) : '', h('div', { className: 'topics' }, ...contents(section).map(([topic, list]) =>
       h('section', { className: 'topic', style: `--n:${list.length}` }, h('h2', { textContent: topic }), h('div', { className: 'tiles' }, ...list.map(tile))))),
       repoUrl ? h('footer', { className: 'home-foot' }, h('a', { className: 'repo-link', href: repoUrl, target: '_blank', rel: 'noopener', ariaLabel: 'Source code on GitHub', title: 'Source code on GitHub' },
         h('img', { src: GITHUB_ICON, width: 28, height: 28, alt: '' }))) : '');
@@ -66,7 +67,7 @@ function listView(section) {
   }
   const list = contents(section)[0][1];
   main.replaceChildren(h('header', { className: 'page-head' }, h('h1', { textContent: 'Journal' }), h('a', { className: 'btn btn-outline-primary', href: '#/new/journal', textContent: 'Write an entry' })),
-    h('div', { className: 'toc' }, list.length ? h('ul', {}, ...list.map((p) => h('li', {}, h('a', { href: `#/read/${toRoute(p.path)}`, textContent: p.title }), p.date ? h('span', { className: 'quiet', textContent: fmtDate(p.date) }) : null, p.summary ? h('p', { textContent: p.summary }) : null))) : h('p', { textContent: 'Nothing here yet.' })));
+    h('div', { className: 'toc' }, list.length ? h('ul', {}, ...list.map((p) => h('li', {}, h('a', { href: `#/read/${pageOf(p.path)}`, textContent: p.title }), p.date ? h('span', { className: 'quiet', textContent: fmtDate(p.date) }) : null, p.summary ? h('p', { textContent: p.summary }) : null))) : h('p', { textContent: 'Nothing here yet.' })));
 }
 
 async function load(path) {
@@ -129,7 +130,7 @@ async function diagramsView() {
 }
 
 async function route() {
-  const [, view = '', ...rest] = decodeURIComponent(location.hash).split('/');
+  const [, view = '', ...rest] = here().split('/');
   const arg = rest.join('/');
   const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : { edit: 'new', functors: 'categories', graph: 'categories', 'new-rule': 'rules', 'edit-rule': 'rules', prove: 'chases' }[view] ?? view;
   document.querySelectorAll('[data-nav]').forEach((a) => { const on = a.dataset.nav === nav; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
@@ -147,7 +148,7 @@ async function route() {
     else if (view === 'chases' && rest.length > 1) await chaseView(main, rest[0], rest[1]);
     else if (view === 'chases') { document.title = 'Diagram chases · EnjoyMath'; await chasesView(main, arg); }
     else if (view === 'prove') await prover(main, rest[0], rest[1]);
-    else if (view === 'tags' && arg) await tagView(main, arg, pages, toRoute);
+    else if (view === 'tags' && arg) await tagView(main, arg, pages, pageOf);
     else if (view === 'tags') { document.title = 'Topics · EnjoyMath'; await tagsView(main); }
     else if (view === 'proposal') await proposalView(main, arg);
     else if (view === 'new-rule') await ruleEditor(main);
@@ -173,5 +174,6 @@ initPropose();
 initQuiver();
 initActions();
 [pages] = await Promise.all([getJson('content/index.json').then((p) => p ?? []), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('tags.json').then((t) => { setTopics(tags = t ?? []); }).catch(() => {}), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
-window.addEventListener('hashchange', route);
-await route();
+const title = document.title, started = main.dataset.page !== undefined && BASE + main.dataset.page === location.pathname && !location.hash.startsWith('#/');
+await initNav(route);
+if (started) document.title = title; // the page came with a fuller title than the app gives it

@@ -1,3 +1,4 @@
+import { reroute } from './nav.js';
 // Diagram chases: the listing, the carousel of proof steps, and the prover.
 import { h, propose, noteField, noteValue, repoUrl } from './propose.js';
 import { icon } from './icons.js';
@@ -336,13 +337,13 @@ export async function prover(main, rule, slug = null) {
   function openMenu(b, menu) {
     closeMenu();
     const away = (e) => { if (e.type === 'keydown' ? e.key === 'Escape' : !menu.contains(e.target) && !b.contains(e.target)) { closeMenu(); if (e.type === 'keydown') b.focus(); } };
-    closeMenu = () => { menu.remove(); b.ariaExpanded = 'false'; for (const t of ['pointerdown', 'keydown', 'scroll']) document.removeEventListener(t, away, true); window.removeEventListener('hashchange', closeMenu); closeMenu = () => {}; };
+    closeMenu = () => { menu.remove(); b.ariaExpanded = 'false'; for (const t of ['pointerdown', 'keydown', 'scroll']) document.removeEventListener(t, away, true); window.removeEventListener('routechange', closeMenu); closeMenu = () => {}; };
     document.body.append(menu);
     const r = b.getBoundingClientRect(), room = innerHeight - r.bottom - 12, up = room < 260 && r.top > room;
     Object.assign(menu.style, { position: 'fixed', left: `${Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8))}px`, maxHeight: `${Math.min(420, (up ? r.top : room + 12) - 16)}px`, ...(up ? { bottom: `${innerHeight - r.top + 6}px` } : { top: `${r.bottom + 6}px` }) });
     b.ariaExpanded = 'true';
     for (const t of ['pointerdown', 'keydown', 'scroll']) document.addEventListener(t, away, true);
-    window.addEventListener('hashchange', closeMenu);
+    window.addEventListener('routechange', closeMenu);
     menu.querySelector('button').focus({ preventScroll: true });
   }
 
@@ -412,7 +413,7 @@ export async function prover(main, rule, slug = null) {
   const panel = new bootstrap.Offcanvas(pane, { backdrop: false, scroll: true });
   pane.addEventListener('hide.bs.offcanvas', () => { panelAt = null; document.body.classList.remove('has-panel'); });
   // Leaving the prover takes the panel with it.
-  window.addEventListener('hashchange', () => { document.body.classList.remove('has-panel'); pane.remove(); setTimeout(() => panel.dispose(), 600); }, { once: true });
+  window.addEventListener('routechange', () => { document.body.classList.remove('has-panel'); pane.remove(); setTimeout(() => panel.dispose(), 600); }, { once: true });
 
   function openRules(i) {
     panelAt = i;
@@ -459,7 +460,7 @@ export async function prover(main, rule, slug = null) {
     h('section', { className: 'prove-top' }, h('div', { className: 'prove-what' }, h('h1', {}, 'Prove: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem)), goal),
     h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Your proof' }), undo, turn, h('span', { className: 'quiet', textContent: 'Press a diagram, then Rules, to find rules that start from it.' })),
     area, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Introduction' })), text.el, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'References' })), cites.el,
-    h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } window.dispatchEvent(new HashChangeEvent('hashchange')); }))));
+    h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } reroute(); }))));
   text.mount();
   show();
   document.title = `Prove ${theorem.title} · EnjoyMath`;

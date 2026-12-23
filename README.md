@@ -1,5 +1,7 @@
 # EnjoyMath
 
+**[fruitfulapproach.github.io/EnjoyMath](https://fruitfulapproach.github.io/EnjoyMath/)**: a free [diagram chasing app](https://fruitfulapproach.github.io/EnjoyMath/read/reference/diagram-chasing-software/) that checks your steps, and a reference for [homological algebra](https://fruitfulapproach.github.io/EnjoyMath/tags/homological-algebra/) and [topos theory](https://fruitfulapproach.github.io/EnjoyMath/tags/topos-theory/).
+
 A mathematics reference and journal in which every proof is an exercise. It is a static site on GitHub Pages: Markdown pages, KaTeX math, and commutative diagrams from [Quiver](https://q.uiver.app/).
 
 ## Put it online
@@ -23,6 +25,14 @@ For the approval emails, check that email is on under [GitHub notification setti
 Only the repository owner's reply counts. If an issue is edited after you were asked, a plain “okay” is refused and you are given a code for the new version. Your own proposals follow the same route. To skip it, edit the files and push.
 
 Every proposal can be read as a drawn page at `#/proposal/<issue number>`. The bot links to it at the top of its request, and issues with diagrams also link to each one on q.uiver.app.
+
+## Being found by search engines
+
+Publishing runs `tools/prerender.mjs`, which writes a real page for every rule, proof, topic and reference page, such as `rules/snake-lemma/`, with its own title, description, text and structured data. The app then starts on top of it. It also writes `sitemap.xml`. To see the result: `npm install`, then `npm run pages`.
+
+- A page can set `searchtitle:` and `description:` in its front matter: the title and text shown in search results. `search: no` keeps it out.
+- Old addresses with `#/` still work and turn into the new ones. Forms and editors keep theirs.
+- `config.js` has places for the codes from Google Search Console and Bing Webmaster Tools. After verifying `https://fruitfulapproach.github.io/EnjoyMath/`, submit `sitemap.xml` there.
 
 ## Folders
 

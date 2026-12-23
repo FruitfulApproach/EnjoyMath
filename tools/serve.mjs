@@ -18,5 +18,8 @@ createServer(async (req, res) => {
     const data = await readFile(file);
     res.writeHead(200, { 'content-type': `${types[extname(file)] ?? 'application/octet-stream'}; charset=utf-8` }).end(data);
   }
-  catch { res.writeHead(404).end('Not found'); }
+  catch {
+    if (extname(file) && !file.endsWith('index.html')) return res.writeHead(404).end('Not found');
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(await readFile(join(root, 'index.html'))); // the app finds the page from the address
+  }
 }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/EnjoyMath/`));

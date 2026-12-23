@@ -186,7 +186,7 @@ test('tags: new ones, and tagging rules, proofs, diagrams, pages and statements'
   const has = (p) => readFileSync(join(root, p), 'utf8'), ask = (meta, blocks) => plan(root, trip(meta, blocks)), list = () => JSON.parse(has('tags.json'));
   const fresh = (t) => ask({ action: 'add-tag', name: 'x' }, { tag: JSON.stringify(t) });
   const made = fresh({ name: 'Galois theory', description: 'Fields and groups.' });
-  assert.equal(made[0].path, 'tag_db/galois-theory.json'); assert.equal(liveRoute(made), '#/tags/galois_theory');
+  assert.equal(made[0].path, 'tag_db/galois-theory.json'); assert.equal(liveRoute(made), '#/tags/galois-theory');
   apply(root, made);
   assert.deepEqual(list().filter((t) => t.tag === 'galois theory').map((t) => [t.name, t.count]), [['Galois theory', 0]]);
   for (const t of [{ name: 'galois Theory' }, { name: 'galois-theory' }, { name: 'x' }, { name: '<b>' }, { name: '../x' }, { name: 'ok', description: 'a\nb' }]) assert.throws(() => fresh(t), Refusal);

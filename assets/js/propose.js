@@ -1,6 +1,7 @@
 // The one way out of the site: a pre-filled GitHub issue.
 import config from '../../config.js';
 import { buildIssue } from './format.js';
+import { url } from './nav.js';
 import { split } from './split.js';
 import { renderInto } from './render.js';
 
@@ -12,7 +13,7 @@ export const repoUrl = owner && `https://github.com/${owner}/${repo}`;
 export const h = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
-    if (k in e && !['list', 'form'].includes(k)) e[k] = v; else e.setAttribute(k, v);
+    if (k === 'href') e.setAttribute(k, url(v)); else if (k in e && !['list', 'form'].includes(k)) e[k] = v; else e.setAttribute(k, v);
   }
   e.append(...kids.filter((k) => k !== null && k !== undefined));
   return e;

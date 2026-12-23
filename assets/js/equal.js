@@ -47,7 +47,7 @@ function light(wrap, q, line) {
 export function closePaths() {
   if (!open) return;
   open.undo?.(); clearInterval(open.timer);
-  document.removeEventListener('keydown', open.onKey, true); window.removeEventListener('hashchange', closePaths); window.removeEventListener('resize', open.stay);
+  document.removeEventListener('keydown', open.onKey, true); window.removeEventListener('routechange', closePaths); window.removeEventListener('resize', open.stay);
   open.el.remove();
   const { back } = open;
   open = null;
@@ -107,7 +107,7 @@ export function showPaths(q, wrap, back) {
     if (moved) me.stay(); else beside();
   }
   me.onKey = (e) => { if (e.key !== 'Escape' || !el.isConnected) return; e.preventDefault(); e.stopPropagation(); if (me.on >= 0) mark(-1); else closePaths(); };
-  document.addEventListener('keydown', me.onKey, true); window.addEventListener('hashchange', closePaths); window.addEventListener('resize', me.stay);
+  document.addEventListener('keydown', me.onKey, true); window.addEventListener('routechange', closePaths); window.addEventListener('resize', me.stay);
   me.timer = setInterval(() => { if (!wrap.isConnected) closePaths(); }, 400);
   document.body.append(el);
   beside();

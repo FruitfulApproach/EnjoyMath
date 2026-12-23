@@ -2,6 +2,7 @@
 // The tutorials themselves are in tours.js. A step is
 //   { go?: '#/route', open?: () => prepares the page, at?: selector or () => element, title, text,
 //     need?: () => true once the visitor has done it, act?: () => does it for them }
+import { here as route, reroute } from './nav.js';
 import { h } from './propose.js';
 import { TOURS } from './tours.js';
 
@@ -31,7 +32,7 @@ export function start(id) {
   closeDialogs();
   if (tour.practice) {
     setAside(tour.practice);
-    if (location.hash === tour.steps[0].go) window.dispatchEvent(new HashChangeEvent('hashchange'));
+    if (route() === tour.steps[0].go) reroute();
   }
   const ring = h('div', { className: 'tour-ring', hidden: true }), pointer = h('div', { className: 'tour-pointer', hidden: true, ariaHidden: 'true' });
   const card = h('div', { className: 'tour-card', role: 'dialog', ariaLabel: `Tutorial: ${tour.title}` });
@@ -52,7 +53,7 @@ function stop(finished = false) {
   if (finished) store(DONE, [...new Set([...(store(DONE) ?? []), tour.id])]);
   name();
   closeDialogs();
-  if (tour.practice) { bringBack(); if (location.hash === tour.steps[0].go) window.dispatchEvent(new HashChangeEvent('hashchange')); }
+  if (tour.practice) { bringBack(); if (route() === tour.steps[0].go) reroute(); }
 }
 function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); } }
 
@@ -60,7 +61,7 @@ const target = (s) => { if (!s.at) return null; const e = typeof s.at === 'funct
 
 async function prepare(s) {
   const mine = run;
-  if (s.go && location.hash !== s.go) { closeDialogs(); location.hash = s.go; await wait(150); }
+  if (s.go && route() !== s.go) { closeDialogs(); location.hash = s.go; await wait(150); }
   for (let i = 0; i < 60 && run === mine; i++) { // pages load over the network
     if (run !== mine) return;
     if (s.open && !target(s)) { if (await s.open() === false) { await wait(150); continue; } }
@@ -132,7 +133,7 @@ function follow() {
 /* ---- choosing one ---- */
 function chooser(note = '') {
   document.getElementById('tour-modal')?.remove();
-  const done = store(DONE) ?? [], here = location.hash || '#/';
+  const done = store(DONE) ?? [], here = route();
   const item = (t) => h('button', { type: 'button', className: 'tour-item', onclick: () => { el.addEventListener('hidden.bs.modal', () => start(t.id), { once: true }); modal.hide(); } },
     h('b', { textContent: t.title }), h('span', { textContent: t.about }), h('small', { textContent: `${t.steps.length} steps${t.practice ? ' · hands-on' : ''}` }), done.includes(t.id) ? h('span', { className: 'cd-badge is-checked', textContent: 'Done' }) : null);
   const now = TOURS.filter((t) => t.page?.test(here)), rest = TOURS.filter((t) => !now.includes(t));
@@ -161,13 +162,13 @@ function setMode(on) {
   document.body.append(offer);
   name();
 }
-const here = () => { const fit = TOURS.filter((t) => t.page?.test(location.hash || '#/')), done = store(DONE) ?? []; return fit.find((t) => !done.includes(t.id)) ?? fit[0]; };
+const here = () => { const fit = TOURS.filter((t) => t.page?.test(route())), done = store(DONE) ?? []; return fit.find((t) => !done.includes(t.id)) ?? fit[0]; };
 function name() { if (!offer) return; const t = here(); offer.firstChild.textContent = t ? `Tutorial: ${t.title}` : 'Choose a tutorial'; }
 
 export function initTour() {
   bringBack();
   document.getElementById('set-tutorial').onchange = (e) => { setMode(e.target.checked); if (e.target.checked) { bootstrap.Dropdown.getInstance(document.querySelector('.settings-button'))?.hide(); chooser(); } };
   setMode(store(MODE) === true);
-  window.addEventListener('hashchange', name);
+  window.addEventListener('routechange', name);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-tour]')) { e.preventDefault(); bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide(); chooser(); } });
 }

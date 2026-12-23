@@ -542,3 +542,6 @@ a.cd-badge.is-topic.is-topic:hover, button.cd-badge.is-topic:hover { border-colo
 .topic-picker .is-topic[aria-pressed="true"]::after { content: "×"; font-weight: 400; }
 @media (pointer: coarse) { .topic-picker .cd-badge, .add-topic { padding-block: .35rem !important; } }
 .tag-part .shape-cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
+
+/* what a page says before the app has started, or without it */
+.plain-list { padding-left: 1.2rem; display: grid; gap: .5rem; } .plain-list p { margin: .1rem 0 0; } .said { margin: 1rem 0; padding: .8rem 1rem; background: var(--em-wash); border-radius: 6px; } .said figcaption { font-weight: 600; } .said p { margin: .3rem 0 0; line-height: 1.9; }

@@ -1,3 +1,4 @@
+import { reroute } from './nav.js';
 // Diagram rules: view, list and editor. J1 => J2 => ... => Jn, bracketed to the right.
 import { h, propose, noteField, noteValue } from './propose.js';
 import { icon } from './icons.js';
@@ -137,7 +138,7 @@ export async function ruleEditor(main, slug = null) {
     h('div', { className: 'mt-4' }, text.el),
     h('div', { className: 'mt-4' }, h('label', { className: 'form-label', htmlFor: 'rule-tags', textContent: 'Tags, separated by commas' }), tags),
     h('div', { className: 'proof-head mt-4' }, h('h2', { className: 'h5', textContent: 'References' })), cites.el,
-    h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } window.dispatchEvent(new HashChangeEvent('hashchange')); }))));
+    h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } reroute(); }))));
   show();
   text.mount();
   // Diagram places in the text name their document; places in the chain don't.

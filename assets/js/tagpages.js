@@ -4,6 +4,7 @@ import { card, getJson } from './quiver.js';
 import { topicBadge, topicName } from './badges.js';
 import { ruleList } from './rules.js';
 import { chasesTagged } from './chases.js';
+import { tagSlug } from './tags.js';
 import { addTag } from './tagging.js';
 import { amount } from './cloud.js';
 
@@ -15,7 +16,7 @@ export async function tagsView(main) {
     h('ul', { className: 'tag-index' }, ...[...tags].sort((a, b) => a.tag.localeCompare(b.tag)).map((t) => h('li', {}, topicBadge(t.tag), t.description ? h('p', { textContent: t.description }) : null, h('span', { className: 'quiet', textContent: amount(t) || 'Nothing yet' })))));
 }
 export async function tagView(main, arg, pages, toRoute) {
-  const tag = arg.replaceAll('_', ' '), [tags, rules, shapes, chases] = await Promise.all([getJson('tags.json'), getJson('rule_db/index.json'), getJson('cd_db/index.json'), chasesTagged(tag)]);
+  const all = (await getJson('tags.json')) ?? [], tag = all.find((x) => tagSlug(x.tag) === tagSlug(arg))?.tag ?? arg, [tags, rules, shapes, chases] = await Promise.all([getJson('tags.json'), getJson('rule_db/index.json'), getJson('cd_db/index.json'), chasesTagged(tag)]);
   const t = (tags ?? []).find((x) => x.tag === tag), has = (x) => x.tags?.includes(tag);
   if (!t) throw new Error('404');
   const mine = (rules ?? []).filter(has), read = pages.filter(has), said = pages.flatMap((p) => (p.statements ?? []).filter(has).map((s) => ({ p, s }))), drawn = (shapes ?? []).flatMap((s) => s.files.filter(has).map((f) => ({ key: s.key, f })));

@@ -1,5 +1,6 @@
 // The pop-up Quiver editor: search the database by shape, reuse a recent sketch,
 // propose a new diagram, or insert one into the page being written.
+import { here } from './nav.js';
 import { tagRow } from './tagging.js';
 import { canonicalKey, describeKey } from './canon.js';
 import { encode, fromUrl, validate } from './qjson.js';
@@ -74,7 +75,7 @@ function setMeta(m) {
 // "More…" leaves for the Categories page and comes back with everything in place.
 function chooseElsewhere() {
   const q = sketch();
-  pending = { hash: location.hash || '#/', q, meta: { ...meta }, valid, place, inserting: !!onInsert, pair: withPair };
+  pending = { hash: here(), q, meta: { ...meta }, valid, place, inserting: !!onInsert, pair: withPair };
   hideThen(() => { location.hash = '#/categories'; });
 }
 export const choosing = () => pending;

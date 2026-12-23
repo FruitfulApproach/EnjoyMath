@@ -2,6 +2,7 @@ import config from '../../config.js';
 import { phrase } from './categories.js';
 import { exactPhrase } from './exact.js';
 import { hasCycle, CYCLE_NOTE } from './cycles.js';
+import { tagSlug } from './tags.js';
 import { h } from './propose.js';
 
 let fcts = [];
@@ -14,7 +15,7 @@ let known = [];
 export const setTopics = (all) => { known = all; };
 export const topics = () => known;
 export const topicName = (tag) => known.find((t) => t.tag === tag)?.name ?? tag;
-export const topicUrl = (tag) => `#/tags/${tag.replaceAll(' ', '_')}`;
+export const topicUrl = (tag) => `#/tags/${tagSlug(tag)}`;
 export const topicBadge = (tag, link = true) => h(link ? 'a' : 'span', { className: 'cd-badge is-topic', textContent: topicName(tag), ...(link && { href: topicUrl(tag) }) });
 
 let list = [];

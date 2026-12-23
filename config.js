@@ -3,6 +3,10 @@
 export default {
   owner: '',
   repo: 'EnjoyMath',
+  // From Google Search Console, “HTML tag”: only the code inside content="…".
+  googleVerification: '',
+  // From Bing Webmaster Tools, “HTML Meta Tag”.
+  bingVerification: '',
   // KaTeX macros available on every page.
   macros: {
     '\\N': '\\mathbb{N}', '\\Z': '\\mathbb{Z}', '\\Q': '\\mathbb{Q}', '\\R': '\\mathbb{R}', '\\C': '\\mathbb{C}',

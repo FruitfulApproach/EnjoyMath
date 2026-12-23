@@ -277,7 +277,7 @@ export function liveRoute([first]) {
   if (after === null) return '';
   const [dir] = path.split('/'), rest = path.slice(dir.length + 1).replace(/\.(md|json)$/, '');
   if (dir === 'content') return `#/read/${rest}`;
-  return { rule_db: `#/rules/${rest}`, chase_db: `#/chases/${rest}`, fct_db: `#/functors/${rest}`, cat_db: `#/categories/${rest}`, cd_db: '#/diagrams', tag_db: dir === 'tag_db' && `#/tags/${JSON.parse(after).name.toLowerCase().replaceAll(' ', '_')}` }[dir] ?? '';
+  return { rule_db: `#/rules/${rest}`, chase_db: `#/chases/${rest}`, fct_db: `#/functors/${rest}`, cat_db: `#/categories/${rest}`, cd_db: '#/diagrams', tag_db: dir === 'tag_db' && `#/tags/${rest}` }[dir] ?? '';
 }
 
 export function requestText(owner, body, changes, proposal, edited, view = '') {

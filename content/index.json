@@ -6,6 +6,16 @@
   "summary": "A placeholder to write over."
  },
  {
+  "path": "content/reference/arrow-theoretic-mathematics.md",
+  "title": "Arrow-theoretic mathematics",
+  "summary": "Saying things with arrows instead of elements, and why it is worth the trouble.",
+  "topic": "Category theory",
+  "tags": [
+   "basic category theory",
+   "monos and epis"
+  ]
+ },
+ {
   "path": "content/reference/commutative-diagrams.md",
   "title": "Commutative diagrams",
   "summary": "What it means for a diagram to commute, and why squares can be glued.",
@@ -58,6 +68,153 @@
   ],
   "commutes": true,
   "category": "any"
+ },
+ {
+  "path": "content/reference/diagram-chasing-software.md",
+  "title": "Diagram chasing software",
+  "summary": "A free app in your browser for writing diagram chases, which checks each step.",
+  "topic": "Diagram chasing",
+  "tags": [
+   "diagram chasing",
+   "homological algebra"
+  ]
+ },
+ {
+  "path": "content/reference/diagram-chasing.md",
+  "title": "How to do a diagram chase",
+  "summary": "What diagram chasing is, how to do it with elements and with arrows, and where to practise.",
+  "topic": "Diagram chasing",
+  "tags": [
+   "diagram chasing",
+   "exact sequences"
+  ],
+  "diagram": [
+   0,
+   8,
+   [
+    0,
+    0,
+    "A"
+   ],
+   [
+    1,
+    0,
+    "B"
+   ],
+   [
+    2,
+    0,
+    "C"
+   ],
+   [
+    3,
+    0,
+    "D"
+   ],
+   [
+    0,
+    1,
+    "A'"
+   ],
+   [
+    1,
+    1,
+    "B'"
+   ],
+   [
+    2,
+    1,
+    "C'"
+   ],
+   [
+    3,
+    1,
+    "D'"
+   ],
+   [
+    0,
+    1,
+    "f",
+    0
+   ],
+   [
+    4,
+    5,
+    "f'",
+    2
+   ],
+   [
+    1,
+    2,
+    "g",
+    0
+   ],
+   [
+    5,
+    6,
+    "g'",
+    2
+   ],
+   [
+    2,
+    3,
+    "h",
+    0
+   ],
+   [
+    6,
+    7,
+    "h'",
+    2
+   ],
+   [
+    0,
+    4,
+    "a",
+    2,
+    {
+     "style": {
+      "head": {
+       "name": "epi"
+      }
+     }
+    }
+   ],
+   [
+    1,
+    5,
+    "b",
+    0,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    2,
+    6,
+    "c",
+    0
+   ],
+   [
+    3,
+    7,
+    "d",
+    0,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "abelian"
  },
  {
   "path": "content/reference/five-lemma.md",
