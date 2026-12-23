@@ -1,0 +1,30 @@
+{
+ "title": "The kernel row is exact",
+ "description": "Take the kernel row of a map between two exact rows. If $f'$ is a monomorphism, the kernel row is exact in the middle.\n\nFor modules: if $y \\in \\ker b$ goes to $0$ in $\\ker c$, then $y = f(x)$ for some $x$, and $f'(a(x)) = b(f(x)) = 0$ forces $a(x) = 0$. The proof lifts instead of choosing $x$.",
+ "proof": "::: exercise\nStart with $\\ker l$. Show that it goes to zero in $C$, and lift it to $A$ after a cover.\n:::\n\n::: exercise\nShow that the lift lands in $\\ker a$. Where do you use that $f'$ is mono?\n:::\n\n::: exercise\nConclude with [Exactness by covering the kernel](#/rules/exactness-by-covering-the-kernel).\n:::",
+ "tags": [
+  "snake lemma",
+  "exact sequences",
+  "kernels and cokernels"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.16",
+   "url": "https://stacks.math.columbia.edu/tag/08N6"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.17",
+   "url": "https://stacks.math.columbia.edu/tag/010H"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,9,[0,0,"\\ker a"],[1,0,"\\ker b"],[2,0,"\\ker c"],[0,1,"A"],[1,1,"B"],[2,1,"C"],[0,2,"A'"],[1,2,"B'"],[2,2,"C'"],[0,1,"k",0],[1,2,"l",0],[0,3,"\\mathrm{i}_a",2],[1,4,"\\mathrm{i}_b",0],[2,5,"\\mathrm{i}_c",0],[3,4,"f",0],[4,5,"g",0],[6,7,"f'",2,{"style":{"tail":{"name":"mono"}}}],[7,8,"g'",2],[3,6,"a",2],[4,7,"b",0],[5,8,"c",0]],"commutes":true,"category":"abelian","exact":[[14,15]]},
+  {"diagram":[0,9,[0,0,"\\ker a"],[1,0,"\\ker b"],[2,0,"\\ker c"],[0,1,"A"],[1,1,"B"],[2,1,"C"],[0,2,"A'"],[1,2,"B'"],[2,2,"C'"],[0,1,"k",0],[1,2,"l",0],[0,3,"\\mathrm{i}_a",2],[1,4,"\\mathrm{i}_b",0],[2,5,"\\mathrm{i}_c",0],[3,4,"f",0],[4,5,"g",0],[6,7,"f'",2,{"style":{"tail":{"name":"mono"}}}],[7,8,"g'",2],[3,6,"a",2],[4,7,"b",0],[5,8,"c",0]],"commutes":true,"category":"abelian","exact":[[9,10],[14,15]]}
+ ]
+}

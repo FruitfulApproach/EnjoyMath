@@ -1,0 +1,24 @@
+{
+ "rule": "homology-of-a-complex",
+ "title": "Cycles modulo boundaries",
+ "description": "Factor through the kernel, then take the cokernel.",
+ "citations": [
+  {
+   "source": "weibel",
+   "where": "§1.1"
+  },
+  {
+   "source": "stacks",
+   "where": "§12.13",
+   "url": "https://stacks.math.columbia.edu/tag/010V"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"d",0],[1,2,"d'",0],[0,2,"0",2,{"curve":3}]],"commutes":true,"category":"abelian","by":{"given":0}},
+  {"diagram":[0,4,[0,0,"A"],[1,0,"B"],[0,1,"0"],[1,1,"C"],[0,1,"d",0],[0,2,"0",2],[2,3,"0",2],[1,3,"d'",0]],"commutes":true,"category":"abelian","by":{"from":0}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"\\ker d'"],[1,1,"B"],[0,1,"u",0,{"style":{"body":{"name":"dashed"}}}],[1,2,"\\mathrm{i}_{d'}",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"d",2]],"commutes":true,"category":"abelian","by":{"rule":"factoring-through-a-kernel","from":1,"at":1,"with":{"A":"B","A'":"C","T":"A","a":"d'","t":"d","u":"u"}}},
+  {"diagram":[0,2,[0,0,"A"],[0,1,"\\ker d'"],[0,1,"u",2]],"commutes":true,"category":"abelian","by":{"from":2}},
+  {"diagram":[0,4,[0,0,"A"],[1,0,"0"],[0,1,"\\ker d'"],[1,1,"\\operatorname{coker} u"],[0,1,"0",0],[0,2,"u",2],[1,3,"0",0],[2,3,"\\mathrm{p}_{u}",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","by":{"rule":"cokernel-of-an-arrow","from":3,"at":1,"with":{"A":"A","A'":"\\ker d'","a":"u"}}},
+  {"diagram":[0,4,[0,0,"A"],[1,0,"\\ker d'"],[2,0,"\\operatorname{coker} u"],[1,1,"B"],[0,1,"u",0,{"style":{"body":{"name":"dashed"}}}],[1,2,"\\mathrm{p}_u",0,{"style":{"head":{"name":"epi"}}}],[1,3,"\\mathrm{i}_{d'}",0,{"style":{"tail":{"name":"mono"}}}],[0,3,"d",2]],"commutes":true,"category":"abelian","by":{"from":4}}
+ ]
+}

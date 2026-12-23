@@ -1,0 +1,25 @@
+{
+ "title": "Every arrow has an image",
+ "description": "Every arrow in an abelian category is an epimorphism followed by a monomorphism. The object in the middle is the *image*, here constructed as $\\ker \\mathrm{p}_a$.",
+ "proof": "::: exercise\nWhich part of $B$ does $\\mathrm{p}_a$ kill?\n:::\n\n::: exercise\nShow that $a$ covers it.\n:::",
+ "tags": [
+  "abelian categories",
+  "images",
+  "monos and epis"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,2,[0,0,"A"],[1,0,"B"],[0,1,"a",0]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"\\ker \\mathrm{p}_a"],[1,1,"B"],[0,1,"h",0,{"style":{"head":{"name":"epi"},"body":{"name":"dashed"}}}],[1,2,"\\mathrm{i}_{\\mathrm{p}_a}",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"a",2]],"commutes":true,"category":"abelian"}
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "title": "Factoring through an exact epimorphism",
+ "description": "If $A \\to B \\to C \\to 0$ is exact, then $g$ is the cokernel of $f$: every $t$ with $t \\circ f = 0$ factors through $g$, in exactly one way.",
+ "proof": "::: exercise\nDualise the proof for monomorphisms.\n:::\n\n::: exercise\nFor modules, say in words why $t$ is well defined on $C$.\n:::",
+ "tags": [
+  "exact sequences",
+  "diagram chasing"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.7",
+   "url": "https://stacks.math.columbia.edu/tag/010E"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[1,1,"T"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[2,0,"t",2],[2,1,"g",0,{"style":{"head":{"name":"epi"}}}],[3,2,"f",0],[3,0,"0",2]],"commutes":true,"category":"abelian","exact":[[6,5]]},
+  {"diagram":[0,3,[1,1,"T"],[0,1,"C"],[0,0,"B"],[1,0,"u",2,{"style":{"body":{"name":"dashed"}}}],[2,1,"g",2,{"style":{"head":{"name":"epi"}}}],[2,0,"t",0]],"commutes":true,"category":"abelian"}
+ ]
+}

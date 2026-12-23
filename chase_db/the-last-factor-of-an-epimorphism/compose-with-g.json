@@ -1,0 +1,15 @@
+{
+ "rule": "the-last-factor-of-an-epimorphism",
+ "title": "Compose with g",
+ "description": "The proof of [The first factor of a monomorphism](#/rules/the-first-factor-of-a-monomorphism) with every arrow turned round.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter I, §5"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[1,1,"C"],[0,1,"B"],[0,0,"A"],[1,0,"g",2],[2,1,"f",2],[2,0,"h",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"any","by":{"given":0}},
+  {"diagram":[0,3,[1,1,"C"],[0,1,"B"],[0,0,"A"],[1,0,"g",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f",2],[2,0,"h",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"any","by":{"from":0}}
+ ]
+}

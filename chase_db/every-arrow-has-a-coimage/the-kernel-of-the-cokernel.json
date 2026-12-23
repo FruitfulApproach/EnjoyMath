@@ -1,0 +1,22 @@
+{
+ "rule": "every-arrow-has-a-coimage",
+ "title": "The kernel of the cokernel",
+ "description": "The proof of [Every arrow has an image](#/rules/every-arrow-has-an-image) with every arrow turned round.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,2,[1,0,"B"],[0,0,"A"],[1,0,"a",2]],"commutes":true,"category":"abelian","by":{"given":0}},
+  {"diagram":[0,4,[1,1,"B"],[0,1,"0"],[1,0,"A"],[0,0,"\\ker a"],[1,0,"0",2],[2,0,"a",0],[3,1,"0",2],[3,2,"\\mathrm{i}_a",0,{"style":{"tail":{"name":"mono"}}}]],"commutes":true,"category":"abelian","by":{"rule":"kernel-of-an-arrow","from":0,"at":1,"with":{"A":"A","A'":"B","a":"a"}}},
+  {"diagram":[0,3,[2,0,"B"],[1,0,"A"],[0,0,"\\ker a"],[1,0,"a",2],[2,1,"\\mathrm{i}_a",2,{"style":{"tail":{"name":"mono"}}}]],"commutes":true,"category":"abelian","exact":[[4,3]],"by":{"from":1}},
+  {"diagram":[0,3,[1,1,"B"],[0,1,"\\operatorname{coker} \\mathrm{i}_a"],[0,0,"A"],[1,0,"h",2,{"style":{"body":{"name":"dashed"},"tail":{"name":"mono"}}}],[2,1,"\\mathrm{p}_{\\mathrm{i}_a}",2,{"style":{"head":{"name":"epi"}}}],[2,0,"a",0]],"commutes":true,"category":"abelian","by":{"rule":"exactness-gives-a-monomorphism-from-the-cokernel","from":2,"at":1,"with":{"A":"\\ker a","B":"A","C":"B","f":"\\mathrm{i}_a","g":"a","h":"h"}}}
+ ]
+}

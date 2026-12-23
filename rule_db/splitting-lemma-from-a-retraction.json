@@ -1,0 +1,28 @@
+{
+ "title": "Splitting lemma from a retraction",
+ "description": "If the monomorphism of a short exact sequence has a retraction, then the epimorphism has a section.",
+ "proof": "::: exercise\nTurn round the proof of the splitting lemma.\n:::",
+ "tags": [
+  "exact sequences",
+  "split sequences"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §2"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.10",
+   "url": "https://stacks.math.columbia.edu/tag/010G"
+  },
+  {
+   "source": "weibel",
+   "where": "Definition 1.4.1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[2,1,"C"],[1,1,"B"],[0,1,"A"],[1,0,"A"],[1,0,"g",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f",2,{"style":{"tail":{"name":"mono"}}}],[1,3,"r",2],[2,3,"1_A",0]],"commutes":true,"category":"abelian","exact":[[5,4]]},
+  {"diagram":[0,3,[1,1,"C"],[0,1,"B"],[0,0,"C"],[1,0,"g",2,{"style":{"head":{"name":"epi"}}}],[2,1,"s",2,{"style":{"body":{"name":"dashed"}}}],[2,0,"1_C",0]],"commutes":true,"category":"abelian"}
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "rule": "cokernel-meets-kernel-in-a-composite",
+ "title": "Lift along a",
+ "description": "The proof of [Kernel meets cokernel in a composite](#/rules/kernel-meets-cokernel-in-a-composite) with every arrow turned round.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.16",
+   "url": "https://stacks.math.columbia.edu/tag/08N6"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,6,[2,1,"\\operatorname{coker} (b \\circ a)"],[1,1,"\\operatorname{coker} a"],[0,1,"\\ker b"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"q",2],[2,1,"\\delta",2],[3,0,"\\mathrm{p}_{b \\circ a}",0,{"style":{"head":{"name":"epi"}}}],[4,1,"\\mathrm{p}_a",2,{"style":{"head":{"name":"epi"}}}],[4,3,"b",0],[2,4,"\\mathrm{i}_b",0,{"style":{"tail":{"name":"mono"}}}],[5,4,"a",0]],"commutes":true,"category":"abelian","by":{"given":0}},
+  {"diagram":[0,2,[1,0,"\\operatorname{coker} a"],[0,0,"\\ker b"],[1,0,"\\delta",2]],"commutes":true,"category":"abelian","by":{"from":0}},
+  {"diagram":[0,4,[1,1,"\\operatorname{coker} \\delta"],[0,1,"\\operatorname{coker} a"],[1,0,"0"],[0,0,"\\ker b"],[1,0,"\\mathrm{p}_{\\delta}",2,{"style":{"head":{"name":"epi"}}}],[2,0,"0",0],[3,2,"0",0],[3,1,"\\delta",2]],"commutes":true,"category":"abelian","by":{"rule":"cokernel-of-an-arrow","from":1,"at":1,"with":{"A":"\\ker b","A'":"\\operatorname{coker} a","a":"\\delta"}}},
+  {"diagram":[0,4,[1,1,"\\operatorname{coker} \\delta"],[2,0,"C"],[1,0,"B"],[0,0,"\\ker b"],[2,0,"\\mathrm{p}_{\\delta} \\circ \\mathrm{p}_a",2],[2,1,"b",0],[3,2,"\\mathrm{i}_b",0,{"style":{"tail":{"name":"mono"}}}],[3,0,"0",2]],"commutes":true,"category":"abelian","exact":[[6,5]],"by":{"from":2}},
+  {"diagram":[0,4,[1,1,"S"],[0,1,"\\operatorname{coker} \\delta"],[1,0,"C"],[0,0,"B"],[1,0,"e",2,{"style":{"body":{"name":"dashed"},"tail":{"name":"mono"}}}],[2,0,"x",0,{"style":{"body":{"name":"dashed"}}}],[3,1,"\\mathrm{p}_{\\delta} \\circ \\mathrm{p}_a",2],[3,2,"b",0]],"commutes":true,"category":"abelian","by":{"rule":"extending-along-an-exact-sequence","from":3,"at":1,"with":{"A":"\\ker b","B":"B","C":"C","S":"S","T":"\\operatorname{coker} \\delta","f":"\\mathrm{i}_b","g":"b","m":"e","t":"\\mathrm{p}_{\\delta} \\circ \\mathrm{p}_a","x":"x"}}},
+  {"diagram":[0,4,[1,1,"S"],[0,1,"C"],[1,0,"0"],[0,0,"A"],[1,0,"x",2],[2,0,"0",0],[3,2,"0",0],[3,1,"b \\circ a",2]],"commutes":true,"category":"abelian","by":{"from":4}},
+  {"diagram":[0,3,[1,1,"S"],[0,1,"\\operatorname{coker} (b \\circ a)"],[0,0,"C"],[1,0,"y",2,{"style":{"body":{"name":"dashed"}}}],[2,1,"\\mathrm{p}_{b \\circ a}",2,{"style":{"head":{"name":"epi"}}}],[2,0,"x",0]],"commutes":true,"category":"abelian","by":{"rule":"factoring-through-a-cokernel","from":5,"at":1,"with":{"A":"A","A'":"C","T":"S","a":"b \\circ a","t":"x","u":"y"}}},
+  {"diagram":[0,5,[2,1,"S"],[1,1,"\\operatorname{coker} \\delta"],[2,0,"\\operatorname{coker} (b \\circ a)"],[1,0,"\\operatorname{coker} a"],[0,0,"\\ker b"],[1,0,"e",2,{"style":{"tail":{"name":"mono"}}}],[2,0,"y",0],[3,1,"\\mathrm{p}_{\\delta}",2,{"style":{"head":{"name":"epi"}}}],[3,2,"q",0],[4,3,"\\delta",0],[4,2,"0",0,{"curve":-2}]],"commutes":true,"category":"abelian","by":{"from":6}},
+  {"diagram":[0,3,[2,0,"\\operatorname{coker} (b \\circ a)"],[1,0,"\\operatorname{coker} a"],[0,0,"\\ker b"],[1,0,"q",2],[2,1,"\\delta",2]],"commutes":true,"category":"abelian","exact":[[4,3]],"by":{"rule":"exactness-by-embedding-the-cokernel","from":7,"at":1,"with":{"A":"\\ker b","B":"\\operatorname{coker} a","C":"\\operatorname{coker} (b \\circ a)","S":"S","f":"\\delta","g":"q","m":"e","x":"y"}}}
+ ]
+}

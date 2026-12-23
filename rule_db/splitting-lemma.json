@@ -1,0 +1,28 @@
+{
+ "title": "Splitting lemma",
+ "description": "If the epimorphism of a short exact sequence has a section $s$, then the monomorphism has a retraction $r$. The sequence is then called *split*, and $B$ is the direct sum of $A$ and $C$.",
+ "proof": "::: exercise\nConsider $1_B - s \\circ g$. What does $g$ do to it?\n:::\n\n::: exercise\nFactor it through $f$ and call the factor $r$.\n:::\n\n::: exercise\nGive a short exact sequence of abelian groups that does not split.\n:::",
+ "tags": [
+  "exact sequences",
+  "split sequences"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §2"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.10",
+   "url": "https://stacks.math.columbia.edu/tag/010G"
+  },
+  {
+   "source": "weibel",
+   "where": "Definition 1.4.1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"A"],[1,0,"B"],[2,0,"C"],[1,1,"C"],[0,1,"f",0,{"style":{"tail":{"name":"mono"}}}],[1,2,"g",0,{"style":{"head":{"name":"epi"}}}],[3,1,"s",0],[3,2,"1_C",2]],"commutes":true,"category":"abelian","exact":[[4,5]]},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[1,1,"A"],[0,1,"f",0,{"style":{"tail":{"name":"mono"}}}],[1,2,"r",0,{"style":{"body":{"name":"dashed"}}}],[0,2,"1_A",2]],"commutes":true,"category":"abelian"}
+ ]
+}

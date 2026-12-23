@@ -1,0 +1,19 @@
+{
+ "title": "A split monomorphism is a monomorphism",
+ "description": "If $r \\circ f = 1_A$, then $f$ is a monomorphism, and $r$ an epimorphism. We call $r$ a *retraction* of $f$, and $f$ a *section* of $r$.",
+ "proof": "::: exercise\nCompose with $r$.\n:::\n\n::: exercise\nWhich monomorphisms of sets are split?\n:::\n\n::: exercise\nFind a monomorphism of abelian groups that is not split.\n:::",
+ "tags": [
+  "basic category theory",
+  "monos and epis"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter I, §5"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[1,1,"A"],[0,1,"f",0],[1,2,"r",0],[0,2,"1_A",2]],"commutes":true,"category":"any"},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[1,1,"A"],[0,1,"f",0,{"style":{"tail":{"name":"mono"}}}],[1,2,"r",0,{"style":{"head":{"name":"epi"}}}],[0,2,"1_A",2]],"commutes":true,"category":"any"}
+ ]
+}

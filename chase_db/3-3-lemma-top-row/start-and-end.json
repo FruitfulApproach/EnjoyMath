@@ -1,0 +1,26 @@
+{
+ "rule": "3-3-lemma-top-row",
+ "title": "Start and end",
+ "description": "The two halves together.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  },
+  {
+   "source": "weibel",
+   "where": "§1.3"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.17",
+   "url": "https://stacks.math.columbia.edu/tag/010H"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,9,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"A'"],[1,1,"B'"],[2,1,"C'"],[0,2,"A''"],[1,2,"B''"],[2,2,"C''"],[0,1,"f",0],[1,2,"g",0],[3,4,"f'",0,{"style":{"tail":{"name":"mono"}}}],[4,5,"g'",0,{"style":{"head":{"name":"epi"}}}],[6,7,"f''",2,{"style":{"tail":{"name":"mono"}}}],[7,8,"g''",2,{"style":{"head":{"name":"epi"}}}],[0,3,"a",2,{"style":{"tail":{"name":"mono"}}}],[3,6,"a'",2,{"style":{"head":{"name":"epi"}}}],[1,4,"b",0,{"style":{"tail":{"name":"mono"}}}],[4,7,"b'",0,{"style":{"head":{"name":"epi"}}}],[2,5,"c",0,{"style":{"tail":{"name":"mono"}}}],[5,8,"c'",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","exact":[[11,12],[13,14],[15,16],[17,18],[19,20]],"by":{"given":0}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"f",0,{"style":{"tail":{"name":"mono"}}}],[1,2,"g",0]],"commutes":true,"category":"abelian","exact":[[3,4]],"by":{"rule":"the-top-row-starts-exactly","from":0,"at":1,"with":{"A":"A","A'":"A'","A''":"A''","B":"B","B'":"B'","B''":"B''","C":"C","C'":"C'","C''":"C''","a":"a","a'":"a'","b":"b","b'":"b'","c":"c","c'":"c'","f":"f","f'":"f'","f''":"f''","g":"g","g'":"g'","g''":"g''"}}},
+  {"diagram":[0,2,[0,0,"B"],[1,0,"C"],[0,1,"g",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","by":{"rule":"the-top-row-ends-exactly","from":0,"at":1,"with":{"A":"A","A'":"A'","A''":"A''","B":"B","B'":"B'","B''":"B''","C":"C","C'":"C'","C''":"C''","a":"a","a'":"a'","b":"b","b'":"b'","c":"c","c'":"c'","f":"f","f'":"f'","f''":"f''","g":"g","g'":"g'","g''":"g''"}}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"f",0,{"style":{"tail":{"name":"mono"}}}],[1,2,"g",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","exact":[[3,4]],"by":{"from":2}}
+ ]
+}

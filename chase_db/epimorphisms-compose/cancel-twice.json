@@ -1,0 +1,15 @@
+{
+ "rule": "epimorphisms-compose",
+ "title": "Cancel twice",
+ "description": "If $u \\circ g \\circ f = v \\circ g \\circ f$, cancel $f$, then $g$.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter I, §5"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"any","by":{"given":0}},
+  {"diagram":[0,2,[0,0,"A"],[1,0,"C"],[0,1,"g \\circ f",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"any","by":{"from":0}}
+ ]
+}

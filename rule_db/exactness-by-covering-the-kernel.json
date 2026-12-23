@@ -1,0 +1,24 @@
+{
+ "title": "Exactness by covering the kernel",
+ "description": "To show that $A \\to B \\to C$ is exact it is enough to cover $\\ker g$: find an epimorphism $e$ onto it whose composite into $B$ comes from $A$.\n\nTogether with [Lifting along an exact sequence](#/rules/lifting-along-an-exact-sequence) this says that exactness can be tested by lifting, just as it is tested on elements for modules.",
+ "proof": "::: exercise\nFactor $f$ through $\\ker g$.\n:::\n\n::: exercise\nShow that the factor is an epimorphism, using that $e$ is.\n:::\n\n::: exercise\nConclude.\n:::",
+ "tags": [
+  "exact sequences",
+  "diagram chasing"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.15",
+   "url": "https://stacks.math.columbia.edu/tag/08N5"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,5,[0,0,"S"],[1,0,"\\ker g"],[0,1,"A"],[1,1,"B"],[2,1,"C"],[0,1,"e",0,{"style":{"head":{"name":"epi"}}}],[0,2,"x",2],[1,3,"\\mathrm{i}_g",0,{"style":{"tail":{"name":"mono"}}}],[2,3,"f",2],[3,4,"g",2],[2,4,"0",2,{"curve":2}]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"f",0],[1,2,"g",0]],"commutes":true,"category":"abelian","exact":[[3,4]]}
+ ]
+}

@@ -2,6 +2,21 @@
  "title": "Kernel of an arrow",
  "description": "Every arrow $a$ in an abelian category has a kernel: an object $\\ker a$ with a monomorphism $\\mathrm{i}_a$ into $A$ that $a$ sends to zero.\n\nThe square says exactly that $a \\circ \\mathrm{i}_a = 0$, because going round by the zero object is the zero arrow. That $\\ker a$ is the *largest* such subobject is a separate rule, [Factoring through a kernel](#/rules/factoring-through-a-kernel).\n\nFor modules, $\\ker a = \\{x \\in A : a(x) = 0\\}$ and $\\mathrm{i}_a$ is the inclusion.",
  "proof": "::: exercise\nLook up the definition of an abelian category. Which axiom gives you the object $\\ker a$ and the arrow $\\mathrm{i}_a$?\n:::\n\n::: exercise\nShow that $\\mathrm{i}_a$ is a monomorphism, using only the universal property of the kernel.\n:::",
+ "tags": [
+  "abelian categories",
+  "kernels and cokernels"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §1"
+  }
+ ],
  "steps": [
   {"diagram":[0,2,[0,0,"A"],[1,0,"A'"],[0,1,"a",0]],"commutes":true,"category":"abelian"},
   {"diagram":[0,4,[0,0,"\\ker a"],[1,0,"A"],[0,1,"0"],[1,1,"A'"],[0,1,"\\mathrm{i}_a",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"0",2],[2,3,"0",2],[1,3,"a",0]],"commutes":true,"category":"abelian"}

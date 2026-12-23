@@ -10,6 +10,9 @@ import { hasCycle } from './cycles.js';
 import { applies, image, target } from './functors.js';
 import { blank, factors, join, keyOf, lex, normal as norm, textOf, tidy } from './labels.js';
 import { glue } from './glue.js';
+import { validateCitations } from './cite.js';
+import { exactAt, validateExact } from './exact.js';
+import { derive } from './derive.js';
 
 /* ---- labels ---- */
 /** The variable a label consists of, or null. */
@@ -48,7 +51,17 @@ function* unify(pattern, target, vars, sub) {
     yield next;
     return;
   }
-  function* whole() { if (norm(substitute(pattern, sub)) === norm(target)) yield sub; }
+  function* whole() {
+    if (norm(substitute(pattern, sub)) === norm(target)) { yield sub; return; }
+    // \ker a against \ker (g \circ f), \mathrm{i}_a against \mathrm{i}_{f'}: one letter is missing, and it fills the gap.
+    if (ts.length !== 1) return;
+    const p = ps[0], t = ts[0], open = p.flatMap((x, i) => (x.v && vars.has(x.t) && !sub.has(x.t) ? [i] : []));
+    if (open.length !== 1 || t.length < p.length) return;
+    let gap = t.slice(open[0], t.length - (p.length - 1 - open[0]));
+    while (gap.length > 2 && ['()', '{}'].includes(gap[0].t + gap.at(-1).t)) gap = gap.slice(1, -1);
+    const next = new Map(sub).set(p[open[0]].t, textOf(factors(gap)));
+    if (norm(substitute(pattern, next)) === norm(target)) yield next;
+  }
   function* go(i, j, s) {
     if (i === ps.length) { if (j === ts.length) yield s; return; }
     const p = ps[i], name = p.length === 1 && p[0].v && vars.has(p[0].t) ? p[0].t : null;
@@ -114,9 +127,11 @@ function* placements(p, d, label, start) {
 export function within(a, b, loose = false) {
   if (a.commutes && !b.commutes) return false;
   const same = (x, y, s) => (blank(x) || (blank(y) ? loose : norm(x) === norm(y)) ? [s] : []);
-  return !placements(a.diagram, b.diagram, same, 0).next().done;
+  for (const { map } of placements(a.diagram, b.diagram, same, 0)) if (exactly(a, b, map)) return true;
+  return false;
 }
-/** a says nothing that b does not: b itself, or b with parts left out. */
+/** Is b exact wherever a says so? */
+const exactly = (a, b, map) => (a.exact ?? []).every((p) => exactAt(b, p.map((i) => map.get(i))));
 export const follows = (a, b) => a.category === b.category && within(a, b);
 const cut = (s, whole) => (s.diagram.length === whole.diagram.length ? {} : { trimmed: true });
 export const same = (a, b) => a.category === b.category && a.commutes === b.commutes && a.diagram.length === b.diagram.length && a.diagram[1] === b.diagram[1] && within(a, b) && within(b, a);
@@ -130,7 +145,7 @@ function* matchStep(pattern, step, vars, sub, cats) {
     if (blank(y)) return single(x) && vars.has(single(x)) ? [s] : [];
     return unify(x, y, vars, s);
   };
-  yield* placements(pattern.diagram, step.diagram, label, sub);
+  for (const hit of placements(pattern.diagram, step.diagram, label, sub)) if (exactly(pattern, step, hit.map)) yield hit;
 }
 
 /** A name nobody is using: f, f', f'', ... */
@@ -162,7 +177,7 @@ export function matches(rule, steps, at, cats, max = 12) {
 /** The rule's k-th diagram in our variables. */
 export function instance(rule, k, sub, ours) {
   const s = rule.steps[k];
-  return { diagram: substituteAll(s.diagram, sub), commutes: s.commutes, category: s.category === rule.steps[0].category ? ours : s.category };
+  return { diagram: substituteAll(s.diagram, sub), commutes: s.commutes, ...(s.exact && { exact: s.exact }), category: s.category === rule.steps[0].category ? ours : s.category };
 }
 /** The rest of the rule's chain, ready to insert after steps[at]. */
 export const consequences = (slug, rule, sub, at, ours) => rule.steps.slice(1).map((_, k) => ({ ...instance(rule, k + 1, sub, ours), by: { rule: slug, from: at, at: k + 1, with: Object.fromEntries([...sub].sort(([a], [b]) => (a < b ? -1 : 1))) } }));
@@ -170,12 +185,14 @@ export const consequences = (slug, rule, sub, at, ours) => rule.steps.slice(1).m
 /* ---- checking ---- */
 /**
  * One verdict per step: {is, uses: [steps it depends on], step?, rule?, why?}, where `is` is
- * given | rule | functor | glue | part | premise | need | hand. "need" is a hypothesis nobody has shown
+ * given | rule | functor | glue | part | chase | premise | need | hand. "chase" was drawn by hand and
+ * checked by following arrows (see derive.js). "need" is a hypothesis nobody has shown
  * yet (hyp marks the diagram itself); "premise" is one the author chose to assume on top of the theorem's own;
  * "hand" is left to the reader as an exercise.
  */
-export function check(steps, theorem, rules, cats, functors = () => null) {
+export function check(steps, theorem, rules, cats, functors = () => null, only = null) {
   return steps.map((s, i) => {
+    if (only && !only.includes(i)) return null;
     const by = s.by ?? {}, earlier = steps.slice(0, i), from = by.from < i ? steps[by.from] : null;
     if (by.given !== undefined && by.given < theorem.steps.length - 1 && follows(s, theorem.steps[by.given])) return { is: 'given', uses: [], ...cut(s, theorem.steps[by.given]) };
     if (by.functor && from) {
@@ -213,6 +230,10 @@ export function check(steps, theorem, rules, cats, functors = () => null) {
       const goal = theorem.steps.at(-1);
       if (theorem.steps.slice(0, -1).some((t) => follows(s, t))) return { is: 'given', uses: [], trimmed: true };
       return follows(goal, s) ? { is: 'need', uses: [], why: 'This contains what is to be proved, so it cannot be assumed.' } : { is: 'premise', uses: [] };
+    }
+    if (!by.rule && !by.functor && !by.glue) {
+      const chased = derive(s, earlier, applies({ domain: 'additive' }, cats(s.category)));
+      if (chased) return { is: 'chase', uses: chased.uses };
     }
     const claimed = by.rule ? 'The rule named here does' : by.functor ? 'The functor named here does' : by.glue ? 'Gluing the steps named here does' : '';
     return { is: 'hand', uses: from ? [by.from] : [], ...(from && { step: by.from }), ...(claimed && { why: `${claimed} not give this diagram (any more).` }) };
@@ -278,11 +299,13 @@ export function settle(steps, ...rest) {
   return { steps, order, proved: [...proved].map((old) => order.indexOf(old)) };
 }
 /** May they be swapped? Only when neither depends on the other and every step still holds as it did. */
-export function canSwap(steps, i, ...rest) {
-  const before = check(steps, ...rest);
-  if (i < 0 || i + 1 >= steps.length || before[i + 1].uses.includes(i)) return false;
-  const after = check(swapped(steps, i), ...rest);
-  return before.every((v, k) => v.is === after[k === i ? i + 1 : k === i + 1 ? i : k].is);
+export function canSwap(steps, i, theorem, rules, cats, functors) {
+  if (i < 0 || i + 1 >= steps.length) return false;
+  const two = [i, i + 1], before = check(steps, theorem, rules, cats, functors, two);
+  if (before[i + 1].uses.includes(i)) return false;
+  // Later steps have the same steps before them either way, so only these two can change.
+  const after = check(swapped(steps, i), theorem, rules, cats, functors, two);
+  return before[i].is === after[i + 1].is && before[i + 1].is === after[i].is;
 }
 /** Totals for lists: is it finished, and how big is it? */
 export function summary(chase, theorem, rules, cats, functors) {
@@ -321,7 +344,10 @@ export function validateChase(c) {
     else if (b.from !== undefined) { ok(small(b.from) && b.from < i, `Step ${i + 1} has a malformed reason.`); by = { from: b.from }; }
     else if (b.as === 'premise') by = { as: 'premise' };
     if (note) by.note = note;
-    return { diagram: s.diagram, commutes: s.commutes, category: s.category, by };
+    let exact;
+    try { exact = validateExact(s.diagram, s.exact); } catch (e) { throw new Error(`Step ${i + 1}: ${e.message}`); }
+    return { diagram: s.diagram, commutes: s.commutes, category: s.category, ...(exact && { exact }), by };
   });
-  return { rule: c.rule, title, ...(description && { description }), steps };
+  const citations = validateCitations(c.citations);
+  return { rule: c.rule, title, ...(description && { description }), ...(citations && { citations }), steps };
 }

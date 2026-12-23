@@ -1,0 +1,25 @@
+{
+ "title": "Every arrow has a coimage",
+ "description": "The same factorisation from the other end: the object in the middle is the cokernel of $\\mathrm{i}_a$. In an abelian category image and coimage agree.",
+ "proof": "::: exercise\nCompare with the first isomorphism theorem for groups.\n:::",
+ "tags": [
+  "abelian categories",
+  "images",
+  "monos and epis"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,2,[1,0,"B"],[0,0,"A"],[1,0,"a",2]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,3,[1,1,"B"],[0,1,"\\operatorname{coker} \\mathrm{i}_a"],[0,0,"A"],[1,0,"h",2,{"style":{"body":{"name":"dashed"},"tail":{"name":"mono"}}}],[2,1,"\\mathrm{p}_{\\mathrm{i}_a}",2,{"style":{"head":{"name":"epi"}}}],[2,0,"a",0]],"commutes":true,"category":"abelian"}
+ ]
+}

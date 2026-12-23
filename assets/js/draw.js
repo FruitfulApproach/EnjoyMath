@@ -107,6 +107,8 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
   return box;
 }
 
+/** Large diagrams get a wider frame: '', ' is-big' or ' is-huge'. */
+export const sizeOf = (q) => { const xs = q.slice(2, 2 + q[1]).map((v) => v[0]), w = Math.max(...xs) - Math.min(...xs); return w >= 4 ? ' is-huge' : w >= 3 || q[1] > 9 ? ' is-big' : ''; };
 /** Wide diagrams are drawn tighter so they fit a card. */
 export const fitted = (q, commutes = false, cell = 84, width = 208) => draw(q, { commutes, cell: Math.min(cell, width / Math.max(1, ...q.slice(2, 2 + q[1]).map((v) => v[0]))) });
 

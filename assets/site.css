@@ -492,3 +492,39 @@ body.has-panel .tour-offer, body:has(.tour-layer) .tour-offer { display: none; }
 .paths-panel.is-bar { width: auto; min-width: min(22rem, calc(100vw - 16px)); max-width: min(44rem, calc(100vw - 16px)); } .path-strip:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; padding: .3rem .8rem .5rem; } .path-now { flex: 1 1 auto; min-width: 0; max-width: 100%; } .path-now .path-line { color: var(--em-green); } .path-moves { display: flex; align-items: center; gap: .3rem; }
 @media (pointer: coarse) { .path-tool { width: 42px; height: 42px; } }
 .chain.is-small .act-open, .prover .goal .act-open { width: 30px; height: 26px; }
+
+.cd-badge.is-exact { background: var(--em-lime-tint); color: var(--em-lime-text); }
+.stage-text.is-chase, .film.is-chase { border-color: var(--em-lime); } .film.is-chase { border-color: var(--em-rule); border-bottom-color: var(--em-lime); }
+.exact-row { display: flex; align-items: center; gap: .8rem; padding: .4rem 0; } .exact-row input { float: none; margin: 0; flex: none; }
+.citations { margin-top: 2.25rem; } .citations ol { padding-left: 1.4rem; margin: .5rem 0 .9rem; } .citations li { padding: .15rem 0; } .cite-preview { padding: .6rem .9rem; border-left: 4px solid var(--em-gold); background: var(--em-wash); }
+.is-waiting { min-height: 19rem; } .rule-list .rule-item[hidden] { display: none; } main > div > .cat-filter { margin-top: .5rem; }
+.tag-links { display: flex; flex-wrap: wrap; gap: .3rem .5rem; margin: .5rem 0 0; } .tag-links a, .tag-links a:hover { font-size: .875rem; text-decoration: none; padding: .05rem .6rem; border: 1px solid var(--em-gold); border-radius: 999px; color: var(--em-ink) !important; } .tag-links a:hover { background: var(--em-pale); }
+.step.is-big { width: 27rem; } .step.is-huge { width: 37rem; } .cd-badge.is-exact { flex-wrap: wrap; column-gap: .3em; }
+.exact-row.form-check { padding-left: 0; } .exact-row .form-check-input { margin: 0; float: none; }
+
+/* tag cloud */
+.cloud { padding: 3rem 0 0; }
+.cloud-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.cloud-head h2 { font-size: 1.9rem; margin: 0; }
+.cloud-field { position: relative; }
+.cloud-words { list-style: none; margin: 0; padding: 0; font-family: var(--em-display); font-weight: 600; }
+.cloud-field:not(.is-laid) .cloud-words { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.25rem; }
+.is-laid .cloud-words li { position: absolute; left: 0; top: 0; line-height: 1; white-space: nowrap; letter-spacing: -.012em; transform: translate(var(--x), var(--y)) translate(-50%, -50%); }
+.cloud-words li[hidden] { display: none; }
+.cloud .cloud-words a { display: block; color: var(--em-ink); text-decoration: none; transition: color .15s, opacity .2s; }
+.cloud .cloud-words .is-rules a { color: var(--em-link); }
+.is-picked .cloud-words a { opacity: .22; }
+.is-picked .cloud-words .is-near a { opacity: 1; }
+.is-picked .cloud-words .is-on a { opacity: 1; text-decoration: underline; text-decoration-color: var(--em-orange); text-decoration-thickness: .055em; text-underline-offset: .13em; }
+.cloud-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+.cloud-arrows path { fill: none; stroke: var(--em-orange); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cloud-note { color: var(--em-soft); text-align: center; margin: 1.25rem auto 0; min-height: 1.5em; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-laid .cloud-words li { animation: gather .7s cubic-bezier(.2, .8, .3, 1) backwards; animation-delay: calc(var(--i) * 14ms); transition: transform .4s, font-size .4s; }
+  @keyframes gather { from { opacity: 0; transform: translate(var(--x), calc(var(--y) + 18px)) translate(-50%, -50%); } }
+}
+.tag-index { list-style: none; padding: 0; columns: 3 17rem; column-gap: 2.5rem; }
+.tag-index li { break-inside: avoid; padding: .45rem 0; }
+.tag-index a { font: 600 1.25rem var(--em-display); text-decoration: none; display: block; } .tag-index a:hover { text-decoration: underline; }
+.tag-rules { margin-top: 3rem; }
+.page-head + .tag-links { margin-bottom: 1.25rem; }

@@ -1,0 +1,25 @@
+{
+ "title": "Zero cokernel means epimorphism",
+ "description": "If the projection onto $\\operatorname{coker} a$ is zero, then $a$ is an epimorphism. For modules: a homomorphism is onto when the quotient by its image is $0$.",
+ "proof": "::: exercise\nTurn round the proof for kernels.\n:::",
+ "tags": [
+  "abelian categories",
+  "monos and epis",
+  "kernels and cokernels"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.4",
+   "url": "https://stacks.math.columbia.edu/tag/010C"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[2,0,"\\operatorname{coker} a"],[1,0,"B"],[0,0,"A"],[1,0,"\\mathrm{p}_a",2,{"curve":1}],[1,0,"0",0,{"curve":-1}],[2,1,"a",2]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,2,[1,0,"B"],[0,0,"A"],[1,0,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian"}
+ ]
+}

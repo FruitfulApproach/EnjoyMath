@@ -1,0 +1,24 @@
+{
+ "title": "The kernels of a composite form an exact sequence",
+ "description": "For $A \\to B \\to C$, what $b \\circ a$ kills is first killed by $a$, or else is sent by $a$ into $\\ker b$. The sequence $\\ker a \\to \\ker(b \\circ a) \\to \\ker b$ is exact, and starts with a monomorphism.",
+ "proof": "::: exercise\nFor modules, check exactness on elements.\n:::\n\n::: exercise\nDo it by lifting.\n:::",
+ "tags": [
+  "kernels and cokernels",
+  "exact sequences"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.16",
+   "url": "https://stacks.math.columbia.edu/tag/08N6"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,7,[0,0,"\\ker a"],[1,0,"\\ker (b \\circ a)"],[2,0,"\\ker b"],[0,1,"A"],[1,1,"A"],[2,1,"B"],[3,1,"C"],[0,1,"j",0],[1,2,"k",0],[0,3,"\\mathrm{i}_a",2,{"style":{"tail":{"name":"mono"}}}],[3,4,"1_A",2],[1,4,"\\mathrm{i}_{b \\circ a}",0,{"style":{"tail":{"name":"mono"}}}],[2,5,"\\mathrm{i}_b",0,{"style":{"tail":{"name":"mono"}}}],[4,5,"a",2],[5,6,"b",2]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,3,[0,0,"\\ker a"],[1,0,"\\ker (b \\circ a)"],[2,0,"\\ker b"],[0,1,"j",0,{"style":{"tail":{"name":"mono"}}}],[1,2,"k",0]],"commutes":true,"category":"abelian","exact":[[3,4]]}
+ ]
+}

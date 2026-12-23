@@ -1,0 +1,29 @@
+{
+ "title": "Five lemma",
+ "description": "In a map of exact rows with five terms, if $a$ is an epimorphism, $e$ is a monomorphism, and $b$ and $d$ are isomorphisms, then $c$ is an isomorphism.\n\nIt is the two four lemmas side by side. It is mostly used in the form: if four of five neighbouring arrows are isomorphisms, so is the fifth.",
+ "proof": "::: exercise\nApply the [four lemma for monomorphisms](#/rules/four-lemma-for-monomorphisms) to the left part and the [one for epimorphisms](#/rules/four-lemma-for-epimorphisms) to the right part.\n:::\n\n::: exercise\nWhich hypotheses does each half need?\n:::",
+ "tags": [
+  "five lemma",
+  "exact sequences",
+  "diagram chasing"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.20",
+   "url": "https://stacks.math.columbia.edu/tag/05QB"
+  },
+  {
+   "source": "weibel",
+   "where": "Exercise 1.3.3"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,10,[0,0,"A"],[1,0,"B"],[2,0,"C"],[3,0,"D"],[4,0,"E"],[0,1,"A'"],[1,1,"B'"],[2,1,"C'"],[3,1,"D'"],[4,1,"E'"],[0,1,"f",0],[5,6,"f'",2],[1,2,"g",0],[6,7,"g'",2],[2,3,"h",0],[7,8,"h'",2],[3,4,"j",0],[8,9,"j'",2],[0,5,"a",2,{"style":{"head":{"name":"epi"}}}],[1,6,"b",0,{"style":{"tail":{"name":"mono"},"head":{"name":"epi"}}}],[2,7,"c",0],[3,8,"d",0,{"style":{"tail":{"name":"mono"},"head":{"name":"epi"}}}],[4,9,"e",0,{"style":{"tail":{"name":"mono"}}}]],"commutes":true,"category":"abelian","exact":[[10,12],[11,13],[12,14],[13,15],[14,16],[15,17]]},
+  {"diagram":[0,2,[0,0,"C"],[1,0,"C'"],[0,1,"c",0,{"style":{"tail":{"name":"mono"},"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian"}
+ ]
+}

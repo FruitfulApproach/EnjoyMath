@@ -28,6 +28,7 @@ const HEADLINES = {
   'add-chase': (m) => `Prove “${m.name}” by diagram chase`,
   'edit-chase': (m) => `Edit the diagram chase “${m.name}”`,
   'delete-chase': (m) => `Delete the diagram chase “${m.name}”`,
+  'add-citation': (m) => `Add a citation to “${m.name}”`,
   'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
 };
 
@@ -49,7 +50,7 @@ export function buildIssue(meta, blocks = {}, note = '') {
   const links = drawings(blocks);
   if (links) parts.splice(1, 0, links);
   for (const [label, text] of Object.entries(blocks)) {
-    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule', 'chase'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
+    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule', 'chase', 'citation'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
   }
   if (note.trim()) parts.push('Note:', note.trim());
   return { title: headline.replaceAll('`', ''), body: parts.join('\n\n') };

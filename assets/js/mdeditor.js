@@ -7,6 +7,7 @@ import { functorsFor, imageOf, nameIn } from './actions.js';
 import { metaOf } from './categories.js';
 import { badges, functor, tex } from './badges.js';
 import { canonicalKey, describeKey } from './canon.js';
+import { citationMarkdown, pickCitation } from './citations.js';
 import { bleed } from './split.js';
 import { h } from './propose.js';
 
@@ -85,6 +86,7 @@ export function markdownEditor({ docs, onChange }) {
       h('div', { className: 'btn-group' }, tool('$', 'Inline math', wrap('$')), tool('$$', 'Display math', wrap('$$\n', '\n$$'))),
       h('div', { className: 'btn-group' }, tool('Definition', 'Insert a definition', stmt('definition')), tool('Theorem', 'Insert a theorem and its exercise', after('::: theorem\n\n:::\n\n::: exercise\nProve it.\n:::')), tool('Exercise', 'Insert an exercise', stmt('exercise'))),
       h('button', { type: 'button', className: 'btn btn-sm btn-primary', textContent: 'Quiver diagram', onclick: insertDiagram }),
+      h('button', { type: 'button', className: 'btn btn-sm btn-outline-secondary', textContent: 'Citation', title: 'Insert a citation', onclick: () => pickCitation((c) => { cm.replaceSelection(citationMarkdown(c)); cm.focus(); }) }),
       ...docs.map((d) => d.extra).filter(Boolean),
       h('div', { className: 'btn-group editor-tabs' }, ...tabs)),
     layout, note);

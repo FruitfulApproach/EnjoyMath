@@ -2,6 +2,21 @@
  "title": "Kernel of a composite",
  "description": "Whatever $a$ sends to zero, $b \\circ a$ sends to zero too. So $\\ker a$ sits inside $\\ker(b \\circ a)$, compatibly with the inclusions into $A$.",
  "proof": "::: exercise\nShow that $(b \\circ a) \\circ \\mathrm{i}_a = 0$.\n:::\n\n::: exercise\nFactor $\\mathrm{i}_a$ through $\\ker(b \\circ a)$.\n:::\n\n::: exercise\nShow that the arrow $j$ you found is mono.\n:::\n\n::: exercise\nWhen is $j$ an isomorphism? Try $b$ mono first.\n:::",
+ "tags": [
+  "abelian categories",
+  "kernels and cokernels"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §1"
+  }
+ ],
  "steps": [
   {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"a",0],[1,2,"b",0]],"commutes":true,"category":"abelian"},
   {"diagram":[0,3,[0,0,"\\ker a"],[1,0,"\\ker (b \\circ a)"],[1,1,"A"],[0,1,"j",0,{"style":{"body":{"name":"dashed"}}}],[1,2,"\\mathrm{i}_{b \\circ a}",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"\\mathrm{i}_a",2]],"commutes":true,"category":"abelian"}

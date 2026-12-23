@@ -2,6 +2,17 @@
  "rule": "kernel-of-a-composite",
  "title": "Go round by zero",
  "description": "Glue two composites onto the kernel square of $a$, so that $b \\circ a \\circ \\mathrm{i}_a$ visibly passes through zero. Then use the universal property of $\\ker(b \\circ a)$.",
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §1"
+  }
+ ],
  "steps": [
   {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"a",0],[1,2,"b",0]],"commutes":true,"category":"abelian","by":{"given":0}},
   {"diagram":[0,4,[0,0,"\\ker a"],[1,0,"A"],[0,1,"0"],[1,1,"B"],[0,1,"\\mathrm{i}_{a}",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"0",2],[2,3,"0",2],[1,3,"a",0]],"commutes":true,"category":"abelian","by":{"rule":"kernel-of-an-arrow","from":0,"at":1,"with":{"A":"A","A'":"B","a":"a"}}},

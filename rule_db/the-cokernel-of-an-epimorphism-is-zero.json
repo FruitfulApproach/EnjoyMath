@@ -1,0 +1,25 @@
+{
+ "title": "The cokernel of an epimorphism is zero",
+ "description": "If $e$ is an epimorphism then the projection onto its cokernel is the zero arrow.",
+ "proof": "::: exercise\nCompare $\\mathrm{p}_e$ with $0$ before $e$.\n:::",
+ "tags": [
+  "abelian categories",
+  "monos and epis",
+  "kernels and cokernels"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.4",
+   "url": "https://stacks.math.columbia.edu/tag/010C"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,2,[1,0,"B"],[0,0,"A"],[1,0,"e",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,2,[1,0,"\\operatorname{coker} e"],[0,0,"B"],[1,0,"\\mathrm{p}_e",2,{"curve":1}],[1,0,"0",0,{"curve":-1}]],"commutes":true,"category":"abelian"}
+ ]
+}

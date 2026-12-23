@@ -9,6 +9,10 @@ import { renderInto } from './render.js';
 import { markdownEditor } from './mdeditor.js';
 import { slugify } from './format.js';
 import { SLUG, phrase } from './categories.js';
+import { citationList, citationSection, loadBib } from './citations.js';
+import { carryExact, places } from './exact.js';
+import { editExact } from './exactness.js';
+import { lazy } from './lazy.js';
 import { blobSha } from './editor.js';
 import { credit, creditsOf, nameOf } from './credits.js';
 import { glue, pathTex, seam } from './glue.js';
@@ -81,12 +85,13 @@ let sorting = 'popular', finishedOnly = false;
 
 function chaseList(all, { theorem = true } = {}) {
   const box = h('div', { className: 'chase-list' });
-  const row = (c) => h('article', { className: 'chase-card' },
+  const row = (c) => lazy(h('article', { className: 'chase-card' }), () => rowParts(c));
+  const rowParts = (c) => [...h('div', {},
     h('a', { className: 'avatar-link', href: `#/chases/${c.rule}/${c.slug}`, ariaLabel: c.title, tabIndex: -1 }, chaseAvatar(c.first, c.last, c.length === 1)),
     h('div', { className: 'chase-about' }, h('h3', {}, link(`#/chases/${c.rule}/${c.slug}`, c.title)),
       theorem ? h('p', {}, 'Proves ', link(`#/rules/${c.rule}`, ruleOf(c.rule)?.title ?? c.rule)) : null,
       credit(pathOf(c)), h('p', { className: 'quiet', textContent: [many(c.length, 'step'), many(c.rules.length, 'rule') + ' used', origin(c)?.date && new Date(`${origin(c).date}T12:00`).toLocaleDateString('en', { dateStyle: 'medium' })].filter(Boolean).join(' · ') }),
-      h('div', { className: 'chase-foot' }, state(c), voteLink(c))));
+      h('div', { className: 'chase-foot' }, state(c), voteLink(c)))).childNodes];
   const draw = () => {
     const list = all.filter((c) => !finishedOnly || (c.finished && !c.premises)).sort((a, b) => SORTS[sorting][1](a, b) || newest(a, b) || a.title.localeCompare(b.title));
     box.replaceChildren(...(list.length ? list.map(row) : [h('p', { textContent: 'No finished proofs yet.' })]));
@@ -134,6 +139,7 @@ function reason(s, v, steps, long = false) {
     case 'rule': return h('div', {}, p(h('b', { textContent: 'By ' }), ruleLink(v.rule), `, from step ${v.step + 1}.${rest}`), used.length ? h('p', { className: 'bindings' }, 'With ', ...used.map(([a, b]) => h('span', {}, tex(`${a} := ${b}`)))) : null);
     case 'premise': if (!v.rule) return p(h('b', { textContent: 'Extra premise. ' }), 'Assumed by the author.'); return p(h('b', { textContent: 'Extra premise. ' }), 'Assumed, because ', ruleLink(v.rule), ' needs it.');
     case 'need': return p(h('b', { textContent: s.by?.as === 'goal' ? 'Goal. ' : 'Still to show. ' }), v.why ? inline(v.why) : '', v.why ? '' : ['Needed by ', ruleLink(v.rule), '.'].reduce((a, x) => (a.append(x), a), h('span')));
+    case 'chase': { const at = v.uses.map((k) => k + 1); return p(h('b', { textContent: 'By chasing ' }), at.length === 1 ? `step ${at[0]}.` : `steps ${at.slice(0, -1).join(', ')} and ${at.at(-1)}.`); }
     case 'functor': return p(h('b', { textContent: 'Image ' }), 'of ', stepName(v.step), ' under ', h('a', { href: `#/functors/${v.functor}`, target: '_blank', rel: 'noopener', textContent: functor(v.functor)?.name ?? v.functor }), `.${rest}`);
     case 'glue': { const [a, b] = v.steps.map((k) => steps[k]), at = seam(a, b, s.by.side); return p(h('b', { textContent: 'Glued ' }), `from steps ${v.steps[0] + 1} and ${v.steps[1] + 1} along `, tex(pathTex(a.diagram, at.a)), `.${rest}`); }
     default: return p(h('b', { textContent: 'Exercise: ' }), v.step === undefined ? 'why does this follow?' : `why does this follow from step ${v.step + 1}?`, v.why ? inline(v.why) : '');
@@ -177,7 +183,7 @@ async function load(rule, slug) {
 }
 
 export async function chaseView(main, rule, slug) {
-  await loadRules();
+  await Promise.all([loadRules(), loadBib()]);
   const { chase } = await load(rule, slug), theorem = theoremOf(rule), path = `chase_db/${rule}/${slug}.json`, vote = h('span');
   const intro = h('div', { className: 'prose' }), vs = verdicts(chase.steps, theorem), extra = chase.steps.map((s, i) => ({ s, i })).filter(({ i }) => vs[i].is === 'premise');
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/chases', 'Diagram chases'), ' / ', link(`#/chases/${rule}`, theorem.title)), h('h1', { textContent: chase.title }), credit(path)),
@@ -185,7 +191,8 @@ export async function chaseView(main, rule, slug) {
       button('Delete…', 'btn-outline-primary', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
   h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), chase.description ? intro : '', carousel(chase, theorem),
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),
-    extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null));
+    extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null),
+  citationSection(chase.citations, path, chase.title));
   if (chase.description) renderInto(intro, chase.description, { working: path });
   document.title = `${chase.title} · EnjoyMath`;
   loadVotes().then(() => { const v = voteLink({ rule, slug }); if (v) { v.classList.remove('btn-sm'); vote.replaceWith(v); } });
@@ -216,11 +223,12 @@ export async function prover(main, rule, slug = null) {
 
   const title = h('input', { id: 'chase-title', className: 'form-control form-control-lg', value: now.title, maxLength: 120, autocomplete: 'off', oninput: () => keep() });
   const text = markdownEditor({ docs: [{ key: 'about', label: 'Introduction', text: now.description, note: 'Optional. Say what the idea of the proof is.' }], onChange: () => keep() });
+  const cites = citationList(now.citations ?? saved?.chase.citations, () => keep());
   const status = h('span', { className: 'quiet', role: 'status', textContent: draft ? 'Your unsent draft, restored.' : '' });
   const undo = button('Undo', 'btn-outline-primary', () => { now.steps = past.pop(); selected = now.steps.length - 1; keep(); show(); say('Undone.'); });
   const area = h('div', { className: 'sequence' }), goal = h('div', { className: 'goal' }), goalList = h('div', { className: 'goal-list' });
   const say = (m) => { status.textContent = m; };
-  function keep() { now.title = title.value; now.description = text.get('about'); try { localStorage.setItem(key, JSON.stringify(now)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } }
+  function keep() { now.title = title.value; now.description = text.get('about'); now.citations = cites.get(); try { localStorage.setItem(key, JSON.stringify(now)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } }
 
   /** Every change to the sequence goes through here, so references to other steps stay right. */
   function change(at, remove, add, message) {
@@ -257,7 +265,8 @@ export async function prover(main, rule, slug = null) {
   }
 
   // A step drawn by hand follows from the one it was drawn from, or else from the one before it.
-  const drawn = (q, m, from, note) => ({ diagram: q, commutes: m.commutes, category: m.category, by: { ...(from >= 0 && { from }), ...(note && { note }) } });
+  const drawn = (q, m, from, note) => ({ diagram: q, commutes: m.commutes, category: m.category, ...claimed(q, now.steps[from]), by: { ...(from >= 0 && { from }), ...(note && { note }) } });
+  const claimed = (q, old) => { const exact = carryExact(old, q); return exact ? { exact } : {}; };
   // If it proves an open goal, that goal and what follows from it can't be the reason.
   const basis = (at, q, m) => {
     const vs = verdicts(now.steps, theorem), g = now.steps.findIndex((s, i) => i < at && vs[i].hyp && vs[i].is === 'need' && check([{ diagram: q, commutes: m.commutes, category: m.category }, { ...s, by: {} }], theorem, ruleOf, category)[1].is === 'part');
@@ -269,14 +278,14 @@ export async function prover(main, rule, slug = null) {
   /** Hypotheses are the author's to change. One that says more than the theorem gives becomes an extra premise. */
   function edit(i) { const s = now.steps[i], place = { at: i, replace: true }; openQuiver({ diagram: s.diagram, meta: s, place, insert: (q, m) => put(place, q, m) }); }
   function assume(i, q, m) {
-    const { given, note } = now.steps[i].by ?? {}, next = { diagram: q, commutes: m.commutes, category: m.category }, known = given !== undefined && partOf(next, theorem.steps[given]);
+    const { given, note } = now.steps[i].by ?? {}, next = { diagram: q, commutes: m.commutes, category: m.category, ...claimed(q, now.steps[i]) }, known = given !== undefined && partOf(next, theorem.steps[given]);
     change(i, 1, [{ ...next, by: { ...(known ? { given } : { as: 'premise' }), ...(note && { note }) } }], known ? `Step ${i + 1} changed.` : `Step ${i + 1} now says something the theorem does not give, so it is an extra premise.`);
   }
   /** Everything else can only lose parts, so it still holds for the same reason. */
   function trim(i) {
     const s = now.steps[i];
     openQuiver({ diagram: s.diagram, meta: s, removeOnly: `Remove arrows from step ${i + 1}`, insert: (q) => {
-      const next = { ...s, diagram: q };
+      const { exact: _, ...rest } = s, next = { ...rest, diagram: q, ...claimed(q, s) };
       if (!partOf(next, s)) say('That would add something, so nothing was changed.');
       else if (partOf(s, next)) say('Nothing was removed.');
       else change(i, 1, [next], `Removed parts of step ${i + 1}.`);
@@ -291,6 +300,7 @@ export async function prover(main, rule, slug = null) {
       act('Rules', () => { pick(); openRules(i); }, 'is-rules'),
       functorButton(s, i, act, pick),
       act('Draw the next step from this one', () => draw(i + 1, s), '', 'plus'),
+      ['hand', 'chase', 'part', 'premise'].includes(v.is) && !s.by?.rule && places(s.diagram).length ? act('Exact at…', () => editExact(s, (exact) => { const { exact: _, ...rest } = s; change(i, 1, [{ ...rest, ...(exact && { exact }) }], `Step ${i + 1} changed.`); }), '', 'exact') : null,
       act('Copy', () => { copyDiagram(s.diagram, s); say(`Copied step ${i + 1}.`); }, '', 'copy'),
       v.is === 'need' ? null : act(free ? 'Edit' : 'Remove arrows', () => (free ? edit(i) : trim(i)), '', 'edit'),
       act('Delete', () => change(i, 1, [], `Deleted step ${i + 1}.`), '', 'trash'));
@@ -439,7 +449,7 @@ export async function prover(main, rule, slug = null) {
     h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'chase-title', textContent: 'Name of this proof' }), title), button('Propose…', 'btn-primary btn-lg', send)),
     h('section', { className: 'prove-top' }, h('div', { className: 'prove-what' }, h('h1', {}, 'Prove: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem)), goal),
     h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Your proof' }), undo, turn, h('span', { className: 'quiet', textContent: 'Press a diagram, then Rules, to find rules that start from it.' })),
-    area, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Introduction' })), text.el,
+    area, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Introduction' })), text.el, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'References' })), cites.el,
     h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } window.dispatchEvent(new HashChangeEvent('hashchange')); }))));
   text.mount();
   show();
@@ -448,7 +458,7 @@ export async function prover(main, rule, slug = null) {
 
   function send() {
     let chase;
-    try { chase = validateChase({ rule, title: title.value, description: text.get('about'), steps: now.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
+    try { chase = validateChase({ rule, title: title.value, description: text.get('about'), citations: cites.get(), steps: now.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
     const sum = summary(chase, theorem, ruleOf, category, functor);
     propose({
       title: slug ? `Propose changes to “${saved.chase.title}”` : `Propose a proof of “${theorem.title}”`,

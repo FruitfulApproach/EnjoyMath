@@ -1,0 +1,15 @@
+{
+ "rule": "inverses-are-unique",
+ "title": "Compute one composite twice",
+ "description": "$g = g \\circ f \\circ h = h$.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter I, §5"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"B"],[1,0,"A"],[2,0,"B"],[3,0,"A"],[0,1,"h",0],[1,2,"f",0],[2,3,"g",0],[0,2,"1_B",2,{"curve":3}],[1,3,"1_A",0,{"curve":-3}]],"commutes":true,"category":"any","by":{"given":0}},
+  {"diagram":[0,2,[0,0,"B"],[1,0,"A"],[0,1,"g",0,{"curve":-1}],[0,1,"h",2,{"curve":1}]],"commutes":true,"category":"any","by":{"from":0}}
+ ]
+}

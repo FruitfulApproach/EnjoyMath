@@ -1,0 +1,25 @@
+{
+ "title": "Zero kernel means monomorphism",
+ "description": "If the inclusion of $\\ker a$ is zero, then $a$ is a monomorphism. For modules this is the usual test: a homomorphism is injective when only $0$ goes to $0$.",
+ "proof": "::: exercise\nFactor $1_A$ through $\\operatorname{coker} \\mathrm{i}_a$.\n:::\n\n::: exercise\nWrite $a$ as an epimorphism followed by a monomorphism.\n:::\n\n::: exercise\nConclude.\n:::",
+ "tags": [
+  "abelian categories",
+  "monos and epis",
+  "kernels and cokernels"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.4",
+   "url": "https://stacks.math.columbia.edu/tag/010C"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[0,0,"\\ker a"],[1,0,"A"],[2,0,"B"],[0,1,"\\mathrm{i}_a",0,{"curve":-1}],[0,1,"0",2,{"curve":1}],[1,2,"a",0]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,2,[0,0,"A"],[1,0,"B"],[0,1,"a",0,{"style":{"tail":{"name":"mono"}}}]],"commutes":true,"category":"abelian"}
+ ]
+}

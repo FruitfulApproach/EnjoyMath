@@ -1,0 +1,25 @@
+{
+ "rule": "lifting-along-an-exact-sequence",
+ "title": "Pull back the cover",
+ "description": "Factor $t$ through the kernel, then pull back the epimorphism that exactness provides.",
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.15",
+   "url": "https://stacks.math.columbia.edu/tag/08N5"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[1,0,"T"],[0,1,"A"],[1,1,"B"],[2,1,"C"],[0,2,"t",0],[1,2,"f",2],[2,3,"g",2],[0,3,"0",0]],"commutes":true,"category":"abelian","exact":[[5,6]],"by":{"given":0}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"\\ker g"],[1,1,"B"],[0,1,"h",0,{"style":{"head":{"name":"epi"},"body":{"name":"dashed"}}}],[1,2,"\\mathrm{i}_{g}",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"f",2]],"commutes":true,"category":"abelian","by":{"rule":"exactness-gives-an-epimorphism-onto-the-kernel","from":0,"at":1,"with":{"A":"A","B":"B","C":"C","f":"f","g":"g","h":"h"}}},
+  {"diagram":[0,4,[0,0,"T"],[1,0,"B"],[0,1,"0"],[1,1,"C"],[0,1,"t",0],[0,2,"0",2],[2,3,"0",2],[1,3,"g",0]],"commutes":true,"category":"abelian","by":{"from":0,"note":"The hypothesis, drawn as a square through $0$."}},
+  {"diagram":[0,3,[0,0,"T"],[1,0,"\\ker g"],[1,1,"B"],[0,1,"v",0,{"style":{"body":{"name":"dashed"}}}],[1,2,"\\mathrm{i}_{g}",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",2]],"commutes":true,"category":"abelian","by":{"rule":"factoring-through-a-kernel","from":2,"at":1,"with":{"A":"B","A'":"C","T":"T","a":"g","t":"t","u":"v"}}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"\\ker g"],[1,1,"T"],[0,1,"h",0,{"style":{"head":{"name":"epi"}}}],[2,1,"v",2]],"commutes":true,"category":"abelian","by":{"from":3}},
+  {"diagram":[0,4,[0,1,"S"],[0,0,"A"],[1,0,"\\ker g"],[1,1,"T"],[0,3,"e",2,{"style":{"head":{"name":"epi"},"body":{"name":"dashed"}}}],[0,1,"x",0,{"style":{"body":{"name":"dashed"}}}],[1,2,"h",0,{"style":{"head":{"name":"epi"}}}],[3,2,"v",2]],"commutes":true,"category":"abelian","by":{"rule":"pullback-of-an-epimorphism","from":4,"at":1,"with":{"B":"A","C":"\\ker g","K":"T","P":"S","c":"v","e":"e","g":"h","p":"x"}}},
+  {"diagram":[0,4,[0,0,"S"],[1,0,"T"],[0,1,"A"],[1,1,"B"],[0,1,"e",0,{"style":{"head":{"name":"epi"},"body":{"name":"dashed"}}}],[0,2,"x",2,{"style":{"body":{"name":"dashed"}}}],[1,3,"t",0],[2,3,"f",2]],"commutes":true,"category":"abelian","by":{"from":5,"note":"Follow both ways round: $f \\circ x = \\mathrm{i}_g \\circ h \\circ x = \\mathrm{i}_g \\circ v \\circ e = t \\circ e$."}}
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "rule": "two-apart-in-an-exact-sequence",
+ "title": "The arrow between is zero",
+ "description": "$g = 0$ because $f$ is epi, and then $h$ is mono.",
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.7",
+   "url": "https://stacks.math.columbia.edu/tag/010E"
+  },
+  {
+   "source": "weibel",
+   "where": "§1.1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"A"],[1,0,"B"],[2,0,"C"],[3,0,"D"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0],[2,3,"h",0]],"commutes":true,"category":"abelian","exact":[[4,5],[5,6]],"by":{"given":0}},
+  {"diagram":[0,3,[0,0,"B"],[1,0,"C"],[2,0,"D"],[0,1,"g",0,{"curve":-1}],[0,1,"0",2,{"curve":1}],[1,2,"h",0]],"commutes":true,"category":"abelian","exact":[[3,5]],"by":{"from":0}},
+  {"diagram":[0,2,[0,0,"C"],[1,0,"D"],[0,1,"h",0,{"style":{"tail":{"name":"mono"}}}]],"commutes":true,"category":"abelian","by":{"rule":"after-a-zero-arrow-in-an-exact-sequence","from":1,"at":1,"with":{"A":"B","B":"C","C":"D","f":"g","g":"h"}}}
+ ]
+}

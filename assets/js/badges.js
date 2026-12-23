@@ -1,5 +1,6 @@
 import config from '../../config.js';
 import { phrase } from './categories.js';
+import { exactPhrase } from './exact.js';
 import { hasCycle, CYCLE_NOTE } from './cycles.js';
 import { h } from './propose.js';
 
@@ -27,10 +28,15 @@ export function categoryBadge(slug, { link = true, short = false } = {}) {
 
 /** meta is {commutes, category} on a page, or {commutes, categories} in the database. */
 export const cycleBadge = () => h('span', { className: 'cd-badge is-cycle', textContent: 'Has a cycle', title: CYCLE_NOTE });
+export function exactBadge(s) {
+  const e = exactPhrase(s);
+  return e && h('span', { className: 'cd-badge is-exact', title: 'The image of each arrow is the kernel of the next' }, e.text, e.at.length ? h('span', {}, ...e.at.flatMap((o, i) => [i ? ', ' : '', tex(o)])) : null);
+}
 export function badges(meta, { link = true, short = false, q = null } = {}) {
   const box = h('div', { className: 'cd-badges' }, commutesBadge(meta.commutes));
   if (meta.categories?.length > 1) box.append(h('span', { className: 'cd-valid' }, 'Valid in ', ...meta.categories.map((s) => categoryBadge(s, { link, short: true }))));
   else box.append(categoryBadge(meta.category ?? meta.categories?.[0] ?? 'any', { link, short }));
+  if (q && meta.exact) { const e = exactBadge({ diagram: q, exact: meta.exact }); if (e) box.append(e); }
   if (q && meta.commutes && hasCycle(q)) box.append(cycleBadge());
   return box;
 }

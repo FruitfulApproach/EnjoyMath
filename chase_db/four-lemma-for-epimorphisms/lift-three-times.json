@@ -1,0 +1,31 @@
+{
+ "rule": "four-lemma-for-epimorphisms",
+ "title": "Lift three times",
+ "description": "The proof of [Four lemma for monomorphisms](#/rules/four-lemma-for-monomorphisms) with every arrow turned round.",
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.19",
+   "url": "https://stacks.math.columbia.edu/tag/05QA"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,8,[3,1,"D'"],[2,1,"C'"],[1,1,"B'"],[0,1,"A'"],[3,0,"D"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"h'",2],[5,4,"h",0],[2,1,"g'",2],[6,5,"g",0],[3,2,"f'",2],[7,6,"f",0],[4,0,"d",0,{"style":{"tail":{"name":"mono"}}}],[5,1,"c",2,{"style":{"head":{"name":"epi"}}}],[6,2,"b",2],[7,3,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","exact":[[10,8],[11,9],[12,10],[13,11]],"by":{"given":0}},
+  {"diagram":[0,2,[1,0,"B'"],[0,0,"B"],[1,0,"b",2]],"commutes":true,"category":"abelian","by":{"from":0}},
+  {"diagram":[0,4,[1,1,"\\operatorname{coker} b"],[0,1,"B'"],[1,0,"0"],[0,0,"B"],[1,0,"\\mathrm{p}_b",2,{"style":{"head":{"name":"epi"}}}],[2,0,"0",0],[3,2,"0",0],[3,1,"b",2]],"commutes":true,"category":"abelian","by":{"rule":"cokernel-of-an-arrow","from":1,"at":1,"with":{"A":"B","A'":"B'","a":"b"}}},
+  {"diagram":[0,4,[1,1,"\\operatorname{coker} b"],[2,0,"C'"],[1,0,"B'"],[0,0,"A'"],[2,0,"\\mathrm{p}_b",2,{"style":{"head":{"name":"epi"}}}],[2,1,"g'",0],[3,2,"f'",0],[3,0,"0",2]],"commutes":true,"category":"abelian","exact":[[6,5]],"by":{"from":2}},
+  {"diagram":[0,4,[1,1,"S"],[0,1,"\\operatorname{coker} b"],[1,0,"C'"],[0,0,"B'"],[1,0,"e",2,{"style":{"body":{"name":"dashed"},"tail":{"name":"mono"}}}],[2,0,"x",0,{"style":{"body":{"name":"dashed"}}}],[3,1,"\\mathrm{p}_b",2],[3,2,"g'",0]],"commutes":true,"category":"abelian","by":{"rule":"extending-along-an-exact-sequence","from":3,"at":1,"with":{"A":"A'","B":"B'","C":"C'","S":"S","T":"\\operatorname{coker} b","f":"f'","g":"g'","m":"e","t":"\\mathrm{p}_b","x":"x"}}},
+  {"diagram":[0,4,[1,1,"S"],[2,0,"D"],[1,0,"C"],[0,0,"B"],[2,0,"x \\circ c",2],[2,1,"h",0],[3,2,"g",0],[3,0,"0",2]],"commutes":true,"category":"abelian","exact":[[6,5]],"by":{"from":4}},
+  {"diagram":[0,4,[1,1,"R"],[0,1,"S"],[1,0,"D"],[0,0,"C"],[1,0,"v",2,{"style":{"body":{"name":"dashed"},"tail":{"name":"mono"}}}],[2,0,"y",0,{"style":{"body":{"name":"dashed"}}}],[3,1,"x \\circ c",2],[3,2,"h",0]],"commutes":true,"category":"abelian","by":{"rule":"extending-along-an-exact-sequence","from":5,"at":1,"with":{"A":"B","B":"C","C":"D","S":"R","T":"S","f":"g","g":"h","m":"v","t":"x \\circ c","x":"y"}}},
+  {"diagram":[0,3,[1,1,"D'"],[0,1,"D"],[0,0,"R"],[1,0,"d",2,{"style":{"tail":{"name":"mono"}}}],[1,2,"y",0]],"commutes":true,"category":"abelian","by":{"from":6}},
+  {"diagram":[0,4,[1,0,"P"],[1,1,"D'"],[0,1,"D"],[0,0,"R"],[3,0,"w",0,{"style":{"body":{"name":"dashed"},"tail":{"name":"mono"}}}],[1,0,"z",2,{"style":{"body":{"name":"dashed"}}}],[2,1,"d",2,{"style":{"tail":{"name":"mono"}}}],[2,3,"y",0]],"commutes":true,"category":"abelian","by":{"rule":"pushout-of-a-monomorphism","from":7,"at":1,"with":{"A":"D","B":"D'","K":"R","Q":"P","c":"y","m":"d","n":"w","q":"z"}}},
+  {"diagram":[0,4,[1,1,"P"],[0,1,"S"],[1,0,"D'"],[0,0,"C'"],[1,0,"w \\circ v",2],[2,0,"z",0],[3,1,"x",2],[3,2,"h'",0]],"commutes":true,"category":"abelian","by":{"from":8}},
+  {"diagram":[0,4,[2,1,"P"],[1,1,"S"],[0,1,"\\operatorname{coker} b"],[0,0,"B'"],[1,0,"w \\circ v",2,{"style":{"tail":{"name":"mono"}}}],[2,1,"e",2,{"style":{"tail":{"name":"mono"}}}],[3,2,"\\mathrm{p}_b",2,{"style":{"head":{"name":"epi"}}}],[3,0,"0",0]],"commutes":true,"category":"abelian","by":{"from":9}},
+  {"diagram":[0,3,[2,0,"\\operatorname{coker} b"],[1,0,"B'"],[0,0,"B"],[1,0,"\\mathrm{p}_b",2,{"curve":1}],[1,0,"0",0,{"curve":-1}],[2,1,"b",2]],"commutes":true,"category":"abelian","by":{"from":10}},
+  {"diagram":[0,2,[1,0,"B'"],[0,0,"B"],[1,0,"b",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","by":{"rule":"zero-cokernel-means-epimorphism","from":11,"at":1,"with":{"A":"B","B":"B'","a":"b"}}}
+ ]
+}

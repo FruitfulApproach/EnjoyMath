@@ -1,0 +1,24 @@
+{
+ "title": "Uncovering the start of an exact sequence",
+ "description": "The converse: if the sequence is exact after composing $f$ with an epimorphism $e$, it was exact before.",
+ "proof": "::: exercise\nWhy is $g \\circ f = 0$?\n:::\n\n::: exercise\nUse [Exactness by covering the kernel](#/rules/exactness-by-covering-the-kernel).\n:::",
+ "tags": [
+  "exact sequences",
+  "abelian categories"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.15",
+   "url": "https://stacks.math.columbia.edu/tag/08N5"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"S"],[1,0,"A"],[2,0,"B"],[3,0,"C"],[0,1,"e",0,{"style":{"head":{"name":"epi"}}}],[1,2,"f",0],[2,3,"g",0],[0,2,"k",2,{"curve":3}]],"commutes":true,"category":"abelian","exact":[[7,6]]},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"f",0],[1,2,"g",0]],"commutes":true,"category":"abelian","exact":[[3,4]]}
+ ]
+}

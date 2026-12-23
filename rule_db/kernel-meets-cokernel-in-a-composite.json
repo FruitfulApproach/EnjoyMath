@@ -1,0 +1,25 @@
+{
+ "title": "Kernel meets cokernel in a composite",
+ "description": "For $A \\to B \\to C$, the arrow $\\delta : \\ker b \\to B \\to \\operatorname{coker} a$ measures how $\\ker b$ meets the image of $a$. The sequence $\\ker(b \\circ a) \\to \\ker b \\to \\operatorname{coker} a$ is exact.",
+ "proof": "::: exercise\nFor modules: which elements of $\\ker b$ go to zero in $\\operatorname{coker} a$?\n:::\n\n::: exercise\nDo it by lifting.\n:::",
+ "tags": [
+  "kernels and cokernels",
+  "exact sequences",
+  "snake lemma"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.16",
+   "url": "https://stacks.math.columbia.edu/tag/08N6"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,6,[0,0,"\\ker (b \\circ a)"],[1,0,"\\ker b"],[2,0,"\\operatorname{coker} a"],[0,1,"A"],[1,1,"B"],[2,1,"C"],[0,1,"k",0],[1,2,"\\delta",0],[0,3,"\\mathrm{i}_{b \\circ a}",2,{"style":{"tail":{"name":"mono"}}}],[1,4,"\\mathrm{i}_b",0,{"style":{"tail":{"name":"mono"}}}],[3,4,"a",2],[4,2,"\\mathrm{p}_a",2,{"style":{"head":{"name":"epi"}}}],[4,5,"b",2]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,3,[0,0,"\\ker (b \\circ a)"],[1,0,"\\ker b"],[2,0,"\\operatorname{coker} a"],[0,1,"k",0],[1,2,"\\delta",0]],"commutes":true,"category":"abelian","exact":[[3,4]]}
+ ]
+}

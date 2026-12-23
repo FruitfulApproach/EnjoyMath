@@ -1,0 +1,24 @@
+{
+ "title": "Factoring through an exact monomorphism",
+ "description": "If $0 \\to A \\to B \\to C$ is exact, then $f$ is the kernel of $g$: every $t$ with $g \\circ t = 0$ factors through $f$, in exactly one way.",
+ "proof": "::: exercise\nLift $t$ to $A$ after a cover $e$.\n:::\n\n::: exercise\nShow that the lift kills $\\ker e$, because $f$ is mono.\n:::\n\n::: exercise\nDescend along $e$.\n:::",
+ "tags": [
+  "exact sequences",
+  "diagram chasing"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.7",
+   "url": "https://stacks.math.columbia.edu/tag/010E"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[1,0,"T"],[0,1,"A"],[1,1,"B"],[2,1,"C"],[0,2,"t",0],[1,2,"f",2,{"style":{"tail":{"name":"mono"}}}],[2,3,"g",2],[0,3,"0",0]],"commutes":true,"category":"abelian","exact":[[5,6]]},
+  {"diagram":[0,3,[0,0,"T"],[1,0,"A"],[1,1,"B"],[0,1,"u",0,{"style":{"body":{"name":"dashed"}}}],[1,2,"f",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",2]],"commutes":true,"category":"abelian"}
+ ]
+}

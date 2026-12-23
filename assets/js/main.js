@@ -15,11 +15,14 @@ import { chasesView, chaseView, prover } from './chases.js';
 import { credit, setCredits } from './credits.js';
 import { fitted } from './draw.js';
 import { proposalView } from './preview.js';
+import { cloud } from './cloud.js';
+import { tagsView, tagView } from './tagpages.js';
+import { tagLinks } from './rules.js';
 import { editorView } from './editor.js';
 
 const main = document.getElementById('main');
 const toRoute = (path) => path.replace(/^content\//, '').replace(/\.md$/, '');
-let pages;
+let pages, tags = [];
 
 const crumbs = { reference: 'Reference', journal: 'Journal' };
 const fmtDate = (d) => new Date(`${d}T12:00`).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -54,7 +57,7 @@ function listView(section) {
       h('h3', { textContent: p.title }),
       h('div', { className: 'tile-pic' }, p.diagram ? fitted(p.diagram, p.commutes, 84, 250) : h('span', { className: 'tile-mark', textContent: '$…$', ariaHidden: 'true' })),
       h('div', { className: 'tile-text' }, p.diagram ? badges(p, { link: false, q: p.diagram }) : null, p.summary ? h('p', { textContent: p.summary }) : null));
-    main.replaceChildren(h('div', { className: 'hero', innerHTML: HERO }), h('div', { className: 'topics' }, ...contents(section).map(([topic, list]) =>
+    main.replaceChildren(h('div', { className: 'hero', innerHTML: HERO }), tags.length ? cloud(tags) : '', h('div', { className: 'topics' }, ...contents(section).map(([topic, list]) =>
       h('section', { className: 'topic', style: `--n:${list.length}` }, h('h2', { textContent: topic }), h('div', { className: 'tiles' }, ...list.map(tile))))),
       repoUrl ? h('footer', { className: 'home-foot' }, h('a', { className: 'repo-link', href: repoUrl, target: '_blank', rel: 'noopener', ariaLabel: 'Source code on GitHub', title: 'Source code on GitHub' },
         h('img', { src: GITHUB_ICON, width: 28, height: 28, alt: '' }))) : '');
@@ -83,7 +86,7 @@ async function readView(route) {
   main.replaceChildren(h('div', { className: 'row reader' },
     h('article', { className: 'col-lg-9 mx-auto' },
       h('header', { className: 'page-head' },
-        h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route }), credit(path)),
+        h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route }), credit(path), tagLinks(data.tags ? data.tags.split(',').map((t) => t.trim()) : null)),
         h('div', { className: 'page-acts' }, comment, h('a', { className: 'btn btn-outline-primary', href: `#/edit/${route}`, textContent: 'Edit' }))),
       prose)));
   document.title = `${data.title} · EnjoyMath`;
@@ -140,6 +143,8 @@ async function route() {
     else if (view === 'chases' && rest.length > 1) await chaseView(main, rest[0], rest[1]);
     else if (view === 'chases') { document.title = 'Diagram chases · EnjoyMath'; await chasesView(main, arg); }
     else if (view === 'prove') await prover(main, rest[0], rest[1]);
+    else if (view === 'tags' && arg) await tagView(main, arg, pages, toRoute);
+    else if (view === 'tags') { document.title = 'Subjects · EnjoyMath'; await tagsView(main); }
     else if (view === 'proposal') await proposalView(main, arg);
     else if (view === 'new-rule') await ruleEditor(main);
     else if (view === 'edit-rule') await ruleEditor(main, arg);
@@ -163,6 +168,6 @@ initTour();
 initPropose();
 initQuiver();
 initActions();
-[pages] = await Promise.all([getJson('content/index.json').then((p) => p ?? []), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
+[pages] = await Promise.all([getJson('content/index.json').then((p) => p ?? []), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('tags.json').then((t) => { tags = t ?? []; }).catch(() => {}), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
 window.addEventListener('hashchange', route);
 await route();

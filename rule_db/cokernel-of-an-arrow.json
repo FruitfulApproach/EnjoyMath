@@ -2,6 +2,21 @@
  "title": "Cokernel of an arrow",
  "description": "Every arrow $a$ in an abelian category has a cokernel: an object $\\operatorname{coker} a$ with an epimorphism $\\mathrm{p}_a$ from $A'$ that kills everything coming from $a$.\n\nThis is [Kernel of an arrow](#/rules/kernel-of-an-arrow) with every arrow turned round. For modules, $\\operatorname{coker} a = A' / a(A)$ and $\\mathrm{p}_a$ is the quotient map.",
  "proof": "::: exercise\nTurn round every arrow in the definition of a kernel. What do you get?\n:::\n\n::: exercise\nShow that $\\mathrm{p}_a$ is an epimorphism, using only the universal property.\n:::",
+ "tags": [
+  "abelian categories",
+  "kernels and cokernels"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §1"
+  }
+ ],
  "steps": [
   {"diagram":[0,2,[0,0,"A"],[0,1,"A'"],[0,1,"a",0]],"commutes":true,"category":"abelian"},
   {"diagram":[0,4,[0,0,"A"],[1,0,"0"],[0,1,"A'"],[1,1,"\\operatorname{coker} a"],[0,1,"0",0],[0,2,"a",2],[1,3,"0",0],[2,3,"\\mathrm{p}_a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian"}

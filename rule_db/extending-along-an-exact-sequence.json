@@ -1,0 +1,24 @@
+{
+ "title": "Extending along an exact sequence",
+ "description": "If $A \\to B \\to C$ is exact and $t \\circ f = 0$, then $t$ extends to $C$ after enlarging its target: there are a monomorphism $m$ out of $T$ and an arrow $x$ from $C$ with $x \\circ g = m \\circ t$.",
+ "proof": "::: exercise\nFactor $t$ through $\\operatorname{coker} f$.\n:::\n\n::: exercise\nPush out the monomorphism $\\operatorname{coker} f \\to C$ along that factor.\n:::",
+ "tags": [
+  "exact sequences",
+  "diagram chasing"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.15",
+   "url": "https://stacks.math.columbia.edu/tag/08N5"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[1,1,"T"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[2,0,"t",2],[2,1,"g",0],[3,2,"f",0],[3,0,"0",2]],"commutes":true,"category":"abelian","exact":[[6,5]]},
+  {"diagram":[0,4,[1,1,"S"],[0,1,"T"],[1,0,"C"],[0,0,"B"],[1,0,"m",2,{"style":{"body":{"name":"dashed"},"tail":{"name":"mono"}}}],[2,0,"x",0,{"style":{"body":{"name":"dashed"}}}],[3,1,"t",2],[3,2,"g",0]],"commutes":true,"category":"abelian"}
+ ]
+}

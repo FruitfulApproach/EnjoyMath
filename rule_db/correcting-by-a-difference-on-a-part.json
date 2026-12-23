@@ -1,0 +1,20 @@
+{
+ "title": "Correcting by a difference, on a part",
+ "description": "As in [Correcting by a difference](#/rules/correcting-by-a-difference), let $u$ and $v$ agree after $b$. On any part $w$ of $S$ where $v$ is zero, the corrected arrow $d$ is the same as $u$.",
+ "proof": "::: exercise\nPut $d = u - v$ and compute $\\mathrm{i}_b \\circ d \\circ w$.\n:::",
+ "tags": [
+  "abelian categories",
+  "kernels and cokernels",
+  "split sequences"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,5,[0,0,"R"],[1,0,"S"],[2,0,"B"],[2,1,"B'"],[1,1,"B"],[0,1,"w",0],[1,2,"u",0],[2,3,"b",0],[1,4,"v",0],[4,3,"b",2],[0,4,"0",2]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,5,[0,0,"R"],[1,0,"S"],[2,0,"\\ker b"],[2,1,"B"],[0,1,"S"],[0,1,"w",0],[1,2,"d",0,{"style":{"body":{"name":"dashed"}}}],[2,3,"\\mathrm{i}_b",0,{"style":{"tail":{"name":"mono"}}}],[0,4,"w",2],[4,3,"u",2]],"commutes":true,"category":"abelian"}
+ ]
+}

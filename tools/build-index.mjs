@@ -7,6 +7,7 @@ import { frontMatter, metaPath } from '../assets/js/format.js';
 import { metaOf, validateCategory, DEFAULT, SLUG } from '../assets/js/categories.js';
 import { validateFunctor } from '../assets/js/functors.js';
 import { validateRule } from '../assets/js/rule.js';
+import { validateTags, splitTags } from '../assets/js/tags.js';
 import { validateChase, summary, CHASE_PATH } from '../assets/js/chase.js';
 import { hasCycle } from '../assets/js/cycles.js';
 import { canonicalKey } from '../assets/js/canon.js';
@@ -14,6 +15,8 @@ import { validate, fromUrl } from '../assets/js/qjson.js';
 
 // The first diagram on a page illustrates it in the contents.
 const pick = (body) => { const tag = body.match(/<iframe class="quiver-embed"[^>]*>/)?.[0] ?? '', diagram = fromUrl(tag); return diagram ? { diagram, ...metaOf(tag) } : {}; };
+// One entry per line: small to download, and easy for git to merge.
+const lines = (file, list) => writeFileSync(file, list.length ? `[\n${list.map((x) => ` ${JSON.stringify(x)}`).join(',\n')}\n]\n` : '[]\n');
 const write = (file, data) => writeFileSync(file, JSON.stringify(data, null, 1) + '\n');
 
 export function buildIndex(root) {
@@ -21,7 +24,7 @@ export function buildIndex(root) {
     e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.md') ? [`${dir}/${e.name}`] : []);
   const pages = walk('content').sort().map((path) => {
     const { data, body } = frontMatter(readFileSync(join(root, path), 'utf8'));
-    return { path, title: data.title ?? path.split('/').pop().replace(/\.md$/, ''), ...(data.date && { date: data.date }), ...(data.summary && { summary: data.summary }), ...(data.topic && { topic: data.topic }), ...pick(body) };
+    return { path, title: data.title ?? path.split('/').pop().replace(/\.md$/, ''), ...(data.date && { date: data.date }), ...(data.summary && { summary: data.summary }), ...(data.topic && { topic: data.topic }), ...(data.tags && { tags: validateTags(splitTags(data.tags)) }), ...pick(body) };
   });
   write(join(root, 'content/index.json'), pages);
 
@@ -38,6 +41,8 @@ export function buildIndex(root) {
     try { return check(f.slice(0, -5), raw); } catch (e) { throw new Error(`${dir}/${f}: ${e.message}`); }
   });
   const must = (slug) => { if (!known.has(slug)) throw new Error(`there is no category “${slug}”`); };
+  const works = existsSync(join(root, 'bib_db.json')) ? JSON.parse(readFileSync(join(root, 'bib_db.json'), 'utf8')) : {};
+  const cited = (list) => { for (const c of list ?? []) if (c.source && !Object.hasOwn(works, c.source)) throw new Error(`bib_db.json has no work “${c.source}”`); };
   const functors = read('fct_db', (slug, raw) => {
     const f = validateFunctor(raw);
     must(f.domain); must(f.codomain);
@@ -46,8 +51,8 @@ export function buildIndex(root) {
   write(join(root, 'fct_db/index.json'), functors);
   const rules = read('rule_db', (slug, raw) => {
     const r = validateRule(raw);
-    r.steps.forEach((s) => must(s.category));
-    return { slug, title: r.title, ...(r.proof && { proof: true }), steps: r.steps };
+    r.steps.forEach((s) => must(s.category)); cited(r.citations);
+    return { slug, title: r.title, ...(r.proof && { proof: true }), ...(r.tags && { tags: r.tags }), steps: r.steps };
   });
 
   // Diagram chases: chase_db/<rule>/<name>.json. The list carries what sorting and avatars need.
@@ -61,14 +66,21 @@ export function buildIndex(root) {
       const c = validateChase(JSON.parse(readFileSync(join(root, path), 'utf8'))), rule = ruleOf(c.rule);
       if (c.rule !== d) throw new Error(`it proves “${c.rule}”, so it belongs in chase_db/${c.rule}/`);
       if (!rule) throw new Error(`there is no rule “${d}”`);
-      c.steps.forEach((s) => must(s.category));
-      const pic = ({ diagram, commutes, category }) => ({ diagram, commutes, category });
+      c.steps.forEach((s) => must(s.category)); cited(c.citations);
+      const pic = ({ diagram, commutes, category, exact }) => ({ diagram, commutes, category, ...(exact && { exact }) });
       chases.push({ rule: d, slug: f.slice(0, -5), title: c.title, ...summary(c, rule, ruleOf, catOf, (slug) => functors.find((x) => x.slug === slug)), first: pic(c.steps[0]), last: pic(c.steps.at(-1)) });
     } catch (e) { throw new Error(`${path}: ${e.message}`); }
   }
-  write(join(chaseDir, 'index.json'), chases);
+  lines(join(chaseDir, 'index.json'), chases);
   for (const r of rules) { const n = chases.filter((c) => c.rule === r.slug && c.finished && !c.premises).length; if (n) r.chases = n; }
-  write(join(root, 'rule_db/index.json'), rules);
+  lines(join(root, 'rule_db/index.json'), rules);
+
+  // How much there is under each tag, and which tags go together: for the cloud on the front page.
+  const tally = new Map();
+  const count = (tags, kind, n = 1) => { for (const t of tags ?? []) { const e = tally.get(t) ?? { tag: t, count: 0, rules: 0, proofs: 0, pages: 0, near: {} }; e.count += n; e[kind] += n; for (const u of tags) if (u !== t) e.near[u] = (e.near[u] ?? 0) + n; tally.set(t, e); } };
+  for (const r of rules) { count(r.tags, 'rules'); for (const c of chases) if (c.rule === r.slug) count(r.tags, 'proofs'); }
+  for (const p of pages) if (p.tags) count(p.tags, 'pages', Math.max(1, (readFileSync(join(root, p.path), 'utf8').match(/^:{3,} *(definition|theorem|lemma|proposition|corollary|example)\b/gm) ?? []).length));
+  lines(join(root, 'tags.json'), [...tally.values()].sort((a, b) => b.count - a.count || (a.tag < b.tag ? -1 : 1)));
 
   const shapes = [];
   for (const e of readdirSync(join(root, 'cd_db'), { withFileTypes: true }).filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))) {

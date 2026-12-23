@@ -1,0 +1,26 @@
+{
+ "rule": "short-five-lemma-for-epimorphisms",
+ "title": "The kernel comes from A",
+ "description": "The proof of [Short five lemma for monomorphisms](#/rules/short-five-lemma-for-monomorphisms) with every arrow turned round.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.20",
+   "url": "https://stacks.math.columbia.edu/tag/05QB"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,6,[2,1,"C'"],[1,1,"B'"],[0,1,"A'"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"g'",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f'",2,{"style":{"tail":{"name":"mono"}}}],[4,3,"g",0,{"style":{"head":{"name":"epi"}}}],[5,4,"f",0,{"style":{"tail":{"name":"mono"}}}],[3,0,"c",0,{"style":{"head":{"name":"epi"}}}],[4,1,"b",2],[5,2,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","exact":[[7,6],[9,8]],"by":{"given":0}},
+  {"diagram":[0,2,[1,0,"B'"],[0,0,"B"],[1,0,"b",2]],"commutes":true,"category":"abelian","by":{"from":0}},
+  {"diagram":[0,4,[1,1,"\\operatorname{coker} b"],[0,1,"B'"],[1,0,"0"],[0,0,"B"],[1,0,"\\mathrm{p}_b",2,{"style":{"head":{"name":"epi"}}}],[2,0,"0",0],[3,2,"0",0],[3,1,"b",2]],"commutes":true,"category":"abelian","by":{"rule":"cokernel-of-an-arrow","from":1,"at":1,"with":{"A":"B","A'":"B'","a":"b"}}},
+  {"diagram":[0,4,[1,1,"\\operatorname{coker} b"],[2,0,"C'"],[1,0,"B'"],[0,0,"A'"],[2,0,"\\mathrm{p}_b",2],[2,1,"g'",0,{"style":{"head":{"name":"epi"}}}],[3,2,"f'",0],[3,0,"0",2]],"commutes":true,"category":"abelian","exact":[[6,5]],"by":{"from":2}},
+  {"diagram":[0,3,[1,1,"\\operatorname{coker} b"],[0,1,"C'"],[0,0,"B'"],[1,0,"u",2,{"style":{"body":{"name":"dashed"}}}],[2,1,"g'",2,{"style":{"head":{"name":"epi"}}}],[2,0,"\\mathrm{p}_b",0]],"commutes":true,"category":"abelian","by":{"rule":"factoring-through-an-exact-epimorphism","from":3,"at":1,"with":{"A":"A'","B":"B'","C":"C'","T":"\\operatorname{coker} b","f":"f'","g":"g'","t":"\\mathrm{p}_b","u":"u"}}},
+  {"diagram":[0,2,[1,0,"\\operatorname{coker} b"],[0,0,"C'"],[1,0,"u",2,{"curve":1}],[1,0,"0",0,{"curve":-1}]],"commutes":true,"category":"abelian","by":{"from":4}},
+  {"diagram":[0,3,[2,0,"\\operatorname{coker} b"],[1,0,"B'"],[0,0,"B"],[1,0,"\\mathrm{p}_b",2,{"curve":1}],[1,0,"0",0,{"curve":-1}],[2,1,"b",2]],"commutes":true,"category":"abelian","by":{"from":5}},
+  {"diagram":[0,2,[1,0,"B'"],[0,0,"B"],[1,0,"b",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","by":{"rule":"zero-cokernel-means-epimorphism","from":6,"at":1,"with":{"A":"B","B":"B'","a":"b"}}}
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "title": "Short five lemma",
+ "description": "In a map of short exact sequences, if the outer arrows are isomorphisms, so is the one in the middle. In particular, two extensions of $C$ by $A$ are isomorphic as soon as there is any map between them that is the identity on $A$ and $C$.",
+ "proof": "::: exercise\nCombine the two halves.\n:::\n\n::: exercise\nWhy does this not say that all extensions of $C$ by $A$ are isomorphic?\n:::",
+ "tags": [
+  "five lemma",
+  "exact sequences",
+  "diagram chasing"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.20",
+   "url": "https://stacks.math.columbia.edu/tag/05QB"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,6,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"A'"],[1,1,"B'"],[2,1,"C'"],[0,1,"f",0,{"style":{"tail":{"name":"mono"}}}],[1,2,"g",0,{"style":{"head":{"name":"epi"}}}],[3,4,"f'",2,{"style":{"tail":{"name":"mono"}}}],[4,5,"g'",2,{"style":{"head":{"name":"epi"}}}],[0,3,"a",2,{"style":{"tail":{"name":"mono"},"head":{"name":"epi"}}}],[1,4,"b",0],[2,5,"c",0,{"style":{"tail":{"name":"mono"},"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","exact":[[6,7],[8,9]]},
+  {"diagram":[0,2,[0,0,"B"],[1,0,"B'"],[0,1,"b",0,{"style":{"tail":{"name":"mono"},"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian"}
+ ]
+}

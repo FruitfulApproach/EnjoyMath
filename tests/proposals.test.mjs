@@ -119,6 +119,11 @@ test('functors and rules go through approval too', () => {
   const base = execFileSync('git', ['hash-object', a.path], { cwd: root, encoding: 'utf8' }).trim();
   apply(root, rule({ ...edit, base }, { ...R, description: 'New.' }));
   assert.match(readFileSync(join(root, a.path), 'utf8'), /New\./);
+  const cite = (c, path = a.path) => plan(root, trip({ action: 'add-citation', path, name: 'Swap' }, { citation: JSON.stringify(c) }));
+  apply(root, cite({ text: 'A. Author, A Book', where: 'Lemma 2' }));
+  assert.deepEqual(JSON.parse(readFileSync(join(root, a.path), 'utf8')).citations, [{ text: 'A. Author, A Book', where: 'Lemma 2' }]);
+  for (const bad of [{ text: 'A. Author, A Book', where: 'Lemma 2' }, { source: 'nowhere' }, { text: '' }, { text: 'x', url: 'javascript:alert(1)' }]) assert.throws(() => cite(bad), Refusal);
+  assert.throws(() => cite({ text: 'x' }, 'config.js'), Refusal);
   assert.throws(() => rule({ action: 'delete-rule', path: 'rule_db/../config.json' }), Refusal);
   apply(root, rule({ action: 'delete-rule', path: a.path }));
   assert.ok(!existsSync(join(root, a.path)));

@@ -1,0 +1,15 @@
+{
+ "rule": "a-split-monomorphism-is-a-monomorphism",
+ "title": "Compose with the retraction",
+ "description": "An identity is both mono and epi, so its first factor is mono and its last factor is epi.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter I, §5"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[1,1,"A"],[0,1,"f",0],[1,2,"r",0],[0,2,"1_A",2]],"commutes":true,"category":"any","by":{"given":0}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[1,1,"A"],[0,1,"f",0,{"style":{"tail":{"name":"mono"}}}],[1,2,"r",0,{"style":{"head":{"name":"epi"}}}],[0,2,"1_A",2]],"commutes":true,"category":"any","by":{"from":0}}
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "rule": "correcting-by-a-difference",
+ "title": "Subtract",
+ "description": "In an abelian category the arrows between two objects form an abelian group, and composition is additive.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  },
+  {
+   "source": "stacks",
+   "where": "Section 12.5, near Lemma 12.5.15",
+   "url": "https://stacks.math.columbia.edu/tag/08N5"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,6,[1,0,"S"],[2,0,"B"],[2,1,"B'"],[1,1,"B"],[1,2,"C"],[0,1,"0"],[0,1,"u",0],[1,2,"b",0],[0,3,"v",0],[3,2,"b",2],[3,4,"g",0],[0,5,"0",2],[5,4,"0",2]],"commutes":true,"category":"abelian","by":{"given":0}},
+  {"diagram":[0,5,[0,0,"S"],[1,0,"\\ker b"],[1,1,"B"],[0,1,"B"],[1,2,"C"],[0,1,"d",0,{"style":{"body":{"name":"dashed"}}}],[1,2,"\\mathrm{i}_b",0,{"style":{"tail":{"name":"mono"}}}],[0,3,"u",2],[2,4,"g",0],[3,4,"g",2]],"commutes":true,"category":"abelian","by":{"from":0,"note":"Put $w = u - v$. Then $b \\circ w = 0$, so $w = \\mathrm{i}_b \\circ d$. Finally $g \\circ w = g \\circ u - g \\circ v = g \\circ u$."}}
+ ]
+}

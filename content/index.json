@@ -191,6 +191,294 @@
   "category": "r-mod"
  },
  {
+  "path": "content/reference/homology-01-complexes.md",
+  "title": "Chain complexes",
+  "summary": "Complexes, homology, homotopies and the long exact sequence.",
+  "topic": "Homological algebra",
+  "tags": [
+   "chain complexes",
+   "homology",
+   "homological algebra"
+  ],
+  "diagram": [
+   0,
+   6,
+   [
+    0,
+    0,
+    "C_{n+1}"
+   ],
+   [
+    1,
+    0,
+    "C_n"
+   ],
+   [
+    2,
+    0,
+    "C_{n-1}"
+   ],
+   [
+    0,
+    1,
+    "D_{n+1}"
+   ],
+   [
+    1,
+    1,
+    "D_n"
+   ],
+   [
+    2,
+    1,
+    "D_{n-1}"
+   ],
+   [
+    0,
+    1,
+    "d_{n+1}",
+    0
+   ],
+   [
+    1,
+    2,
+    "d_n",
+    0
+   ],
+   [
+    3,
+    4,
+    "d_{n+1}",
+    2
+   ],
+   [
+    4,
+    5,
+    "d_n",
+    2
+   ],
+   [
+    0,
+    3,
+    "f_{n+1}",
+    2
+   ],
+   [
+    1,
+    4,
+    "f_n",
+    0
+   ],
+   [
+    2,
+    5,
+    "f_{n-1}",
+    0
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/homology-02-resolutions.md",
+  "title": "Projectives, injectives and resolutions",
+  "summary": "Replacing an object by a complex of simpler ones.",
+  "topic": "Homological algebra",
+  "tags": [
+   "resolutions",
+   "homological algebra"
+  ],
+  "diagram": [
+   0,
+   3,
+   [
+    1,
+    0,
+    "P"
+   ],
+   [
+    0,
+    1,
+    "B"
+   ],
+   [
+    1,
+    1,
+    "C"
+   ],
+   [
+    1,
+    2,
+    "g",
+    2,
+    {
+     "style": {
+      "head": {
+       "name": "epi"
+      }
+     }
+    }
+   ],
+   [
+    0,
+    2,
+    "c",
+    0
+   ],
+   [
+    0,
+    1,
+    "b",
+    2,
+    {
+     "style": {
+      "body": {
+       "name": "dashed"
+      }
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/homology-03-derived-functors.md",
+  "title": "Derived functors, Tor and Ext",
+  "summary": "Measuring how far a functor is from being exact.",
+  "topic": "Homological algebra",
+  "tags": [
+   "derived functors",
+   "homological algebra"
+  ]
+ },
+ {
+  "path": "content/reference/homology-04-triangles.md",
+  "title": "Triangulated and derived categories",
+  "summary": "Keeping the complexes and forgetting the homotopies.",
+  "topic": "Homological algebra",
+  "tags": [
+   "triangulated categories",
+   "homological algebra"
+  ],
+  "diagram": [
+   0,
+   8,
+   [
+    0,
+    0,
+    "A"
+   ],
+   [
+    1,
+    0,
+    "B"
+   ],
+   [
+    2,
+    0,
+    "C"
+   ],
+   [
+    3,
+    0,
+    "TA"
+   ],
+   [
+    0,
+    1,
+    "A'"
+   ],
+   [
+    1,
+    1,
+    "B'"
+   ],
+   [
+    2,
+    1,
+    "C'"
+   ],
+   [
+    3,
+    1,
+    "TA'"
+   ],
+   [
+    0,
+    1,
+    "u",
+    0
+   ],
+   [
+    1,
+    2,
+    "v",
+    0
+   ],
+   [
+    2,
+    3,
+    "w",
+    0
+   ],
+   [
+    4,
+    5,
+    "u'",
+    2
+   ],
+   [
+    5,
+    6,
+    "v'",
+    2
+   ],
+   [
+    6,
+    7,
+    "w'",
+    2
+   ],
+   [
+    0,
+    4,
+    "f",
+    2
+   ],
+   [
+    1,
+    5,
+    "g",
+    0
+   ],
+   [
+    2,
+    6,
+    "h",
+    0
+   ],
+   [
+    3,
+    7,
+    "Tf",
+    0
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/homology-05-spectral-sequences.md",
+  "title": "Spectral sequences and groups",
+  "summary": "Computing homology by successive approximation, with an application to groups.",
+  "topic": "Homological algebra",
+  "tags": [
+   "spectral sequences",
+   "homological algebra"
+  ]
+ },
+ {
   "path": "content/reference/pullbacks.md",
   "title": "Pullbacks",
   "summary": "The universal commutative square over a cospan, and how such squares paste.",
@@ -290,6 +578,920 @@
   ],
   "commutes": true,
   "category": "any"
+ },
+ {
+  "path": "content/reference/topos-01-finite-limits.md",
+  "title": "Finite limits",
+  "summary": "Terminal objects, products, equalizers and pullbacks: the limits every topos has.",
+  "topic": "Topos theory",
+  "tags": [
+   "finite limits",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   4,
+   [
+    1,
+    0,
+    "T"
+   ],
+   [
+    0,
+    1,
+    "A"
+   ],
+   [
+    1,
+    1,
+    "A\\times B"
+   ],
+   [
+    2,
+    1,
+    "B"
+   ],
+   [
+    0,
+    1,
+    "f",
+    2
+   ],
+   [
+    0,
+    3,
+    "g",
+    0
+   ],
+   [
+    0,
+    2,
+    "(f,g)",
+    0,
+    {
+     "style": {
+      "body": {
+       "name": "dashed"
+      }
+     }
+    }
+   ],
+   [
+    2,
+    1,
+    "p",
+    0
+   ],
+   [
+    2,
+    3,
+    "q",
+    2
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-02-images.md",
+  "title": "Subobjects and images",
+  "summary": "Subobjects, covers and image factorizations in regular categories.",
+  "topic": "Topos theory",
+  "tags": [
+   "subobjects",
+   "regular categories",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   3,
+   [
+    0,
+    0,
+    "A"
+   ],
+   [
+    1,
+    0,
+    "\\operatorname{im} f"
+   ],
+   [
+    1,
+    1,
+    "B"
+   ],
+   [
+    0,
+    1,
+    "e",
+    0,
+    {
+     "style": {
+      "head": {
+       "name": "epi"
+      }
+     }
+    }
+   ],
+   [
+    1,
+    2,
+    "m",
+    0,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    0,
+    2,
+    "f",
+    2
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-03-unions.md",
+  "title": "Unions and coproducts",
+  "summary": "Coherent categories, where subobjects have unions, and coproducts that behave as in sets.",
+  "topic": "Topos theory",
+  "tags": [
+   "subobjects",
+   "coproducts",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   4,
+   [
+    0,
+    0,
+    "0"
+   ],
+   [
+    1,
+    0,
+    "B"
+   ],
+   [
+    0,
+    1,
+    "A"
+   ],
+   [
+    1,
+    1,
+    "A+B"
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    3,
+    "j",
+    0,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    2,
+    3,
+    "i",
+    2,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    0,
+    3,
+    "",
+    0,
+    {
+     "style": {
+      "name": "corner"
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-04-exponentials.md",
+  "title": "Exponentials",
+  "summary": "Objects of arrows, and categories that have them.",
+  "topic": "Topos theory",
+  "tags": [
+   "exponentials",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   3,
+   [
+    0,
+    0,
+    "X\\times A"
+   ],
+   [
+    0,
+    1,
+    "B^A\\times A"
+   ],
+   [
+    1,
+    1,
+    "B"
+   ],
+   [
+    0,
+    1,
+    "\\bar f\\times 1_A",
+    2,
+    {
+     "style": {
+      "body": {
+       "name": "dashed"
+      }
+     }
+    }
+   ],
+   [
+    0,
+    2,
+    "f",
+    0
+   ],
+   [
+    1,
+    2,
+    "\\mathrm{ev}",
+    2
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-05-subobject-classifier.md",
+  "title": "The subobject classifier",
+  "summary": "One subobject, true, from which all others are pulled back.",
+  "topic": "Topos theory",
+  "tags": [
+   "subobject classifier",
+   "subobjects",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   4,
+   [
+    0,
+    0,
+    "S"
+   ],
+   [
+    1,
+    0,
+    "1"
+   ],
+   [
+    0,
+    1,
+    "A"
+   ],
+   [
+    1,
+    1,
+    "\\Omega"
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    2,
+    "m",
+    2,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    1,
+    3,
+    "\\top",
+    0,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    2,
+    3,
+    "\\chi_m",
+    2,
+    {
+     "style": {
+      "body": {
+       "name": "dashed"
+      }
+     }
+    }
+   ],
+   [
+    0,
+    3,
+    "",
+    0,
+    {
+     "style": {
+      "name": "corner"
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-06-elementary-toposes.md",
+  "title": "Elementary toposes",
+  "summary": "The definition, the main examples, and power objects.",
+  "topic": "Topos theory",
+  "tags": [
+   "elementary toposes",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   4,
+   [
+    0,
+    0,
+    "R"
+   ],
+   [
+    1,
+    0,
+    "\\in_A"
+   ],
+   [
+    0,
+    1,
+    "X\\times A"
+   ],
+   [
+    1,
+    1,
+    "PA\\times A"
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    2,
+    "",
+    2,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    1,
+    3,
+    "",
+    0,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    2,
+    3,
+    "r\\times 1_A",
+    2
+   ],
+   [
+    0,
+    3,
+    "",
+    0,
+    {
+     "style": {
+      "name": "corner"
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-07-fundamental-theorem.md",
+  "title": "The fundamental theorem",
+  "summary": "Slices of a topos are toposes, and what follows from it.",
+  "topic": "Topos theory",
+  "tags": [
+   "elementary toposes",
+   "topos theory",
+   "quantifiers"
+  ],
+  "diagram": [
+   0,
+   4,
+   [
+    0,
+    0,
+    "A"
+   ],
+   [
+    1,
+    0,
+    "B"
+   ],
+   [
+    0,
+    1,
+    "C"
+   ],
+   [
+    1,
+    1,
+    "D"
+   ],
+   [
+    0,
+    1,
+    "m",
+    0,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    0,
+    2,
+    "f",
+    2
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3,
+    "",
+    2,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    0,
+    3,
+    "",
+    0,
+    {
+     "style": {
+      "name": "corner"
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-08-equivalence-relations.md",
+  "title": "Equivalence relations and partial maps",
+  "summary": "Quotients by equivalence relations, and classifiers for partial maps.",
+  "topic": "Topos theory",
+  "tags": [
+   "equivalence relations",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   3,
+   [
+    0,
+    0,
+    "S"
+   ],
+   [
+    1,
+    0,
+    "B"
+   ],
+   [
+    0,
+    1,
+    "A"
+   ],
+   [
+    0,
+    1,
+    "f",
+    0
+   ],
+   [
+    0,
+    2,
+    "m",
+    2,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-09-natural-numbers.md",
+  "title": "Natural number objects",
+  "summary": "Recursion, and Peano's axioms, inside a category.",
+  "topic": "Topos theory",
+  "tags": [
+   "natural numbers",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   5,
+   [
+    0,
+    0,
+    "1"
+   ],
+   [
+    1,
+    0,
+    "N"
+   ],
+   [
+    2,
+    0,
+    "N"
+   ],
+   [
+    1,
+    1,
+    "A"
+   ],
+   [
+    2,
+    1,
+    "A"
+   ],
+   [
+    0,
+    1,
+    "0",
+    0
+   ],
+   [
+    1,
+    2,
+    "s",
+    0
+   ],
+   [
+    0,
+    3,
+    "a",
+    2
+   ],
+   [
+    3,
+    4,
+    "t",
+    2
+   ],
+   [
+    1,
+    3,
+    "f",
+    0,
+    {
+     "style": {
+      "body": {
+       "name": "dashed"
+      }
+     }
+    }
+   ],
+   [
+    2,
+    4,
+    "f",
+    0,
+    {
+     "style": {
+      "body": {
+       "name": "dashed"
+      }
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-10-frames-and-locales.md",
+  "title": "Frames and locales",
+  "summary": "Spaces described by their open sets alone.",
+  "topic": "Topos theory",
+  "tags": [
+   "locales",
+   "topos theory"
+  ]
+ },
+ {
+  "path": "content/reference/topos-11-sheaves-on-a-space.md",
+  "title": "Sheaves on a space",
+  "summary": "Functions that can be glued, and spaces spread out over a base.",
+  "topic": "Topos theory",
+  "tags": [
+   "sheaves",
+   "topos theory"
+  ]
+ },
+ {
+  "path": "content/reference/topos-12-sites.md",
+  "title": "Sites and Grothendieck toposes",
+  "summary": "Covers without points, and the toposes they give.",
+  "topic": "Topos theory",
+  "tags": [
+   "sheaves",
+   "sites",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   3,
+   [
+    0,
+    0,
+    "R"
+   ],
+   [
+    1,
+    0,
+    "F"
+   ],
+   [
+    0,
+    1,
+    "\\mathcal{C}(-,U)"
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    2,
+    "",
+    2,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    2,
+    1,
+    "",
+    2,
+    {
+     "style": {
+      "body": {
+       "name": "dashed"
+      }
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-13-local-operators.md",
+  "title": "Topologies in a topos",
+  "summary": "Closure operators on the subobject classifier, and their sheaves.",
+  "topic": "Topos theory",
+  "tags": [
+   "sheaves",
+   "topos theory",
+   "subobject classifier"
+  ],
+  "diagram": [
+   0,
+   3,
+   [
+    0,
+    0,
+    "S"
+   ],
+   [
+    1,
+    0,
+    "F"
+   ],
+   [
+    0,
+    1,
+    "A"
+   ],
+   [
+    0,
+    1,
+    "f",
+    0
+   ],
+   [
+    0,
+    2,
+    "m",
+    2,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    2,
+    1,
+    "",
+    2,
+    {
+     "style": {
+      "body": {
+       "name": "dashed"
+      }
+     }
+    }
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-14-geometric-morphisms.md",
+  "title": "Geometric morphisms",
+  "summary": "The maps between toposes that behave like continuous maps.",
+  "topic": "Topos theory",
+  "tags": [
+   "geometric morphisms",
+   "topos theory"
+  ],
+  "diagram": [
+   0,
+   3,
+   [
+    0,
+    0,
+    "\\mathcal{F}"
+   ],
+   [
+    1,
+    0,
+    "\\operatorname{sh}_j(\\mathcal{E})"
+   ],
+   [
+    1,
+    1,
+    "\\mathcal{E}"
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    2,
+    "",
+    0,
+    {
+     "style": {
+      "tail": {
+       "name": "mono"
+      }
+     }
+    }
+   ],
+   [
+    0,
+    2,
+    "f",
+    2
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/reference/topos-15-logic.md",
+  "title": "Logic in a topos",
+  "summary": "Boolean toposes, the axiom of choice, and reasoning with elements.",
+  "topic": "Topos theory",
+  "tags": [
+   "internal logic",
+   "topos theory"
+  ]
+ },
+ {
+  "path": "content/reference/topos-16-classifying-toposes.md",
+  "title": "Classifying toposes and points",
+  "summary": "Toposes that stand for theories, and the theorems of Deligne and Barr.",
+  "topic": "Topos theory",
+  "tags": [
+   "classifying toposes",
+   "topos theory"
+  ]
+ },
+ {
+  "path": "content/reference/topos-17-finiteness.md",
+  "title": "Finite objects",
+  "summary": "What finite can mean when not every subset has a complement.",
+  "topic": "Topos theory",
+  "tags": [
+   "finiteness",
+   "topos theory"
+  ]
+ },
+ {
+  "path": "content/reference/topos-18-internal-categories.md",
+  "title": "Internal categories and fibrations",
+  "summary": "Categories inside a category, and categories that vary over a base.",
+  "topic": "Topos theory",
+  "tags": [
+   "internal categories",
+   "topos theory"
+  ]
  },
  {
   "path": "content/reference/writing-pages.md",

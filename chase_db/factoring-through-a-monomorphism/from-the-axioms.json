@@ -1,0 +1,20 @@
+{
+ "rule": "factoring-through-a-monomorphism",
+ "title": "From the axioms",
+ "description": "The proof of [Factoring through an epimorphism](#/rules/factoring-through-an-epimorphism) with every arrow turned round.",
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[2,1,"\\operatorname{coker} m"],[1,1,"B"],[0,1,"A"],[1,0,"T"],[1,0,"\\mathrm{p}_m",2,{"style":{"head":{"name":"epi"}}}],[2,1,"m",2,{"style":{"tail":{"name":"mono"}}}],[3,1,"t",2],[3,0,"0",0]],"commutes":true,"category":"abelian","by":{"given":0}},
+  {"diagram":[0,3,[1,1,"B"],[0,1,"A"],[0,0,"T"],[1,0,"m",2,{"style":{"tail":{"name":"mono"}}}],[2,1,"u",2,{"style":{"body":{"name":"dashed"}}}],[2,0,"t",0]],"commutes":true,"category":"abelian","by":{"from":0,"note":"Turn round every arrow in the proof of the dual statement."}}
+ ]
+}

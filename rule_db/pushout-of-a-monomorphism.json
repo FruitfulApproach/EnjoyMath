@@ -1,0 +1,24 @@
+{
+ "title": "Pushout of a monomorphism",
+ "description": "Push a monomorphism $m$ out along any arrow $c$. The square commutes, and the new arrow $n$ is again a monomorphism.\n\nFor modules, $Q = (B \\oplus K) / \\{(m(x), -c(x))\\}$.",
+ "proof": "::: exercise\nConstruct $Q$ as a cokernel.\n:::\n\n::: exercise\nShow that $n$ is a monomorphism.\n:::",
+ "tags": [
+  "abelian categories",
+  "pullbacks and pushouts"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.14",
+   "url": "https://stacks.math.columbia.edu/tag/05PK"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[1,1,"B"],[0,1,"A"],[0,0,"K"],[1,0,"m",2,{"style":{"tail":{"name":"mono"}}}],[1,2,"c",0]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,4,[1,0,"Q"],[1,1,"B"],[0,1,"A"],[0,0,"K"],[3,0,"n",0,{"style":{"body":{"name":"dashed"},"tail":{"name":"mono"}}}],[1,0,"q",2,{"style":{"body":{"name":"dashed"}}}],[2,1,"m",2,{"style":{"tail":{"name":"mono"}}}],[2,3,"c",0]],"commutes":true,"category":"abelian"}
+ ]
+}

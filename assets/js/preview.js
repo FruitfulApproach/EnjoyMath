@@ -11,6 +11,8 @@ import { withActions } from './actions.js';
 import { roomy } from './draw.js';
 import { validateChase, CHASE_PATH } from './chase.js';
 import { chasePreview } from './chases.js';
+import { citation, loadBib } from './citations.js';
+import { validateCitation } from './cite.js';
 import { person } from './credits.js';
 import { h, repoUrl } from './propose.js';
 
@@ -27,8 +29,10 @@ async function file(path) {
 const gone = () => h('p', { textContent: 'It is no longer on the site.' });
 const json = async (path) => { const t = await file(path); return t === null ? null : JSON.parse(t); };
 
-function rule(r) {
+async function rule(r) {
+  await loadBib();
   return [h('h3', { textContent: r.title }), r.description ? prose(r.description) : '', part(r.proof ? 'Proof by exercise' : 'Proof omitted', ...(r.proof ? [prose(r.proof)] : [])),
+    r.citations ? part('References', h('ol', {}, ...r.citations.map((c) => h('li', {}, citation(c))))) : '',
     h('div', { className: 'chain' }, ...r.steps.map((s, i) => h('div', { className: 'link' }, i ? h('span', { className: 'implies' }, tex('\\Longrightarrow')) : '', picture(s.diagram, s, 'step'))))];
 }
 
@@ -60,6 +64,7 @@ async function content({ meta, blocks }) {
     case 'delete-rule': { const p = safe(RULE_PATH), r = p && await json(p); return r ? rule(validateRule(r)) : [gone()]; }
     case 'add-chase': case 'edit-chase': return chasePreview(validateChase(JSON.parse(blocks.chase)));
     case 'delete-chase': { const p = safe(CHASE_PATH), c = p && await json(p); return c ? chasePreview(validateChase(c)) : [gone()]; }
+    case 'add-citation': { await loadBib(); const p = safe(RULE_PATH) ?? safe(CHASE_PATH); return [h('p', {}, citation(validateCitation(JSON.parse(blocks.citation)))), p ? h('p', {}, 'For ', link(p.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : `#/chases/${p.slice(9, -5)}`, String(meta.name ?? p))) : gone()]; }
     default: return [];
   }
 }

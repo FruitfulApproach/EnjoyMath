@@ -1,0 +1,20 @@
+{
+ "title": "Correcting by a difference, onto a part",
+ "description": "The mirror image: let $u$ and $v$ agree before $b$. After any $w$ that kills $v$, the corrected arrow is the same as $u$.",
+ "proof": "::: exercise\nPut $d \\circ \\mathrm{p}_b = u - v$.\n:::",
+ "tags": [
+  "abelian categories",
+  "kernels and cokernels",
+  "split sequences"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,5,[2,1,"R"],[1,1,"S"],[0,1,"B'"],[0,0,"B"],[1,0,"B'"],[1,0,"w",2],[2,1,"u",2],[3,2,"b",2],[4,1,"v",2],[3,4,"b",0],[4,0,"0",0]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,5,[2,1,"R"],[1,1,"S"],[0,1,"\\operatorname{coker} b"],[0,0,"B'"],[2,0,"S"],[1,0,"w",2],[2,1,"d",2,{"style":{"body":{"name":"dashed"}}}],[3,2,"\\mathrm{p}_b",2,{"style":{"head":{"name":"epi"}}}],[4,0,"w",0],[3,4,"u",0]],"commutes":true,"category":"abelian"}
+ ]
+}

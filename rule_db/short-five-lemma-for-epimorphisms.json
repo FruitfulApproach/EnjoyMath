@@ -1,0 +1,25 @@
+{
+ "title": "Short five lemma for epimorphisms",
+ "description": "In a map of short exact sequences, if the outer arrows are epimorphisms, so is the one in the middle.",
+ "proof": "::: exercise\nFor modules, chase an element.\n:::",
+ "tags": [
+  "five lemma",
+  "exact sequences",
+  "diagram chasing"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.20",
+   "url": "https://stacks.math.columbia.edu/tag/05QB"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,6,[2,1,"C'"],[1,1,"B'"],[0,1,"A'"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"g'",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f'",2,{"style":{"tail":{"name":"mono"}}}],[4,3,"g",0,{"style":{"head":{"name":"epi"}}}],[5,4,"f",0,{"style":{"tail":{"name":"mono"}}}],[3,0,"c",0,{"style":{"head":{"name":"epi"}}}],[4,1,"b",2],[5,2,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","exact":[[7,6],[9,8]]},
+  {"diagram":[0,2,[1,0,"B'"],[0,0,"B"],[1,0,"b",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian"}
+ ]
+}

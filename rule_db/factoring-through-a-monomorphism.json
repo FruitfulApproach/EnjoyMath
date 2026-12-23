@@ -1,0 +1,24 @@
+{
+ "title": "Factoring through a monomorphism",
+ "description": "In an abelian category a monomorphism is the kernel of its cokernel. So an arrow $t$ into $B$ that vanishes in $\\operatorname{coker} m$ factors through $m$, in exactly one way.\n\nFor modules: if $t$ lands in the image of $m$, it can be read as an arrow into $A$.",
+ "proof": "::: exercise\nWhich axiom of an abelian category says that $m$ is a kernel? Of what?\n:::\n\n::: exercise\nShow that $u$ is unique.\n:::",
+ "tags": [
+  "abelian categories",
+  "monos and epis"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[2,1,"\\operatorname{coker} m"],[1,1,"B"],[0,1,"A"],[1,0,"T"],[1,0,"\\mathrm{p}_m",2,{"style":{"head":{"name":"epi"}}}],[2,1,"m",2,{"style":{"tail":{"name":"mono"}}}],[3,1,"t",2],[3,0,"0",0]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,3,[1,1,"B"],[0,1,"A"],[0,0,"T"],[1,0,"m",2,{"style":{"tail":{"name":"mono"}}}],[2,1,"u",2,{"style":{"body":{"name":"dashed"}}}],[2,0,"t",0]],"commutes":true,"category":"abelian"}
+ ]
+}

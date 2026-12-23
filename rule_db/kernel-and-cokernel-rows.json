@@ -2,6 +2,21 @@
  "title": "Kernel and cokernel rows",
  "description": "Put a kernel row on top of a commutative square and a cokernel row underneath, and all three squares commute. This is the frame that the snake lemma is drawn in: with exact rows, there is an arrow from the end of the kernel row to the start of the cokernel row.",
  "proof": "::: exercise\nDraw the kernel row and the cokernel row of the square.\n:::\n\n::: exercise\nGlue them together. Along which path?\n:::\n\n::: exercise\nFor $a$ and $b$ both isomorphisms, what are the top and bottom rows?\n:::",
+ "tags": [
+  "abelian categories",
+  "kernels and cokernels"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.16",
+   "url": "https://stacks.math.columbia.edu/tag/08N6"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
  "steps": [
   {"diagram":[0,4,[0,0,"A"],[1,0,"B"],[0,1,"A'"],[1,1,"B'"],[0,1,"f",0],[2,3,"f'",2],[0,2,"a",2],[1,3,"b",0]],"commutes":true,"category":"abelian"},
   {"diagram":[0,8,[0,0,"\\ker a"],[1,0,"\\ker b"],[0,1,"A"],[1,1,"B"],[0,2,"A'"],[1,2,"B'"],[0,3,"\\operatorname{coker} a"],[1,3,"\\operatorname{coker} b"],[0,1,"k",0,{"style":{"body":{"name":"dashed"}}}],[0,2,"\\mathrm{i}_a",2],[1,3,"\\mathrm{i}_b",0],[2,3,"f",0],[4,5,"f'",0],[2,4,"a",2],[3,5,"b",0],[4,6,"\\mathrm{p}_a",2],[5,7,"\\mathrm{p}_b",0],[6,7,"q",2,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"abelian"}

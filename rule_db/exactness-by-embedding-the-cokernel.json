@@ -1,0 +1,24 @@
+{
+ "title": "Exactness by embedding the cokernel",
+ "description": "To show that $A \\to B \\to C$ is exact it is enough to embed $\\operatorname{coker} f$: find a monomorphism $m$ out of it that, after $\\mathrm{p}_f$, factors through $g$.",
+ "proof": "::: exercise\nFactor $g$ through $\\operatorname{coker} f$.\n:::\n\n::: exercise\nShow that the factor is a monomorphism.\n:::",
+ "tags": [
+  "exact sequences",
+  "diagram chasing"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.15",
+   "url": "https://stacks.math.columbia.edu/tag/08N5"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,5,[2,1,"S"],[1,1,"\\operatorname{coker} f"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"m",2,{"style":{"tail":{"name":"mono"}}}],[2,0,"x",0],[3,1,"\\mathrm{p}_f",2,{"style":{"head":{"name":"epi"}}}],[3,2,"g",0],[4,3,"f",0],[4,2,"0",0,{"curve":-2}]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,3,[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"g",2],[2,1,"f",2]],"commutes":true,"category":"abelian","exact":[[4,3]]}
+ ]
+}

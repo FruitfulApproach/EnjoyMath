@@ -1,0 +1,25 @@
+{
+ "title": "Third isomorphism theorem for kernels",
+ "description": "The mirror image, for two epimorphisms: the kernels form a short exact sequence $\\ker f \\to \\ker(g \\circ f) \\to \\ker g$.",
+ "proof": "::: exercise\nFor modules, describe the three kernels.\n:::",
+ "tags": [
+  "abelian categories",
+  "isomorphism theorems",
+  "exact sequences"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.16",
+   "url": "https://stacks.math.columbia.edu/tag/08N6"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"g",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,3,[2,0,"\\ker g"],[1,0,"\\ker (g \\circ f)"],[0,0,"\\ker f"],[1,0,"v",2,{"style":{"body":{"name":"dashed"},"head":{"name":"epi"}}}],[2,1,"u",2,{"style":{"body":{"name":"dashed"},"tail":{"name":"mono"}}}]],"commutes":true,"category":"abelian","exact":[[4,3]]}
+ ]
+}

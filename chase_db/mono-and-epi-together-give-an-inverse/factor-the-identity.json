@@ -1,0 +1,23 @@
+{
+ "rule": "mono-and-epi-together-give-an-inverse",
+ "title": "Factor the identity",
+ "description": "The identity of $A$ kills $\\ker f$, because that kernel is zero. So it factors through $f$.",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §3"
+  },
+  {
+   "source": "stacks",
+   "where": "Lemma 12.5.4",
+   "url": "https://stacks.math.columbia.edu/tag/010C"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,2,[0,0,"A"],[1,0,"B"],[0,1,"f",0,{"style":{"tail":{"name":"mono"},"head":{"name":"epi"}}}]],"commutes":true,"category":"abelian","by":{"given":0}},
+  {"diagram":[0,4,[0,0,"\\ker f"],[1,0,"A"],[0,1,"0"],[1,1,"B"],[0,1,"\\mathrm{i}_{f}",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"0",2],[2,3,"0",2],[1,3,"f",0]],"commutes":true,"category":"abelian","by":{"rule":"kernel-of-an-arrow","from":0,"at":1,"with":{"A":"A","A'":"B","a":"f"}}},
+  {"diagram":[0,4,[0,0,"\\ker f"],[1,0,"A"],[2,0,"B"],[1,1,"A"],[0,1,"\\mathrm{i}_f",0,{"style":{"tail":{"name":"mono"}}}],[1,2,"f",0,{"style":{"head":{"name":"epi"}}}],[1,3,"1_A",0],[0,3,"0",2]],"commutes":true,"category":"abelian","by":{"from":1,"note":"$\\mathrm{i}_f = 0$, because $f$ is mono."}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[1,1,"A"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0,{"style":{"body":{"name":"dashed"}}}],[0,2,"1_A",2]],"commutes":true,"category":"abelian","by":{"rule":"factoring-through-an-epimorphism","from":2,"at":1,"with":{"A":"A","B":"B","T":"A","e":"f","t":"1_A","u":"g"}}},
+  {"diagram":[0,4,[0,0,"A"],[1,0,"B"],[2,0,"A"],[3,0,"B"],[0,1,"f",0,{"style":{"tail":{"name":"mono"},"head":{"name":"epi"}}}],[1,2,"g",0,{"style":{"body":{"name":"dashed"}}}],[2,3,"f",0,{"style":{"tail":{"name":"mono"},"head":{"name":"epi"}}}],[0,2,"1_A",0,{"curve":-3}],[1,3,"1_B",2,{"curve":3}]],"commutes":true,"category":"abelian","by":{"from":3,"note":"$f \\circ g \\circ f = f$. Cancel the epimorphism $f$."}}
+ ]
+}

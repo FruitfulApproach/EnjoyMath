@@ -1,0 +1,24 @@
+{
+ "title": "Correcting by a difference, dually",
+ "description": "Suppose $u$ and $v$ agree before $b$. Then there is an arrow $d$ out of $\\operatorname{coker} b$ that behaves like $u$ after every $g$ that $v$ kills.",
+ "proof": "::: exercise\nShow that $(u - v) \\circ b = 0$.\n:::\n\n::: exercise\nFactor $u - v$ through $\\operatorname{coker} b$.\n:::",
+ "tags": [
+  "abelian categories",
+  "kernels and cokernels"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §4"
+  },
+  {
+   "source": "stacks",
+   "where": "Section 12.5, near Lemma 12.5.15",
+   "url": "https://stacks.math.columbia.edu/tag/08N5"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,6,[1,2,"S"],[0,2,"B'"],[0,1,"B"],[1,1,"B'"],[1,0,"C"],[2,1,"0"],[1,0,"u",2],[2,1,"b",2],[3,0,"v",2],[2,3,"b",0],[4,3,"g",2],[5,0,"0",0],[4,5,"0",0]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,5,[1,2,"S"],[0,2,"\\operatorname{coker} b"],[0,1,"B'"],[1,1,"B'"],[0,0,"C"],[1,0,"d",2,{"style":{"body":{"name":"dashed"}}}],[2,1,"\\mathrm{p}_b",2,{"style":{"head":{"name":"epi"}}}],[3,0,"u",0],[4,2,"g",2],[4,3,"g",0]],"commutes":true,"category":"abelian"}
+ ]
+}

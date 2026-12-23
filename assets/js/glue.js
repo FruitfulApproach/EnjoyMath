@@ -114,5 +114,6 @@ export function glue(a, b, side) {
     out.push([nextB.get(c[0]), nextB.get(c[1]), ...rest]);
   });
   if (n + out.length > 400) return null;
-  return { diagram: [0, n, ...cellsV, ...out], commutes: a.commutes && b.commutes, category: a.category };
+  const exact = [...(a.exact ?? []).map((p) => p.map(fromA)), ...(b.exact ?? []).map((p) => p.map((i) => nextB.get(i)))].filter((p, k, all) => all.findIndex((x) => String(x) === String(p)) === k).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  return { diagram: [0, n, ...cellsV, ...out], commutes: a.commutes && b.commutes, category: a.category, ...(exact.length && { exact }) };
 }

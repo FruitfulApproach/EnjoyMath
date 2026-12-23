@@ -81,6 +81,18 @@ The rules about kernels and cokernels live in the arbitrary abelian category, so
 
 Popularity is the number of 👍 on the GitHub issue that proposed the chase.
 
+## Exactness and checked steps
+
+A diagram can claim to be exact: `"exact": [[4, 5]]` lists pairs of arrows, by their cell numbers in the diagram, where the image of the first is the kernel of the second. In the editors, use *Exact at…*.
+
+A step of a proof that is not a rule can still be checked (`assets/js/derive.js`). The checker follows arrows round the earlier diagrams, cancels monomorphisms and epimorphisms, uses that composites are zero, and knows that `\mathrm{i}_a` out of `\ker a` is a kernel and `\mathrm{p}_a` into `\operatorname{coker} a` a cokernel. What it accepts follows; what it does not accept may still be true, and is marked as argued by hand.
+
+## Citations and tags
+
+Rules and diagram chases can have `"citations"`: `{"source": "weibel", "where": "Lemma 1.3.2", "url": "…"}`, where the source is a work in `bib_db.json`, or `{"text": "Author, Title", "where": "…"}` for any other work. *Add a citation* on a rule or chase proposes one, and the Markdown editor has a button that inserts one into the text.
+
+Rules have `"tags"`, and pages a line `tags: sheaves, topos theory` in their front matter. `tags.json` counts rules, proofs and the statements on pages under each tag. The cloud on the front page gives each tag an area in proportion to its count.
+
 ## Tutorials
 
 `assets/js/tours.js` lists the tutorials and `assets/js/tour.js` runs them. Each step names a page, how to open the dialog it needs, and a selector to point at. A step with `need` waits until the visitor has done it, and `act` does it for them. A hands-on tutorial names the draft it practises on, which is put aside first and restored afterwards.

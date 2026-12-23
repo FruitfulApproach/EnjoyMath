@@ -15,6 +15,7 @@ import { validateCategory, plainName, SLUG } from '../assets/js/categories.js';
 import { hasCycle, CYCLE_NOTE } from '../assets/js/cycles.js';
 import { validateFunctor } from '../assets/js/functors.js';
 import { validateChase, CHASE_PATH } from '../assets/js/chase.js';
+import { validateCitation } from '../assets/js/cite.js';
 import { validateRule } from '../assets/js/rule.js';
 import { sha256 } from '../assets/js/sha256.js';
 import { LOGIN } from '../assets/js/credits.js';
@@ -46,6 +47,7 @@ export function plan(root, { meta, blocks }) {
     return JSON.stringify({ commutes: meta.commutes, categories: [...new Set(cats)] }) + '\n';
   };
   const diagram = () => (DIAGRAM_PATH.test(meta.path ?? '') && !/\/index\.json$/.test(meta.path) ? meta.path : refuse('That is not a diagram in cd_db/.'));
+  const known = (list) => { const bib = existsSync(join(root, 'bib_db.json')) ? JSON.parse(readFileSync(join(root, 'bib_db.json'), 'utf8')) : {}; for (const c of list ?? []) if (c.source && !Object.hasOwn(bib, c.source)) refuse(`There is no work “${c.source}” in bib_db.json. Describe it in words instead.`); };
   switch (meta.action) {
     case 'add-category': {
       let c;
@@ -74,6 +76,7 @@ export function plan(root, { meta, blocks }) {
       }
       let r;
       try { r = validateRule(JSON.parse(need('rule'))); } catch (e) { refuse(e.message); }
+      known(r.citations);
       for (const s of r.steps) if (!existsSync(join(root, `cat_db/${s.category}.json`))) refuse(`There is no category “${s.category}” yet. Add it first.`);
       if (old && meta.base !== gitBlob(before)) refuse('The rule has changed since this was written. Please propose it again from the current version.');
       const slug = slugify(r.title);
@@ -88,6 +91,7 @@ export function plan(root, { meta, blocks }) {
       let c;
       try { c = validateChase(JSON.parse(need('chase'))); } catch (e) { refuse(e.message); }
       if (!existsSync(join(root, `rule_db/${c.rule}.json`)) || c.rule === 'index') refuse(`There is no rule “${c.rule}” to prove.`);
+      known(c.citations);
       for (const s of c.steps) if (!existsSync(join(root, `cat_db/${s.category}.json`))) refuse(`There is no category “${s.category}” yet. Add it first.`);
       if (old && meta.path.split('/')[1] !== c.rule) refuse('An edit cannot move a proof to another rule.');
       if (old && meta.base !== gitBlob(before)) refuse('The proof has changed since this was written. Please propose it again from the current version.');
@@ -95,6 +99,17 @@ export function plan(root, { meta, blocks }) {
       let slug = base; // a rule may have many proofs, even with the same name
       for (let n = 2; !old && existsSync(join(root, `chase_db/${c.rule}/${slug}.json`)); n++) slug = `${base}-${n}`;
       return [{ path: old ? meta.path : `chase_db/${c.rule}/${slug}.json`, before, after: ruleText(c) }];
+    }
+    case 'add-citation': {
+      const isRule = RULE_PATH.test(meta.path ?? '') && meta.path !== 'rule_db/index.json';
+      if (!isRule && !CHASE_PATH.test(meta.path ?? '')) refuse('Citations can be added to rules and to diagram chases.');
+      const before = read(meta.path);
+      let r;
+      try { const c = validateCitation(JSON.parse(need('citation'))), old = JSON.parse(before); r = (isRule ? validateRule : validateChase)({ ...old, citations: [...(old.citations ?? []), c] }); } catch (e) { refuse(e.message); }
+      known(r.citations);
+      const after = ruleText(r);
+      if (after === before) refuse('It has this citation already.');
+      return [{ path: meta.path, before, after }];
     }
     case 'edit-diagram': {
       const path = diagram(), side = metaPath(path);
@@ -298,7 +313,7 @@ async function main() {
     apply(root, changes);
     credit(root, changes, { login, issue: issue.number, date: new Date().toISOString().slice(0, 10) });
     const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' });
-    git('add', '-A', 'content', 'cd_db', 'cat_db', 'fct_db', 'rule_db', 'chase_db', 'credits.json');
+    git('add', '-A', 'content', 'cd_db', 'cat_db', 'fct_db', 'rule_db', 'chase_db', 'credits.json', 'tags.json');
     git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
       'commit', '-m', `Apply proposal #${issue.number}`, '-m', `Proposed by ${issue.user.login}, approved by ${owner}.`,
       // GitHub reads this line and credits the person on the commit and in the contributors list.

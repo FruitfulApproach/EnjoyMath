@@ -27,7 +27,7 @@ jobs:
       - run: npm run index
       - run: |
           mkdir _site
-          cp -r index.html config.js credits.json assets content cat_db cd_db fct_db rule_db chase_db quiver _site/
+          cp -r index.html config.js credits.json bib_db.json tags.json assets content cat_db cd_db fct_db rule_db chase_db quiver _site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
