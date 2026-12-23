@@ -2,7 +2,7 @@
 import { renderInto } from './render.js';
 import { openQuiver } from './quiver.js';
 import { embedCode, fromUrl } from './qjson.js';
-import { canonicalKey } from './canon.js';
+import { canonicalKey, describeKey } from './canon.js';
 import { frontMatter, slugify } from './format.js';
 import { h, propose, noteField, noteValue } from './propose.js';
 
@@ -100,7 +100,7 @@ export async function editorView(main, { path = null, section = 'reference', sou
       if (cm.findMarks(from, to).length) continue;
       const q = fromUrl(m[0]);
       if (!q) continue;
-      const chip = h('button', { type: 'button', className: 'embed-chip', textContent: `Edit diagram ${canonicalKey(q)}` });
+      const chip = h('button', { type: 'button', className: 'embed-chip', textContent: `Edit diagram (${describeKey(canonicalKey(q))})` });
       const mark = cm.markText(from, to, { replacedWith: chip, atomic: true });
       chip.onclick = () => openQuiver({ diagram: q, insert: (next) => { const r = mark.find(); if (r) cm.replaceRange(embedCode(next), r.from, r.to); } });
     }

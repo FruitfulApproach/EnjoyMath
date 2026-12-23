@@ -41,4 +41,4 @@ Proofs are always exercises. A theorem, lemma, proposition or corollary with no 
 
 Use **Quiver diagram** in the editor, or paste the HTML embed code from [q.uiver.app](https://q.uiver.app/).
 
-The diagram database files each diagram under its shape: objects are numbered so that every arrow points from a smaller number to a larger one, and ties are broken the same way every time. A commutative square is always `n4m4_0-1.2_1-3_2-3`, meaning 4 objects and 4 arrows, with arrows from 0 to 1 and 2, from 1 to 3, and from 2 to 3. Labels, arrow styles, layout, pullback corners and arrows between arrows play no part.
+The diagram database groups diagrams by shape. Two diagrams have the same shape when their objects and arrows match up. Labels, arrow styles, layout, pullback corners and arrows between arrows play no part, so a square finds every other commutative square however it is drawn.

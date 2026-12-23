@@ -1,6 +1,6 @@
 // The pop-up Quiver editor: search the database by shape, reuse a recent sketch,
 // propose a new diagram, or insert one into the page being written.
-import { canonicalKey } from './canon.js';
+import { canonicalKey, describeKey } from './canon.js';
 import { encode, fromUrl, validate } from './qjson.js';
 import { draw, fitted } from './draw.js';
 import { theme, onTheme } from './theme.js';
@@ -24,7 +24,7 @@ function remember(q) {
 function showRecent() {
   const list = recent();
   el('recent').replaceChildren(...(list.length ? list.map((q, i) =>
-    h('button', { type: 'button', className: 'sketch', ariaLabel: `Open recent sketch ${i + 1}, shape ${canonicalKey(q)}`, onclick: () => load(q) }, thumb(q)))
+    h('button', { type: 'button', className: 'sketch', ariaLabel: `Open recent sketch ${i + 1}, ${describeKey(canonicalKey(q))}`, onclick: () => load(q) }, thumb(q)))
     : [h('p', { className: 'quiet', textContent: 'Diagrams you search for or insert are kept here.' })]));
 }
 /** A label-free drawing scaled to a fixed tile. */
@@ -71,12 +71,11 @@ async function runSearch(q) {
   let files;
   try { files = await getJson(`cd_db/${key}/index.json`); } catch { box.replaceChildren(h('p', { textContent: 'The database could not be reached. Try again.' })); return; }
   say(files ? `${files.length} ${files.length === 1 ? 'match' : 'matches'}.` : 'No matches.');
-  const head = h('p', { className: 'key' }, h('code', { textContent: key }));
   if (!files) {
-    box.replaceChildren(head, h('p', { textContent: 'No diagram of this shape yet. “Add to database” proposes this one.' }));
+    box.replaceChildren(h('p', { textContent: 'No diagram of this shape yet. “Add to database” proposes this one.' }));
     return;
   }
-  box.replaceChildren(head, ...await Promise.all(files.map((f) => card(`cd_db/${key}/${f}`))));
+  box.replaceChildren(...await Promise.all(files.map((f) => card(`cd_db/${key}/${f}`))));
   box.scrollIntoView({ block: 'nearest' });
 }
 
@@ -107,15 +106,11 @@ function proposeDelete(path, q) {
 }
 
 export function proposeAdd(q) {
-  const key = canonicalKey(q);
   const name = h('input', { id: 'diagram-name', className: 'form-control', maxLength: 60, autocomplete: 'off' });
-  const where = h('code');
-  const update = () => { where.textContent = `cd_db/${key}/${slugify(name.value) || '…'}.json`; };
-  name.oninput = update; update();
   hideThen(() => propose({
     title: 'Add this diagram to the database',
     body: [h('div', { className: 'match-pic mb-3' }, draw(q)),
-      h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: 'diagram-name', textContent: 'Name' }), name, h('div', { className: 'form-text' }, 'Saved as ', where)), noteField()],
+      h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: 'diagram-name', textContent: 'Name' }), name), noteField()],
     build: () => (slugify(name.value) ? { meta: { action: 'add-diagram', name: name.value.trim() }, blocks: { diagram: JSON.stringify(q) }, note: noteValue() } : 'Give the diagram a name.'),
   }));
 }

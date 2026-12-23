@@ -3,6 +3,7 @@ import { frontMatter } from './format.js';
 import { initPropose, propose, noteField, noteValue, h, repoUrl } from './propose.js';
 import { initQuiver, openQuiver, getJson, card } from './quiver.js';
 import { initTheme } from './theme.js';
+import { describeKey } from './canon.js';
 import { fitted } from './draw.js';
 import { editorView } from './editor.js';
 
@@ -116,7 +117,7 @@ async function diagramsView() {
     h('div', { className: 'page-acts' }, h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Add a diagram', onclick: () => openQuiver() }))), list);
   for (const s of shapes) {
     const cards = h('div', { className: 'shape-cards' });
-    list.append(h('section', { className: 'shape', style: `--n:${s.files.length}` }, h('h2', { className: 'key' }, h('code', { textContent: s.key })), cards));
+    list.append(h('section', { className: 'shape', style: `--n:${s.files.length}` }, h('h2', { textContent: describeKey(s.key) }), cards));
     Promise.all(s.files.map((f) => card(`cd_db/${s.key}/${f}`, { inPage: true }))).then((c) => cards.append(...c));
   }
 }

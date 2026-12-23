@@ -32,7 +32,13 @@ export function shapeOf(q) {
   return { n, edges };
 }
 
-/** Quiver JSON -> folder name in cd_db/. */
+/** What people see instead of the key: "4 objects, 4 arrows". */
+export function describeKey(key) {
+  const [, n, m] = key.match(/^n(\d+)m(\d+)/).map(Number);
+  return `${n} ${n === 1 ? 'object' : 'objects'}, ${m} ${m === 1 ? 'arrow' : 'arrows'}`;
+}
+
+/** Quiver JSON -> folder name in cd_db/. Internal: never shown on the site. */
 export function canonicalKey(q) {
   const { n, edges } = shapeOf(q);
   return canonicalForm(n, edges);

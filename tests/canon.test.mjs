@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { canonicalForm, canonicalKey } from '../assets/js/canon.js';
+import { canonicalForm, canonicalKey, describeKey } from '../assets/js/canon.js';
 import { sha256 } from '../assets/js/sha256.js';
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -54,4 +54,9 @@ test('labels, positions, 2-cells and corners do not change the key', () => {
     [1, 0, '', 0, { style: { name: 'corner' } }], [4, 7, '\\alpha', 0, { level: 2 }]];
   assert.equal(canonicalKey(plain), 'n4m4_0-1.2_1-3_2-3');
   assert.equal(canonicalKey(fancy), canonicalKey(plain));
+});
+
+test('keys have a plain-language description', () => {
+  assert.equal(describeKey('n4m4_0-1.2_1-3_2-3'), '4 objects, 4 arrows');
+  assert.equal(describeKey('n1m1_0-0'), '1 object, 1 arrow');
 });

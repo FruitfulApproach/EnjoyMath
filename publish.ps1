@@ -15,8 +15,10 @@ if (-not (Test-Path .git)) { git init -b main; Check "git init failed." }
 if (-not (git config user.email)) { git config user.name $owner; git config user.email "$id+$owner@users.noreply.github.com" }
 git add -A
 git commit -m "EnjoyMath"
-gh repo create EnjoyMath --public --source . --remote origin --push
-Check "could not create or push the repository. If the message mentions the workflow scope, run: gh auth refresh -s workflow"
+gh repo view "$owner/EnjoyMath" --json name --jq .name
+if ($LASTEXITCODE -ne 0) { gh repo create EnjoyMath --public --source . --remote origin }
+git push -u origin main
+Check "could not push. If the message mentions the workflow scope, run: gh auth refresh -h github.com -s workflow, then run this again."
 
 gh api -X POST "repos/$owner/EnjoyMath/pages" -f build_type=workflow --silent
 Check "the repository is up, but Pages is off. Turn it on under Settings > Pages > Source: GitHub Actions, then rerun the Publish site workflow."

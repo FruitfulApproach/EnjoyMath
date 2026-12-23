@@ -17,7 +17,7 @@ const HEADLINES = {
   'new-page': (m) => `New page \`${m.path}\``,
   'delete-page': (m) => `Delete \`${m.path}\``,
   'add-diagram': (m) => `Add the diagram “${m.name}”`,
-  'delete-diagram': (m) => `Delete the diagram \`${m.path}\``,
+  'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
 };
 
 /** meta: {action, path?, name?, base?}; blocks: {label: text}; note: free text */
