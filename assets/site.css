@@ -404,7 +404,10 @@ legend.form-label { font-size: 1rem; }
 
 .stage-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; }
 .stage-nav { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--em-act); color: #fff; } .stage-nav:disabled { background: var(--em-wash); color: var(--em-line); } .stage-nav:hover:not(:disabled) { background: var(--em-act-hover); }
-.chase-stage .carousel { border: 1px solid var(--em-rule); border-radius: 10px; overflow: hidden; }
+.stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-bottom: .6rem; } .stage-bar select { width: auto; }
+.stage-track { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 1px; background: var(--em-surface); border: 1px solid var(--em-rule); border-radius: 10px; overflow: hidden; }
+.stage-step { display: flex; flex-direction: column; min-width: 0; box-shadow: 0 0 0 1px var(--em-rule); } .stage-step[hidden] { display: none; }
+.stage-track.is-many .stage-pic { min-height: 18rem; padding: 1.5rem 1rem 1rem; } .stage-track.is-many .stage-text { flex: 1; padding: .8rem 1rem 1rem; } .stage-track.is-many .stage-line h2 { font-size: 1.05rem; }
 .stage-pic { position: relative; display: flex; align-items: center; min-height: min(52vh, 26rem); padding: 1.5rem; overflow-x: auto; background: var(--em-paper); }
 .stage-text { min-height: 9rem; padding: 1rem 1.25rem 1.25rem; border-top: 4px solid var(--em-dodger); background: var(--em-surface); }
 .stage-text.is-given { border-color: var(--em-line); } .stage-text.is-rule, .stage-text.is-part { border-color: var(--em-lime); } .stage-text.is-hand, .stage-text.is-need { border-color: var(--em-orange); }
@@ -414,7 +417,7 @@ legend.form-label { font-size: 1rem; }
 .film-strip { position: relative; display: flex; gap: .5rem; overflow-x: auto; padding: .9rem 4px 4px; } .film-strip::before, .film-strip::after { content: ""; margin: auto; }
 .film { flex: none; display: grid; justify-items: center; align-content: space-between; min-width: 92px; height: 104px; padding: 6px; color: var(--em-ink); background: var(--em-paper); border: 1px solid var(--em-rule); border-bottom: 4px solid var(--em-lime); border-radius: 6px; font-size: .8rem; }
 .film.is-given { border-bottom-color: var(--em-line); } .film.is-hand, .film.is-need { border-bottom-color: var(--em-orange); } .film.is-on { outline: 3px solid var(--em-dodger); }
-@media (max-width: 575.98px) { .stage-row { grid-template-columns: 1fr 1fr; } .stage-row .carousel { grid-column: 1 / -1; order: -1; } .stage-nav { width: 100%; border-radius: 8px; } .stage-pic { padding: .75rem; min-height: 17rem; } }
+@media (max-width: 575.98px) { .stage-row { grid-template-columns: 1fr 1fr; } .stage-row .stage-track { grid-column: 1 / -1; order: -1; } .stage-nav { width: 100%; border-radius: 8px; } .stage-pic, .stage-track.is-many .stage-pic { padding: 2.5rem .75rem .75rem; min-height: 14rem; } }
 
 /* the prover */
 .prove-top { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 1.5rem 2.5rem; margin-top: 1.5rem; align-items: start; } .prove-what h1 { font-size: 1.5rem; } .goal h2, .prover .proof-head h2 { font-size: 1.25rem; margin: 0 0 .5rem; } .prover .proof-head h2 { margin: 0; }

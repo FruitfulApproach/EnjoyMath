@@ -156,29 +156,71 @@ function reason(s, v, steps, long = false) {
 }
 
 /* ---- the proof as a carousel ---- */
+/** How many consecutive steps are on screen at once, so earlier ones need not be remembered. */
+const SHOWN = 'enjoymath.shown', MOST = 8, USUAL = 3;
+const readShown = () => { try { const n = Number(localStorage.getItem(SHOWN)); return Number.isInteger(n) && n >= 1 && n <= MOST ? n : USUAL; } catch { return USUAL; } };
+let shown = null;
+
 /** Works for stored proofs and for proposals nobody has approved yet. */
 export function carousel(chase, theorem) {
   const vs = verdicts(chase.steps, theorem), id = `chase-${Math.random().toString(36).slice(2, 8)}`, n = chase.steps.length;
-  const width = Math.min(1000, Math.max(230, document.documentElement.clientWidth - 150));
-  const grown = (s) => { const d = roomy(s.diagram, width, s.commutes), w = parseFloat(d.firstChild.style.width), t = parseFloat(d.firstChild.style.height); if (!d.style.zoom) d.style.zoom = Math.max(1, Math.min(1.7, width / (w * 1.25), 380 / t)); return d; };
-  const slides = chase.steps.map((s, i) => h('div', { className: `carousel-item${i ? '' : ' active'}`, role: 'group', ariaLabel: `Step ${i + 1} of ${n}` },
-    h('div', { className: 'stage-pic' }, grown(s), actions(s.diagram, s)),
+  shown ??= readShown();
+  let start = 0, cols = 1;
+  const pics = chase.steps.map((s) => roomy(s.diagram, Infinity, s.commutes));
+  const slides = chase.steps.map((s, i) => h('div', { className: 'stage-step', role: 'group', ariaLabel: `Step ${i + 1} of ${n}` },
+    h('div', { className: 'stage-pic' }, pics[i], actions(s.diagram, s)),
     h('div', { className: `stage-text is-${vs[i].is}` }, h('div', { className: 'stage-line' }, h('h2', { textContent: `Step ${i + 1} of ${n}` }), badges(s, { q: s.diagram })), reason(s, vs[i], chase.steps, true), s.by?.note ? h('details', { className: 'hint' }, h('summary', { textContent: 'Hint' }), inline(s.by.note)) : null)));
-  const strip = chase.steps.map((s, i) => h('button', { type: 'button', className: `film is-${vs[i].is}`, ariaLabel: `Go to step ${i + 1}`, onclick: () => go().to(i) }, thumb(s.diagram, s.commutes), h('span', { textContent: i + 1 })));
-  const nav = (dir, label, glyph) => { const b = h('button', { type: 'button', className: 'stage-nav', ariaLabel: label, title: label, innerHTML: icon(glyph), onclick: () => go()[dir]() }); return b; };
-  const back = nav('prev', 'Previous step', 'before'), next = nav('next', 'Next step', 'after');
-  const box = h('div', { className: 'carousel slide', id, tabIndex: 0, ariaLabel: 'Proof steps' }, h('div', { className: 'carousel-inner' }, ...slides));
-  const go = () => bootstrap.Carousel.getOrCreateInstance(box, { interval: false, ride: false, wrap: false, touch: true, keyboard: true });
-  const mark = (i) => {
-    back.disabled = i === 0; next.disabled = i === n - 1;
-    strip.forEach((b, k) => { b.classList.toggle('is-on', k === i); k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
-    const on = strip[i], row = on.parentElement;
-    if (row) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2;
-  };
-  box.addEventListener('slide.bs.carousel', (e) => mark(e.to));
-  const el = h('section', { className: 'chase-stage' }, h('div', { className: 'stage-row' }, back, box, next), n > 1 ? h('div', { className: 'film-strip' }, ...strip) : null);
-  mark(0);
-  requestAnimationFrame(go);
+  const strip = chase.steps.map((s, i) => h('button', { type: 'button', className: `film is-${vs[i].is}`, ariaLabel: `Go to step ${i + 1}`, onclick: () => show(i - shown + 1) }, thumb(s.diagram, s.commutes), h('span', { textContent: i + 1 })));
+  const nav = (by, label, glyph) => h('button', { type: 'button', className: 'stage-nav', ariaLabel: label, title: label, innerHTML: icon(glyph), onclick: () => show(start + by) });
+  const back = nav(-1, 'Previous step', 'before'), next = nav(1, 'Next step', 'after');
+  const box = h('div', { className: 'stage-track', id, tabIndex: 0, role: 'group', ariaLabel: 'Proof steps' }, ...slides);
+  const range = h('span', { className: 'quiet', role: 'status' });
+  const pick = h('select', { className: 'form-select form-select-sm', id: `${id}-shown` }, ...Array.from({ length: MOST }, (_, k) => h('option', { value: k + 1, textContent: k + 1, selected: k + 1 === shown })));
+  pick.onchange = () => { shown = Number(pick.value); try { localStorage.setItem(SHOWN, shown); } catch { /* lasts for this visit */ } show(start); };
+
+  /** Each diagram is sized to the column it is in. */
+  function fit() {
+    const width = box.clientWidth;
+    if (!width) return;
+    const on = Math.min(shown, n), most = width < 560 ? 1 : width < 900 ? 2 : width < 1250 ? 3 : 4;
+    cols = on === 4 && most === 3 ? 2 : Math.min(on, most);
+    box.style.setProperty('--cols', cols);
+    box.classList.toggle('is-many', on > 1);
+    const room = width / cols - (on > 1 ? 32 : 56), tall = on > 1 ? 260 : 380;
+    for (const d of pics.slice(start, start + on)) {
+      const inner = d.firstChild.style, w = parseFloat(inner.width) + (parseFloat(d.style.paddingLeft) || 0) + (parseFloat(d.style.paddingRight) || 0), t = parseFloat(inner.height);
+      d.style.zoom = Math.max(0.45, Math.min(cols > 1 ? 1.25 : 1.7, room / (w * 1.1), tall / t));
+    }
+  }
+  /** Shows the steps from `from` on, staying inside the proof. */
+  function show(from) {
+    const on = Math.min(shown, n);
+    start = Math.max(0, Math.min(from, n - on));
+    const seen = (k) => k >= start && k < start + on;
+    slides.forEach((x, k) => { x.hidden = !seen(k); });
+    strip.forEach((b, k) => { b.classList.toggle('is-on', seen(k)); seen(k) ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+    back.disabled = start === 0; next.disabled = start === n - on;
+    range.textContent = on === n ? `All ${many(n, 'step')} shown` : on === 1 ? `Step ${start + 1} of ${n}` : `Steps ${start + 1}–${start + on} of ${n}`;
+    fit();
+    const first = strip[start], last = strip[start + on - 1], row = first.parentElement;
+    if (row) row.scrollLeft = (first.offsetLeft + last.offsetLeft + last.clientWidth) / 2 - row.clientWidth / 2;
+  }
+  box.addEventListener('keydown', (e) => {
+    const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (by && !e.target.closest('input, textarea, select')) { e.preventDefault(); show(start + by); }
+  });
+  let touch = null;
+  box.addEventListener('touchstart', (e) => { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  box.addEventListener('touchend', (e) => {
+    if (!touch) return;
+    const x = e.changedTouches[0].clientX - touch[0], y = e.changedTouches[0].clientY - touch[1];
+    if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) show(start + (x < 0 ? 1 : -1));
+  }, { passive: true });
+  const bar = n > 1 ? h('div', { className: 'stage-bar' }, h('label', { htmlFor: `${id}-shown`, textContent: 'Steps shown at once' }), pick, range) : null;
+  const el = h('section', { className: 'chase-stage' }, bar, h('div', { className: 'stage-row' }, back, box, next), n > 1 ? h('div', { className: 'film-strip' }, ...strip) : null);
+  show(0);
+  let width = 0;
+  new ResizeObserver(([entry]) => { const w = Math.round(entry.contentRect.width); if (w !== width) { width = w; show(start); } }).observe(box);
   return el;
 }
 const statement = (theorem) => h('div', { className: 'chain is-small' }, ...theorem.steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, h('figure', { className: 'step' }, h('div', { className: 'pic-wrap' }, pic(s, 190), actions(s.diagram, s, { pathsOnly: true })), h('figcaption', {}, h('span', { className: 'step-name' }, tex(`J_{${i + 1}}`)), badges(s, { short: true, link: false, q: s.diagram }))))));

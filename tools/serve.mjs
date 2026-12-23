@@ -20,6 +20,8 @@ createServer(async (req, res) => {
   }
   catch {
     if (extname(file) && !file.endsWith('index.html')) return res.writeHead(404).end('Not found');
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(await readFile(join(root, 'index.html'))); // the app finds the page from the address
+    // The app finds the page from the address. As on the published site, a base makes its files load from any depth.
+    const page = (await readFile(join(root, 'index.html'), 'utf8')).replace('<head>', '<head>\n  <base href="/EnjoyMath/">');
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
   }
 }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/EnjoyMath/`));

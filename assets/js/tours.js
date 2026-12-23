@@ -53,7 +53,7 @@ export const TOURS = [
     { go: '#/rules/taking-a-kernel-row', at: '.help', title: 'Longer chains', text: 'With three or more diagrams, all but the last are hypotheses. This button explains the brackets.' },
     { go: '#/rules/taking-a-kernel-row', at: '.chase-card', title: 'Its proofs', text: 'A rule can have many proofs. Each shows where it starts, where it ends, who wrote it, and whether every step is checked.' },
     { go: '#/chases/taking-a-kernel-row/restrict-f-to-the-kernels', at: '.stage-text', title: 'Why each step holds', text: 'Every step names its reason: a rule, two steps glued together, or an exercise for you.' },
-    { go: '#/chases/taking-a-kernel-row/restrict-f-to-the-kernels', at: '[aria-label="Next step"]', title: 'Go through it', text: 'Press the arrow to see the next step.', need: () => all('.film').findIndex((f) => f.classList.contains('is-on')) > 0, act: press('[aria-label="Next step"]') },
+    { go: '#/chases/taking-a-kernel-row/restrict-f-to-the-kernels', at: '[aria-label="Next step"]', title: 'Go through it', text: 'Press the arrow to move on by one step. Earlier steps stay in view, and you can choose above how many.', need: () => all('.film').findIndex((f) => f.classList.contains('is-on')) > 0 || all('[aria-label="Next step"]')[0]?.disabled, act: press('[aria-label="Next step"]') },
     { go: '#/chases/taking-a-kernel-row/restrict-f-to-the-kernels', at: '.film-strip', title: 'Jump anywhere', text: 'A green edge means the step is checked, orange means it is left to you.' },
   ] },
   { id: 'prove', title: 'Prove a rule by diagram chase', about: 'Find a complete proof yourself: apply a rule twice, then glue.', page: /^#\/(prove|chases|rules)/, practice: 'enjoymath.chase:kernel-row-of-a-rectangle/new', steps: [
