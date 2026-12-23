@@ -1,4 +1,5 @@
 {
  "cd_db/n8m9_0-2_1-2.3_2-4_3-4.5_4-7_5-6.7/snake-lemma-starting-cd.json": [{"login":"FruitfulApproach","issue":3,"date":"2026-12-23"}],
- "rule_db/compose-two-arrows.json": [{"login":"FruitfulApproach","issue":4,"date":"2026-12-23"},{"login":"FruitfulApproach","issue":5,"date":"2026-12-23","edit":true}]
+ "rule_db/compose-two-arrows.json": [{"login":"FruitfulApproach","issue":4,"date":"2026-12-23"},{"login":"FruitfulApproach","issue":5,"date":"2026-12-23","edit":true}],
+ "rule_db/left-identity-axiom.json": [{"login":"FruitfulApproach","issue":7,"date":"2026-12-23"}]
 }
