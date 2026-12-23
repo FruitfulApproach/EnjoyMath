@@ -153,3 +153,32 @@ test('neighbours swap only when neither depends on the other', () => {
   assert.equal(canSwap(hand, 0, { steps: [a, a, a] }, () => null, cats), false);
   assert.throws(() => validateChase({ rule: 'x', title: 'T', steps: [steps[2]] }));
 });
+
+/* hypotheses brought along by a rule: goals and premises */
+import { settle } from '../assets/js/chase.js';
+test('a hypothesis is proved in any order that is not circular, or assumed openly', () => {
+  const n = (l, o) => S([0, 2, [0, 0, 'A'], [1, 0, 'B'], [0, 1, l, 0, ...(o ? [o] : [])]]), one = (x) => S([0, 1, [0, 0, x]]);
+  const P = n('p'), Q = n('q'), G = n('g'), W = S([0, 1, [0, 0, 'A']]);
+  const R = { two: { steps: [P, Q, G] }, pq: { steps: [P, Q] }, gq: { steps: [G, Q] } }, thm = { steps: [P, G] }, ctx = [thm, (s) => R[s], cats];
+  const id = { p: 'p', q: 'q', g: 'g', A: 'A', B: 'B' }, by = (rule, from, at, as) => ({ rule, from, at, with: id, ...(as && { as }) });
+  const steps = [{ ...P, by: { given: 0 } }, { ...Q, by: by('two', 0, 1, 'goal') }, { ...G, by: by('two', 0, 2) }];
+  const kinds = (x) => check(x, ...ctx).map((v) => v.is);
+  assert.deepEqual(kinds(steps), ['given', 'need', 'rule']);
+  // q follows from p: proving it at the end is fine, and its proof moves up.
+  const good = settle([...steps, { ...Q, by: { from: 0 } }], ...ctx);
+  assert.deepEqual(good.order, [0, 3, 1, 2]); assert.deepEqual(good.proved, [2]);
+  assert.deepEqual(kinds(good.steps), ['given', 'hand', 'part', 'rule']);
+  assert.equal(summary({ steps: good.steps }, ...ctx).finished, true);
+  // q from g, where g needed q: circular, so it stays open.
+  const circular = settle([...steps, { ...Q, by: by('gq', 2, 1) }], ...ctx);
+  assert.equal(circular.proved.length, 0); assert.equal(kinds(circular.steps)[1], 'need');
+  const viaHand = settle([...steps, { ...S([0, 2, [0, 0, 'A'], [1, 0, 'C'], [0, 1, 'z']]), by: { from: 2 } }, { ...Q, by: { from: 3 } }], ...ctx);
+  assert.equal(viaHand.proved.length, 0);
+  const assumed = steps.map((s, i) => (i === 1 ? { ...s, by: { ...s.by, as: 'premise' } } : s)), sum = summary({ steps: assumed }, ...ctx);
+  assert.deepEqual([kinds(assumed)[1], sum.finished, sum.premises], ['premise', true, 1]);
+  assert.equal(validateChase({ rule: 'x', title: 'T', steps: assumed }).steps[1].by.as, 'premise');
+  // The theorem's own conclusion may not be assumed.
+  const cheat = [steps[0], { ...G, by: by('c', 0, 1, 'premise') }];
+  R.c = { steps: [P, G, W] };
+  assert.equal(check(cheat, ...ctx)[1].is, 'need');
+});

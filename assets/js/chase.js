@@ -167,7 +167,8 @@ export const consequences = (slug, rule, sub, at, ours) => rule.steps.slice(1).m
 /* ---- checking ---- */
 /**
  * One verdict per step: {is, uses: [steps it depends on], step?, rule?, why?}, where `is` is
- * given | rule | functor | glue | part | need | hand. "need" is a hypothesis nobody has shown yet;
+ * given | rule | functor | glue | part | premise | need | hand. "need" is a hypothesis nobody has shown
+ * yet (hyp marks the diagram itself); "premise" is one the author chose to assume on top of the theorem's own;
  * "hand" is left to the reader as an exercise.
  */
 export function check(steps, theorem, rules, cats, functors = () => null) {
@@ -188,7 +189,13 @@ export function check(steps, theorem, rules, cats, functors = () => null) {
       const sub = new Map(Object.entries(by.with ?? {})), last = r.steps.length - 1;
       const holds = (k, e) => fits(r.steps[k].category, e.category, cats) && within(instance(r, k, sub, e.category), e, true);
       if (holds(0, from) && same(s, instance(r, by.at, sub, from.category))) {
-        if (by.at < last) return inside >= 0 ? { is: 'part', step: inside, uses: [inside, by.from] } : { is: 'need', rule: by.rule, uses: [by.from] };
+        if (by.at < last) {
+          const open = { hyp: true, rule: by.rule, uses: [by.from] };
+          if (inside >= 0) return { ...open, is: 'part', step: inside, uses: [inside, by.from] };
+          if (by.as !== 'premise') return { ...open, is: 'need' };
+          const goal = theorem.steps.at(-1);
+          return goal.category === s.category && within(goal, s) ? { ...open, is: 'need', why: 'This contains what is to be proved, so it cannot be assumed.' } : { ...open, is: 'premise' };
+        }
         // Names that first appear in the conclusion say "there is a ..." and must be new.
         const old = variables(r.steps.slice(0, last)), news = [...variables([r.steps[last]])].filter((v) => !old.has(v));
         const taken = lettersIn(earlier), clash = news.map((v) => sub.get(v) ?? v).find((v) => taken.has(tidy(v)));
@@ -219,11 +226,48 @@ export function redirect(s, moved) {
   if (to.includes(null)) return { ...s, by: by.note ? { note: by.note } : {} };
   return { ...s, by: { ...by, ...(by.glue ? { glue: to } : { from: to[0] }) } };
 }
+/** The same steps in another order: order[k] is the old number of the new step k. */
+function reorder(steps, order) {
+  const place = []; order.forEach((old, k) => { place[old] = k; });
+  return order.map((old, k) => {
+    const s = redirect(steps[old], (r) => place[r]), refs = s.by?.glue ?? (s.by?.from === undefined ? [] : [s.by.from]);
+    return refs.some((r) => r >= k) ? { ...s, by: s.by.note ? { note: s.by.note } : {} } : s; // it was not needed, or the order would be refused
+  });
+}
 /** Steps i and i+1 the other way round, with every reference following along. */
-export function swapped(steps, i) {
-  const moved = (k) => (k === i ? i + 1 : k === i + 1 ? i : k), out = steps.map((s) => redirect(s, moved));
-  [out[i], out[i + 1]] = [out[i + 1], out[i]];
-  return out;
+export const swapped = (steps, i) => reorder(steps, steps.map((_, k) => (k === i ? i + 1 : k === i + 1 ? i : k)));
+
+/**
+ * Goals may be proved in any order. When a later step shows an open hypothesis without depending on it,
+ * that step and whatever it rests on move in front, so that every step still follows from earlier ones.
+ * Returns {steps, order, proved: [new step numbers]}.
+ */
+export function settle(steps, ...rest) {
+  let order = steps.map((_, k) => k);
+  const proved = new Set();
+  for (let again = true; again;) {
+    again = false;
+    const v = check(steps, ...rest);
+    search: for (let g = 0; g < steps.length; g++) {
+      if (!v[g].hyp || !['need', 'premise'].includes(v[g].is)) continue;
+      // Judge the later steps as if this hypothesis were not there: put it last and see what still stands.
+      const apart = [...steps.keys()].filter((k) => k !== g).concat(g), u = check(reorder(steps, apart), ...rest), alone = (k) => u[apart.indexOf(k)];
+      const claim = (k) => steps[k].by?.rule || steps[k].by?.functor || steps[k].by?.glue, refs = (k) => steps[k].by?.glue ?? (steps[k].by?.from === undefined ? [] : [steps[k].by.from]);
+      const leans = (k) => refs(k).includes(g) || (alone(k).is !== v[k].is && (claim(k) || v[k].is !== 'part'));
+      for (let j = g + 1; j < steps.length; j++) {
+        if (steps[j].category !== steps[g].category || v[j].is === 'premise' || v[j].hyp && v[j].is === 'need' || !within(steps[g], steps[j])) continue;
+        const rests = new Set([j]);
+        for (const k of rests) alone(k).uses.forEach((x) => rests.add(apart[x]));
+        if (rests.has(g) || [...rests].some(leans)) continue; // circular
+        const first = [...rests].filter((k) => k > g).sort((a, b) => a - b), next = [...Array(g).keys(), ...first, g, ...steps.map((_, k) => k).filter((k) => k > g && !rests.has(k))];
+        const out = reorder(steps, next), w = check(out, ...rest), at = next.indexOf(g);
+        if (w[at].is !== 'part' || !next.every((old, k) => k === at || w[k].is === v[old].is || (rests.has(old) && w[k].is === alone(old).is) || (v[old].is === 'need' && w[k].is !== 'hand'))) continue;
+        proved.add(order[g]); order = next.map((k) => order[k]); steps = out; again = true;
+        break search;
+      }
+    }
+  }
+  return { steps, order, proved: [...proved].map((old) => order.indexOf(old)) };
 }
 /** May they be swapped? Only when neither depends on the other and every step still holds as it did. */
 export function canSwap(steps, i, ...rest) {
@@ -236,7 +280,7 @@ export function canSwap(steps, i, ...rest) {
 export function summary(chase, theorem, rules, cats, functors) {
   const v = check(chase.steps, theorem, rules, cats, functors), count = (k) => v.filter((x) => x.is === k).length;
   const reached = same(chase.steps.at(-1), theorem.steps.at(-1)) && v.at(-1).is !== 'given';
-  return { finished: reached && !count('need'), reached, needs: count('need'), hand: count('hand'), length: chase.steps.length,
+  return { finished: reached && !count('need'), reached, needs: count('need'), hand: count('hand'), premises: count('premise'), length: chase.steps.length,
     rules: [...new Set(v.filter((x) => x.is === 'rule').map((x) => x.rule))], largest: Math.max(...chase.steps.map((s) => s.diagram.length - 2)) };
 }
 
@@ -262,7 +306,7 @@ export function validateChase(c) {
       const w = Object.entries(b.with ?? {});
       ok(b.rule !== c.rule, `Step ${i + 1} uses the rule that is being proved.`);
       ok(SLUG.test(b.rule) && b.from < i && small(b.at) && b.at > 0 && w.length <= 100 && w.every(([k, v]) => k.length <= 60 && typeof v === 'string' && v.length <= 400), `Step ${i + 1} has a malformed reason.`);
-      by = { rule: b.rule, from: b.from, at: b.at, with: Object.fromEntries(w) };
+      by = { rule: b.rule, from: b.from, at: b.at, with: Object.fromEntries(w), ...(['premise', 'goal'].includes(b.as) && { as: b.as }) };
     }
     else if (b.functor !== undefined) { ok(SLUG.test(b.functor) && small(b.from) && b.from < i, `Step ${i + 1} has a malformed reason.`); by = { functor: b.functor, from: b.from }; }
     else if (b.glue !== undefined) { ok(Array.isArray(b.glue) && b.glue.length === 2 && b.glue.every((k) => small(k) && k < i) && ['right', 'bottom'].includes(b.side), `Step ${i + 1} has a malformed reason.`); by = { glue: [...b.glue], side: b.side }; }

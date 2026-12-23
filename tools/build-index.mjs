@@ -67,7 +67,7 @@ export function buildIndex(root) {
     } catch (e) { throw new Error(`${path}: ${e.message}`); }
   }
   write(join(chaseDir, 'index.json'), chases);
-  for (const r of rules) { const n = chases.filter((c) => c.rule === r.slug && c.finished).length; if (n) r.chases = n; }
+  for (const r of rules) { const n = chases.filter((c) => c.rule === r.slug && c.finished && !c.premises).length; if (n) r.chases = n; }
   write(join(root, 'rule_db/index.json'), rules);
 
   const shapes = [];

@@ -65,7 +65,7 @@ A rule may carry a `proof`: Markdown written by a person, made of `::: exercise`
 
 ## Diagram chases
 
-A chase proves one rule and is stored under it, so a rule can have many. Each step says why it holds, and the site and the workflow both check that: it is given, it is part of an earlier step, a rule gives it, it is the image of an earlier step under a functor, or it is two earlier steps glued together. A rule applies when its first diagram matches a step, or part of one, after renaming its variables. Any further hypotheses are marked “Still to show” until an earlier step provides them. A step that nothing accounts for becomes an exercise for the reader.
+A chase proves one rule and is stored under it, so a rule can have many. Each step says why it holds, and the site and the workflow both check that: it is given, it is part of an earlier step, a rule gives it, it is the image of an earlier step under a functor, or it is two earlier steps glued together. A rule applies when its first diagram matches a step, or part of one, after renaming its variables. Any further hypotheses are marked “Still to show” until an earlier step provides them. The author can make each one a goal, to be proved in any order that is not circular, or an extra premise. A proof with extra premises is labelled as such and does not count as a finished proof of the rule. A step that nothing accounts for becomes an exercise for the reader.
 
 The checker does not look for circular proofs between rules (A proved with B while B is proved with A). It only stops a rule from being used in its own proof.
 
