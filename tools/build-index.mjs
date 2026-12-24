@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, rmSync, mkdirSync
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { frontMatter, metaPath } from '../assets/js/format.js';
-import { metaOf, validateCategory, DEFAULT, SLUG } from '../assets/js/categories.js';
+import { metaOf, named, validateCategory, DEFAULT, SLUG } from '../assets/js/categories.js';
 import { validateFunctor } from '../assets/js/functors.js';
 import { validateRule } from '../assets/js/rule.js';
 import { validateTags, splitTags, validateTag, tagSlug, statements } from '../assets/js/tags.js';
@@ -102,8 +102,8 @@ export function buildIndex(root) {
       const valid = m.categories ?? [DEFAULT.category], lost = valid.filter((c) => !known.has(c));
       if (m.commutes !== false && hasCycle(q)) throw new Error(`cd_db/${e.name}/${f} is marked as commuting but contains a cycle`);
       if (lost.length) throw new Error(`cd_db/${e.name}/${f} names a category that does not exist: ${lost.join(', ')}`);
-      database.push({ key, file: f, diagram: q, commutes: m.commutes !== false, categories: valid, ...(m.tags && { tags: validateTags(m.tags) }) });
-      return { file: f, commutes: m.commutes !== false, categories: valid, ...(m.tags && { tags: validateTags(m.tags) }) };
+      database.push({ key, file: f, diagram: q, ...named(m), commutes: m.commutes !== false, categories: valid, ...(m.tags && { tags: validateTags(m.tags) }) });
+      return { file: f, ...named(m), commutes: m.commutes !== false, categories: valid, ...(m.tags && { tags: validateTags(m.tags) }) };
     });
     write(join(dir, 'index.json'), listed);
     shapes.push({ key: e.name, files: listed });

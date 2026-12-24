@@ -44,7 +44,7 @@ test('files a diagram under its own shape, then deletes it', () => {
   const c = plan(root, add);
   assert.equal(c[0].path, 'cd_db/n4m4_0-1.2_1-3_2-3/my-square.json');
   apply(root, c);
-  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), [{ file: 'my-square.json', commutes: true, categories: ['any'] }]);
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), [{ file: 'my-square.json', name: 'My Square!', commutes: true, categories: ['any'] }]);
   assert.throws(() => plan(root, add), Refusal);
   apply(root, plan(root, trip({ action: 'delete-diagram', path: c[0].path }, {})));
   assert.ok(!existsSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3')));
@@ -86,9 +86,9 @@ test('categories and badges', () => {
   for (const bad of [{}, { commutes: true, categories: [] }, { commutes: 'yes', categories: ['a'] }, { commutes: true, categories: ['nope'] }, { commutes: true, categories: ['../config'] }]) assert.throws(() => add(bad), Refusal);
   const [d, side] = add({ commutes: false, categories: ['a', 'any'] });
   apply(root, [d, side]);
-  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), [{ file: 'sq.json', commutes: false, categories: ['a', 'any'] }]);
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3/index.json'))), [{ file: 'sq.json', name: 'sq', commutes: false, categories: ['a', 'any'] }]);
   const [e] = plan(root, trip({ action: 'edit-diagram', path: d.path, commutes: true, categories: ['any'] }, {}));
-  assert.equal(e.after, '{"commutes":true,"categories":["any"]}\n');
+  assert.equal(e.after, '{"name":"sq","commutes":true,"categories":["any"]}\n');
   assert.throws(() => plan(root, trip({ action: 'delete-diagram', path: side.path }, {})), Refusal);
   apply(root, plan(root, trip({ action: 'delete-diagram', path: d.path }, {})));
   assert.ok(!existsSync(join(root, 'cd_db/n4m4_0-1.2_1-3_2-3')));
@@ -214,7 +214,7 @@ test('tags: new ones, and tagging rules, proofs, diagrams, pages and statements'
   const d = JSON.parse(has('cd_db/index.json')).flatMap((s) => s.files.map((f) => `cd_db/${s.key}/${f.file}`)).find((p) => p.endsWith('/tagged.json'));
   apply(root, ask({ action: 'edit-tags', path: d, name: 'Tagged', add: ['group theory'] }));
   apply(root, ask({ action: 'edit-diagram', path: d, commutes: false, categories: ['any'] })); // badges and tags don't disturb each other
-  assert.deepEqual(JSON.parse(has(d.replace('.json', '.meta.json'))), { commutes: false, categories: ['any'], tags: ['group theory'] });
+  assert.deepEqual(JSON.parse(has(d.replace('.json', '.meta.json'))), { name: 'Tagged', commutes: false, categories: ['any'], tags: ['group theory'] });
   assert.equal(list().find((t) => t.tag === 'group theory').diagrams, 1);
 
   const R = { title: 'Tagged rule', steps: [{ diagram: square, commutes: true, category: 'any' }, { diagram: square, commutes: false, category: 'any' }] };
@@ -225,4 +225,32 @@ test('tags: new ones, and tagging rules, proofs, diagrams, pages and statements'
   assert.deepEqual([list().find((t) => t.tag === 'group theory').rules, list().find((t) => t.tag === 'sheaves').proofs, JSON.parse(has('chase_db/index.json'))[0].tags], [1, 1, ['sheaves']]);
   for (const bad of [{ path: 'config.js' }, { path: 'rule_db/index.json' }, { path: 'cd_db/../config.json' }, { path: 'rule_db/tagged-rule.json', add: ['group theory'] }, { path: 'rule_db/tagged-rule.json', add: 'abc' }, { path: 'rule_db/tagged-rule.json', add: ['a{b}'] }, { path: 'rule_db/tagged-rule.json', add: [...'abcdefgh'].map((x) => `t${x}`) }])
     assert.throws(() => ask({ action: 'edit-tags', name: 'x', add: ['sheaves'], ...bad }), Refusal);
+});
+
+test('a diagram is redrawn and renamed where it is, and keeps its tags and credit', () => {
+  const ask = (meta, blocks = {}) => plan(root, trip(meta, blocks)), blob = (p) => git('hash-object', p).trim(), own = { login: 'ann', issue: 1, date: '2026-01-01' };
+  const add = ask({ action: 'add-diagram', name: 'Édit me & <co>', commutes: true, categories: ['any'] }, { diagram: JSON.stringify(square) }), path = add[0].path;
+  apply(root, add); credit(root, add, own);
+  assert.equal(JSON.parse(add[1].after).name, 'Édit me & <co>');
+  apply(root, ask({ action: 'edit-tags', path, name: 'x', add: ['group theory'], remove: [] }));
+  const relabelled = structuredClone(square); relabelled[6][2] = 'g';
+  assert.throws(() => ask({ action: 'edit-diagram', path, base: '0'.repeat(40), commutes: true, categories: ['any'] }, { diagram: JSON.stringify(relabelled) }), Refusal);
+  const same = ask({ action: 'edit-diagram', path, name: 'Better name', base: blob(path), commutes: true, categories: ['any'] }, { diagram: JSON.stringify(relabelled) });
+  assert.deepEqual(same.map((c) => c.path), [path, path.replace('.json', '.meta.json')]);
+  apply(root, same);
+  assert.deepEqual(JSON.parse(same[1].after), { name: 'Better name', commutes: true, categories: ['any'], tags: ['group theory'] });
+  assert.equal(JSON.parse(ask({ action: 'edit-diagram', path, commutes: false, categories: ['any'] })[0].after).name, 'Better name', 'changing badges keeps the name');
+  const longer = [0, 2, [0, 0, 'A'], [1, 0, 'B'], [0, 1, 'f']];
+  const moved = ask({ action: 'edit-diagram', path, base: blob(path), commutes: true, categories: ['any'] }, { diagram: JSON.stringify(longer) });
+  apply(root, moved); credit(root, moved, { login: 'bob', issue: 2, date: '2026-01-02' });
+  assert.ok(!existsSync(join(root, path)) && existsSync(join(root, moved[0].path)));
+  const credits = JSON.parse(readFileSync(join(root, 'credits.json'), 'utf8'));
+  assert.deepEqual(credits[moved[0].path].map((c) => c.login), ['ann', 'bob']); assert.equal(credits[path], undefined);
+  assert.deepEqual(JSON.parse(readFileSync(join(root, moved[1].path), 'utf8')).tags, ['group theory']);
+  apply(root, ask({ action: 'delete-diagram', path: moved[0].path }));
+});
+test('names survive in embeds', () => {
+  const name = 'A "square" & <more>';
+  assert.equal(metaOf(embedCode(square, { commutes: true, category: 'any', name })).name, name);
+  assert.ok(!('name' in metaOf(embedCode(square))));
 });

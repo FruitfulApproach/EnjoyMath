@@ -24,7 +24,7 @@ purifier.addHook('uponSanitizeElement', (node, data) => {
   if (data.tagName === 'iframe' && !node.getAttribute('src')?.startsWith('https://q.uiver.app/#')) node.remove();
 });
 const PURIFY = {
-  ADD_TAGS: ['iframe'], ADD_ATTR: ['data-commutes', 'data-category', 'data-functor'], FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
+  ADD_TAGS: ['iframe'], ADD_ATTR: ['data-commutes', 'data-category', 'data-functor', 'data-name'], FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
   FORBID_ATTR: ['style', 'id', 'name', 'data-act', 'data-bs-toggle', 'data-bs-target', 'data-bs-dismiss'], ALLOW_DATA_ATTR: false,
 };
 
@@ -57,6 +57,7 @@ export function renderInto(el, src, opts = {}) {
     return div;
   }));
   typeset(el); cleanLinks(el);
+  const twins = new Map(); // the same diagram may stand on a page more than once
   for (const f of el.querySelectorAll('iframe')) {
     f.loading = 'lazy'; f.title = 'Commutative diagram'; f.className = 'quiver-embed'; f.src = themed(f.getAttribute('src'));
     const box = document.createElement('div');
@@ -66,7 +67,11 @@ export function renderInto(el, src, opts = {}) {
     const shown = q && withRed(q, meta.commutes);
     if (shown !== q) f.src = f.src.replace(/([#&]q=)[^&]+/, (_, k) => k + encode(shown));
     f.replaceWith(box); box.append(f, badges(meta, { q }));
-    if (q) { box.append(actions(q, meta)); fitLabels(f, q); }
+    if (q) {
+      const id = JSON.stringify(q), nth = twins.get(id) ?? 0;
+      if (!by) twins.set(id, nth + 1);
+      box.append(actions(q, meta, { home: opts.tagging && !by ? { page: opts.tagging, q, nth } : null })); fitLabels(f, q);
+    }
     // An image sits to the right of the diagram it came from.
     if (by && box.previousElementSibling?.matches('.cd-box')) {
       const from = box.previousElementSibling, pair = document.createElement('div'), arrow = document.createElement('a');

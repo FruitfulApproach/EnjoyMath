@@ -9,7 +9,7 @@ import { openQuiver, resumeQuiver, getJson, thumb } from './quiver.js';
 import { renderInto } from './render.js';
 import { markdownEditor } from './mdeditor.js';
 import { slugify } from './format.js';
-import { SLUG, phrase } from './categories.js';
+import { SLUG, named, phrase } from './categories.js';
 import { tagRow } from './tagging.js';
 import { citationList, citationSection, loadBib } from './citations.js';
 import { carryExact, places } from './exact.js';
@@ -158,13 +158,13 @@ function reason(s, v, steps, long = false) {
 
 /* ---- the proof as a carousel ---- */
 /** Works for stored proofs and for proposals nobody has approved yet. */
-export function carousel(chase, theorem) {
+export function carousel(chase, theorem, slug = null) {
   const vs = verdicts(chase.steps, theorem), id = `chase-${Math.random().toString(36).slice(2, 8)}`, n = chase.steps.length;
   let shown = stepsShown();
   let start = 0, cols = 1;
   const pics = chase.steps.map((s) => roomy(s.diagram, Infinity, s.commutes));
   const slides = chase.steps.map((s, i) => h('div', { className: 'stage-step', role: 'group', ariaLabel: `Step ${i + 1} of ${n}` },
-    h('div', { className: 'stage-pic' }, pics[i], actions(s.diagram, s)),
+    h('div', { className: 'stage-pic' }, pics[i], actions(s.diagram, s, { home: slug && vs[i].is !== 'need' ? { chase: [chase.rule, slug], step: i } : null })),
     h('div', { className: `stage-text is-${vs[i].is}` }, h('div', { className: 'stage-line' }, h('h2', { textContent: `Step ${i + 1} of ${n}` }), badges(s, { q: s.diagram })), reason(s, vs[i], chase.steps, true), s.by?.note ? h('details', { className: 'hint' }, h('summary', { textContent: 'Hint' }), inline(s.by.note)) : null)));
   const strip = chase.steps.map((s, i) => h('button', { type: 'button', className: `film is-${vs[i].is}`, ariaLabel: `Go to step ${i + 1}`, onclick: () => show(i - shown + 1) }, thumb(s.diagram, s.commutes), h('span', { textContent: i + 1 })));
   const nav = (by, label, glyph) => h('button', { type: 'button', className: 'stage-nav', ariaLabel: label, title: label, innerHTML: icon(glyph), onclick: () => show(start + by) });
@@ -235,6 +235,33 @@ async function load(rule, slug) {
   return { text, chase: validateChase(JSON.parse(text)) };
 }
 
+/**
+ * One step of a stored proof, for editing it in place under the prover's rules: a hypothesis may change freely,
+ * and becomes an extra premise if it says more than the theorem gives; anything derived may only lose parts.
+ */
+export async function stepHome(rule, slug, at, seen) {
+  await loadRules();
+  const { text, chase } = await load(rule, slug), theorem = theoremOf(rule), vs = verdicts(chase.steps, theorem);
+  const i = at ?? chase.steps.findIndex((s) => JSON.stringify(s.diagram) === JSON.stringify(seen)), s = chase.steps[i];
+  if (!s) throw new Error('That diagram has changed since the list was made.');
+  if (vs[i].is === 'need') throw new Error('This step is a goal that comes from a rule. Open the proof in the prover to change it.');
+  const free = ['given', 'premise'].includes(vs[i].is);
+  const unchecked = (list) => list.filter((v) => ['hand', 'need'].includes(v.is)).length;
+  return { text, path: `chase_db/${rule}/${slug}.json`, title: chase.title, i, s, removeOnly: free ? null : `Remove arrows from step ${i + 1}`, apply(q, m) {
+    const { exact: _, name: __, ...rest } = s, exact = carryExact(s, q), claims = exact ? { exact } : {};
+    let step = { ...named(m), ...rest, diagram: q, ...claims };
+    if (free) {
+      step = { ...step, commutes: m.commutes, category: m.category };
+      const { given, note } = s.by ?? {}, known = given !== undefined && partOf(step, theorem.steps[given]);
+      step.by = { ...(known ? { given } : { as: 'premise' }), ...(note && { note }) };
+    } else if (!partOf(step, s)) return 'This step has to follow from the ones before it, so you can only remove things here.';
+    let next;
+    try { next = validateChase({ ...chase, steps: chase.steps.map((x, k) => (k === i ? step : x)) }); } catch (e) { return e.message; }
+    const after = verdicts(next.steps, theorem), more = unchecked(after) - unchecked(vs), warning = [step.by?.as === 'premise' && vs[i].is === 'given' ? 'This step now says something the theorem does not give, so it becomes an extra premise.' : '', more > 0 ? `${many(more, 'step')} could no longer be checked after this change.` : ''].filter(Boolean).join(' ');
+    return { step: next.steps[i], chase: next, warning };
+  } };
+}
+
 export async function chaseView(main, rule, slug) {
   await Promise.all([loadRules(), loadBib()]);
   const { chase } = await load(rule, slug), theorem = theoremOf(rule), path = `chase_db/${rule}/${slug}.json`, vote = h('span');
@@ -242,7 +269,7 @@ export async function chaseView(main, rule, slug) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/chases', 'Diagram chases'), ' / ', link(`#/chases/${rule}`, theorem.title)), h('h1', { textContent: chase.title }), credit(path)),
     h('div', { className: 'page-acts' }, vote, h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
-  h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), chase.description ? intro : '', carousel(chase, theorem),
+  h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), chase.description ? intro : '', carousel(chase, theorem, slug),
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),
     extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null),
   citationSection(chase.citations, path, chase.title));
@@ -319,7 +346,7 @@ export async function prover(main, rule, slug = null) {
   }
 
   // A step drawn by hand follows from the one it was drawn from, or else from the one before it.
-  const drawn = (q, m, from, note) => ({ diagram: q, commutes: m.commutes, category: m.category, ...claimed(q, now.steps[from]), by: { ...(from >= 0 && { from }), ...(note && { note }) } });
+  const drawn = (q, m, from, note) => ({ ...named(m), diagram: q, commutes: m.commutes, category: m.category, ...claimed(q, now.steps[from]), by: { ...(from >= 0 && { from }), ...(note && { note }) } });
   const claimed = (q, old) => { const exact = carryExact(old, q); return exact ? { exact } : {}; };
   // If it proves an open goal, that goal and what follows from it can't be the reason.
   const basis = (at, q, m) => {
@@ -332,7 +359,7 @@ export async function prover(main, rule, slug = null) {
   /** Hypotheses are the author's to change. One that says more than the theorem gives becomes an extra premise. */
   function edit(i) { const s = now.steps[i], place = { at: i, replace: true }; openQuiver({ diagram: s.diagram, meta: s, place, insert: (q, m) => put(place, q, m) }); }
   function assume(i, q, m) {
-    const { given, note } = now.steps[i].by ?? {}, next = { diagram: q, commutes: m.commutes, category: m.category, ...claimed(q, now.steps[i]) }, known = given !== undefined && partOf(next, theorem.steps[given]);
+    const { given, note } = now.steps[i].by ?? {}, next = { ...named(m), diagram: q, commutes: m.commutes, category: m.category, ...claimed(q, now.steps[i]) }, known = given !== undefined && partOf(next, theorem.steps[given]);
     change(i, 1, [{ ...next, by: { ...(known ? { given } : { as: 'premise' }), ...(note && { note }) } }], known ? `Step ${i + 1} changed.` : `Step ${i + 1} now says something the theorem does not give, so it is an extra premise.`);
   }
   /** Everything else can only lose parts, so it still holds for the same reason. */

@@ -37,9 +37,19 @@ export function validateCategory(c) {
   return { name, size: c.size ?? '', structure: plain ? 'abelian category' : c.structure, ...(c.abelian === true && !plain && c.structure !== 'abelian category' && { abelian: true }), description };
 }
 
-/** Reads the two badge attributes off a Quiver embed. */
+export const NAME_MAX = 80;
+/** The name a person gave a diagram, on one line, or undefined. */
+export function diagramName(x) {
+  const n = String(x ?? '').replace(/\s+/g, ' ').trim();
+  if (n.length > NAME_MAX) throw new Error(`The name of a diagram can have ${NAME_MAX} characters at most.`);
+  return n || undefined;
+}
+/** {name} to spread into a step or an embed, or nothing. */
+export const named = (x) => { const name = diagramName(x?.name); return name ? { name } : {}; };
+
+/** Reads the badges and the name off a Quiver embed. */
 export function metaOf(html) {
   const get = (k) => html.match(new RegExp(`\\sdata-${k}="([^"]*)"`))?.[1];
-  const category = get('category');
-  return { commutes: get('commutes') !== 'false', category: SLUG.test(category ?? '') ? category : DEFAULT.category };
+  const category = get('category'), name = (get('name') ?? '').replace(/&(quot|lt|gt|amp);/g, (_, c) => ({ quot: '"', lt: '<', gt: '>', amp: '&' })[c]).slice(0, NAME_MAX);
+  return { commutes: get('commutes') !== 'false', category: SLUG.test(category ?? '') ? category : DEFAULT.category, ...(name && { name }) };
 }

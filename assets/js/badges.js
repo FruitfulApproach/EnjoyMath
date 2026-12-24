@@ -43,6 +43,7 @@ export function exactBadge(s) {
 }
 export function badges(meta, { link = true, short = false, q = null } = {}) {
   const box = h('div', { className: 'cd-badges' }, commutesBadge(meta.commutes));
+  if (meta.name && !short) box.prepend(h('span', { className: 'cd-name', textContent: meta.name }));
   if (meta.categories?.length > 1) box.append(h('span', { className: 'cd-valid' }, 'Valid in ', ...meta.categories.map((s) => categoryBadge(s, { link, short: true }))));
   else box.append(categoryBadge(meta.category ?? meta.categories?.[0] ?? 'any', { link, short }));
   if (q && meta.exact) { const e = exactBadge({ diagram: q, exact: meta.exact }); if (e) box.append(e); }

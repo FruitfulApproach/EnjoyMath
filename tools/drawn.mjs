@@ -39,14 +39,15 @@ export function drawnDiagrams({ database, rules, chases, pages }) {
     const id = same(s, s.category);
     let item = seen.get(id);
     if (!item) {
-      item = { key: canonicalKey(s.diagram), diagram: s.diagram, commutes: s.commutes, category: s.category, ...(s.exact && { exact: s.exact }), from: [] };
+      item = { key: canonicalKey(s.diagram), ...(s.name && { name: s.name }), diagram: s.diagram, commutes: s.commutes, category: s.category, ...(s.exact && { exact: s.exact }), from: [] };
       seen.set(id, item); all.push(item);
     }
+    if (s.name && !item.name && !item.file) item.name = s.name;
     if (route && !item.from.some(([r, t]) => r === route && t === text)) item.from.push([route, text]);
     for (const t of topics) if (!item.tags?.includes(t) && !item.topics?.includes(t)) (item.topics ??= []).push(t); // so a topic finds the diagrams drawn for it
   };
   for (const d of database) {
-    const item = { key: d.key, file: d.file, diagram: d.diagram, commutes: d.commutes, categories: d.categories, ...(d.tags && { tags: d.tags }), from: [] };
+    const item = { key: d.key, file: d.file, ...(d.name && { name: d.name }), diagram: d.diagram, commutes: d.commutes, categories: d.categories, ...(d.tags && { tags: d.tags }), from: [] };
     all.push(item);
     for (const c of d.categories) seen.set(same(d, c), item);
   }

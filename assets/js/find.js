@@ -9,7 +9,7 @@ const fold = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g
 export function wordsOf(x, category = () => undefined) {
   const cells = x.diagram.slice(2), labels = cells.map((c) => c.find((v, i) => i > 1 && typeof v === 'string') ?? '').filter(Boolean), style = JSON.stringify(cells);
   const cats = (x.categories ?? [x.category]).map((slug) => { const c = category(slug); return c ? `${slug} ${phrase(c)} ${plainName(c.name)}` : slug; });
-  return fold([describeKey(x.key), (x.file ?? '').replace(/\.json$/, '').replaceAll('-', ' '), x.commutes ? 'commutes' : 'non-commutative', exactPhrase(x)?.text ?? '',
+  return fold([describeKey(x.key), x.name ?? '', (x.file ?? '').replace(/\.json$/, '').replaceAll('-', ' '), x.commutes ? 'commutes' : 'non-commutative', exactPhrase(x)?.text ?? '',
     /"mono"/.test(style) ? 'mono monomorphism' : '', /"epi"/.test(style) ? 'epi epimorphism' : '', /"dashed"/.test(style) ? 'dashed' : '',
     ...cats, ...labels, ...labels.map(plainName), ...(x.tags ?? []), ...(x.topics ?? []), ...x.from.map(([, text]) => text)].join(' | '));
 }

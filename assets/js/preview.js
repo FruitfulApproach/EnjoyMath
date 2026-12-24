@@ -47,7 +47,9 @@ async function content({ meta, blocks }) {
       const p = safe(DIAGRAM_PATH), q = p && await json(p);
       if (!q) return [gone()];
       const now = (await json(metaPath(p))) ?? { commutes: true, categories: ['any'] };
-      return [picture(validate(q), meta.action === 'edit-diagram' ? cats : now)];
+      if (meta.action === 'delete-diagram') return [picture(validate(q), now)];
+      const next = { ...cats, name: String(meta.name ?? now.name ?? '').slice(0, 80) };
+      return blocks.diagram ? [part('Now', picture(validate(q), now)), part('Proposed', picture(validate(JSON.parse(blocks.diagram)), next))] : [picture(validate(q), next)];
     }
     case 'new-page': case 'edit-page': return page(blocks.page ?? '');
     case 'edit-block': return [part('Now reads', prose(blocks.original ?? '')), part('Proposed', prose(blocks.replacement ?? ''))];

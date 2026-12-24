@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { parseIssue, frontMatter, missingExercises, slugify, metaPath, RULE_PATH, PAGE_PATH, DIAGRAM_PATH } from '../assets/js/format.js';
 import { canonicalKey } from '../assets/js/canon.js';
 import { validate } from '../assets/js/qjson.js';
-import { validateCategory, plainName, SLUG } from '../assets/js/categories.js';
+import { validateCategory, plainName, named, SLUG } from '../assets/js/categories.js';
 import { hasCycle, CYCLE_NOTE } from '../assets/js/cycles.js';
 import { validateFunctor } from '../assets/js/functors.js';
 import { validateChase, CHASE_PATH } from '../assets/js/chase.js';
@@ -39,13 +39,15 @@ export function plan(root, { meta, blocks }) {
     return lf(readFileSync(f, 'utf8'));
   };
   // The badges: does it commute, and in which existing categories is it valid?
-  const details = (q, tags) => {
+  const details = (q, tags, name) => {
     if (typeof meta.commutes !== 'boolean') refuse('The issue does not say whether the diagram commutes.');
     if (meta.commutes && hasCycle(q)) refuse(CYCLE_NOTE);
     const cats = meta.categories;
     if (!Array.isArray(cats) || !cats.length || cats.length > 50) refuse('The diagram needs at least one category.');
     for (const c of cats) if (typeof c !== 'string' || !SLUG.test(c) || !existsSync(join(root, `cat_db/${c}.json`))) refuse(`There is no category “${String(c).replace(/[^\w-]/g, '').slice(0, 40)}” yet. Add it first.`);
-    return JSON.stringify({ commutes: meta.commutes, categories: [...new Set(cats)], ...(tags && { tags }) }) + '\n';
+    let label = {};
+    try { label = named({ name }); } catch (e) { refuse(e.message); }
+    return JSON.stringify({ ...label, commutes: meta.commutes, categories: [...new Set(cats)], ...(tags && { tags }) }) + '\n';
   };
   const diagram = () => (DIAGRAM_PATH.test(meta.path ?? '') && !/\/index\.json$/.test(meta.path) ? meta.path : refuse('That is not a diagram in cd_db/.'));
   const known = (list) => { const bib = existsSync(join(root, 'bib_db.json')) ? JSON.parse(readFileSync(join(root, 'bib_db.json'), 'utf8')) : {}; for (const c of list ?? []) if (c.source && !Object.hasOwn(bib, c.source)) refuse(`There is no work “${c.source}” in bib_db.json. Describe it in words instead.`); };
@@ -161,7 +163,16 @@ export function plan(root, { meta, blocks }) {
     case 'edit-diagram': {
       const path = diagram(), side = metaPath(path);
       const before = existsSync(join(root, side)) ? read(side) : null;
-      return [{ path: side, before, after: details(JSON.parse(read(path)), before && JSON.parse(before).tags) }];
+      const was = read(path), old = before ? JSON.parse(before) : {}, name = meta.name === undefined ? old.name : meta.name;
+      if (!blocks.diagram) return [{ path: side, before, after: details(JSON.parse(was), old.tags, name) }];
+      if (meta.base !== gitBlob(was)) refuse('The diagram has changed since this was written. Please propose it again from the current version.');
+      let q;
+      try { q = validate(JSON.parse(blocks.diagram)); } catch (e) { refuse(e.message); }
+      const after = JSON.stringify(q) + '\n', info = details(q, old.tags, name), to = `cd_db/${canonicalKey(q)}/${path.split('/').pop()}`;
+      if (to === path) return [{ path, before: was, after }, { path: side, before, after: info }].filter((c) => c.before !== c.after);
+      // Another shape has another folder, so the files move, and the credit goes with them.
+      if (existsSync(join(root, to))) refuse(`\`${to}\` already exists, so the redrawn diagram has no place to go.`);
+      return [{ path: to, before: null, after, from: path }, { path: metaPath(to), before: null, after: info }, { path, before: was, after: null }, ...(before === null ? [] : [{ path: side, before, after: null }])];
     }
     case 'comment': return [];
     case 'new-page': {
@@ -188,7 +199,7 @@ export function plan(root, { meta, blocks }) {
       if (slug === 'index') refuse('“index” is a reserved name.');
       const path = `cd_db/${canonicalKey(q)}/${slug}.json`; // the shape is recomputed here, never trusted
       if (existsSync(join(root, path))) refuse(`\`${path}\` already exists. Pick another name.`);
-      return [{ path, before: null, after: JSON.stringify(q) + '\n' }, { path: metaPath(path), before: null, after: details(q) }];
+      return [{ path, before: null, after: JSON.stringify(q) + '\n' }, { path: metaPath(path), before: null, after: details(q, null, meta.name) }];
     }
     case 'delete-diagram': {
       const path = diagram(), side = metaPath(path);
@@ -236,7 +247,7 @@ export function credit(root, changes, { login, issue, date }) {
   for (const path of paths) {
     const own = changes.find((c) => c.path === path), entry = { login, issue, date };
     if (own?.after === null) delete all[path];
-    else if (LOGIN.test(login)) all[path] = own?.before === null ? [entry] : [...(all[path] ?? []), { ...entry, edit: true }];
+    else if (LOGIN.test(login)) all[path] = own?.from ? [...(all[own.from] ?? []), { ...entry, edit: true }] : own?.before === null ? [entry] : [...(all[path] ?? []), { ...entry, edit: true }];
   }
   const lines = Object.keys(all).sort().map((p) => ` ${JSON.stringify(p)}: ${JSON.stringify(all[p])}`);
   writeFileSync(file, lines.length ? `{\n${lines.join(',\n')}\n}\n` : '{}\n');

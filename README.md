@@ -8,6 +8,12 @@ A mathematics reference in which every proof is an exercise. It is a static site
 
 It shows every diagram drawn on the site (database, rules, proofs and pages), each distinct one once, with links to what uses it, 24 to a page. “Filter by” matches labels, categories, shapes (“4 objects”), topics, and the names of rules, proofs and pages; it is kept in the address as `?filter=`. `npm run index` collects them into `diagrams.json`, which is not kept in git: the publish workflow and the local preview rebuild it.
 
+## Editing a diagram where it is
+
+The pencil on a diagram opens it in the editor together with the place it belongs to: the database, a rule, a proof or a page (`assets/js/inplace.js`). **Save changes…** proposes the drawing, its badges and its name in one issue that replaces the original there. In a proof, derived steps can only lose parts, as in the prover. If a database diagram gets another shape, its files move to that shape's folder with their tags and credit.
+
+Diagrams can have a name (`"name"` in a `.meta.json` file or a step, `data-name` on an embed). It is edited at the top of the editor.
+
 ## Exercises
 
 The exercises of a page open in a panel over the lower half of the window, one at a time, with Back and Forward, so the diagrams above stay in view (`assets/js/exercises.js`). Forward opens up once an answer is written and marked as finished. The site cannot check a written proof, so finished is the reader's own word. Answers stay in the browser.

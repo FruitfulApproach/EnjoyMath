@@ -8,6 +8,7 @@ import { withActions } from './actions.js';
 import { card, getJson, openQuiver } from './quiver.js';
 import { describeKey } from './canon.js';
 import { lazy } from './lazy.js';
+import { homeOf } from './inplace.js';
 import { PER_PAGE, pageList } from './pager.js';
 
 /** The address of a page, keeping the filter. */
@@ -35,8 +36,8 @@ async function drawnCard(x) {
     art.append(uses(x.from));
     return art;
   }
-  const meta = { commutes: x.commutes, category: x.category, ...(x.exact && { exact: x.exact }) };
-  return h('article', { className: 'match' }, withActions(h('div', { className: 'match-pic' }, roomy(x.diagram, Math.min(wide(x) ? 590 : 290, document.documentElement.clientWidth - 70), x.commutes)), x.diagram, meta), badges(meta, { q: x.diagram }), uses(x.from));
+  const meta = { commutes: x.commutes, category: x.category, ...(x.exact && { exact: x.exact }), ...(x.name && { name: x.name }) };
+  return h('article', { className: 'match' }, withActions(h('div', { className: 'match-pic' }, roomy(x.diagram, Math.min(wide(x) ? 590 : 290, document.documentElement.clientWidth - 70), x.commutes)), x.diagram, meta, homeOf(x.from[0][0], x.diagram)), badges(meta, { q: x.diagram }), uses(x.from));
 }
 
 /** The filter is part of the address, so pages, Back and shared links keep it. */

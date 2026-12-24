@@ -256,6 +256,15 @@ legend.form-label { font-size: 1rem; }
 .act-badge:hover { border-color: var(--em-ink); }
 @media (pointer: coarse) { .act-open { width: 44px; height: 40px; } .act-badge { padding: .55rem .9rem; } }
 
+.act-edit { position: absolute; top: .4rem; right: calc(.4rem + 34px + .35rem); z-index: 1; } .act-edit:hover { background: var(--em-secondary); border-color: var(--em-secondary); color: var(--em-secondary-ink); } .act-edit .ico { width: 17px; height: 17px; }
+@media (pointer: coarse) { .act-edit { right: calc(.4rem + 44px + .35rem); } }
+.cd-name { font: 600 .9375rem/1.4 var(--bs-body-font-family); color: var(--em-ink); margin-right: .35rem; }
+/* the name of the open diagram */
+.name-edit { display: flex; align-items: center; gap: .5rem; min-height: 38px; } .name-edit[hidden] { display: none; } .name-edit .form-control { width: min(24rem, 60vw); }
+.name-text { display: inline-flex; align-items: center; gap: .5rem; max-width: min(30rem, 80vw); padding: .2rem .4rem; margin-left: -.4rem; border: 0; border-bottom: 1px dashed var(--em-line); background: none; color: var(--em-ink); font: 600 1.15rem/1.4 var(--em-display); text-align: start; } .name-text > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .name-text .is-blank { color: var(--em-soft); font-style: italic; font-weight: 400; }
+.name-pen { opacity: 0; color: var(--em-link); transition: opacity .12s; } .name-pen .ico { width: 17px; height: 17px; display: block; } .name-text:hover, .name-text:focus-visible { background: var(--em-wash); } .name-text:hover .name-pen, .name-text:focus-visible .name-pen { opacity: 1; } @media (hover: none) { .name-pen { opacity: 1; } }
+.back-to-drawing { margin-bottom: 1rem; }
+
 /* a diagram and its image */
 .cd-roomy { margin: auto; } .cd-roomy .cd { margin: 0; }
 .pair { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; }
@@ -578,5 +587,5 @@ a.cd-badge.is-topic.is-topic:hover, button.cd-badge.is-topic:hover { border-colo
 body.has-exercises main { padding-bottom: calc(50vh + 6rem); } body.has-exercises .tour-offer { display: none; }
 @media (max-width: 699.98px) { .ex-slide .split { flex: none; } .ex-slide .split-src textarea { min-height: 7rem; } .ex-foot { gap: .4rem .75rem; } .ex-foot .quiet { order: 5; width: 100%; } .ex-foot > .btn:last-child { order: 4; } .ex-foot .form-check-label { font-size: .875rem; } }
 /* dialogs and long forms keep their distance too */
-.modal-fullscreen :is(.modal-header, .modal-footer), #propose-modal .modal-body { padding-inline: var(--em-side); } #propose-modal .modal-body { padding-block: 1.5rem; } #propose-body > * + * { margin-top: 1.25rem; }
+#propose-modal :is(.modal-header, .modal-footer), #propose-modal .modal-body { padding-inline: var(--em-side); } #propose-modal .modal-body { padding-block: 1.5rem; } #propose-body > * + * { margin-top: 1.25rem; }
 .md-editor + .proof-head, .prover .md-editor { margin-block: 1rem 1.5rem; }

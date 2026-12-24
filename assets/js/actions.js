@@ -10,6 +10,7 @@ import { roomy } from './draw.js';
 import { hasCycle } from './cycles.js';
 import { showPaths } from './equal.js';
 import { openQuiver } from './quiver.js';
+import { pencil } from './inplace.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -19,7 +20,8 @@ export const nameIn = (f, slug, q = null) => display(fresh(f, q), category(slug)
 export const imageOf = (q, meta, f) => ({ q: image(q, f, category(meta.category), category(f.domain)), meta: imageMeta(meta, f, category(meta.category)) });
 
 /** A button in the corner of a picture; hovering or focusing it shows the action badges. */
-export function actions(q, meta, { pathsOnly = false } = {}) {
+export function actions(q, meta, { pathsOnly = false, home = null } = {}) {
+  if (home) { const both = document.createDocumentFragment(); both.append(pencil(home), actions(q, meta)); return both; }
   const act = (label, onclick, cls = '') => h('button', { type: 'button', className: `act-badge ${cls}`, textContent: label, onclick: (e) => { onclick(e.currentTarget); } });
   const paths = meta.commutes && !hasCycle(q) ? act('Equal paths', (b) => { const box = b.closest('.cd-actions'); showPaths(q, box.parentElement, box.querySelector('.act-open')); }) : null;
   if (pathsOnly && !paths) return null;
@@ -33,12 +35,12 @@ export function actions(q, meta, { pathsOnly = false } = {}) {
       act('Copy', (b) => { copyDiagram(q, meta); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); })));
 }
 /** Wraps a picture so the pop-up is not cut off by its scroll box. */
-export const withActions = (pic, q, meta) => h('div', { className: 'pic-wrap' }, pic, actions(q, meta));
+export const withActions = (pic, q, meta, home = null) => h('div', { className: 'pic-wrap' }, pic, actions(q, meta, { home }));
 
 /* ---- clipboard ---- */
 let held = null, spent = '';
 export function copyDiagram(q, meta) {
-  held = { q, meta: { commutes: meta.commutes, category: meta.category }, text: embedCode(q, meta) };
+  held = { q, meta: { commutes: meta.commutes, category: meta.category, ...(meta.name && { name: meta.name }) }, text: embedCode(q, meta) };
   spent = '';
   navigator.clipboard?.writeText(held.text).catch(() => { /* still held here */ });
 }

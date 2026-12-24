@@ -83,6 +83,7 @@
         <div class="modal-body quiver-layout">
           <div class="quiver-pane">
             <div class="quiver-meta">
+              <div class="name-edit" id="name-slot"></div>
               <div id="commutes-slot"></div>
               <div class="dropdown">
                 <button class="btn dropdown-toggle menu-button" type="button" id="category-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Category"></button>
@@ -95,6 +96,7 @@
               <div class="cycle-note refused-note" id="refused-note" role="alert" hidden><strong>You can only remove things here.</strong> This step has to follow from the ones before it. To add something, draw the next step.</div>
             </div>
             <div class="quiver-actions">
+              <button type="button" class="btn btn-success" data-act="save-diagram" hidden>Save changes…</button>
               <button type="button" class="btn btn-primary" data-act="run-search">Search this shape</button>
               <button type="button" class="btn btn-success" data-act="insert-diagram" hidden>Insert diagram</button>
               <button type="button" class="btn btn-outline-primary" data-act="functor-image">Functorial image…</button>

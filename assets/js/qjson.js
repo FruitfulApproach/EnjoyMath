@@ -11,13 +11,14 @@ export function fromUrl(url) {
   try { return validate(decode(m[1])); } catch { return null; }
 }
 
-/** Quiver's own Export > HTML, plus two attributes for the badges. */
-export function embedCode(q, { commutes = true, category = 'any' } = {}) {
+/** Quiver's own Export > HTML, plus attributes for the badges and the name. */
+export function embedCode(q, { commutes = true, category = 'any', name = '' } = {}) {
+  const label = name && ` data-name="${name.replace(/[&"<>]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[c])}"`;
   const url = `${QUIVER_URL}#q=${encode(q)}`;
   const xs = q.slice(2, 2 + q[1]);
   const span = (i) => Math.max(...xs.map((v) => v[i])) + 1;
   const [w, h] = [span(0) * 160 + 40, span(1) * 128 + 48];
-  return `<!-- ${url} -->\n<iframe class="quiver-embed" data-commutes="${commutes}" data-category="${category}" src="${url}&embed" width="${w}" height="${h}" style="border-radius: 8px; border: none;"></iframe>`;
+  return `<!-- ${url} -->\n<iframe class="quiver-embed" data-commutes="${commutes}" data-category="${category}"${label} src="${url}&embed" width="${w}" height="${h}" style="border-radius: 8px; border: none;"></iframe>`;
 }
 
 /** A diagram and its image under a functor, side by side. They share one line so they stay one block. */

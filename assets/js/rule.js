@@ -1,6 +1,6 @@
 // A diagram rule: J1 => J2 => ... => Jn, read from the right. Shared with the workflow.
 import { validate } from './qjson.js';
-import { SLUG } from './categories.js';
+import { SLUG, named } from './categories.js';
 import { validateTags } from './tags.js';
 import { validateCitations } from './cite.js';
 import { validateExact } from './exact.js';
@@ -34,7 +34,7 @@ export function validateRule(r) {
     ok(!s.commutes || !hasCycle(s.diagram), `Diagram ${i + 1} is marked as commuting but contains a cycle.`);
     let exact;
     try { exact = validateExact(s.diagram, s.exact); } catch (e) { throw new Error(`Diagram ${i + 1}: ${e.message}`); }
-    return { diagram: s.diagram, commutes: s.commutes, category: s.category, ...(exact && { exact }) };
+    return { ...named(s), diagram: s.diagram, commutes: s.commutes, category: s.category, ...(exact && { exact }) };
   });
   const citations = validateCitations(r.citations), tags = validateTags(r.tags);
   return { title, ...(description && { description }), ...(proof && { proof }), ...(tags && { tags }), ...(citations && { citations }), steps };

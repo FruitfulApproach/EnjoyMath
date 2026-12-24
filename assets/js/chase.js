@@ -6,7 +6,7 @@
 // they still have to be shown; Jn is the conclusion.
 import { validateTags } from './tags.js';
 import { validate } from './qjson.js';
-import { SLUG } from './categories.js';
+import { SLUG, named } from './categories.js';
 import { hasCycle } from './cycles.js';
 import { applies, image, target } from './functors.js';
 import { blank, factors, join, keyOf, lex, normal as norm, textOf, tidy } from './labels.js';
@@ -347,7 +347,7 @@ export function validateChase(c) {
     if (note) by.note = note;
     let exact;
     try { exact = validateExact(s.diagram, s.exact); } catch (e) { throw new Error(`Step ${i + 1}: ${e.message}`); }
-    return { diagram: s.diagram, commutes: s.commutes, category: s.category, ...(exact && { exact }), by };
+    return { ...named(s), diagram: s.diagram, commutes: s.commutes, category: s.category, ...(exact && { exact }), by };
   });
   const citations = validateCitations(c.citations), tags = validateTags(c.tags);
   return { rule: c.rule, title, ...(description && { description }), ...(tags && { tags }), ...(citations && { citations }), steps };

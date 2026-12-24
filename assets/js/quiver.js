@@ -4,7 +4,9 @@ import { here } from './nav.js';
 import { tagRow } from './tagging.js';
 import { canonicalKey, describeKey } from './canon.js';
 import { encode, fromUrl, validate } from './qjson.js';
-import { DEFAULT } from './categories.js';
+import { DEFAULT, NAME_MAX, diagramName } from './categories.js';
+import { icon } from './icons.js';
+import { editInPlace } from './inplace.js';
 import { hasCycle, onCycle, CYCLE_NOTE } from './cycles.js';
 import { badges, categories, category, categoryBadge, categoryPicker, commutesSwitch, tex } from './badges.js';
 import { draw, fitted } from './draw.js';
@@ -19,6 +21,7 @@ const RECENT = 'enjoymath.sketches';
 let onInsert = null;
 let withPair = false; // whether a diagram can go in together with its image
 let only = false; // remove-only: nothing can be added or changed
+let editing = null; // {where, save}: the open diagram is on the site already, and saving changes it there
 let place = null; // where in the page being written the diagram goes
 let valid = []; // categories the open diagram is known to be valid in
 const meta = { ...DEFAULT }; // badges of the open diagram
@@ -34,6 +37,23 @@ function remember(q) {
   const code = JSON.stringify(q);
   try { localStorage.setItem(RECENT, JSON.stringify([{ q, meta: { ...meta } }, ...recent().filter((r) => JSON.stringify(r.q) !== code)].slice(0, 12))); } catch { /* full or blocked */ }
   showRecent();
+}
+/** The name of the diagram: a line of text with a pencil, which turns into a field with Save and Cancel. */
+let naming = null;
+function showName(open = false) {
+  const slot = el('name-slot'), name = meta.name || '';
+  naming = null;
+  if (!open) {
+    slot.replaceChildren(h('button', { type: 'button', className: 'name-text', title: 'Edit the name', onclick: () => showName(true) }, h('span', { className: name ? '' : 'is-blank', textContent: name || 'Untitled diagram' }), h('span', { className: 'name-pen', innerHTML: icon('edit') })));
+    slot.firstChild.setAttribute('aria-label', `Name: ${name || 'none yet'}. Edit it`);
+    return;
+  }
+  const field = h('input', { className: 'form-control', value: name, maxLength: NAME_MAX, autocomplete: 'off', placeholder: 'Name of the diagram', ariaLabel: 'Name of the diagram' });
+  const done = (keep) => { if (keep) meta.name = diagramName(field.value) ?? ''; showName(); slot.firstChild.focus(); };
+  naming = () => { meta.name = diagramName(field.value) ?? ''; showName(); };
+  field.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); done(true); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } };
+  slot.replaceChildren(field, h('button', { type: 'button', className: 'btn btn-sm btn-success', textContent: 'Save', onclick: () => done(true) }), h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary', textContent: 'Cancel', onclick: () => done(false) }));
+  field.focus(); field.select();
 }
 function showRecent() {
   const list = recent();
@@ -53,13 +73,15 @@ export function thumb(q, commutes = false) {
 
 function load(q, m = null, cats = []) {
   valid = cats;
-  setMeta({ ...DEFAULT, ...(q ? m : { category: meta.category }) });
+  // While a diagram is edited in place it keeps its name, whatever is loaded into the drawing.
+  setMeta({ ...DEFAULT, ...(q ? m : { category: meta.category }), name: editing ? meta.name : (q && m?.name) || '' });
   const f = el('quiver-frame');
   // A fresh address each time, so Quiver starts clean instead of merging histories.
   f.src = `quiver/index.html?t=${Date.now()}#theme=${theme()}${only ? '&only=remove' : ''}${q ? `&q=${encode(q)}` : ''}`;
 }
 function setMeta(m) {
-  Object.assign(meta, { commutes: m.commutes, category: m.category });
+  Object.assign(meta, { commutes: m.commutes, category: m.category, name: m.name ?? meta.name ?? '' });
+  showName();
   if (commutes) commutes.value = meta.commutes;
   const c = category(meta.category);
   el('category-button').replaceChildren(categoryBadge(meta.category, { link: false }));
@@ -75,7 +97,8 @@ function setMeta(m) {
 // "More…" leaves for the Categories page and comes back with everything in place.
 function chooseElsewhere() {
   const q = sketch();
-  pending = { hash: here(), q, meta: { ...meta }, valid, place, inserting: !!onInsert, pair: withPair };
+  naming?.();
+  pending = { hash: here(), q, meta: { ...meta }, valid, edit: editing, place, inserting: !!onInsert, pair: withPair };
   hideThen(() => { location.hash = '#/categories'; });
 }
 export const choosing = () => pending;
@@ -92,7 +115,7 @@ export function resumeQuiver(insertAt = null) {
   const p = resume;
   if (!p || (p.inserting && !insertAt)) return;
   resume = null;
-  openQuiver({ diagram: p.q, meta: p.meta, valid: p.valid, place: p.place, pair: p.pair, insert: p.inserting ? (q, m, f) => insertAt(p.place, q, m, f) : null });
+  openQuiver({ diagram: p.q, meta: p.meta, valid: p.valid, place: p.place, pair: p.pair, edit: p.edit, insert: p.inserting ? (q, m, f) => insertAt(p.place, q, m, f) : null });
 }
 
 function sketch() {
@@ -107,18 +130,24 @@ function drawn() {
   return q;
 }
 
-export function openQuiver({ diagram = null, meta: m = null, valid: cats = [], insert = null, place: at = null, pair = false, removeOnly = null } = {}) {
-  const was = only;
+export function openQuiver({ diagram = null, meta: m = null, valid: cats = [], insert = null, place: at = null, pair = false, removeOnly = null, edit = null } = {}) {
+  const was = only || !!editing;
+  editing = edit;
+  if (edit) meta.name = m?.name ?? '';
   only = !!removeOnly;
   el('quiver-modal').classList.toggle('is-remove-only', only);
   commutes.el.querySelector('input').disabled = el('category-button').disabled = only;
   document.querySelector('[data-act="insert-diagram"]').textContent = only ? 'Keep what is left' : 'Insert diagram';
+  document.querySelector('[data-act="save-diagram"]').hidden = !edit;
+  document.querySelector('[data-act="add-diagram"]').textContent = edit ? 'Add as a new diagram…' : 'Add to database…';
+  el('quiver-modal').classList.toggle('is-editing', !!edit);
+  el('name-slot').hidden = only && !edit;
   onInsert = insert;
   withPair = pair;
   place = at;
-  el('quiver-title').textContent = only ? removeOnly : insert ? 'Insert a diagram' : 'Search by diagram';
+  el('quiver-title').textContent = edit ? `Edit ${edit.where}` : only ? removeOnly : insert ? 'Insert a diagram' : 'Search by diagram';
   document.querySelector('[data-act="insert-diagram"]').hidden = !insert;
-  document.querySelector('[data-act="run-search"]').className = `btn btn-${insert ? 'outline-primary' : 'primary'}`;
+  document.querySelector('[data-act="run-search"]').className = `btn btn-${insert || edit ? 'outline-primary' : 'primary'}`;
   say(only ? 'Click an arrow, then press Delete.' : 'Drag to draw an arrow. Double-click for an object.');
   showRecent();
   if (diagram || insert || was || !el('quiver-frame').getAttribute('src')) load(diagram, m, cats);
@@ -143,47 +172,48 @@ async function runSearch(q) {
 }
 
 /** One stored diagram with its actions. */
-export async function card(key, { file, commutes: on, categories: cats, tags }, { inPage = false } = {}) {
-  const path = `cd_db/${key}/${file}`, stored = { commutes: on, categories: cats };
+export async function card(key, { file, name, commutes: on, categories: cats, tags }, { inPage = false } = {}) {
+  const path = `cd_db/${key}/${file}`, title = name ?? titleOf(path), stored = { commutes: on, categories: cats, name: title };
   // Keep the category already chosen if the diagram is valid there.
-  const pick = () => ({ commutes: on, category: cats.includes(meta.category) ? meta.category : cats[0] });
+  const pick = () => ({ commutes: on, category: cats.includes(meta.category) ? meta.category : cats[0], name: title });
   const art = h('article', { className: 'match' });
   try {
     const q = validate(await getJson(path));
     const b = (text, onclick, cls = 'btn-link') => h('button', { type: 'button', className: `btn btn-sm ${cls}`, textContent: text, onclick });
     art.append(
-      inPage ? withActions(h('div', { className: 'match-pic' }, fitted(q, on)), q, pick()) : h('div', { className: 'match-pic' }, fitted(q, on)),
-      h('h4', { textContent: titleOf(path) }),
-      badges(stored, { q }),
-      tagRow(tags, { path, name: titleOf(path) }),
+      inPage ? withActions(h('div', { className: 'match-pic' }, fitted(q, on)), q, pick(), { db: path }) : h('div', { className: 'match-pic' }, fitted(q, on)),
+      h('h4', { textContent: title }),
+      badges({ ...stored, name: '' }, { q }),
+      tagRow(tags, { path, name: title }),
       credit(path) ?? '',
       h('div', { className: 'match-acts' },
         !inPage && onInsert ? b('Insert', () => finishInsert(q, pick()), 'btn-success') : null,
         b('Open', () => (inPage ? openQuiver({ diagram: q, meta: pick(), valid: cats }) : load(q, pick(), cats))),
         h('a', { className: 'btn btn-sm btn-link', href: path, textContent: 'JSON', download: '' }),
+        b('Edit', () => hideThen(() => editInPlace({ db: path }))),
         b('Badges…', () => proposeDetails(path, q, stored)),
         b('Delete…', () => proposeDelete(path, q, stored))));
-  } catch { art.append(h('p', { textContent: `${titleOf(path)} could not be read.` })); }
+  } catch { art.append(h('p', { textContent: `${title} could not be read.` })); }
   return art;
 }
 
 function proposeDetails(path, q, stored) {
   const on = commutesSwitch(stored.commutes), cats = categoryPicker(stored.categories);
   hideThen(() => propose({
-    title: `Badges of “${titleOf(path)}”`,
+    title: `Badges of “${stored.name}”`,
     body: [h('div', { className: 'match-pic mb-3' }, draw(q)), on.el, cats.el, noteField()],
     build: () => {
       if (!cats.value.length) return 'Tick at least one category.';
       if (on.value && hasCycle(q)) return CYCLE_NOTE;
       if (on.value === stored.commutes && [...cats.value].sort().join() === [...stored.categories].sort().join()) return 'Nothing has changed yet.';
-      return { meta: { action: 'edit-diagram', path, commutes: on.value, categories: cats.value }, note: noteValue() };
+      return { meta: { action: 'edit-diagram', path, name: stored.name, commutes: on.value, categories: cats.value }, note: noteValue() };
     },
   }));
 }
 
 function proposeDelete(path, q, stored) {
   hideThen(() => propose({
-    title: `Delete “${titleOf(path)}”?`,
+    title: `Delete “${stored.name}”?`,
     body: [h('div', { className: 'match-pic' }, draw(q, stored)), badges(stored, { link: false, q }), noteField('Why should it go? (optional)')],
     build: () => ({ meta: { action: 'delete-diagram', path }, note: noteValue() }),
   }));
@@ -191,7 +221,7 @@ function proposeDelete(path, q, stored) {
 
 export function proposeAdd(q) {
   const on = commutesSwitch(meta.commutes), cats = categoryPicker([...new Set([meta.category, ...valid])]);
-  const name = h('input', { id: 'diagram-name', className: 'form-control', maxLength: 60, autocomplete: 'off' });
+  const name = h('input', { id: 'diagram-name', className: 'form-control', maxLength: 60, autocomplete: 'off', value: (meta.name ?? '').slice(0, 60) });
   hideThen(() => propose({
     title: 'Add this diagram to the database',
     body: [h('div', { className: 'match-pic mb-3' }, draw(q)),
@@ -207,6 +237,22 @@ function hideThen(next) {
   m.addEventListener('hidden.bs.modal', next, { once: true });
   bootstrap.Modal.getInstance(m).hide();
 }
+/** From the editor to the dialog that proposes the change. Closing that dialog comes back to the drawing. */
+function saveInPlace(q) {
+  naming?.();
+  remember(q);
+  if (meta.commutes && hasCycle(q)) return say(CYCLE_NOTE);
+  const now = editing, dialog = el('propose-modal'), m = { ...meta };
+  hideThen(() => {
+    const wrong = now.save(q, m);
+    if (typeof wrong === 'string') { bootstrap.Modal.getOrCreateInstance(el('quiver-modal')).show(); return say(wrong); }
+    const back = h('button', { type: 'button', className: 'btn btn-outline-primary btn-sm', textContent: '← Back to the drawing', onclick: () => {
+      dialog.addEventListener('hidden.bs.modal', () => bootstrap.Modal.getOrCreateInstance(el('quiver-modal')).show(), { once: true });
+      bootstrap.Modal.getInstance(dialog).hide();
+    } });
+    el('propose-body').prepend(h('div', { className: 'back-to-drawing' }, back));
+  });
+}
 // Opens over the drawing and comes back to it unless something was inserted.
 function functorImage(q) {
   if (!functorsFor(meta.category).length) return say('No functor in the database starts from this category yet.');
@@ -214,7 +260,8 @@ function functorImage(q) {
   const back = () => bootstrap.Modal.getOrCreateInstance(el('quiver-modal')).show(), done = onInsert, m = { ...meta };
   hideThen(() => openImage(q, m, { cancelled: back, openImage: (img, im) => { load(img, im); back(); }, insertBoth: done && withPair ? (f) => done(q, m, f) : null }));
 }
-function finishInsert(q, m = { ...meta }) {
+function finishInsert(q, m = null) {
+  if (!m) { naming?.(); m = { ...meta }; }
   Object.assign(meta, m);
   remember(q);
   const done = onInsert;
@@ -253,7 +300,8 @@ export function initQuiver() {
     'run-search': () => runSearch(drawn()),
     'functor-image': () => { const q = drawn(); if (q) functorImage(q); },
     'insert-diagram': () => { const q = drawn(); if (q) finishInsert(q); },
-    'add-diagram': () => { const q = drawn(); if (q) { remember(q); proposeAdd(q); } },
+    'save-diagram': () => { const q = drawn(); if (q) saveInPlace(q); },
+    'add-diagram': () => { const q = drawn(); if (q) { naming?.(); remember(q); proposeAdd(q); } },
     'clear-sketch': () => load(null),
   };
   document.addEventListener('click', (e) => act[e.target.closest('[data-act]')?.dataset.act]?.());
