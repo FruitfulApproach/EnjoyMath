@@ -1,0 +1,7 @@
+{
+ "name": "\\textbf{BigCat}_{v}",
+ "size": "very large",
+ "structure": "2-category",
+ "description": "Categories at universe level $v$, functors, and natural transformations as arrows between arrows.\n\nFix universes of sets $\\mathcal{U}_0 \\in \\mathcal{U}_1 \\in \\mathcal{U}_2 \\in \\cdots$, where the sets in $\\mathcal{U}_0$ are the ones usually called small. An object of $\\textbf{BigCat}_{v}$ is a category whose objects form a set in $\\mathcal{U}_{v+1}$, with a set in $\\mathcal{U}_v$ of arrows between any two of them.\n\nNo level contains itself: $\\textbf{BigCat}_{v}$ is not an object of $\\textbf{BigCat}_{v}$, but it is one of $\\textbf{BigCat}_{v+1}$. Everything at level $v$ is also at level $v+1$. The lowest level is [$\\textbf{BigCat}_0$](#/categories/bigcat-0).",
+ "builtin": true
+}

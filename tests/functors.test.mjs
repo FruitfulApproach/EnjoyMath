@@ -107,3 +107,9 @@ test('"is abelian" opens a category to abelian rules', async () => {
   assert.equal(matches(rule, [s('m')], 0, () => m).length, 1);
   assert.equal(matches(rule, [s('m')], 0, () => cat('category', false)).length, 0);
 });
+test('the graph of categories is a diagram in BigCat_0, which is not one of its points', async () => {
+  const { GRAPH_CATEGORY, inGraph } = await import('../assets/js/categories.js'), its = cats.find((c) => c.slug === GRAPH_CATEGORY);
+  assert.equal(its.name, '\\textbf{BigCat}_0'); assert.ok(!inGraph(its));
+  assert.ok(cats.filter((c) => !c.slug.startsWith('bigcat')).every(inGraph));
+  assert.ok(!applies(F('hom-out'), its)); assert.ok(applies(F('hom-out'), C('set')));
+});

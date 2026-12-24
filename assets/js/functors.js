@@ -11,7 +11,8 @@ const GENERIC = {
   abelian: isAbelian,
   triangulated: (c) => c.structure === 'triangulated category',
 };
-export const applies = (f, c) => f.domain === c.slug || !!GENERIC[f.domain]?.(c);
+// The arrows between two objects of a very large category need not form a set in Set, so only its endofunctors carry over.
+export const applies = (f, c) => f.domain === c.slug || (!!GENERIC[f.domain]?.(c) && (c.size !== 'very large' || f.codomain === f.domain));
 /** Where the image lives. An endofunctor of "any category" stays where it is used. */
 export const target = (f, c) => (f.codomain === f.domain && GENERIC[f.domain] ? c.slug : f.codomain);
 

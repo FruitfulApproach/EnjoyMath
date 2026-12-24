@@ -1,6 +1,9 @@
 // Categories, and the badges every diagram carries: does it commute, and where does it live?
 // This half has no page code in it, so the workflow can use it too.
-export const SIZES = { '': 'Not specified', small: 'Small', 'essentially small': 'Essentially small', 'locally small': 'Locally small', large: 'Large' };
+export const SIZES = { '': 'Not specified', small: 'Small', 'essentially small': 'Essentially small', 'locally small': 'Locally small', large: 'Large', 'very large': 'Very large' };
+/** The graph of categories is a diagram in BigCat_0. A very large category is no object of that, so it has no point in the graph. */
+export const GRAPH_CATEGORY = 'bigcat-0';
+export const inGraph = (c) => c.size !== 'very large';
 export const STRUCTURES = ['category', 'preadditive category', 'additive category', 'pre-abelian category', 'abelian category', 'triangulated category',
   'monoidal category', 'symmetric monoidal category', 'closed monoidal category', 'cartesian closed category', 'topos', 'model category', 'groupoid', 'preorder', '2-category'];
 export const DEFAULT = { commutes: true, category: 'any' };

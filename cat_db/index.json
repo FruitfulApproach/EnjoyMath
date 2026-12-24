@@ -80,6 +80,22 @@
   "builtin": true
  },
  {
+  "slug": "bigcat",
+  "name": "\\textbf{BigCat}_{v}",
+  "size": "very large",
+  "structure": "2-category",
+  "description": "Categories at universe level $v$, functors, and natural transformations as arrows between arrows.\n\nFix universes of sets $\\mathcal{U}_0 \\in \\mathcal{U}_1 \\in \\mathcal{U}_2 \\in \\cdots$, where the sets in $\\mathcal{U}_0$ are the ones usually called small. An object of $\\textbf{BigCat}_{v}$ is a category whose objects form a set in $\\mathcal{U}_{v+1}$, with a set in $\\mathcal{U}_v$ of arrows between any two of them.\n\nNo level contains itself: $\\textbf{BigCat}_{v}$ is not an object of $\\textbf{BigCat}_{v}$, but it is one of $\\textbf{BigCat}_{v+1}$. Everything at level $v$ is also at level $v+1$. The lowest level is [$\\textbf{BigCat}_0$](#/categories/bigcat-0).",
+  "builtin": true
+ },
+ {
+  "slug": "bigcat-0",
+  "name": "\\textbf{BigCat}_0",
+  "size": "very large",
+  "structure": "2-category",
+  "description": "The category that the [graph of categories and functors](#/graph) is a diagram in. Its objects are the locally small categories, whether small or large, such as $\\mathbf{Set}$, $\\mathbf{Ab}$, $\\mathbf{Top}$ and $\\mathbf{Cat}$. Its arrows are functors, and its arrows between arrows are natural transformations.\n\nIt is [$\\textbf{BigCat}_{v}$](#/categories/bigcat) at universe level $v = 0$. [$\\mathbf{Cat}$](#/categories/cat) is the part of it made of small categories.\n\nIt is not an object of itself, so it is not a point of that graph. It is an object of $\\textbf{BigCat}_1$. A contravariant functor from $\\mathcal{C}$ to $\\mathcal{D}$ is here an arrow $\\mathcal{C}^{\\mathrm{op}} \\to \\mathcal{D}$, which the graph draws dashed from $\\mathcal{C}$.",
+  "builtin": true
+ },
+ {
   "slug": "cat",
   "name": "\\mathbf{Cat}",
   "size": "large",

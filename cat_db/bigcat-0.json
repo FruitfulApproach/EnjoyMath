@@ -1,0 +1,7 @@
+{
+ "name": "\\textbf{BigCat}_0",
+ "size": "very large",
+ "structure": "2-category",
+ "description": "The category that the [graph of categories and functors](#/graph) is a diagram in. Its objects are the locally small categories, whether small or large, such as $\\mathbf{Set}$, $\\mathbf{Ab}$, $\\mathbf{Top}$ and $\\mathbf{Cat}$. Its arrows are functors, and its arrows between arrows are natural transformations.\n\nIt is [$\\textbf{BigCat}_{v}$](#/categories/bigcat) at universe level $v = 0$. [$\\mathbf{Cat}$](#/categories/cat) is the part of it made of small categories.\n\nIt is not an object of itself, so it is not a point of that graph. It is an object of $\\textbf{BigCat}_1$. A contravariant functor from $\\mathcal{C}$ to $\\mathcal{D}$ is here an arrow $\\mathcal{C}^{\\mathrm{op}} \\to \\mathcal{D}$, which the graph draws dashed from $\\mathcal{C}$.",
+ "builtin": true
+}

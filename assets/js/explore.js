@@ -2,8 +2,8 @@
 import { credit } from './credits.js';
 import { split } from './split.js';
 import { h, propose, noteField, noteValue } from './propose.js';
-import { categories, category, categoryBadge, functor, functors, tex } from './badges.js';
-import { SIZES, STRUCTURES, canBeAbelian, kindOf, phrase, plainName, validateCategory } from './categories.js';
+import { badges, categories, category, categoryBadge, functor, functors, tex } from './badges.js';
+import { GRAPH_CATEGORY, SIZES, STRUCTURES, canBeAbelian, inGraph, kindOf, phrase, plainName, validateCategory } from './categories.js';
 import { applies, applyTo, display, validateFunctor } from './functors.js';
 import { functorGraph } from './graph.js';
 import { choose, choosing, getJson, openQuiver } from './quiver.js';
@@ -50,7 +50,7 @@ const listFunctors = (body) => filtered(body, 'Filter functors', functors(), (f)
 /* ---- graph ---- */
 function showGraph(body, around) {
   const select = h('select', { id: 'graph-show', className: 'form-select', ariaLabel: 'What to show' }, h('option', { value: '', textContent: 'All' }), h('option', { value: '*abelian', textContent: 'Abelian categories' }), h('option', { value: '*added', textContent: 'Added here' }),
-    h('optgroup', { label: 'Around one category' }, ...categories().map((c) => h('option', { value: c.slug, textContent: `${plainName(c.name)} (${c.structure})` }))));
+    h('optgroup', { label: 'Around one category' }, ...categories().filter(inGraph).map((c) => h('option', { value: c.slug, textContent: `${plainName(c.name)} (${c.structure})` }))));
   select.value = around;
   if (select.selectedIndex < 0) select.value = '';
   const tick = (id, text) => { const box = h('input', { type: 'checkbox', className: 'form-check-input', id, checked: true }); box.onchange = show; return { box, el: h('div', { className: 'form-check' }, box, h('label', { className: 'form-check-label', htmlFor: id, textContent: text })) }; };
@@ -60,7 +60,7 @@ function showGraph(body, around) {
   const scale = (z) => { zoom = Math.min(2, Math.max(0.3, z)); if (stage.firstChild) stage.firstChild.style.zoom = zoom; };
   function show() {
     const v = select.value, ok = (f) => (f.variance === 'covariant' ? co : contra).box.checked;
-    let fs = functors().filter(ok), cs = categories();
+    let fs = functors().filter(ok), cs = categories().filter(inGraph);
     if (v === '*abelian') { cs = cs.filter((c) => c.structure === 'abelian category'); } else if (v) {
       fs = v === '*added' ? fs.filter((f) => !f.builtin || !category(f.domain).builtin || !category(f.codomain).builtin) : fs.filter((f) => f.domain === v || f.codomain === v);
       const near = new Set([...fs.flatMap((f) => [f.domain, f.codomain]), ...(v === '*added' ? cs.filter((c) => !c.builtin).map((c) => c.slug) : [v])]);
@@ -88,7 +88,7 @@ function showGraph(body, around) {
   select.onchange = show;
   body.append(h('div', { className: 'graph-bar' }, h('label', { htmlFor: 'graph-show', textContent: 'Show' }), select, co.el, contra.el,
     h('div', { className: 'btn-group ms-lg-auto' }, h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: '−', ariaLabel: 'Zoom out', onclick: () => scale(zoom / 1.2) }), h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: '+', ariaLabel: 'Zoom in', onclick: () => scale(zoom * 1.2) })),
-    button('Edit as a diagram', 'btn-primary', () => shown && openQuiver({ diagram: [0, shown.q[1], ...shown.q.slice(2).map((c, i) => (i < shown.q[1] ? [c[0] * 2, c[1] * 2, c[2]] : c))], meta: { commutes: false, category: 'cat' } }))), stage, info);
+    button('Edit as a diagram', 'btn-primary', () => shown && openQuiver({ diagram: [0, shown.q[1], ...shown.q.slice(2).map((c, i) => (i < shown.q[1] ? [c[0] * 2, c[1] * 2, c[2]] : c))], meta: { commutes: false, category: GRAPH_CATEGORY } }))), h('div', { className: 'graph-where' }, badges({ commutes: false, category: GRAPH_CATEGORY }), h('p', { className: 'quiet' }, 'The graph is itself a diagram, in ', catLink(GRAPH_CATEGORY), '. That category is an object of the next one up, not of itself, so it is not a point here.')), stage, info);
   show();
 }
 
@@ -100,7 +100,7 @@ export function categoryPage(main, slug) {
   const out = functors().filter((f) => f.domain === slug), into = functors().filter((f) => f.codomain === slug), generic = functors().filter((f) => f.domain !== slug && applies(f, c));
   const part = (title, list) => (list ? h('section', { className: 'fct-part' }, h('h2', {}, ...title), list) : null);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/categories', 'Categories')), h('h1', { className: 'math-title' }, tex(c.name)), h('p', { textContent: kindOf(c) }), credit(`cat_db/${slug}.json`)),
-    h('div', { className: 'page-acts' }, commentButton({ path: `cat_db/${slug}.json`, name: plainName(c.name) }), button('Edit', 'btn-outline-primary', () => edit(`cat_db/${slug}.json`, categoryForm)), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }))),
+    h('div', { className: 'page-acts' }, commentButton({ path: `cat_db/${slug}.json`, name: plainName(c.name) }), button('Edit', 'btn-outline-primary', () => edit(`cat_db/${slug}.json`, categoryForm)), inGraph(c) ? h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }) : h('a', { className: 'btn btn-outline-primary', href: '#/graph', textContent: 'See the graph' }))),
   h('div', { className: 'lead-text' }, ownRemark(`cat_db/${slug}.json`, c.description), remarkSlot(`cat_db/${slug}.json`, { name: plainName(c.name) })),
   ...[part(['Functors from ', tex(c.name)], out.length ? functorList(out, 'codomain') : null), part(['Functors to ', tex(c.name)], into.length ? functorList(into, 'domain') : null),
     part([`Also available, since this is ${/^[aeiou]/.test(c.structure) ? 'an' : 'a'} ${c.structure}`], generic.length ? functorList(generic, 'codomain') : null)].filter(Boolean));
