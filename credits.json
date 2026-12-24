@@ -390,7 +390,7 @@
  "rule_db/universal-property-of-the-kernel.json": [{"author":"claude","date":"2026-12-24"}],
  "rule_db/zero-cokernel-means-epimorphism.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/zero-kernel-means-monomorphism.json": [{"author":"claude","date":"2026-12-23"}],
- "tag_db/3x3-lemma.json": [{"author":"claude","date":"2026-12-23"}],
+ "tag_db/3x3-lemma.json": [{"author":"claude","date":"2026-12-23"},{"login":"FruitfulApproach","issue":11,"date":"2026-12-24","edit":true}],
  "tag_db/abelian-categories.json": [{"author":"claude","date":"2026-12-23"}],
  "tag_db/abelian-groups.json": [{"author":"claude","date":"2026-12-23"}],
  "tag_db/adjunctions.json": [{"author":"claude","date":"2026-12-23"}],

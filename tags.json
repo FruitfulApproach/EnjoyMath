@@ -14,7 +14,7 @@
  {"tag":"snake lemma","description":"The connecting homomorphism, and everything around it.","count":33,"rules":14,"proofs":19,"pages":0,"diagrams":0,"near":{"kernels and cokernels":27,"exact sequences":33,"diagram chasing":5}},
  {"tag":"elementary toposes","description":"Finite limits, exponentials and a subobject classifier.","count":30,"rules":0,"proofs":0,"pages":30,"diagrams":0,"near":{"topos theory":30,"quantifiers":14}},
  {"tag":"products","description":"Products of two, finitely many or arbitrarily many objects, and their projections.","count":26,"rules":19,"proofs":7,"pages":0,"diagrams":0,"near":{"basic category theory":26}},
- {"tag":"3x3 lemma","title":"$3\\times 3$ Lemma","description":"Nine objects with exact rows and columns.","count":24,"rules":8,"proofs":16,"pages":0,"diagrams":0,"near":{"exact sequences":24,"diagram chasing":24}},
+ {"tag":"3x3 lemma","title":"$3\\times 3$ lemma","description":"Nine objects with exact rows and columns.","count":24,"rules":8,"proofs":16,"pages":0,"diagrams":0,"near":{"exact sequences":24,"diagram chasing":24}},
  {"tag":"subobject classifier","description":"The object of truth values.","count":24,"rules":0,"proofs":0,"pages":24,"diagrams":0,"near":{"subobjects":11,"topos theory":24,"sheaves":13}},
  {"tag":"derived functors","description":"How far a functor is from being exact.","count":21,"rules":0,"proofs":0,"pages":21,"diagrams":0,"near":{"homological algebra":21}},
  {"tag":"regular categories","description":"Categories with well-behaved images.","count":21,"rules":0,"proofs":0,"pages":21,"diagrams":0,"near":{"subobjects":21,"topos theory":21}},
