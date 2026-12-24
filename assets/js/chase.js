@@ -41,7 +41,7 @@ export function substitute(label, sub) {
 const substituteAll = (q, sub) => [q[0], q[1], ...q.slice(2).map((c) => (typeof c[2] === 'string' ? [c[0], c[1], substitute(c[2], sub), ...c.slice(3)] : c))];
 
 /* All ways to read `target` as `pattern` with its variables filled in, extending sub. */
-function* unify(pattern, target, vars, sub) {
+export function* unify(pattern, target, vars, sub) {
   const ps = factors(lex(pattern)), ts = factors(lex(target));
   if (ps.length === 1 && ps[0].length > 1 && ts.length === 1 && ts[0].length === ps[0].length) { // F(f) against F(g)
     const next = new Map(sub);
@@ -87,7 +87,7 @@ const claims = (c) => {
 const LIMIT = 40000; // enough for any diagram a person draws; stops hostile input
 
 /** Every one-to-one placement of pattern p inside d. label(i, j, state) returns the new states. */
-function* placements(p, d, label, start) {
+export function* placements(p, d, label, start) {
   const n = p[1], N = d[1], P = p.slice(2), D = d.slice(2);
   if (P.length > D.length || n > N) return;
   const has = D.map((c, i) => (i < N ? [] : claims(c))), wants = P.map((c, i) => (i < n ? [] : claims(c)));

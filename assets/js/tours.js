@@ -43,7 +43,7 @@ export const TOURS = [
     { open: quiver, at: '#quiver-frame', title: 'Draw a square', text: 'Double-click for an object. Drag from one object to another for an arrow, and type to label it.\n\nDraw four objects and four arrows round a square, or press Show me.', need: () => { const q = cells(); return q[1] >= 2 && q.length - 2 - q[1] >= 4; }, act: () => openQuiver({ diagram: SQUARE, meta: { commutes: true, category: 'any' } }) },
     { open: quiver, at: '.quiver-meta', title: 'What the diagram claims', text: 'Say whether it commutes, and in which category. A commuting diagram has no cycles. If you draw one, it turns red.' },
     { open: quiver, at: '[data-act="run-search"]', title: 'Search', text: 'Press Search this shape. Names, arrow styles and layout don’t matter, only which arrows go where.', need: () => !!$('#results .match') || /No diagram of this shape/.test($('#results').textContent), act: press('[data-act="run-search"]') },
-    { open: quiver, at: '#results', title: 'Matches', text: 'Every diagram with this shape. Open one to work with it, or get its JSON.' },
+    { open: quiver, at: '#results', title: 'Matches', text: 'Every diagram with this shape. Double-click one to open it. References, below the drawing, lists the rules and proofs it appears in.' },
     { open: quiver, at: '[data-act="add-diagram"]', title: 'Add yours', text: 'Is it missing? Add to database asks for a name and the categories it is valid in, and then sends it as a proposal.' },
   ] },
   { id: 'rule', title: 'Read a rule and its proof', about: 'Follow a theorem and a checked proof, diagram by diagram.', page: /^#\/(rules|chases)/, steps: [

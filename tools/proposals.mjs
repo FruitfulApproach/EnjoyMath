@@ -164,11 +164,17 @@ export function plan(root, { meta, blocks }) {
       const path = diagram(), side = metaPath(path);
       const before = existsSync(join(root, side)) ? read(side) : null;
       const was = read(path), old = before ? JSON.parse(before) : {}, name = meta.name === undefined ? old.name : meta.name;
-      if (!blocks.diagram) return [{ path: side, before, after: details(JSON.parse(was), old.tags, name) }];
+      let tags = old.tags, fresh = [];
+      if (meta.tags !== undefined) try {
+        if (!Array.isArray(meta.tags) || meta.tags.length > 20) refuse('The list of tags is malformed.');
+        const list = meta.tags.map((n) => validateTag({ name: String(n) }).name);
+        tags = validateTags(list.map((t) => t.toLowerCase())); fresh = register(list.filter((t) => !old.tags?.includes(t.toLowerCase())));
+      } catch (e) { refuse(e.message); }
+      if (!blocks.diagram) return [{ path: side, before, after: details(JSON.parse(was), tags, name) }, ...fresh];
       if (meta.base !== gitBlob(was)) refuse('The diagram has changed since this was written. Please propose it again from the current version.');
       let q;
       try { q = validate(JSON.parse(blocks.diagram)); } catch (e) { refuse(e.message); }
-      const after = JSON.stringify(q) + '\n', info = details(q, old.tags, name), to = `cd_db/${canonicalKey(q)}/${path.split('/').pop()}`;
+      const after = JSON.stringify(q) + '\n', info = details(q, tags, name), to = `cd_db/${canonicalKey(q)}/${path.split('/').pop()}`;
       if (to === path) return [{ path, before: was, after }, { path: side, before, after: info }].filter((c) => c.before !== c.after);
       // Another shape has another folder, so the files move, and the credit goes with them.
       if (existsSync(join(root, to))) refuse(`\`${to}\` already exists, so the redrawn diagram has no place to go.`);

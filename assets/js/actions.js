@@ -10,7 +10,8 @@ import { roomy } from './draw.js';
 import { hasCycle } from './cycles.js';
 import { showPaths } from './equal.js';
 import { openQuiver } from './quiver.js';
-import { pencil } from './inplace.js';
+import { editInPlace, pencil } from './inplace.js';
+import { showReferences } from './references.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -21,18 +22,21 @@ export const imageOf = (q, meta, f) => ({ q: image(q, f, category(meta.category)
 
 /** A button in the corner of a picture; hovering or focusing it shows the action badges. */
 export function actions(q, meta, { pathsOnly = false, home = null } = {}) {
-  if (home) { const both = document.createDocumentFragment(); both.append(pencil(home), actions(q, meta)); return both; }
+  if (home) { const both = document.createDocumentFragment(); const acts = actions(q, meta); acts.openIt = () => editInPlace(home); both.append(pencil(home), acts); return both; }
   const act = (label, onclick, cls = '') => h('button', { type: 'button', className: `act-badge ${cls}`, textContent: label, onclick: (e) => { onclick(e.currentTarget); } });
   const paths = meta.commutes && !hasCycle(q) ? act('Equal paths', (b) => { const box = b.closest('.cd-actions'); showPaths(q, box.parentElement, box.querySelector('.act-open')); }) : null;
   if (pathsOnly && !paths) return null;
   if (pathsOnly) return h('div', { className: 'cd-actions' }, h('button', { type: 'button', className: 'act-open', ariaLabel: 'Actions for this diagram', title: 'Actions', innerHTML: icon('more') }), h('div', { className: 'act-pop' }, paths));
-  return h('div', { className: 'cd-actions' },
+  const all = h('div', { className: 'cd-actions' },
     h('button', { type: 'button', className: 'act-open', ariaLabel: 'Actions for this diagram', title: 'Actions', innerHTML: icon('more') }),
     h('div', { className: 'act-pop' },
       functorsFor(meta.category).length ? act('Take functorial image', () => openImage(q, meta), 'is-main') : null,
+      act('References', () => showReferences(q, meta)),
       paths,
       act('Open in editor', () => openQuiver({ diagram: q, meta })),
       act('Copy', (b) => { copyDiagram(q, meta); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); })));
+  all.openIt = () => openQuiver({ diagram: q, meta });
+  return all;
 }
 /** Wraps a picture so the pop-up is not cut off by its scroll box. */
 export const withActions = (pic, q, meta, home = null) => h('div', { className: 'pic-wrap' }, pic, actions(q, meta, { home }));
@@ -93,6 +97,12 @@ function leave(next) {
   bootstrap.Modal.getInstance(m).hide();
 }
 export function initActions() {
+  // Double-clicking a diagram opens it, for editing in its place where it has one.
+  document.addEventListener('dblclick', (e) => {
+    if (e.target.closest('.cd-actions, .act-edit, .paths-panel, a, .step-tools')) return;
+    const open = e.target.closest('.pic-wrap, .stage-pic, .cd-box')?.querySelector(':scope > .cd-actions')?.openIt;
+    if (open) { getSelection()?.removeAllRanges(); open(); }
+  });
   el('functor-modal').addEventListener('hidden.bs.modal', () => { if (!now.acted) now.opts.cancelled?.(); });
   const on = {
     both: () => { const { f, opts } = now; leave(() => opts.insertBoth(f.slug)); },

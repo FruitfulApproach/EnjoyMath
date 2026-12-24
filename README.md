@@ -14,6 +14,10 @@ The pencil on a diagram opens it in the editor together with the place it belong
 
 Diagrams can have a name (`"name"` in a `.meta.json` file or a step, `data-name` on an embed). It is edited at the top of the editor.
 
+## References
+
+“References”, in the “•••” menu of a diagram and below the drawing in the editor, lists the rules, proofs, pages and stored diagrams a diagram appears in (`assets/js/refs.js`). “Up to renaming” also finds it in other letters and says which letter stands for what. “Inside larger diagrams” finds it as a part. Double-clicking a diagram opens it.
+
 ## Exercises
 
 The exercises of a page open in a panel over the lower half of the window, one at a time, with Back and Forward, so the diagrams above stay in view (`assets/js/exercises.js`). Forward opens up once an answer is written and marked as finished. The site cannot check a written proof, so finished is the reader's own word. Answers stay in the browser.

@@ -4,7 +4,7 @@
 // The file is read afresh when the pencil is pressed, so a proposal is always made against the current version.
 import { h, propose, noteField, noteValue } from './propose.js';
 import { icon } from './icons.js';
-import { getJson, openQuiver, titleOf } from './quiver.js';
+import { getJson, openQuiver, proposeDelete, titleOf } from './quiver.js';
 import { blobSha } from './editor.js';
 import { badges, category, categoryPicker, commutesSwitch, functor } from './badges.js';
 import { DEFAULT, metaOf, named } from './categories.js';
@@ -33,7 +33,7 @@ const homes = {
   async db({ db: path }) {
     const text = await file(path), q = validate(JSON.parse(text)), m = (await getJson(metaPath(path))) ?? { commutes: true, categories: [DEFAULT.category] };
     const name = m.name ?? titleOf(path), stored = { commutes: m.commutes !== false, categories: m.categories }, base = await blobSha(text);
-    return { q, meta: { name, commutes: stored.commutes, category: m.categories[0] }, valid: m.categories, where: 'a diagram in the database', save(next, meta) {
+    return { q, meta: { name, commutes: stored.commutes, category: m.categories[0] }, valid: m.categories, where: 'a diagram in the database', remove: () => proposeDelete(path, q, { ...stored, name }), save(next, meta) {
       const redrawn = !same(q, next), renamed = (meta.name || name) !== name;
       const on = commutesSwitch(meta.commutes), cats = categoryPicker([...new Set([...m.categories, meta.category])]);
       confirm({ title: `Save your changes to “${meta.name || name}”`, was: { q, meta: { ...stored, name } }, now: { q: next, meta: { commutes: meta.commutes, categories: m.categories, name: meta.name || name } }, extra: [on.el, cats.el], build: () => {
@@ -113,7 +113,7 @@ export function passage(text, at, code, next) {
 export async function editInPlace(home) {
   try {
     const found = await homes[Object.keys(homes).find((k) => k in home)](home);
-    openQuiver({ diagram: found.q, meta: found.meta, valid: found.valid, removeOnly: found.removeOnly, edit: { where: found.where, save: found.save } });
+    openQuiver({ diagram: found.q, meta: found.meta, valid: found.valid, removeOnly: found.removeOnly, edit: { where: found.where, save: found.save, remove: found.remove } });
   } catch (e) {
     console.error(e);
     document.getElementById('info-title').textContent = 'This diagram can’t be edited here';

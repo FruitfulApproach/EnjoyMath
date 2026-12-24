@@ -6,7 +6,8 @@ import { canonicalKey, describeKey } from './canon.js';
 import { encode, fromUrl, validate } from './qjson.js';
 import { DEFAULT, NAME_MAX, diagramName } from './categories.js';
 import { icon } from './icons.js';
-import { editInPlace } from './inplace.js';
+import { editInPlace, pencil } from './inplace.js';
+import { showReferences } from './references.js';
 import { hasCycle, onCycle, CYCLE_NOTE } from './cycles.js';
 import { badges, categories, category, categoryBadge, categoryPicker, commutesSwitch, tex } from './badges.js';
 import { draw, fitted } from './draw.js';
@@ -140,7 +141,7 @@ export function openQuiver({ diagram = null, meta: m = null, valid: cats = [], i
   document.querySelector('[data-act="insert-diagram"]').textContent = only ? 'Keep what is left' : 'Insert diagram';
   document.querySelector('[data-act="save-diagram"]').hidden = !edit;
   document.querySelector('[data-act="add-diagram"]').textContent = edit ? 'Add as a new diagram…' : 'Add to database…';
-  el('quiver-modal').classList.toggle('is-editing', !!edit);
+  document.querySelector('[data-act="delete-diagram"]').hidden = !edit?.remove;
   el('name-slot').hidden = only && !edit;
   onInsert = insert;
   withPair = pair;
@@ -178,40 +179,21 @@ export async function card(key, { file, name, commutes: on, categories: cats, ta
   const pick = () => ({ commutes: on, category: cats.includes(meta.category) ? meta.category : cats[0], name: title });
   const art = h('article', { className: 'match' });
   try {
-    const q = validate(await getJson(path));
-    const b = (text, onclick, cls = 'btn-link') => h('button', { type: 'button', className: `btn btn-sm ${cls}`, textContent: text, onclick });
+    const q = validate(await getJson(path)), pic = h('div', { className: 'match-pic' }, fitted(q, on)), home = { db: path };
+    // Among search results a diagram opens in the editor that is already there. While writing a page it can go straight in.
+    const open = () => (onInsert ? load(q, pick(), cats) : editInPlace(home));
     art.append(
-      inPage ? withActions(h('div', { className: 'match-pic' }, fitted(q, on)), q, pick(), { db: path }) : h('div', { className: 'match-pic' }, fitted(q, on)),
+      inPage ? withActions(pic, q, pick(), home) : h('div', { className: 'pic-wrap', title: 'Double-click to open', ondblclick: open }, pic, onInsert ? null : pencil(home)),
       h('h4', { textContent: title }),
       badges({ ...stored, name: '' }, { q }),
-      tagRow(tags, { path, name: title }),
+      tagRow(tags, { path, name: title, details: { commutes: on, categories: cats, q } }),
       credit(path) ?? '',
-      h('div', { className: 'match-acts' },
-        !inPage && onInsert ? b('Insert', () => finishInsert(q, pick()), 'btn-success') : null,
-        b('Open', () => (inPage ? openQuiver({ diagram: q, meta: pick(), valid: cats }) : load(q, pick(), cats))),
-        h('a', { className: 'btn btn-sm btn-link', href: path, textContent: 'JSON', download: '' }),
-        b('Edit', () => hideThen(() => editInPlace({ db: path }))),
-        b('Badges…', () => proposeDetails(path, q, stored)),
-        b('Delete…', () => proposeDelete(path, q, stored))));
+      !inPage && onInsert ? h('button', { type: 'button', className: 'btn btn-sm btn-success mt-2', textContent: 'Insert', onclick: () => finishInsert(q, pick()) }) : '');
   } catch { art.append(h('p', { textContent: `${title} could not be read.` })); }
   return art;
 }
 
-function proposeDetails(path, q, stored) {
-  const on = commutesSwitch(stored.commutes), cats = categoryPicker(stored.categories);
-  hideThen(() => propose({
-    title: `Badges of “${stored.name}”`,
-    body: [h('div', { className: 'match-pic mb-3' }, draw(q)), on.el, cats.el, noteField()],
-    build: () => {
-      if (!cats.value.length) return 'Tick at least one category.';
-      if (on.value && hasCycle(q)) return CYCLE_NOTE;
-      if (on.value === stored.commutes && [...cats.value].sort().join() === [...stored.categories].sort().join()) return 'Nothing has changed yet.';
-      return { meta: { action: 'edit-diagram', path, name: stored.name, commutes: on.value, categories: cats.value }, note: noteValue() };
-    },
-  }));
-}
-
-function proposeDelete(path, q, stored) {
+export function proposeDelete(path, q, stored) {
   hideThen(() => propose({
     title: `Delete “${stored.name}”?`,
     body: [h('div', { className: 'match-pic' }, draw(q, stored)), badges(stored, { link: false, q }), noteField('Why should it go? (optional)')],
@@ -303,6 +285,14 @@ export function initQuiver() {
     'save-diagram': () => { const q = drawn(); if (q) saveInPlace(q); },
     'add-diagram': () => { const q = drawn(); if (q) { naming?.(); remember(q); proposeAdd(q); } },
     'clear-sketch': () => load(null),
+    'delete-diagram': () => editing?.remove?.(),
+    references: () => { const q = drawn(); if (!q) return; naming?.(); remember(q); let back = true; const m = { ...meta }, here0 = here(); hideThen(() => showReferences(q, m, () => { if (back && here() === here0) bootstrap.Modal.getOrCreateInstance(el('quiver-modal')).show(); back = false; })); },
+    'get-json': () => {
+      const q = drawn(); if (!q) return;
+      naming?.();
+      const a = h('a', { href: URL.createObjectURL(new Blob([`${JSON.stringify(q)}\n`], { type: 'application/json' })), download: `${slugify(meta.name || '') || 'diagram'}.json` });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    },
   };
   document.addEventListener('click', (e) => act[e.target.closest('[data-act]')?.dataset.act]?.());
 }

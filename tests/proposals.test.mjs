@@ -254,3 +254,14 @@ test('names survive in embeds', () => {
   assert.equal(metaOf(embedCode(square, { commutes: true, category: 'any', name })).name, name);
   assert.ok(!('name' in metaOf(embedCode(square))));
 });
+test('badges and tags of a diagram change in one proposal', () => {
+  const ask = (meta, blocks = {}) => plan(root, trip(meta, blocks)), has = (p) => readFileSync(join(root, p), 'utf8');
+  const add = ask({ action: 'add-diagram', name: 'Both', commutes: true, categories: ['any'] }, { diagram: JSON.stringify(square) }); apply(root, add);
+  const c = ask({ action: 'edit-diagram', path: add[0].path, name: 'Both', commutes: false, categories: ['any'], tags: ['Galois theory'] });
+  apply(root, c);
+  assert.deepEqual(JSON.parse(has(add[1].path)), { name: 'Both', commutes: false, categories: ['any'], tags: ['galois theory'] });
+  assert.equal(JSON.parse(has('tag_db/galois-theory.json')).name, 'Galois theory');
+  assert.equal(JSON.parse(ask({ action: 'edit-diagram', path: add[0].path, commutes: true, categories: ['any'], tags: [] })[0].after).tags, undefined);
+  assert.throws(() => ask({ action: 'edit-diagram', path: add[0].path, commutes: true, categories: ['any'], tags: 'x' }), Refusal);
+  apply(root, ask({ action: 'delete-diagram', path: add[0].path }));
+});
