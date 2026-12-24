@@ -1,3 +1,4 @@
+import { siteFetch } from './source.js';
 import { reroute } from './nav.js';
 // Diagram rules: view, list and editor. J1 => J2 => ... => Jn, bracketed to the right.
 import { h, propose, noteField, noteValue } from './propose.js';
@@ -26,7 +27,7 @@ import { splitTags } from './tags.js';
 import { tagRow } from './tagging.js';
 import { slugify } from './format.js';
 import { named } from './categories.js';
-import { blobSha } from './editor.js';
+import { blobSha } from './blob.js';
 
 const implies = () => h('div', { className: 'implies', role: 'img', ariaLabel: 'implies' }, h('span', { className: 'go-right' }, tex('\\Longrightarrow')), h('span', { className: 'go-down' }, tex('\\Big\\Downarrow')));
 const button = (text, cls, onclick) => h('button', { type: 'button', className: `btn ${cls}`, textContent: text, onclick });
@@ -73,7 +74,7 @@ export function ruleList(rules, filter = rules.length > 8) {
   return h('div', {}, filter ? find : null, none, list);
 }
 
-const load = async (slug) => { const r = await fetch(`rule_db/${slug}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error('404'); const text = (await r.text()).replace(/\r\n?/g, '\n'); return { text, rule: validateRule(JSON.parse(text)) }; };
+const load = async (slug) => { const r = await siteFetch(`rule_db/${slug}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error('404'); const text = (await r.text()).replace(/\r\n?/g, '\n'); return { text, rule: validateRule(JSON.parse(text)) }; };
 
 /** The letters of a rule that are neither objects nor arrows, with their types. */
 export const ruleTypes = (rule) => typesLine(typesOf(rule.steps.flatMap((s) => s.diagram.slice(2).map((c) => (typeof c[2] === 'string' ? c[2] : ''))), rule.where, variables(rule.steps)));
@@ -175,7 +176,7 @@ export async function ruleEditor(main, slug = null) {
         if (slug && JSON.stringify(rule) === JSON.stringify(saved.rule)) return 'Nothing has changed yet.';
         return { meta: slug ? { action: 'edit-rule', path: `rule_db/${slug}.json`, name: rule.title, base: state.base } : { action: 'add-rule', name: rule.title }, blocks: { rule: JSON.stringify(rule) }, note: noteValue() };
       },
-      onSent: () => say('Sent to GitHub. The draft stays here until you discard it.'),
+      draft: key,
     });
   }
 }

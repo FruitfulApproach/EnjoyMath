@@ -1,4 +1,5 @@
 // Remarks: short pieces of prose with a page of their own, which can also hang on a place in the site and are shown there.
+import { siteFetch } from './source.js';
 import { h } from './propose.js';
 import { getJson, titleOf } from './quiver.js';
 import { frontMatter } from './format.js';
@@ -6,6 +7,7 @@ import { renderInto } from './render.js';
 import { roomy } from './draw.js';
 import { aboutText, parseAbout } from './about.js';
 import { SLUG } from './categories.js';
+import { tagWords } from './tags.js';
 
 let all = [];
 export const setRemarks = (pages) => { all = pages.filter((p) => p.path.startsWith('content/remarks/')).map((p) => ({ ...p, on: (p.about ?? []).flatMap((x) => { try { return parseAbout(x); } catch { return []; } }) })); };
@@ -23,7 +25,7 @@ function card(r, where = '') {
   const open = async () => {
     if (read) return; read = true;
     try {
-      const got = await fetch(r.path, { cache: 'no-cache' }); if (!got.ok) throw new Error(got.status);
+      const got = await siteFetch(r.path, { cache: 'no-cache' }); if (!got.ok) throw new Error(got.status);
       renderInto(body, frontMatter(await got.text()).body);
     } catch { body.replaceChildren(h('p', { textContent: 'It could not be read. Try again later.' })); read = false; }
     body.after(h('p', { className: 'quiet remark-foot' }, h('a', { href: routeOf(r.path), textContent: 'Open this remark' })));
@@ -58,7 +60,7 @@ export async function describe({ path, at }) {
     if (dir === 'fct_db') return { text: `the functor “${d.name}”`, href: `#/functors/${rest[0]}` };
     if (dir === 'adj_db') return { text: `the adjunction “${d.name}”`, href: `#/adjunctions/${rest[0]}` };
     if (dir === 'cat_db') { const { plainName } = await import('./categories.js'); return { text: `the category ${plainName(d.name)}`, href: `#/categories/${rest[0]}` }; }
-    if (dir === 'tag_db') return { text: `the topic “${d.name}”`, href: `#/tags/${rest[0]}` };
+    if (dir === 'tag_db') return { text: `the topic “${tagWords(d.title ?? d.name)}”`, href: `#/tags/${rest[0]}` };
     const m = (await getJson(path.replace(/\.json$/, '.meta.json'))) ?? {};
     return { text: `the diagram “${m.name ?? titleOf(path)}”`, href: '#/diagrams', q: d, meta: { commutes: m.commutes !== false } };
   } catch { return { text: 'something that is no longer on the site', href: null }; }

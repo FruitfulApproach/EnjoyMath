@@ -10,7 +10,7 @@ import config from '../config.js';
 import { markdown } from '../assets/js/markdown.js';
 import { frontMatter } from '../assets/js/format.js';
 import { toPath } from '../assets/js/routes.js';
-import { tagSlug, splitTags, splitLabel } from '../assets/js/tags.js';
+import { tagSlug, tagWords, splitTags, splitLabel } from '../assets/js/tags.js';
 import { fromUrl } from '../assets/js/qjson.js';
 import { exactPhrase } from '../assets/js/exact.js';
 import { phrase, kindOf, plainName } from '../assets/js/categories.js';
@@ -49,7 +49,8 @@ export function render(site) {
     image({ text }) { return esc(text); },
   });
   const prose = (md) => (md ? `<div class="prose">${blocks(md).map((b) => `<div class="blk"${b.key ? ` id="s-${b.key}"` : ''}>${b.html}</div>`).join('\n')}</div>` : '');
-  const badges = (list) => (list?.length ? `<p class="cd-badges topics-row">${list.map((t) => a(`#/tags/${tagSlug(t)}`, esc(tags.find((x) => x.tag === t)?.name ?? t)).replace('<a ', '<a class="cd-badge is-topic" ')).join(' ')}</p>` : '');
+  const label = (t) => String(t.title ?? t.name ?? t.tag).split('$').map((x, i) => (i % 2 ? math(x) : esc(x))).join('');
+  const badges = (list) => (list?.length ? `<p class="cd-badges topics-row">${list.map((t) => a(`#/tags/${tagSlug(t)}`, label(tags.find((x) => x.tag === t) ?? { tag: t })).replace('<a ', '<a class="cd-badge is-topic" ')).join(' ')}</p>` : '');
   const cites = (list) => (list?.length ? `<section class="citations"><h2>References</h2><ol>${list.map((c) => { const b = c.source ? bib[c.source] : null, name = b ? `${esc(b.author)}, <cite>${esc(b.title)}</cite>` : esc(c.text), u = safe(c.url ?? b?.url ?? ''); return `<li>${name}${c.where ? `, ${u ? `<a href="${esc(u)}">${esc(c.where)}</a>` : esc(c.where)}` : ''}</li>`; }).join('')}</ol></section>` : '');
   const head = (title, up = '', under = '') => `<header class="page-head"><div>${up ? `<p class="quiet">${up}</p>` : ''}<h1>${title}</h1>${under}</div></header>`;
   const list = (items) => `<ul class="plain-list">${items.map((x) => `<li>${x}</li>`).join('\n')}</ul>`;
@@ -98,13 +99,13 @@ export function render(site) {
 
   /* ---- topics ---- */
   for (const t of tags) {
-    const name = t.name ?? t.tag, route = `#/tags/${tagSlug(t.tag)}`, has = (x) => x.tags?.includes(t.tag), said = pages.flatMap((p) => (p.statements ?? []).filter(has).map((s) => ({ p, s }))), up = name[0].toUpperCase() + name.slice(1);
+    const name = tagWords(t.title ?? t.name ?? t.tag), route = `#/tags/${tagSlug(t.tag)}`, has = (x) => x.tags?.includes(t.tag), said = pages.flatMap((p) => (p.statements ?? []).filter(has).map((s) => ({ p, s }))), up = name[0].toUpperCase() + name.slice(1);
     const parts = [['Pages', pages.filter(has).map(linkPage)], ['Statements', said.map(({ p, s }) => a(`${reading(p)}@${s.key}`, esc(plain(s.name) || s.kind)))], ['Diagram rules', rules.filter(has).map(linkRule)], ['Diagram chases', chases.filter(has).map(linkChase)]].filter(([, l]) => l.length);
     const what = [t.pages && 'definitions and theorems', t.rules && 'commutative diagrams', t.proofs && 'proofs by diagram chase'].filter(Boolean), about = `${t.description ?? up}${what.length ? ` ${up}: ${what.join(', ')}, with exercises and references. Free to read.` : ''}`;
     add(route, { title: `${up}: ${t.pages ? 'definitions, theorems and exercises' : 'lemmas and diagram proofs'} | HomeyMath`, description: about, quiet: !t.count, data: [{ '@type': 'CollectionPage', name: up, description: plain(about), url: new URL(toPath(route), site).href }, trail(['HomeyMath', '#/'], ['Topics', '#/tags'], [up, route])],
-      main: head(esc(up), a('#/tags', 'Topics'), t.description ? `<p>${esc(t.description)}</p>` : '') + badges(Object.keys(t.near)) + parts.map(([h, l]) => `<h2>${h}</h2>${list(l)}`).join('') });
+      main: head(t.title ? label(t) : esc(up), a('#/tags', 'Topics'), t.description ? `<p>${esc(t.description)}</p>` : '') + badges(Object.keys(t.near)) + parts.map(([h, l]) => `<h2>${h}</h2>${list(l)}`).join('') });
   }
-  add('#/tags', { title: 'Topics in category theory, homological algebra and topos theory | HomeyMath', description: 'Every topic on HomeyMath: abelian categories, exact sequences, the snake lemma, sheaves, toposes, derived functors and more.', data: [trail(['HomeyMath', '#/'], ['Topics', '#/tags'])], main: head('Topics') + list(tags.filter((t) => t.count).map((t) => `${a(`#/tags/${tagSlug(t.tag)}`, esc(t.name ?? t.tag))}${t.description ? `<p>${esc(t.description)}</p>` : ''}`)) });
+  add('#/tags', { title: 'Topics in category theory, homological algebra and topos theory | HomeyMath', description: 'Every topic on HomeyMath: abelian categories, exact sequences, the snake lemma, sheaves, toposes, derived functors and more.', data: [trail(['HomeyMath', '#/'], ['Topics', '#/tags'])], main: head('Topics') + list(tags.filter((t) => t.count).map((t) => `${a(`#/tags/${tagSlug(t.tag)}`, label(t))}${t.description ? `<p>${esc(t.description)}</p>` : ''}`)) });
 
   /* ---- categories, functors, diagrams ---- */
   for (const c of cats) { const name = plainName(c.name); add(`#/categories/${c.slug}`, { title: `The category ${name} and its functors | HomeyMath`, description: `${kindOf(c)}. ${c.description} With the functors that start or end there.`, path: `cat_db/${c.slug}.json`, main: head(math(c.name), a('#/categories', 'Categories'), `<p>${esc(kindOf(c))}</p>`) + prose(c.description) + list(fcts.filter((f) => f.domain === c.slug || f.codomain === c.slug).map((f) => a(`#/functors/${f.slug}`, esc(f.name)))) }); }
@@ -149,7 +150,7 @@ export function sitemap(site, pages) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const dir = process.argv[2] ?? '_site', site = process.env.SITE_URL ?? siteUrl(process.env.GITHUB_REPOSITORY ?? `${config.owner || 'someone'}/${config.repo}`);
-  const shell = readFileSync(join(root, 'index.html'), 'utf8'), pages = render(site);
+  const shell = readFileSync(existsSync(join(dir, 'index.html')) ? join(dir, 'index.html') : join(root, 'index.html'), 'utf8'), pages = render(site);
   for (const [path, p] of pages) { mkdirSync(join(dir, path), { recursive: true }); writeFileSync(join(dir, path, 'index.html'), document(shell, site, path, p)); }
   writeFileSync(join(dir, '404.html'), document(shell, site, '404', { title: 'HomeyMath', description: 'Page not found', quiet: true, data: [], main: '<p class="py-5">Loading…</p>' }));
   writeFileSync(join(dir, 'sitemap.xml'), sitemap(site, pages));

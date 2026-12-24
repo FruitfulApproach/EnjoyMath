@@ -35,7 +35,7 @@ const HEADLINES = {
   'delete-chase': (m) => `Delete the diagram chase “${m.name}”`,
   'add-citation': (m) => `Add a citation to “${m.name}”`,
   'add-tag': (m) => `Add the tag “${m.name}”`,
-  'edit-tag': (m) => `Edit the remark on the topic “${m.name}”`,
+  'edit-tag': (m) => (m.title ? `Rename the topic “${m.name}” to “${m.title}”` : `Edit the remark on the topic “${m.name}”`),
   'edit-tags': (m) => `Tag “${m.name}”`,
   'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
 };
@@ -110,3 +110,12 @@ export const RULE_PATH = /^rule_db\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 export const DIAGRAM_PATH = /^cd_db\/n\d+m\d+[0-9a-z_.-]*\/[a-z0-9-]+\.json$/;
 /** A diagram's badges sit beside its Quiver JSON, which stays exactly as Quiver writes it. */
 export const metaPath = (path) => path.replace(/\.json$/, '.meta.json');
+/** What the site calls a file, for a line about it. May contain $…$. files: Map of path -> text. */
+export function labelOf(files, path) {
+  const read = (p) => { try { return JSON.parse(files.get(p)); } catch { return {}; } }, words = path.split('/').pop().replace(/\.\w+$/, '').replaceAll('-', ' '), dir = path.split('/')[0];
+  if (dir === 'content') return frontMatter(files.get(path) ?? '').data.title ?? words;
+  const x = read(dir === 'cd_db' ? metaPath(path) : path);
+  return (dir === 'cat_db' ? x.name && `$${x.name}$` : x.title ?? x.name) || words;
+}
+/** Every proposal made on the site carries a number of its own, so the site can tell when it has been published. */
+export const PROPOSAL_ID = /^[0-9a-f]{12}$/;

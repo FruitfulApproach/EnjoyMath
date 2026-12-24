@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { drawnDiagrams, inPage } from '../tools/drawn.mjs';
+import { drawnDiagrams, inPage } from '../assets/js/drawn.js';
 import { pageList } from '../assets/js/pager.js';
 import { embedCode } from '../assets/js/qjson.js';
 

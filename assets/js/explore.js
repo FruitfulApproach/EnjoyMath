@@ -1,4 +1,5 @@
 // Categories and functors: the two lists, the graph, a page for each, and the forms that add them.
+import { siteFetch } from './source.js';
 import { credit } from './credits.js';
 import { split } from './split.js';
 import { h, propose, noteField, noteValue } from './propose.js';
@@ -14,7 +15,7 @@ import { pairView } from './actions.js';
 import { commentButton } from './comments.js';
 import { remarkSlot } from './remarks.js';
 import { ownRemark } from './own.js';
-import { blobSha } from './editor.js';
+import { blobSha } from './blob.js';
 import { renderInto } from './render.js';
 
 const button = (text, cls, onclick) => h('button', { type: 'button', className: `btn ${cls}`, textContent: text, onclick });
@@ -164,7 +165,7 @@ export const addCategory = () => categoryForm();
 export const addFunctor = () => functorForm();
 /** The same form, filled in from the file as it is now. */
 export async function edit(path, form) {
-  const r = await fetch(path, { cache: 'no-cache' });
+  const r = await siteFetch(path, { cache: 'no-cache' });
   if (!r.ok) return;
   const text = (await r.text()).replace(/\r\n?/g, '\n');
   form({ path, base: await blobSha(text), now: JSON.parse(text) });

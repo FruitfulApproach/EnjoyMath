@@ -1,9 +1,9 @@
 // Every diagram drawn anywhere on the site, each once, with what uses it: the list behind the Diagrams page.
-// Written to diagrams.json by build-index.mjs.
-import { canonicalKey } from '../assets/js/canon.js';
-import { fromUrl } from '../assets/js/qjson.js';
-import { statements } from '../assets/js/tags.js';
-import { metaOf } from '../assets/js/categories.js';
+// Written to diagrams.json by site.js.
+import { canonicalKey } from './canon.js';
+import { fromUrl } from './qjson.js';
+import { statements } from './tags.js';
+import { metaOf } from './categories.js';
 
 /** The embedded diagrams of a page, each with the definition, theorem, … it stands in, if any. */
 export function inPage(src) {

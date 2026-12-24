@@ -58,7 +58,7 @@ export async function diagramsView(main, arg = '') {
   for (let i = 0; i < shown.length;) {
     const key = shown[i].key, group = shown.slice(i).filter((x) => x.key === key);
     i += group.length;
-    const cards = group.map((x) => h('div', { className: `card-slot${wide(x) ? ' is-wide' : ''}` }));
+    const cards = group.map((x) => h('div', { className: `card-slot${wide(x) ? ' is-wide' : ''}`, ...(x.file && { 'data-path': `cd_db/${x.key}/${x.file}` }) }));
     cards.forEach((slot, k) => lazy(slot, () => { drawnCard(group[k]).then((c) => slot.replaceChildren(c)); return []; }));
     list.append(h('section', { className: 'shape', style: `--n:${group.reduce((n, x) => n + (wide(x) ? 2 : 1), 0)}` }, h('h2', { textContent: describeKey(key) }), h('div', { className: 'shape-cards' }, ...cards)));
   }

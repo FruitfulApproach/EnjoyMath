@@ -3,7 +3,7 @@ import config from '../../config.js';
 import { phrase } from './categories.js';
 import { exactPhrase } from './exact.js';
 import { hasCycle, CYCLE_NOTE } from './cycles.js';
-import { tagSlug } from './tags.js';
+import { tagSlug, tagWords } from './tags.js';
 import { h } from './propose.js';
 
 let fcts = [];
@@ -15,9 +15,12 @@ export const functor = (slug) => fcts.find((f) => f.slug === slug);
 let known = [];
 export const setTopics = (all) => { known = all; };
 export const topics = () => known;
-export const topicName = (tag) => known.find((t) => t.tag === tag)?.name ?? tag;
+/** As written, perhaps with $…$. To show it, use topicTitle; where only words can stand, topicName. */
+export const topicSource = (tag) => { const t = known.find((x) => x.tag === tag); return t?.title ?? t?.name ?? tag; };
+export const topicName = (tag) => tagWords(topicSource(tag));
+export const topicTitle = (tag) => withMath(topicSource(tag));
 export const topicUrl = (tag) => `#/tags/${tagSlug(tag)}`;
-export const topicBadge = (tag, link = true) => h(link ? 'a' : 'span', { className: 'cd-badge is-topic', textContent: topicName(tag), ...(link && { href: topicUrl(tag) }) });
+export const topicBadge = (tag, link = true) => h(link ? 'a' : 'span', { className: 'cd-badge is-topic', ...(link && { href: topicUrl(tag) }) }, topicTitle(tag));
 
 let list = [];
 export const setCategories = (all) => { list = all; };
@@ -30,6 +33,8 @@ export function tex(source) {
   katex.render(source, s, { throwOnError: false, macros: { ...config.macros } });
   return s;
 }
+/** One line of text with its $…$ typeset. */
+export const withMath = (text) => h('span', { className: 'with-math' }, ...String(text).split('$').flatMap((x, i, all) => (!x ? [] : i % 2 && i < all.length - 1 ? [tex(x)] : [i % 2 ? `$${x}` : x])));
 /** With a link, it leads to the remark that says what it means. */
 export const commutesBadge = (on, link = false) => h(link ? 'a' : 'span', { className: `cd-badge ${on ? 'is-commutes' : 'is-not'}`, textContent: on ? 'Commutes' : 'Non-commutative', ...(link && { href: `#/read/remarks/${on ? 'commutes' : 'non-commutative'}`, title: 'What does this mean?' }) });
 /** "n ∈ ℕ, k is a field": what the letters stand for. Letters without a type are integers. */

@@ -2,10 +2,11 @@
 // A home says where a diagram lives:
 //   { db: path }   { rule: slug, step? }   { chase: [rule, slug], step? }   { page: path }
 // The file is read afresh when the pencil is pressed, so a proposal is always made against the current version.
+import { siteFetch } from './source.js';
 import { h, propose, noteField, noteValue } from './propose.js';
 import { icon } from './icons.js';
 import { getJson, openQuiver, proposeDelete, titleOf } from './quiver.js';
-import { blobSha } from './editor.js';
+import { blobSha } from './blob.js';
 import { badges, category, categoryPicker, commutesSwitch, functor } from './badges.js';
 import { DEFAULT, metaOf, named } from './categories.js';
 import { CYCLE_NOTE, hasCycle } from './cycles.js';
@@ -17,7 +18,7 @@ import { roomy } from './draw.js';
 import { applies, image, imageMeta } from './functors.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const file = async (path) => { const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error('It is no longer on the site.'); return (await r.text()).replace(/\r\n?/g, '\n'); };
+const file = async (path) => { const r = await siteFetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error('It is no longer on the site.'); return (await r.text()).replace(/\r\n?/g, '\n'); };
 const picture = (title, q, meta) => h('div', { className: 'pair-side' }, h('p', { className: 'quiet', textContent: title }), h('div', { className: 'match-pic' }, roomy(q, 430, meta.commutes)), badges(meta, { link: false, q }));
 
 /** The dialog before GitHub: what it was, what it becomes, a note. */

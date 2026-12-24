@@ -1,7 +1,8 @@
 // The tag cloud on the front page. The area of a word grows with how much there is under its tag;
 // words are packed along a spiral from the middle. Pointing at one brings out the tags it shares content with.
 import { h } from './propose.js';
-import { topicUrl as tagUrl } from './badges.js';
+import { topicUrl as tagUrl, withMath } from './badges.js';
+import { tagWords } from './tags.js';
 
 const FONT = '"STIX Two Text", "Times New Roman", serif';
 const many = (n, one, more) => (n ? `${n} ${n === 1 ? one : more}` : null);
@@ -25,19 +26,21 @@ export function pack(boxes, ratio, gap = 6) {
 }
 
 export function cloud(all) {
-  const tags = all.filter((t) => t.count), nameOf = (t) => t.name ?? t.tag;
+  const tags = all.filter((t) => t.count), titleOf = (t) => t.title ?? t.name ?? t.tag, nameOf = (t) => tagWords(titleOf(t));
   const list = h('ul', { className: 'cloud-words' }), note = h('p', { className: 'cloud-note', ariaLive: 'polite' });
   const rest = 'The bigger the word, the more there is to read. Coloured words are mostly diagram rules, the others mostly pages.';
   note.textContent = rest;
   const field = h('div', { className: 'cloud-field' }, list), words = new Map(), ctx = document.createElement('canvas').getContext('2d');
   tags.forEach((t, i) => {
-    const a = h('a', { href: tagUrl(t.tag), textContent: nameOf(t), title: '' }), li = h('li', { className: t.rules + t.proofs > t.pages ? 'is-rules' : 'is-pages' }, a);
+    const a = h('a', { href: tagUrl(t.tag), title: '' }, withMath(titleOf(t))), li = h('li', { className: t.rules + t.proofs > t.pages ? 'is-rules' : 'is-pages' }, a);
     a.setAttribute('aria-label', `${nameOf(t)}: ${amount(t)}`); li.style.setProperty('--i', i);
     a.onpointerenter = a.onfocus = () => show(t); a.onpointerleave = a.onblur = () => show(null);
     words.set(t.tag, { t, li }); list.append(li);
   });
   const el = h('section', { className: 'cloud', ariaLabel: 'Topics' }, h('div', { className: 'cloud-head' }, h('h2', { textContent: 'Find your way in' }), h('a', { href: '#/tags', textContent: 'All topics' })), field, note);
 
+  // Typeset mathematics is measured on the page, once for each word.
+  const measured = new Map(), wide = (t) => { if (!measured.has(t)) { const s = h('span', { style: `position:absolute;visibility:hidden;white-space:nowrap;line-height:1;font:600 100px ${FONT.replaceAll('"', "'")}` }, withMath(titleOf(t))); field.append(s); measured.set(t, s.getBoundingClientRect().width / 100); s.remove(); } return measured.get(t); };
   let width = 0;
   function layout() {
     const W = field.clientWidth;
@@ -46,7 +49,7 @@ export function cloud(all) {
     const phone = W < 600, shown = tags.slice(0, phone ? 26 : 60), top = tags[0].count, H = phone ? 520 : Math.max(400, Math.min(540, W * 0.42)), least = phone ? 13 : 15;
     const at = (scale) => pack(shown.map((t) => {
       const size = Math.max(least, scale * Math.sqrt(t.count / top)); ctx.font = `600 ${size}px ${FONT}`;
-      const m = ctx.measureText(nameOf(t)), deep = /[gjpqy]/.test(nameOf(t)); return { t, size, w: m.width, h: size * (deep ? 1.0 : 0.86) };
+      const w = titleOf(t).includes('$') ? wide(t) * size : ctx.measureText(nameOf(t)).width, deep = /[gjpqy]/.test(nameOf(t)); return { t, size, w, h: size * (deep ? 1.0 : 0.86) };
     }), W / H * 0.9, phone ? 5 : 8);
     const span = (p, k, s) => Math.max(...p.map((b) => Math.abs(b[k]) + b[s] / 2)) * 2;
     let lo = 20, hi = phone ? 90 : 170, best = at(lo);
@@ -71,6 +74,6 @@ export function cloud(all) {
     for (const [k] of near) words.get(k).li.classList.add('is-near');
   }
   new ResizeObserver(layout).observe(field);
-  document.fonts?.load(`600 40px "STIX Two Text"`).then(() => { width = 0; layout(); }).catch(() => {});
+  Promise.all([document.fonts?.load(`600 40px "STIX Two Text"`), document.fonts?.load('40px KaTeX_Main')]).then(() => { width = 0; measured.clear(); layout(); }).catch(() => {});
   return el;
 }

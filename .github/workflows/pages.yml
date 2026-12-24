@@ -20,6 +20,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 60 # build.json says what was published lately
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -28,7 +30,8 @@ jobs:
       - run: npm run index
       - run: |
           mkdir _site
-          cp -r index.html config.js credits.json bib_db.json tags.json diagrams.json remarks.json assets content cat_db cd_db fct_db adj_db rule_db chase_db quiver _site/
+          cp -r index.html config.js credits.json bib_db.json tags.json diagrams.json remarks.json assets content cat_db cd_db fct_db adj_db rule_db chase_db tag_db quiver _site/
+          node tools/build-info.mjs _site
           node tools/prerender.mjs _site
           node tools/indexnow.mjs key _site
       - uses: actions/configure-pages@v6

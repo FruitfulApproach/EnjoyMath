@@ -5,7 +5,7 @@ import { topicBadge, topicName } from './badges.js';
 import { ruleList } from './rules.js';
 import { chasesTagged } from './chases.js';
 import { tagSlug } from './tags.js';
-import { addTag } from './tagging.js';
+import { addTag, tagHeading } from './tagging.js';
 import { amount } from './cloud.js';
 import { ownRemark } from './own.js';
 
@@ -14,7 +14,7 @@ const button = () => h('button', { type: 'button', className: 'btn btn-secondary
 export async function tagsView(main) {
   const tags = (await getJson('tags.json')) ?? [];
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('h1', { textContent: 'Topics' }), h('p', { textContent: 'Rules, proofs, diagrams, pages and single statements can all be tagged. Use “+ Tag” beside any of them.' })), h('div', { className: 'page-acts' }, button())),
-    h('ul', { className: 'tag-index' }, ...[...tags].sort((a, b) => a.tag.localeCompare(b.tag)).map((t) => h('li', {}, topicBadge(t.tag), t.description ? h('p', { textContent: t.description }) : null, h('span', { className: 'quiet', textContent: amount(t) || 'Nothing yet' })))));
+    h('ul', { className: 'tag-index' }, ...[...tags].sort((a, b) => topicName(a.tag).localeCompare(topicName(b.tag), 'en', { numeric: true })).map((t) => h('li', {}, topicBadge(t.tag), t.description ? h('p', { textContent: t.description }) : null, h('span', { className: 'quiet', textContent: amount(t) || 'Nothing yet' })))));
 }
 export async function tagView(main, arg, pages, toRoute) {
   const all = (await getJson('tags.json')) ?? [], tag = all.find((x) => tagSlug(x.tag) === tagSlug(arg))?.tag ?? arg, [tags, rules, shapes, chases] = await Promise.all([getJson('tags.json'), getJson('rule_db/index.json'), getJson('cd_db/index.json'), chasesTagged(tag)]);
@@ -23,7 +23,7 @@ export async function tagView(main, arg, pages, toRoute) {
   const mine = (rules ?? []).filter(has), read = pages.filter(has), said = pages.flatMap((p) => (p.statements ?? []).filter(has).map((s) => ({ p, s }))), drawn = (shapes ?? []).flatMap((s) => s.files.filter(has).map((f) => ({ key: s.key, f })));
   const near = Object.entries(t.near).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k]) => topicBadge(k));
   const part = (title, ...body) => h('section', { className: 'tag-part' }, h('h2', { textContent: title }), ...body), cards = h('div', { className: 'shape-cards' });
-  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/tags', textContent: 'Topics' })), h('h1', { textContent: cap(topicName(tag)) }), h('p', { className: 'quiet', textContent: amount(t) }))),
+  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/tags', textContent: 'Topics' })), tagHeading(tag), h('p', { className: 'quiet', textContent: amount(t) }))),
     ownRemark(`tag_db/${tagSlug(tag)}.json`, t.description) ?? '',
     near.length ? h('div', { className: 'cd-badges topics-row' }, h('span', { className: 'quiet', textContent: 'See also' }), ...near) : '',
     t.count ? '' : h('p', { textContent: 'Nothing has this tag yet. Open a rule, a proof, a diagram or a page and use “+ Tag”.' }),

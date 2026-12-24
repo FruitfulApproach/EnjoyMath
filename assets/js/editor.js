@@ -1,5 +1,6 @@
 // Writing or editing a page.
 import { reroute } from './nav.js';
+import { blobSha } from './blob.js';
 import { resumeQuiver } from './quiver.js';
 import { markdownEditor } from './mdeditor.js';
 import { frontMatter, slugify } from './format.js';
@@ -11,12 +12,6 @@ const TEMPLATE = {
   reference: `::: definition Name of the thing\nA *thing* is a set $X$ with …\n:::\n\n::: theorem\nEvery thing $X$ satisfies\n$$\nX \\cong X.\n$$\n:::\n\n::: exercise\nProve it. Start by writing down what $\\cong$ means here.\n:::\n`,
   remarks: '',
 };
-
-export async function blobSha(text) { // the name git gives this exact file
-  const body = new TextEncoder().encode(text), head = new TextEncoder().encode(`blob ${body.length}\0`);
-  const all = new Uint8Array(head.length + body.length); all.set(head); all.set(body, head.length);
-  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
 
 export async function editorView(main, { path = null, section = path?.startsWith('content/remarks/') ? 'remarks' : 'reference', source = null, about = '', own = null }) {
   const isNew = !path && !own, isRemark = section === 'remarks';
@@ -72,7 +67,7 @@ export async function editorView(main, { path = null, section = path?.startsWith
       return propose({
         title: `Propose changes to the remark on “${own.name}”`, body: [noteField()],
         build: () => { const made = own.build(text.get('body'), base); return typeof made === 'string' ? made : { ...made, note: noteValue() }; },
-        onSent: () => { status.textContent = 'Sent to GitHub. The draft stays here until you discard it.'; },
+        draft: draftKey,
       });
     }
     if (!title.value.trim()) { title.classList.add('is-invalid'); title.focus(); return; }
@@ -88,7 +83,7 @@ export async function editorView(main, { path = null, section = path?.startsWith
         if (!isNew && `${page}\n` === source) return 'Nothing has changed yet.';
         return { meta: isNew ? { action: 'new-page', path: file } : { action: 'edit-page', path, base }, blocks: { page }, note: noteValue() };
       },
-      onSent: () => { status.textContent = 'Sent to GitHub. The draft stays here until you discard it.'; },
+      draft: draftKey,
     });
   }
 }

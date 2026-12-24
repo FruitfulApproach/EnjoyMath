@@ -1,5 +1,6 @@
 // The pop-up Quiver editor: search the database by shape, reuse a recent sketch,
 // propose a new diagram, or insert one into the page being written.
+import { siteFetch } from './source.js';
 import { lifted, mapped, take } from './elements.js';
 import { blank, joinElements, splitElements } from './labels.js';
 import { here } from './nav.js';
@@ -33,7 +34,7 @@ let commutes; // the switch
 let pending = null; // set while the visitor is choosing on the Categories page
 
 export const titleOf = (file) => { const s = file.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' '); return s[0].toUpperCase() + s.slice(1); };
-export const getJson = async (path) => { const r = await fetch(path, { cache: 'no-cache' }); if (r.status === 404) return null; if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); };
+export const getJson = async (path) => { const r = await siteFetch(path, { cache: 'no-cache' }); if (r.status === 404) return null; if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); };
 const say = (t) => { el('quiver-status').textContent = t; };
 
 const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT) ?? '[]').map((r) => (Array.isArray(r) ? { q: r, meta: { ...DEFAULT } } : r)); } catch { return []; } };

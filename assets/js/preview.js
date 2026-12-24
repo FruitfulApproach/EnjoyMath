@@ -1,5 +1,6 @@
 // A proposal, rendered: what the GitHub issue would put on the site, readable by a person.
 // Anyone can open an issue, so everything in it is treated as untrusted.
+import { siteFetch } from './source.js';
 import { parseIssue, PAGE_PATH, RULE_PATH, DIAGRAM_PATH, frontMatter, metaPath } from './format.js';
 import { validate } from './qjson.js';
 import { validateCategory, metaOf } from './categories.js';
@@ -7,7 +8,7 @@ import { validateFunctor } from './functors.js';
 import { symbol, validateAdjunction } from './adjunctions.js';
 import { validateRule } from './rule.js';
 import { renderInto } from './render.js';
-import { badges, functor, tex, typesLine } from './badges.js';
+import { badges, functor, tex, typesLine, withMath } from './badges.js';
 import { typesOf } from './types.js';
 import { withActions } from './actions.js';
 import { roomy } from './draw.js';
@@ -26,7 +27,7 @@ const page = (src) => { const { data, body } = frontMatter(src); return [h('h3',
 const picture = (q, meta, cls = 'proposal-pic') => h('figure', { className: cls }, withActions(h('div', { className: 'match-pic' }, roomy(q, cls === 'step' ? 290 : 900, meta.commutes)), q, { commutes: meta.commutes, category: meta.category ?? meta.categories?.[0] ?? 'any' }), h('figcaption', {}, badges(meta, { link: false, q })));
 
 async function file(path) {
-  const r = await fetch(path, { cache: 'no-cache' });
+  const r = await siteFetch(path, { cache: 'no-cache' });
   return r.ok ? r.text() : null;
 }
 const gone = () => h('p', { textContent: 'It is no longer on the site.' });
@@ -80,9 +81,9 @@ async function content({ meta, blocks }) {
     case 'add-chase': case 'edit-chase': return chasePreview(validateChase(JSON.parse(blocks.chase)));
     case 'delete-chase': { const p = safe(CHASE_PATH), c = p && await json(p); return c ? chasePreview(validateChase(c)) : [gone()]; }
     case 'add-citation': { await loadBib(); const p = safe(RULE_PATH) ?? safe(CHASE_PATH); return [h('p', {}, citation(validateCitation(JSON.parse(blocks.citation)))), p ? h('p', {}, 'For ', link(p.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : `#/chases/${p.slice(9, -5)}`, String(meta.name ?? p))) : gone()]; }
-    case 'add-tag': case 'edit-tag': { const t = validateTag(JSON.parse(blocks.tag)); return [h('div', { className: 'cd-badges' }, h('span', { className: 'cd-badge is-topic', textContent: t.name })), t.description ? h('p', { className: 'mt-3', textContent: t.description }) : '']; }
+    case 'add-tag': case 'edit-tag': { const t = validateTag(JSON.parse(blocks.tag)); return [h('div', { className: 'cd-badges' }, h('span', { className: 'cd-badge is-topic' }, withMath(t.title ?? t.name))), t.description ? h('p', { className: 'mt-3', textContent: t.description }) : '']; }
     case 'edit-tags': {
-      const p = safe(RULE_PATH) ?? safe(CHASE_PATH) ?? safe(PAGE_PATH) ?? safe(DIAGRAM_PATH), list = (l) => (Array.isArray(l) ? l.slice(0, 20).map((t) => validateTag({ name: t }).name) : []);
+      const p = safe(RULE_PATH) ?? safe(CHASE_PATH) ?? safe(PAGE_PATH) ?? safe(DIAGRAM_PATH), list = (l) => (Array.isArray(l) ? l.slice(0, 20).map((t) => { const x = validateTag({ name: t }); return x.title ?? x.name; }) : []);
       const row = (title, tags) => (tags.length ? part(title, h('div', { className: 'cd-badges' }, ...tags.map((t) => h('span', { className: 'cd-badge is-topic', textContent: t })))) : '');
       const to = p?.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : p?.startsWith('chase_db') ? `#/chases/${p.slice(9, -5)}` : p?.startsWith('content') ? `#/read/${p.slice(8, -3)}${/^[0-9a-f]{12}$/.test(meta.key ?? '') ? `@${meta.key}` : ''}` : null;
       const q = p?.startsWith('cd_db') && await json(p);

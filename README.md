@@ -128,6 +128,14 @@ Rules and diagram chases can have `"citations"`: `{"source": "weibel", "where": 
 
 Tags are topics, and have gold badges. Rules, diagram chases and the `.meta.json` files of diagrams have `"tags"`; pages have a line `tags: sheaves, topos theory` in their front matter; a single statement has them after its name, as in `::: theorem Pasting {tags: sheaves, topos theory}`. *+ Tag* beside any of these proposes a change, and *Ask for a new tag* on the Topics page proposes a tag by itself. `tag_db/` has a file for each tag, with its spelling and a line about it; a tag that is new gets one when the proposal is approved. `tags.json` counts rules, proofs, diagrams and the statements on pages under each tag. The cloud on the front page gives each tag an area in proportion to its count.
 
+A tag has a `"name"`, which is what files refer to and never changes, and an optional `"title"`, which is what readers see. The pencil beside the heading of a topic edits the title. It may hold mathematics, as in `$3\times 3$ Lemma`, and is typeset with KaTeX wherever the tag is shown.
+
+## Changes show at once
+
+Whoever proposes a change sees it on the site immediately, before anybody has okayed it. `assets/js/source.js` keeps the proposal in the browser and lays it over the published files, using the same code as the workflow (`plan.js` for what a proposal does, `site.js` for the lists), so what is shown is what will be published, and a proposal the workflow would refuse is stopped before it reaches GitHub. Comments change nothing and are left out. A button at the bottom left lists the changes that are not published yet, each with *Undo*. A proposal that is closed with “no” disappears again, and its draft comes back.
+
+Every publish writes `build.json` (the build number and what was published lately) and `source.json` (all content in one file). Open pages ask for `build.json` every two minutes, or every 20 seconds while a change of their own is waiting. When the number has changed they load the page again and say what is new, with a link. Someone who is writing, or has a dialog open, is asked first. These messages are Bootstrap toasts (`assets/js/updates.js`).
+
 ## Tutorials
 
 `assets/js/tours.js` lists the tutorials and `assets/js/tour.js` runs them. Each step names a page, how to open the dialog it needs, and a selector to point at. A step with `need` waits until the visitor has done it, and `act` does it for them. A hands-on tutorial names the draft it practises on, which is put aside first and restored afterwards.

@@ -1,5 +1,6 @@
 // The prose that belongs to a thing itself: what a rule says, the idea of a proof, what a category, a functor or a topic is.
 // It is kept in the file of that thing, shown as its first remark, and written in the same editor as every other remark.
+import { siteFetch } from './source.js';
 import { h } from './propose.js';
 import { frontMatter } from './format.js';
 import { renderInto } from './render.js';
@@ -9,7 +10,7 @@ import { plainName, validateCategory } from './categories.js';
 import { validateFunctor } from './functors.js';
 import { validateTag } from './tags.js';
 import { validateAdjunction } from './adjunctions.js';
-import { blobSha } from './editor.js';
+import { blobSha } from './blob.js';
 
 const KINDS = {
   rule_db: { title: 'What it says', check: validateRule, block: 'rule', action: 'edit-rule', name: (x) => x.title },
@@ -34,7 +35,7 @@ export function ownRemark(path, text, opts = {}) {
 export async function loadOwn(path) {
   const kind = KINDS[path.split('/')[0]];
   if (!kind || !PATH.test(path) || path.endsWith('/index.json')) throw new Error('404');
-  const r = await fetch(path, { cache: 'no-cache' });
+  const r = await siteFetch(path, { cache: 'no-cache' });
   if (!r.ok) throw new Error('404');
   const source = (await r.text()).replace(/\r\n?/g, '\n'), old = kind.check(JSON.parse(source)), name = kind.name(old);
   return {

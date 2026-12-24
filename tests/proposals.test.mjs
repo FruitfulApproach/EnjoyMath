@@ -7,7 +7,11 @@ import { join } from 'node:path';
 import { buildIssue, parseIssue, missingExercises } from '../assets/js/format.js';
 import { plan, apply, verdict, requestText, siteUrl, liveRoute, codeOf, credit, Refusal } from '../tools/proposals.mjs';
 import { metaOf } from '../assets/js/categories.js';
-import { statements, statementKey } from '../assets/js/tags.js';
+import { statements, statementKey, tagWords } from '../assets/js/tags.js';
+import { plan as planFiles } from '../assets/js/plan.js';
+import { indexes } from '../assets/js/site.js';
+import { snapshot } from '../tools/build-index.mjs';
+import { about, changes } from '../tools/build-info.mjs';
 import { embedCode, fromUrl } from '../assets/js/qjson.js';
 
 const root = mkdtempSync(join(tmpdir(), 'site-'));
@@ -314,4 +318,37 @@ test('an adjunction needs two functors that go back and forth', () => {
   assert.throws(() => ask('l', 'l'), Refusal); assert.throws(() => ask('l', 'nope'), Refusal);
   const c = ask('l', 'r'); assert.equal(c[0].path, 'adj_db/l-and-r.json'); apply(root, c);
   assert.equal(JSON.parse(readFileSync(join(root, 'adj_db/index.json'), 'utf8'))[0].slug, 'l-and-r'); assert.equal(liveRoute(c), '#/adjunctions/l-and-r');
+});
+
+test('a tag has a title that can be edited and may hold mathematics; its name stays', () => {
+  const has = (p) => JSON.parse(readFileSync(join(root, p), 'utf8')), ask = (meta, blocks) => plan(root, trip(meta, blocks)), sha = (p) => git('hash-object', '--no-filters', p).trim();
+  const made = ask({ action: 'add-tag', name: 'x' }, { tag: JSON.stringify({ name: '$3\\times 3$ Lemma' }) });
+  assert.equal(made[0].path, 'tag_db/3x3-lemma.json'); apply(root, made);
+  assert.deepEqual(has(made[0].path), { name: '3x3 Lemma', title: '$3\\times 3$ Lemma' });
+  const path = made[0].path, retitle = (title, base = sha(path)) => ask({ action: 'edit-tag', path, name: 'x', title, base }, { tag: JSON.stringify({ ...has(path), title }) });
+  apply(root, retitle('The $3\\times 3$ lemma'));
+  const t = has('tags.json').find((x) => x.tag === '3x3 lemma');
+  assert.deepEqual([t.name, t.title], ['3x3 Lemma', 'The $3\\times 3$ lemma']); assert.equal(tagWords(t.title), 'The 3×3 lemma');
+  for (const bad of ['one $ sign', '$$', 'x'.repeat(81)]) assert.throws(() => retitle(bad), Refusal);
+  assert.throws(() => retitle('Other', '0'.repeat(40)), Refusal);
+  // Tagging something with the title written out finds the tag that is there.
+  assert.equal(ask({ action: 'edit-tags', path: page, name: 'A', add: ['$3\\times 3$ lemma'] }).length, 1);
+});
+test('the browser and the workflow agree on what a change does', () => {
+  const files = snapshot(root), before = new Map(files), p = trip({ action: 'add-tag', name: 'x', id: '0123456789ab' }, { tag: '{"name":"Same everywhere"}' });
+  const changes = planFiles(files, p, {});
+  assert.deepEqual(changes, plan(root, p)); assert.deepEqual(files, before);
+  for (const c of changes) files.set(c.path, c.after);
+  apply(root, changes);
+  for (const [path, text] of indexes(files).lists) assert.equal(readFileSync(join(root, path), 'utf8'), text, path);
+  // Verdicts that are handed in are used as they are.
+  const known = new Map(JSON.parse(readFileSync(join(root, 'chase_db/index.json'), 'utf8')).map((c) => [`chase_db/${c.rule}/${c.slug}.json`, c]));
+  const again = indexes(files, (path) => { const { finished, reached, needs, hand, premises, length, rules, largest } = known.get(path); return { finished, reached, needs, hand, premises, length, rules, largest }; });
+  assert.equal(again.lists.get('chase_db/index.json'), readFileSync(join(root, 'chase_db/index.json'), 'utf8'));
+});
+test('build.json says what was published, and which proposal it came from', () => {
+  git('add', '-A'); git('commit', '-qm', 'Apply proposal #1\n\nProposal-Id: 0123456789ab\nCo-authored-by: a <a@b>');
+  const [c] = changes(root, snapshot(root));
+  assert.equal(c.id, '0123456789ab'); assert.ok(c.title && c.route.startsWith('#/'));
+  assert.deepEqual(about(new Map([['tag_db/a.json', '{"name":"a","title":"$a$"}']]), ['tag_db/a.json', 'config.js']), { title: '$a$', route: '#/tags/a' });
 });

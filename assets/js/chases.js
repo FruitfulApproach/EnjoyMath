@@ -1,3 +1,4 @@
+import { siteFetch } from './source.js';
 import { reroute } from './nav.js';
 // Diagram chases: the listing, the carousel of proof steps, and the prover.
 import { h, propose, noteField, noteValue, repoUrl } from './propose.js';
@@ -21,7 +22,7 @@ import { instances } from './adjunctions.js';
 import { ownRemark } from './own.js';
 import { commentButton } from './comments.js';
 import { MOST, setStepsShown, stepsShown } from './settings.js';
-import { blobSha } from './editor.js';
+import { blobSha } from './blob.js';
 import { credit, creditsOf, nameOf } from './credits.js';
 import { glue, pathTex, seam } from './glue.js';
 import { canSwap, check, consequences, follows as partOf, placed, freshName, functorImage, lettersIn, matches, redirect, same, settle, summary, swapped, usable, validateChase } from './chase.js';
@@ -252,7 +253,7 @@ const statement = (theorem) => h('div', { className: 'chain is-small' }, ...theo
 
 async function load(rule, slug) {
   if (!SLUG.test(rule) || !SLUG.test(slug)) throw new Error('404');
-  const r = await fetch(`chase_db/${rule}/${slug}.json`, { cache: 'no-cache' });
+  const r = await siteFetch(`chase_db/${rule}/${slug}.json`, { cache: 'no-cache' });
   if (!r.ok) throw new Error('404');
   const text = (await r.text()).replace(/\r\n?/g, '\n');
   return { text, chase: validateChase(JSON.parse(text)) };
@@ -614,7 +615,7 @@ export async function prover(main, what, slug = null) {
         if (slug && JSON.stringify(chase) === JSON.stringify(saved.chase)) return 'Nothing has changed yet.';
         return { meta: slug ? { action: 'edit-chase', path: `chase_db/${rule}/${slug}.json`, name: chase.title, base: now.base } : { action: 'add-chase', name: theorem.title }, blocks: { chase: JSON.stringify(chase) }, note: noteValue() };
       },
-      onSent: () => say('Sent to GitHub. The draft stays here until you discard it.'),
+      draft: key,
     });
   }
 }

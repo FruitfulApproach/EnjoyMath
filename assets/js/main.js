@@ -1,3 +1,4 @@
+import { siteFetch } from './source.js';
 import { BASE, here, initNav, cleanLinks } from './nav.js';
 import { renderInto } from './render.js';
 import { frontMatter } from './format.js';
@@ -26,6 +27,7 @@ import { tagsView, tagView } from './tagpages.js';
 import { tagRow } from './tagging.js';
 import { splitTags } from './tags.js';
 import { editorView } from './editor.js';
+import { initUpdates } from './updates.js';
 
 const main = document.getElementById('main');
 const pageOf = (path) => path.replace(/^content\//, '').replace(/\.md$/, '');
@@ -73,7 +75,7 @@ function listView(section) {
 }
 
 async function load(path) {
-  const r = await fetch(path, { cache: 'no-cache' });
+  const r = await siteFetch(path, { cache: 'no-cache' });
   if (!r.ok) throw new Error(String(r.status));
   return (await r.text()).replace(/\r\n?/g, '\n');
 }
@@ -169,7 +171,12 @@ initTour();
 initPropose();
 initQuiver();
 initActions();
-[pages] = await Promise.all([getJson('content/index.json').then((p) => { setRemarks(p ?? []); return p ?? []; }), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('adj_db/index.json').then((a) => setAdjunctions(a ?? [])).catch(() => {}), getJson('tags.json').then((t) => { setTopics(tags = t ?? []); }).catch(() => {}), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
+/** What the whole app shares. Read again after a change. */
+async function shared() {
+  [pages] = await Promise.all([getJson('content/index.json').then((p) => { setRemarks(p ?? []); return p ?? []; }), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('adj_db/index.json').then((a) => setAdjunctions(a ?? [])).catch(() => {}), getJson('tags.json').then((t) => { setTopics(tags = t ?? []); }).catch(() => {}), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
+}
+await shared();
 const title = document.title, started = main.dataset.page !== undefined && BASE + main.dataset.page === location.pathname && !location.hash.startsWith('#/');
 await initNav(route);
+initUpdates(shared);
 if (started) document.title = title; // the page came with a fuller title than the app gives it
