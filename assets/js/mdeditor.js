@@ -8,7 +8,6 @@ import { metaOf } from './categories.js';
 import { badges, functor, tex } from './badges.js';
 import { canonicalKey, describeKey } from './canon.js';
 import { citationMarkdown, pickCitation } from './citations.js';
-import { bleed } from './split.js';
 import { h } from './propose.js';
 
 /** The closing line of the block around this line, or null when it is outside every block. */
@@ -102,7 +101,6 @@ export function markdownEditor({ docs, onChange }) {
     mark(); fold(); refresh();
   }
   function mount() {
-    bleed(layout);
     defineMode();
     cm = CodeMirror.fromTextArea(area, { mode: 'enjoymath', lineWrapping: true, viewportMargin: 50, extraKeys: { Tab: false, 'Shift-Tab': false, 'Ctrl-B': wrap('**'), 'Ctrl-I': wrap('*'), 'Ctrl-M': wrap('$') } });
     cm.getInputField().setAttribute('aria-label', 'Markdown source');

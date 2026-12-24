@@ -88,8 +88,8 @@ async function readView(where) {
     comment.ariaPressed = String(on); comment.classList.toggle('active', on);
     comment.textContent = on ? 'Done commenting' : 'Comment';
   } });
-  main.replaceChildren(h('div', { className: 'row reader' },
-    h('article', { className: 'col-lg-9 mx-auto' },
+  main.replaceChildren(h('div', { className: 'reader' },
+    h('article', {},
       h('header', { className: 'page-head' },
         h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route }), credit(path), tagRow(data.tags ? splitTags(data.tags) : null, { path, name: data.title ?? route })),
         h('div', { className: 'page-acts' }, comment, h('a', { className: 'btn btn-outline-primary', href: `#/edit/${route}`, textContent: 'Edit' }))),

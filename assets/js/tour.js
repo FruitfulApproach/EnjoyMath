@@ -5,6 +5,7 @@
 import { here as route, reroute } from './nav.js';
 import { h } from './propose.js';
 import { TOURS } from './tours.js';
+import { closeExercises } from './exercises.js';
 
 const DONE = 'enjoymath.tours', KEPT = 'enjoymath.tour.kept';
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* lasts for this visit */ } return null; };
@@ -22,6 +23,7 @@ function bringBack() {
   store(KEPT, null);
 }
 export function closeDialogs(except = null) {
+  closeExercises();
   document.querySelectorAll('.modal.show, .offcanvas.show').forEach((m) => { if (m !== except && !m.matches(except ?? '#none')) (bootstrap.Modal.getInstance(m) ?? bootstrap.Offcanvas.getInstance(m))?.hide(); });
 }
 
@@ -84,6 +86,7 @@ async function show(k) {
     h('p', { className: 'tour-lost', hidden: true }, 'This step is somewhere else now. ', h('button', { type: 'button', className: 'btn btn-link btn-sm', textContent: 'Take me there', onclick: () => show(k) })),
     h('div', { className: 'tour-acts' }, k ? b('Back', 'btn-link', () => show(k - 1)) : null, demo, next));
   run.card.classList.add('is-waiting');
+  if (s.at !== '.ex-panel') closeExercises();
   await prepare(s);
   if (run !== mine || run.at !== k) return;
   const e = target(s);

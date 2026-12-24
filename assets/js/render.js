@@ -1,6 +1,6 @@
 // Markdown -> page. Adds $…$ and $$…$$ (KaTeX), ::: blocks, q.uiver.app embeds,
 // and the house rule: a statement is followed by an exercise, never a proof.
-import { split } from './split.js';
+import { exercises } from './exercises.js';
 import config from '../../config.js';
 import { sha256 } from './sha256.js';
 import { themed } from './theme.js';
@@ -77,14 +77,11 @@ export function renderInto(el, src, opts = {}) {
     }
   }
   for (const t of el.querySelectorAll('table')) { t.className = 'table'; const w = document.createElement('div'); w.className = 'table-responsive'; t.replaceWith(w); w.append(t); }
-  const seen = {};
-  for (const slot of el.querySelectorAll('.working-slot')) {
-    if (!opts.working) { slot.className = 'working working-blank'; continue; }
-    const text = slot.closest('.stmt').textContent;
-    const id = sha256(text).slice(0, 16);
-    seen[id] = (seen[id] ?? 0) + 1;
-    slot.replaceWith(working(`enjoymath.working:${opts.working}:${id}:${seen[id]}`));
-  }
+  const slots = [...el.querySelectorAll('.working-slot')];
+  if (!opts.working) { for (const slot of slots) slot.className = 'working working-blank'; return; }
+  const seen = {}, sections = slots.map((slot) => slot.closest('.stmt'));
+  const keys = sections.map((s) => { const id = sha256(s.textContent).slice(0, 16); seen[id] = (seen[id] ?? 0) + 1; return `enjoymath.working:${opts.working}:${id}:${seen[id]}`; });
+  exercises(sections, keys, (view, source) => { view.innerHTML = purifier.sanitize(md.parse(source), PURIFY); typeset(view); });
 }
 
 // Quiver fits an embed to its grid, not to its labels, so Hom(A, X) at the edge would be cut off.
@@ -107,17 +104,4 @@ function fitLabels(f, q) {
   seen.observe(f);
 }
 
-// The working space under each exercise: type a proof on the left, read it on the right.
-function working(key) {
-  const box = document.createElement('div');
-  box.className = 'working';
-  const area = document.createElement('textarea');
-  area.placeholder = 'Your proof goes here.';
-  area.setAttribute('aria-label', 'Your proof');
-  const note = document.createElement('p');
-  note.className = 'quiet'; note.textContent = 'Saved in this browser only. Markdown and $…$ work.';
-  try { area.value = localStorage.getItem(key) ?? ''; } catch { note.textContent = 'This browser won’t save your working.'; }
-  area.oninput = () => { try { localStorage.setItem(key, area.value); } catch { /* not saved */ } };
-  box.append(split(area, (view, source) => { view.innerHTML = purifier.sanitize(md.parse(source), PURIFY); typeset(view); }), note);
-  return box;
-}
+
