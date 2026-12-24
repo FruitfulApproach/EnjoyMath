@@ -3,7 +3,7 @@ export const theme = () => document.documentElement.dataset.bsTheme;
 const listeners = [];
 export const onTheme = (fn) => listeners.push(fn);
 
-/** Quiver embeds are always drawn light; on the board, site.css turns them into chalk. */
+/** Quiver embeds are always drawn light, because diagrams stand on light paper in both themes. */
 export const themed = (src) => src.replace(/&theme=\w+/, '');
 
 function set(t) {

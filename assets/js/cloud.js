@@ -27,7 +27,7 @@ export function pack(boxes, ratio, gap = 6) {
 export function cloud(all) {
   const tags = all.filter((t) => t.count), nameOf = (t) => t.name ?? t.tag;
   const list = h('ul', { className: 'cloud-words' }), note = h('p', { className: 'cloud-note', ariaLive: 'polite' });
-  const rest = 'The bigger the word, the more there is to read. Blue words are mostly diagram rules, the others mostly pages.';
+  const rest = 'The bigger the word, the more there is to read. Coloured words are mostly diagram rules, the others mostly pages.';
   note.textContent = rest;
   const field = h('div', { className: 'cloud-field' }, list), words = new Map(), ctx = document.createElement('canvas').getContext('2d');
   tags.forEach((t, i) => {
