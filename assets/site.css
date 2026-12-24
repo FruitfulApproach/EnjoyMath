@@ -1,10 +1,10 @@
 /* EnjoyMath over Bootstrap. The five button colours, each with a job:
-   primary, dodger blue: open, draw, go on.   secondary, yellow: add something new, and whatever stands on the blue header.
+   primary, dodger blue: open, draw, go on.   secondary, dark blue (dark yellow in the dark theme): add something new, and whatever stands on the blue header.
    success, avocado green: carry it through.  info, orange: help and what is yours to do.  danger, Santa Fe red: delete, errors, cycles. */
 :root {
-  --em-board: #0C1F35; --em-chalk: var(--em-secondary);
+  --em-board: #0C1F35; --em-chalk: #FFE45C;
   --em-primary: #45A3FF; --em-primary-ink: #04192F; --em-primary-hover: #6FB9FF;
-  --em-secondary: #FFE45C; --em-secondary-ink: #2A2200; --em-secondary-hover: #FFEE94;
+  --em-secondary: #0B4A94; --em-secondary-ink: #FFFFFF; --em-secondary-hover: #0D5DB8;
   --em-success: #C2EC40; --em-success-ink: #142B06; --em-success-hover: #D3F46C;
   --em-info: #FF9440; --em-info-ink: #2B1400; --em-info-hover: #FFAE6B;
   --em-danger: #B5402C; --em-danger-ink: #FFFFFF; --em-danger-hover: #963220;
@@ -22,6 +22,7 @@
   --em-blue-tint: #DDEEFB; --em-blue-text: #0A4F80; --em-lime-tint: #DAF3DD; --em-lime-text: #14602A; --em-orange-tint: #FFE8D1; --em-orange-text: #8A3E00; --em-gray-tint: #E6EAE8; --em-gray-text: #3C4843;
 }
 [data-bs-theme="dark"] {
+  --em-secondary: #DDAE1F; --em-secondary-ink: #231A00; --em-secondary-hover: #EBC24A; --em-chalk: #DDAE1F;
   --em-cover: #175A9E; --em-cover-ink: #FFFFFF; --em-cover-line: #3B82C9; --em-pale: #33481B; --em-accent: #5CB3FF;
   --em-act: var(--em-primary); --em-act-ink: var(--em-primary-ink); --em-act-hover: var(--em-primary-hover); --em-act-down: var(--em-primary-hover); --em-danger-text: #FFA592;
   --em-bg: #0B1828; --em-surface: #13253B; --em-wash: #1B314C;
