@@ -7,7 +7,7 @@ import { badges, category, tex, typesLine } from './badges.js';
 import { parseWhere, typesOf, whereText } from './types.js';
 import { variables } from './chase.js';
 import { whereField } from './explore.js';
-import { roomy, sizeOf } from './draw.js';
+import { fill, roomy, sizeOf } from './draw.js';
 import { actions, copyDiagram, lookAtClipboard, usedUp, waiting } from './actions.js';
 import { openQuiver, resumeQuiver, getJson } from './quiver.js';
 import { bracketed, validateRule, PROOF_STUB } from './rule.js';
@@ -35,10 +35,10 @@ const button = (text, cls, onclick) => h('button', { type: 'button', className: 
 function avatar(s, i, tools = null, home = null) {
   const big = sizeOf(s.diagram);
   return h('figure', { className: `step${big}` },
-    h('div', { className: 'pic-wrap' }, h('div', { className: 'match-pic' }, roomy(s.diagram, big ? big === ' is-huge' ? 560 : 400 : 270, s.commutes)), actions(s.diagram, s, { home }), tools),
+    h('div', { className: 'pic-wrap' }, fill(h('div', { className: 'match-pic' }, roomy(s.diagram, big ? big === ' is-huge' ? 560 : 400 : 270, s.commutes))), actions(s.diagram, s, { home }), tools),
     h('figcaption', {}, h('span', { className: 'step-name' }, tex(`J_{${i + 1}}`)), badges(s, { q: s.diagram })));
 }
-export const chain = (steps, tools, slug = null) => h('div', { className: 'chain' }, ...steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, avatar(s, i, tools?.(s, i), slug && { rule: slug, step: i }))));
+export const chain = (steps, tools, slug = null) => h('div', { className: 'chain', style: `--n:${steps.length}` }, ...steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, avatar(s, i, tools?.(s, i), slug && { rule: slug, step: i }))));
 
 const label = (cls, text) => h('span', { className: `cd-badge ${cls}`, textContent: text });
 /** What proofs a rule has. "Proof omitted" only when there is none of any kind. */
@@ -70,7 +70,7 @@ export function ruleList(rules, filter = rules.length > 8) {
   const list = h('div', { className: 'rule-list' }), none = h('p', { textContent: 'No rule matches that.', hidden: true });
   const find = h('input', { type: 'search', className: 'form-control cat-filter', placeholder: `Filter ${rules.length} rules by name or tag`, ariaLabel: 'Filter rules', oninput: () => { const w = find.value.trim().toLowerCase().split(/\s+/); let n = 0; [...list.children].forEach((el, i) => { const r = rules[i], hay = `${r.title} ${(r.tags ?? []).join(' ')}`.toLowerCase(); el.hidden = !w.every((x) => hay.includes(x)); if (!el.hidden) n++; }); none.hidden = n > 0; } });
   list.append(...rules.map((r) => lazy(h('section', { className: 'rule-item' }), () => [...h('div', {},
-    h('h2', {}, h('a', { href: `#/rules/${r.slug}`, textContent: r.title })), credit(`rule_db/${r.slug}.json`), proofLabel(r), tagRow(r.tags), chain(r.steps, null, r.slug)).childNodes])));
+    h('h2', {}, h('a', { href: `#/rules/${r.slug}`, textContent: r.title })), credit(`rule_db/${r.slug}.json`), h('div', { className: 'badge-line' }, proofLabel(r), tagRow(r.tags)), chain(r.steps, null, r.slug)).childNodes])));
   return h('div', {}, filter ? find : null, none, list);
 }
 

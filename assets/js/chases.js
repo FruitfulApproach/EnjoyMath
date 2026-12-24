@@ -102,9 +102,9 @@ function chaseList(all, { theorem = true } = {}) {
   const rowParts = (c) => [...h('div', {},
     h('a', { className: 'avatar-link', href: `#/chases/${c.rule}/${c.slug}`, ariaLabel: c.title, tabIndex: -1 }, chaseAvatar(c.first, c.last, c.length === 1)),
     h('div', { className: 'chase-about' }, h('h3', {}, link(`#/chases/${c.rule}/${c.slug}`, c.title)),
-      theorem ? h('p', {}, 'Proves ', link(`#/rules/${c.rule}`, ruleOf(c.rule)?.title ?? c.rule)) : null,
-      credit(pathOf(c)), h('p', { className: 'quiet', textContent: [many(c.length, 'step'), many(c.rules.length, 'rule') + ' used', origin(c)?.date && new Date(`${origin(c).date}T12:00`).toLocaleDateString('en', { dateStyle: 'medium' })].filter(Boolean).join(' · ') }),
-      tagRow(c.tags), h('div', { className: 'chase-foot' }, state(c), where(c), voteLink(c), teachButton(async () => (await load(c.rule, c.slug)).chase, 'btn-sm btn-outline-primary')))).childNodes];
+      credit(pathOf(c)), theorem ? h('p', {}, 'Proves ', link(`#/rules/${c.rule}`, ruleOf(c.rule)?.title ?? c.rule)) : null,
+      h('p', { className: 'quiet', textContent: [many(c.length, 'step'), many(c.rules.length, 'rule') + ' used', origin(c)?.date && new Date(`${origin(c).date}T12:00`).toLocaleDateString('en', { dateStyle: 'medium' })].filter(Boolean).join(' · ') }),
+      h('div', { className: 'chase-foot' }, state(c), where(c), tagRow(c.tags), voteLink(c), teachButton(async () => (await load(c.rule, c.slug)).chase, 'btn-sm btn-outline-primary')))).childNodes];
   const draw = () => {
     const list = all.filter((c) => !finishedOnly || (c.finished && !c.premises)).sort((a, b) => SORTS[sorting][1](a, b) || newest(a, b) || a.title.localeCompare(b.title));
     box.replaceChildren(...(list.length ? list.map(row) : [h('p', { textContent: 'No finished proofs yet.' })]));
@@ -293,12 +293,11 @@ export async function chaseView(main, rule, slug) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/chases', 'Diagram chases'), ' / ', link(`#/chases/${rule}`, theorem.title)), h('h1', { textContent: chase.title }), credit(path)),
     h('div', { className: 'page-acts' }, teachButton(() => chase), vote, commentButton({ path, name: chase.title }, () => chase.steps.map((s, i) => ({ label: `Step ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
-  h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor)), where(chase)), chase.in ? h('p', { className: 'quiet' }, 'This proves the rule in ', h('a', { href: `#/categories/${chase.in}` }, tex(category(chase.in).name)), ' only, by ', link('#/read/remarks/concrete-categories', 'chasing elements'), '.') : '', ruleTypes(theorem) ?? '', ownRemark(path, chase.description, { working: path }) ?? '', carousel(chase, theorem, slug),
+  h('div', { className: 'badge-line mb-3' }, state(summary(chase, theorem, ruleOf, category, functor)), where(chase), tagRow(chase.tags, { path, name: chase.title })), chase.in ? h('p', { className: 'quiet' }, 'This proves the rule in ', h('a', { href: `#/categories/${chase.in}` }, tex(category(chase.in).name)), ' only, by ', link('#/read/remarks/concrete-categories', 'chasing elements'), '.') : '', ruleTypes(theorem) ?? '', ownRemark(path, chase.description, { working: path }) ?? '', carousel(chase, theorem, slug),
   remarkSlot(path, { name: chase.title, loose: true, placed: chase.steps.map((_, i) => String(i + 1)), part: 'step' }),
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),
     extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null),
   citationSection(chase.citations, path, chase.title));
-  main.querySelector('.page-head').after(tagRow(chase.tags, { path, name: chase.title }));
   document.title = `${chase.title} · HomeyMath`;
   loadVotes().then(() => { const v = voteLink({ rule, slug }); if (v) { v.classList.remove('btn-sm'); vote.replaceWith(v); } });
 }

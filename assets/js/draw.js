@@ -89,7 +89,10 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
       return;
     }
     const t = [dx / len, dy / len], nrm = [t[1], -t[0]]; // left of travel
-    const off = -(o.offset ?? 0) * 4, curve = -(o.curve ?? 0) * 11;
+    const off = -(o.offset ?? 0) * 4, bent = -(o.curve ?? 0) * 11;
+    // An arrow bent past an object in its way goes well clear of it, and of the labels beside it.
+    const past = bent && e[0] < n && e[1] < n && vs.some((v, k) => k !== e[0] && k !== e[1] && (v[0] - vs[e[0]][0]) * (vs[e[1]][1] - vs[e[0]][1]) === (v[1] - vs[e[0]][1]) * (vs[e[1]][0] - vs[e[0]][0]) && (v[0] - vs[e[0]][0]) * (v[0] - vs[e[1]][0]) + (v[1] - vs[e[0]][1]) * (v[1] - vs[e[1]][1]) < 0);
+    const curve = past ? Math.sign(bent) * Math.max(Math.abs(bent), 66) : bent;
     a = [a[0] + nrm[0] * off, a[1] + nrm[1] * off]; b = [b[0] + nrm[0] * off, b[1] + nrm[1] * off];
     const gap = (k, t) => {
       if (k >= n) return 7;
@@ -150,9 +153,20 @@ export function roomy(q, max = Infinity, commutes = false) {
   const lo = Math.min(...xs), hi = Math.max(...xs);
   const [l, r] = [Math.max(over(lo), beside(lo, -1)), Math.max(over(hi), beside(hi, 1))];
   const box = document.createElement('div');
-  box.className = 'cd-roomy'; box.style.padding = `0 ${r}px 0 ${l}px`;
+  // And so may arrows that are bent, with their labels.
+  const ys = [...d.querySelectorAll('.cd-e')].map((e) => parseFloat(e.style.top)).filter(Number.isFinite), tall = parseFloat(d.style.height);
+  const up = Math.max(0, 14 - Math.min(14, ...ys)), down = Math.max(0, Math.max(0, ...ys) + 14 - tall);
+  box.className = 'cd-roomy'; box.style.padding = `${up}px ${r}px ${down}px ${l}px`;
   box.append(d);
   const w = parseFloat(d.style.width) + l + r;
   if (w > max) box.style.zoom = Math.max(0.45, max / w);
+  box.dataset.natural = w; box.dataset.tall = tall + up + down;
   return box;
+}
+/** Keeps a drawing as large as its frame allows, up to a little over its natural size. frame: the element it stands in. */
+export function fill(frame, most = 1.25) {
+  const box = frame.querySelector('.cd-roomy');
+  if (!box || !('ResizeObserver' in window)) return frame;
+  new ResizeObserver(([e]) => { const wide = e.contentRect.width, w = box.dataset.natural; if (!wide) return; const z = Math.max(0.45, Math.min(most, wide / w)); box.style.zoom = z; frame.classList.toggle('is-under-buttons', (wide - w * z) / 2 < 70 && (180 - box.dataset.tall * z) / 2 < 26); }).observe(frame);
+  return frame;
 }
