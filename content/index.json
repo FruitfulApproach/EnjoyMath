@@ -1649,5 +1649,104 @@
   "title": "Writing pages",
   "summary": "Markdown, math, diagrams, and how a change gets published.",
   "topic": "About this site"
+ },
+ {
+  "path": "content/remarks/commutes.md",
+  "title": "What “commutes” means",
+  "summary": "Any two routes between the same two objects are the same arrow.",
+  "tags": [
+   "basic category theory",
+   "commutative squares"
+  ],
+  "diagram": [
+   0,
+   4,
+   [
+    0,
+    0,
+    "A"
+   ],
+   [
+    1,
+    0,
+    "B"
+   ],
+   [
+    0,
+    1,
+    "C"
+   ],
+   [
+    1,
+    1,
+    "D"
+   ],
+   [
+    0,
+    1,
+    "f"
+   ],
+   [
+    0,
+    2,
+    "u",
+    2
+   ],
+   [
+    1,
+    3,
+    "v"
+   ],
+   [
+    2,
+    3,
+    "g",
+    2
+   ]
+  ],
+  "commutes": true,
+  "category": "any"
+ },
+ {
+  "path": "content/remarks/non-commutative.md",
+  "title": "What “non-commutative” means",
+  "summary": "No claim is made that the paths agree. They might, or might not.",
+  "tags": [
+   "basic category theory"
+  ],
+  "diagram": [
+   0,
+   2,
+   [
+    0,
+    0,
+    "A"
+   ],
+   [
+    1,
+    0,
+    "B"
+   ],
+   [
+    0,
+    1,
+    "f",
+    0,
+    {
+     "offset": -1
+    }
+   ],
+   [
+    0,
+    1,
+    "g",
+    2,
+    {
+     "offset": 1
+    }
+   ]
+  ],
+  "commutes": false,
+  "category": "any"
  }
 ]

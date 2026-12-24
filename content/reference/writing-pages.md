@@ -49,6 +49,10 @@ The order of a subgroup divides the order of a finite group.
 
 The tags of a whole page are a line `tags: group theory, homology` between the dashes at the top of the file.
 
+## Remarks
+
+A [remark](#/remarks) is a short note with a page of its own. Write one from the list of remarks, or press **+ Remark** beside a rule, a proof step, a statement, a category or a functor. The editor is the same, and the remark is then also shown in that place. Remarks can hold diagrams, exercises, citations, and links to rules, which the **Rule** button puts in for you.
+
 ## Diagrams
 
 Use **Quiver diagram** in the editor, or paste the HTML embed code from [q.uiver.app](https://q.uiver.app/).

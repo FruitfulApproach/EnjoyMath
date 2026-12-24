@@ -135,10 +135,10 @@ test('issues carry links a person can open', () => {
   assert.deepEqual(JSON.parse(parseIssue(body).blocks.diagram), square);
   const view = `${siteUrl('Me/EnjoyMath')}#/proposal/7`;
   assert.equal(view, 'https://me.github.io/EnjoyMath/#/proposal/7');
-  const b = buildIssue({ action: 'new-page', path: 'content/journal/n.md' }, { page: 'Hi.' }).body;
+  const b = buildIssue({ action: 'new-page', path: 'content/remarks/n.md' }, { page: 'Hi.' }).body;
   const out = requestText('me', b, plan(root, parseIssue(b)), parseIssue(b), false, view);
   assert.match(out, /^<!-- enjoymath [0-9a-f]{8} -->\n### \[View it rendered\]/);
-  assert.equal(liveRoute(plan(root, parseIssue(b))), '#/read/journal/n');
+  assert.equal(liveRoute(plan(root, parseIssue(b))), '#/read/remarks/n');
 });
 test('the rules list knows which rules have a proof', async () => {
   const { readFileSync } = await import('node:fs');
@@ -281,4 +281,14 @@ test('categories and functors can be edited where they are', () => {
   assert.throws(() => ask({ action: 'edit-category', path, base: 'x' }, { category: JSON.stringify(next) }), Refusal);
   assert.throws(() => ask({ action: 'edit-category', path: 'cat_db/index.json' }, { category: JSON.stringify(next) }), Refusal);
   assert.throws(() => ask({ action: 'edit-functor', path, base: blob(path) }, { functor: '{}' }), Refusal);
+});
+test('a remark can be about a place that exists, and follows a diagram that moves', () => {
+  const ask = (meta, blocks = {}) => plan(root, trip(meta, blocks)), page = (about) => `---\ntitle: R\nabout: ${about}\n---\n\nHm.`, blob = (p) => git('hash-object', p).trim();
+  const add = ask({ action: 'add-diagram', name: 'Remarked', commutes: true, categories: ['any'] }, { diagram: JSON.stringify(square) }), at = add[0].path; apply(root, add);
+  apply(root, ask({ action: 'new-page', path: 'content/remarks/r.md' }, { page: page(at) }));
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'content/index.json'), 'utf8')).find((p) => p.path.endsWith('/r.md')).about, [at]);
+  for (const bad of ['rule_db/nope.json', '../x', 'cat_db/any.json@2', 'config.js']) assert.throws(() => ask({ action: 'new-page', path: 'content/remarks/s.md' }, { page: page(bad) }), Refusal, bad);
+  const moved = ask({ action: 'edit-diagram', path: at, base: blob(at), commutes: true, categories: ['any'] }, { diagram: '[0,2,[0,0,"A"],[1,0,"B"],[0,1,"f"]]' });
+  apply(root, moved);
+  assert.match(readFileSync(join(root, 'content/remarks/r.md'), 'utf8'), new RegExp(`about: ${moved[0].path}`));
 });

@@ -12,6 +12,7 @@ import { encode, fromUrl } from './qjson.js';
 import { cap, markdown } from './markdown.js';
 import { cleanLinks } from './nav.js';
 import { tagRow } from './tagging.js';
+import { addRemark, remarkSlot } from './remarks.js';
 import { withRed } from './cycles.js';
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -46,6 +47,11 @@ export function renderInto(el, src, opts = {}) {
       div.dataset.key = key;
       const row = tagRow(tags, opts.tagging ? { path: opts.tagging, name: name || `${cap(kind)}${number ? ` ${number}` : ''}`, statement: kind, key } : null);
       if (row) div.querySelector('.stmt-label').append(row);
+      if (opts.tagging) {
+        const what = name || `this ${kind}`, slot = remarkSlot(opts.tagging, { at: key, name: what, add: false });
+        row?.append(addRemark(opts.tagging, key, what, 'cd-badge add-topic'));
+        if (slot) div.append(slot);
+      }
     }
     if (raw !== null && opts.onComment && !div.hidden) {
       const b = document.createElement('button');

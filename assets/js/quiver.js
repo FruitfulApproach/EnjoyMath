@@ -8,6 +8,7 @@ import { DEFAULT, NAME_MAX, diagramName } from './categories.js';
 import { icon } from './icons.js';
 import { editInPlace, pencil } from './inplace.js';
 import { showReferences } from './references.js';
+import { remarkLinks } from './remarks.js';
 import { hasCycle, onCycle, CYCLE_NOTE } from './cycles.js';
 import { badges, categories, category, categoryBadge, categoryPicker, commutesSwitch, tex } from './badges.js';
 import { draw, fitted } from './draw.js';
@@ -187,6 +188,7 @@ export async function card(key, { file, name, commutes: on, categories: cats, ta
       h('h4', { textContent: title }),
       badges({ ...stored, name: '' }, { q }),
       tagRow(tags, { path, name: title, details: { commutes: on, categories: cats, q } }),
+      remarkLinks(path) ?? '',
       credit(path) ?? '',
       !inPage && onInsert ? h('button', { type: 'button', className: 'btn btn-sm btn-success mt-2', textContent: 'Insert', onclick: () => finishInsert(q, pick()) }) : '');
   } catch { art.append(h('p', { textContent: `${title} could not be read.` })); }

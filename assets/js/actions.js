@@ -12,7 +12,8 @@ import { showPaths } from './equal.js';
 import { openQuiver } from './quiver.js';
 import { editInPlace, pencil } from './inplace.js';
 import { showReferences } from './references.js';
-import { commentOnDiagram } from './comments.js';
+import { commentOnDiagram, placeOf } from './comments.js';
+import { writeAbout } from './remarks.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -23,7 +24,7 @@ export const imageOf = (q, meta, f) => ({ q: image(q, f, category(meta.category)
 
 /** A button in the corner of a picture; hovering or focusing it shows the action badges. */
 export function actions(q, meta, { pathsOnly = false, home = null } = {}) {
-  if (home) { const both = document.createDocumentFragment(); const acts = actions(q, meta); acts.querySelector('.act-pop').append(h('button', { type: 'button', className: 'act-badge', textContent: 'Comment', onclick: () => commentOnDiagram(home, q, meta) })); acts.openIt = () => editInPlace(home); both.append(pencil(home), acts); return both; }
+  if (home) { const both = document.createDocumentFragment(); const acts = actions(q, meta); acts.querySelector('.act-pop').append(h('button', { type: 'button', className: 'act-badge', textContent: 'Comment', onclick: () => commentOnDiagram(home, q, meta) }), h('button', { type: 'button', className: 'act-badge', textContent: 'Add a remark', onclick: (e) => { const [path, at] = placeOf(home, e.currentTarget); location.hash = writeAbout(path, at); } })); acts.openIt = () => editInPlace(home); both.append(pencil(home), acts); return both; }
   const act = (label, onclick, cls = '') => h('button', { type: 'button', className: `act-badge ${cls}`, textContent: label, onclick: (e) => { onclick(e.currentTarget); } });
   const paths = meta.commutes && !hasCycle(q) ? act('Equal paths', (b) => { const box = b.closest('.cd-actions'); showPaths(q, box.parentElement, box.querySelector('.act-open')); }) : null;
   if (pathsOnly && !paths) return null;

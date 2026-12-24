@@ -63,13 +63,14 @@ export function render(site) {
   /* ---- pages ---- */
   const reading = (p) => `#/read/${p.path.replace(/^content\//, '').replace(/\.md$/, '')}`;
   for (const p of pages) {
-    const { data, body } = frontMatter(readFileSync(join(root, p.path), 'utf8')), r = reading(p), journal = p.path.startsWith('content/journal/'), names = [...body.matchAll(/^:{3,} *(?:definition|theorem|lemma|proposition|corollary) +(.+)$/gm)].map((m) => plain(splitLabel(m[1]).name)), lead = data.summary ?? plain(body, 160), about = data.description ?? (names.length > 2 && lead.length < 110 ? `${lead} ${names.slice(0, 6).join(', ')} and more, with exercises.` : lead);
+    const { data, body } = frontMatter(readFileSync(join(root, p.path), 'utf8')), r = reading(p), remark = p.path.startsWith('content/remarks/'), names = [...body.matchAll(/^:{3,} *(?:definition|theorem|lemma|proposition|corollary) +(.+)$/gm)].map((m) => plain(splitLabel(m[1]).name)), lead = data.summary ?? plain(body, 160), about = data.description ?? (names.length > 2 && lead.length < 110 ? `${lead} ${names.slice(0, 6).join(', ')} and more, with exercises.` : lead);
     const subject = data.topic && !p.title.toLowerCase().includes(data.topic.toLowerCase()) ? ` (${data.topic.toLowerCase()})` : '';
-    add(r, { title: `${data.searchtitle ?? data.title + subject} | EnjoyMath`, description: about, path: p.path, quiet: data.search === 'no', data: [article(p.title, about, p.path, p.tags, r), trail(['EnjoyMath', '#/'], ...(journal ? [['Journal', '#/journal']] : []), [p.title, r])],
+    add(r, { title: `${data.searchtitle ?? data.title + subject} | EnjoyMath`, description: about, path: p.path, quiet: data.search === 'no', data: [article(p.title, about, p.path, p.tags, r), trail(['EnjoyMath', '#/'], ...(remark ? [['Remarks', '#/remarks']] : []), [p.title, r])],
       main: head(esc(p.title), esc(data.date ?? data.topic ?? ''), badges(data.tags ? splitTags(data.tags) : [])) + prose(body) });
   }
   const linkPage = (p) => `${a(reading(p), esc(p.title))}${p.summary ? `<p>${esc(p.summary)}</p>` : ''}`;
-  // JOURNAL OFF: add('#/journal', { title: 'Mathematics journal | EnjoyMath', description: 'Entries in the EnjoyMath journal.', quiet: pages.filter((p) => p.path.startsWith('content/journal/')).length < 2, main: head('Journal') + list(pages.filter((p) => p.path.startsWith('content/journal/')).map(linkPage)) });
+  const remarks = pages.filter((p) => p.path.startsWith('content/remarks/'));
+  add('#/remarks', { title: 'Remarks on category theory and diagram chasing | EnjoyMath', description: 'Short notes on EnjoyMath: what it means for a diagram to commute, and comments on particular rules, proofs and statements.', main: head('Remarks') + list(remarks.map(linkPage)) });
 
   /* ---- rules and their proofs ---- */
   const linkRule = (r) => a(`#/rules/${r.slug}`, esc(r.title));

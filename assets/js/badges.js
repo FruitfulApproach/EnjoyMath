@@ -29,7 +29,8 @@ export function tex(source) {
   katex.render(source, s, { throwOnError: false, macros: { ...config.macros } });
   return s;
 }
-export const commutesBadge = (on) => h('span', { className: `cd-badge ${on ? 'is-commutes' : 'is-not'}`, textContent: on ? 'Commutes' : 'Non-commutative' });
+/** With a link, it leads to the remark that says what it means. */
+export const commutesBadge = (on, link = false) => h(link ? 'a' : 'span', { className: `cd-badge ${on ? 'is-commutes' : 'is-not'}`, textContent: on ? 'Commutes' : 'Non-commutative', ...(link && { href: `#/read/remarks/${on ? 'commutes' : 'non-commutative'}`, title: 'What does this mean?' }) });
 export function categoryBadge(slug, { link = true, short = false } = {}) {
   const c = category(slug);
   return h(link ? 'a' : 'span', { className: 'cd-badge is-category', ...(link && { href: `#/categories/${slug}` }) }, ...(short ? [] : [`${phrase(c)} `]), tex(c.name));
@@ -42,7 +43,7 @@ export function exactBadge(s) {
   return e && h('span', { className: 'cd-badge is-exact', title: 'The image of each arrow is the kernel of the next' }, e.text, e.at.length ? h('span', {}, ...e.at.flatMap((o, i) => [i ? ', ' : '', tex(o)])) : null);
 }
 export function badges(meta, { link = true, short = false, q = null } = {}) {
-  const box = h('div', { className: 'cd-badges' }, commutesBadge(meta.commutes));
+  const box = h('div', { className: 'cd-badges' }, commutesBadge(meta.commutes, link));
   if (meta.name && !short) box.prepend(h('span', { className: 'cd-name', textContent: meta.name }));
   if (meta.categories?.length > 1) box.append(h('span', { className: 'cd-valid' }, 'Valid in ', ...meta.categories.map((s) => categoryBadge(s, { link, short: true }))));
   else box.append(categoryBadge(meta.category ?? meta.categories?.[0] ?? 'any', { link, short }));

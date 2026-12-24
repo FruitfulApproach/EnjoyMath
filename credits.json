@@ -127,6 +127,8 @@
  "content/reference/topos-16-classifying-toposes.md": [{"author":"claude","date":"2026-12-23"}],
  "content/reference/topos-17-finiteness.md": [{"author":"claude","date":"2026-12-23"}],
  "content/reference/topos-18-internal-categories.md": [{"author":"claude","date":"2026-12-23"}],
+ "content/remarks/commutes.md": [{"author":"claude","date":"2026-12-23"}],
+ "content/remarks/non-commutative.md": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/3-3-lemma-bottom-row.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/3-3-lemma-top-row.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/a-chain-map-acts-on-homology.json": [{"author":"claude","date":"2026-12-23"}],

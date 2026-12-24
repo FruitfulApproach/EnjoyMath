@@ -10,6 +10,7 @@ import { choose, choosing, getJson, openQuiver } from './quiver.js';
 import { draw, fitted } from './draw.js';
 import { pairView } from './actions.js';
 import { commentButton } from './comments.js';
+import { remarkSlot } from './remarks.js';
 import { blobSha } from './editor.js';
 import { renderInto } from './render.js';
 
@@ -99,7 +100,7 @@ export function categoryPage(main, slug) {
   const part = (title, list) => (list ? h('section', { className: 'fct-part' }, h('h2', {}, ...title), list) : null);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/categories', 'Categories')), h('h1', { className: 'math-title' }, tex(c.name)), h('p', { textContent: kindOf(c) }), credit(`cat_db/${slug}.json`)),
     h('div', { className: 'page-acts' }, commentButton({ path: `cat_db/${slug}.json`, name: plainName(c.name) }), button('Edit', 'btn-outline-primary', () => edit(`cat_db/${slug}.json`, categoryForm)), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }))),
-  h('div', { className: 'lead-text' }, prose(c.description)),
+  h('div', { className: 'lead-text' }, prose(c.description), remarkSlot(`cat_db/${slug}.json`, { name: plainName(c.name) })),
   ...[part(['Functors from ', tex(c.name)], out.length ? functorList(out, 'codomain') : null), part(['Functors to ', tex(c.name)], into.length ? functorList(into, 'domain') : null),
     part([`Also available, since this is ${/^[aeiou]/.test(c.structure) ? 'an' : 'a'} ${c.structure}`], generic.length ? functorList(generic, 'codomain') : null)].filter(Boolean));
   document.title = `${plainName(c.name)} · EnjoyMath`;
@@ -116,7 +117,7 @@ export async function functorPage(main, slug) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/functors', 'Functors')), h('h1', { textContent: f.name }), credit(`fct_db/${slug}.json`)),
     h('div', { className: 'page-acts' }, commentButton({ path: `fct_db/${slug}.json`, name: f.name }), button('Edit', 'btn-outline-primary', () => edit(`fct_db/${slug}.json`, functorForm)), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${f.domain}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'fct-headline' }, tex(`${display(f)} \\colon`), arrow(f)),
-  h('div', { className: 'lead-text' }, prose(f.description)),
+  h('div', { className: 'lead-text' }, prose(f.description), remarkSlot(`fct_db/${slug}.json`, { name: f.name })),
   h('dl', { className: 'fct-rule' }, h('dt', { textContent: 'Goes from' }), h('dd', {}, catLink(f.domain), ` ${kindOf(category(f.domain)).toLowerCase()}`), h('dt', { textContent: 'Goes to' }), h('dd', {}, catLink(f.codomain), ` ${kindOf(category(f.codomain)).toLowerCase()}`),
     h('dt', { textContent: 'On objects' }), h('dd', {}, tex(`X \\mapsto ${on('X')}`)), h('dt', { textContent: 'On arrows' }), h('dd', {}, tex(`(f \\colon X \\to Y) \\mapsto \\bigl(${on('f')} \\colon ${op ? `${on('Y')} \\to ${on('X')}` : `${on('X')} \\to ${on('Y')}`}\\bigr)`)),
     h('dt', { textContent: 'Variance' }), h('dd', { textContent: op ? 'Contravariant: it turns arrows round.' : 'Covariant: arrows keep their direction.' }),

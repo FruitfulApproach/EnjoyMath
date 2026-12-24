@@ -102,7 +102,7 @@ export function missingExercises(src) {
 }
 
 export const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
-export const PAGE_PATH = /^content\/(reference|journal)\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.md$/;
+export const PAGE_PATH = /^content\/(reference|remarks)\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.md$/;
 export const RULE_PATH = /^rule_db\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 export const DIAGRAM_PATH = /^cd_db\/n\d+m\d+[0-9a-z_.-]*\/[a-z0-9-]+\.json$/;
 /** A diagram's badges sit beside its Quiver JSON, which stays exactly as Quiver writes it. */

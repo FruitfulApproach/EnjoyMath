@@ -15,6 +15,7 @@ import { citationList, citationSection, loadBib } from './citations.js';
 import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
+import { remarkSlot } from './remarks.js';
 import { commentButton } from './comments.js';
 import { MOST, setStepsShown, stepsShown } from './settings.js';
 import { blobSha } from './editor.js';
@@ -166,7 +167,7 @@ export function carousel(chase, theorem, slug = null) {
   const pics = chase.steps.map((s) => roomy(s.diagram, Infinity, s.commutes));
   const slides = chase.steps.map((s, i) => h('div', { className: 'stage-step', role: 'group', ariaLabel: `Step ${i + 1} of ${n}` },
     h('div', { className: 'stage-pic' }, pics[i], actions(s.diagram, s, { home: slug && vs[i].is !== 'need' ? { chase: [chase.rule, slug], step: i } : null })),
-    h('div', { className: `stage-text is-${vs[i].is}` }, h('div', { className: 'stage-line' }, h('h2', { textContent: `Step ${i + 1} of ${n}` }), badges(s, { q: s.diagram })), reason(s, vs[i], chase.steps, true), s.by?.note ? h('details', { className: 'hint' }, h('summary', { textContent: 'Hint' }), inline(s.by.note)) : null)));
+    h('div', { className: `stage-text is-${vs[i].is}` }, h('div', { className: 'stage-line' }, h('h2', { textContent: `Step ${i + 1} of ${n}` }), badges(s, { q: s.diagram })), reason(s, vs[i], chase.steps, true), s.by?.note ? h('details', { className: 'hint' }, h('summary', { textContent: 'Hint' }), inline(s.by.note)) : null, slug ? remarkSlot(`chase_db/${chase.rule}/${slug}.json`, { at: i + 1, name: `step ${i + 1}` }) : null)));
   const strip = chase.steps.map((s, i) => h('button', { type: 'button', className: `film is-${vs[i].is}`, ariaLabel: `Go to step ${i + 1}`, onclick: () => show(i - shown + 1) }, thumb(s.diagram, s.commutes), h('span', { textContent: i + 1 })));
   const nav = (by, label, glyph) => h('button', { type: 'button', className: 'stage-nav', ariaLabel: label, title: label, innerHTML: icon(glyph), onclick: () => show(start + by) });
   const back = nav(-1, 'Previous step', 'before'), next = nav(1, 'Next step', 'after');
@@ -271,6 +272,7 @@ export async function chaseView(main, rule, slug) {
     h('div', { className: 'page-acts' }, vote, commentButton({ path, name: chase.title }, () => chase.steps.map((s, i) => ({ label: `Step ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
   h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), chase.description ? intro : '', carousel(chase, theorem, slug),
+  remarkSlot(path, { name: chase.title, loose: true, placed: chase.steps.map((_, i) => String(i + 1)), part: 'step' }),
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),
     extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null),
   citationSection(chase.citations, path, chase.title));

@@ -61,7 +61,7 @@ Publishing runs `tools/prerender.mjs`, which writes a real page for every rule, 
 | Path | What it holds |
 | --- | --- |
 | `content/reference/` | Pages. The site's own “Writing pages” explains the format. |
-| `content/journal/` | Journal entries. The journal is switched off: its code is commented out at every `JOURNAL OFF`. |
+| `content/remarks/` | Remarks. A line `about: rule_db/x.json@2` hangs one on a place: a file, and after `@` a step or diagram by number, or a statement by its key. `commutes.md` and `non-commutative.md` explain the two badges. |
 | `cd_db/<shape>/<name>.json` | Diagrams in Quiver's JSON format, filed by canonical shape |
 | `cd_db/<shape>/<name>.meta.json` | That diagram's badges: `commutes`, and the `categories` it is valid in |
 | `cat_db/<name>.json` | Categories: name in LaTeX, type, size, description. `popular` orders the editor's menu |

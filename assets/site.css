@@ -602,3 +602,10 @@ body.has-exercises main { padding-bottom: calc(50vh + 6rem); } body.has-exercise
 #propose-modal :is(.modal-header, .modal-footer), #propose-modal .modal-body { padding-inline: var(--em-side); } #propose-modal .modal-body { padding-block: 1.5rem; } #propose-body > * + * { margin-top: 1.25rem; }
 .md-editor + .proof-head, .prover .md-editor { margin-block: 1rem 1.5rem; }
 .comment-pic { width: fit-content; min-width: min(18rem, 100%); max-width: 100%; margin-bottom: 1.25rem; } .comment-about { max-width: 22rem; margin-bottom: 1rem; }
+/* remarks, on their own and beside what they are about */
+a.cd-badge.is-commutes:hover, a.cd-badge.is-not:hover { filter: brightness(1.12); text-decoration: underline; text-underline-offset: .2em; }
+.remarks { display: grid; gap: .6rem; justify-items: start; margin-top: .9rem; } .remarks > .btn-link { padding: 0; text-decoration: none; opacity: .85; } .remarks > .btn-link:hover { text-decoration: underline; opacity: 1; }
+.remark { width: 100%; border: 1px solid var(--em-rule); border-left: 4px solid var(--em-accent); border-radius: 0 8px 8px 0; background: var(--em-wash); padding: .55rem 1rem; } .remark > summary { cursor: pointer; font: 1rem/1.5 var(--bs-body-font-family); } .remark-kind { font-weight: 700; margin-right: .6rem; } .remark[open] > summary { margin-bottom: .5rem; } .remark .prose { font-size: 1.0625rem; } .remark-foot { margin-top: .5rem; }
+.about-line p { margin: .35rem 0 0; font: .9375rem/1.5 var(--bs-body-font-family); color: var(--em-soft); } .toc .about-line { flex-basis: 100%; } .toc .about-line.about-line a { font: inherit; color: var(--em-link); text-decoration: underline; } .editor-about { margin: .25rem 0 1rem; } .editor-about .match-pic { width: fit-content; margin-top: .5rem; min-height: 0; }
+.rule-pick { display: grid; max-height: 55vh; overflow: auto; } .rule-pick button { border: 0; border-bottom: 1px solid var(--em-rule); background: none; color: var(--em-link); text-align: start; padding: .5rem .25rem; } .rule-pick button:hover { background: var(--em-wash); }
+.prose a.add-topic.add-topic { text-decoration: none; border: 1px dashed var(--em-topic-edge); }

@@ -20,6 +20,7 @@ import { validateTag, validateTags, tagSlug, splitTags, statements, TAGGABLE } f
 import { validateRule } from '../assets/js/rule.js';
 import { sha256 } from '../assets/js/sha256.js';
 import { LOGIN } from '../assets/js/credits.js';
+import { parseAbout } from '../assets/js/about.js';
 import { buildIndex } from './build-index.mjs';
 
 export class Refusal extends Error {}
@@ -33,6 +34,14 @@ const gitBlob = (text) => createHash('sha1').update(`blob ${Buffer.byteLength(te
 export function plan(root, { meta, blocks }) {
   const need = (label) => blocks[label] ?? refuse(`The issue has no "${label}" block.`);
   const page = () => (typeof meta.path === 'string' && PAGE_PATH.test(meta.path) ? meta.path : refuse('That is not a page in content/.'));
+  // A remark may only be about things that exist.
+  const placed = (text) => {
+    const { about } = frontMatter(text).data;
+    if (!about) return text;
+    let list; try { list = parseAbout(about); } catch (e) { refuse(e.message); }
+    for (const { path } of list) if (!existsSync(join(root, path))) refuse(`The remark is about \`${path}\`, which does not exist (any more).`);
+    return text;
+  };
   const read = (p) => {
     const f = join(root, p);
     if (!existsSync(f) || !lstatSync(f).isFile()) refuse(`\`${p}\` does not exist (any more).`);
@@ -57,6 +66,14 @@ export function plan(root, { meta, blocks }) {
     if (!tagSlug(t.name) || (have && have.toLowerCase() !== t.name.toLowerCase())) refuse(`The tag “${t.name}” is too close to “${have}”. Use that one, or pick another name.`);
     return have ? [] : [{ path, before: null, after: JSON.stringify(t, null, 1) + '\n' }];
   });
+  // Remarks on a file that moves go with it.
+  const follow = (from, to) => {
+    const dir = join(root, 'content/remarks');
+    return (existsSync(dir) ? readdirSync(dir) : []).filter((f) => f.endsWith('.md')).flatMap((f) => {
+      const path = `content/remarks/${f}`, before = read(path), after = before.replace(/^about: .*$/m, (l) => l.split(from).join(to));
+      return after === before ? [] : [{ path, before, after }];
+    });
+  };
   switch (meta.action) {
     case 'add-tag': {
       let t;
@@ -189,13 +206,13 @@ export function plan(root, { meta, blocks }) {
       if (to === path) return [{ path, before: was, after }, { path: side, before, after: info }].filter((c) => c.before !== c.after);
       // Another shape has another folder, so the files move, and the credit goes with them.
       if (existsSync(join(root, to))) refuse(`\`${to}\` already exists, so the redrawn diagram has no place to go.`);
-      return [{ path: to, before: null, after, from: path }, { path: metaPath(to), before: null, after: info }, { path, before: was, after: null }, ...(before === null ? [] : [{ path: side, before, after: null }])];
+      return [{ path: to, before: null, after, from: path }, { path: metaPath(to), before: null, after: info }, { path, before: was, after: null }, ...(before === null ? [] : [{ path: side, before, after: null }]), ...follow(path, to)];
     }
     case 'comment': return [];
     case 'new-page': {
       const path = page();
       if (existsSync(join(root, path))) refuse(`\`${path}\` already exists.`);
-      return [{ path, before: null, after: endNL(need('page')) }];
+      return [{ path, before: null, after: placed(endNL(need('page'))) }];
     }
     case 'delete-page': { const path = page(); return [{ path, before: read(path), after: null }]; }
     case 'edit-block': {
@@ -207,7 +224,7 @@ export function plan(root, { meta, blocks }) {
     }
     case 'edit-page': {
       const path = page(), before = read(path);
-      return [{ path, before, after: merge(root, before, endNL(need('page')), meta.base) }];
+      return [{ path, before, after: placed(merge(root, before, endNL(need('page')), meta.base)) }];
     }
     case 'add-diagram': {
       let q;

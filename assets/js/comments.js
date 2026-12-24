@@ -20,9 +20,11 @@ export function comment({ path, name }, parts = [], at = -1) {
 }
 export const commentButton = (target, parts = () => []) => h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Comment', onclick: () => comment(target, parts()) });
 
+/** [path, part] for a diagram: see inplace.js for homes and about.js for parts. */
+export const placeOf = (home, el = null) => (home.db ? [home.db, null] : home.page ? [home.page, el?.closest('.blk[data-key]')?.dataset.key ?? null] : home.rule ? [`rule_db/${home.rule}.json`, home.step === undefined ? null : home.step + 1] : [`chase_db/${home.chase.join('/')}.json`, home.step === undefined ? null : home.step + 1]);
 /** A comment on one diagram, from its own menu. home: see inplace.js. */
 export async function commentOnDiagram(home, q, meta) {
-  const path = home.db ?? home.page ?? (home.rule ? `rule_db/${home.rule}.json` : `chase_db/${home.chase.join('/')}.json`);
+  const [path] = placeOf(home);
   let name = titleOf(path.replace(/\.md$/, ''));
   if (home.db) name = meta.name || name; else if (home.page) name = ((await getJson('content/index.json')) ?? []).find((p) => p.path === path)?.title ?? name; else name = (await getJson(path))?.title ?? name;
   const label = home.step === undefined ? 'This diagram' : `${home.rule ? 'Diagram' : 'Step'} ${home.step + 1}`;

@@ -13,6 +13,7 @@ import { hasCycle } from '../assets/js/cycles.js';
 import { canonicalKey } from '../assets/js/canon.js';
 import { validate, fromUrl } from '../assets/js/qjson.js';
 import { drawnDiagrams } from './drawn.mjs';
+import { aboutText, parseAbout } from '../assets/js/about.js';
 
 // The first diagram on a page illustrates it in the contents.
 const pick = (body) => { const tag = body.match(/<iframe class="quiver-embed"[^>]*>/)?.[0] ?? '', diagram = fromUrl(tag); return diagram ? { diagram, ...metaOf(tag) } : {}; };
@@ -23,13 +24,20 @@ const write = (file, data) => writeFileSync(file, JSON.stringify(data, null, 1) 
 // Statements with tags of their own, so a tag can lead to them.
 const marked = (body) => { const list = statements(body).filter((s) => s.tags).map(({ kind, name, tags, key }) => ({ kind, name, tags, key })); return list.length ? { statements: list } : {}; };
 
+// A remark says what it is about. Short ones are shown unfolded there.
+const hung = (data, body) => {
+  if (!data.about) return {};
+  let list = [];
+  try { list = parseAbout(data.about).map(aboutText); } catch { /* shown in the list of remarks only */ }
+  return list.length ? { about: list, ...(body.length < 700 && { short: true }) } : {};
+};
+
 export function buildIndex(root) {
   const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.md') ? [`${dir}/${e.name}`] : []);
-  // JOURNAL OFF: const pages = walk('content').sort().map(
-  const pages = walk('content').filter((path) => !path.startsWith('content/journal/')).sort().map((path) => {
+  const pages = walk('content').sort().map((path) => {
     const { data, body } = frontMatter(readFileSync(join(root, path), 'utf8'));
-    return { path, title: data.title ?? path.split('/').pop().replace(/\.md$/, ''), ...(data.date && { date: data.date }), ...(data.summary && { summary: data.summary }), ...(data.topic && { topic: data.topic }), ...(data.tags && { tags: validateTags(splitTags(data.tags)) }), ...marked(body), ...pick(body) };
+    return { path, title: data.title ?? path.split('/').pop().replace(/\.md$/, ''), ...(data.date && { date: data.date }), ...(data.summary && { summary: data.summary }), ...(data.topic && { topic: data.topic }), ...(data.tags && { tags: validateTags(splitTags(data.tags)) }), ...marked(body), ...pick(body), ...hung(data, body) };
   });
   write(join(root, 'content/index.json'), pages);
 

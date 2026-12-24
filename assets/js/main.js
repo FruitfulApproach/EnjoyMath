@@ -16,6 +16,8 @@ import { credit, setCredits } from './credits.js';
 import { fitted } from './draw.js';
 import { proposalView } from './preview.js';
 import { cloud } from './cloud.js';
+import { aboutLine, remarkSlot, setRemarks } from './remarks.js';
+import { parseAbout } from './about.js';
 import { diagramsView } from './gallery.js';
 import { tagsView, tagView } from './tagpages.js';
 import { tagRow } from './tagging.js';
@@ -26,13 +28,13 @@ const main = document.getElementById('main');
 const pageOf = (path) => path.replace(/^content\//, '').replace(/\.md$/, '');
 let pages, tags = [];
 
-const crumbs = { reference: 'Reference', journal: 'Journal' };
+const crumbs = { reference: 'Reference', remarks: 'Remark' };
 const fmtDate = (d) => new Date(`${d}T12:00`).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
 
 function contents(section) {
   const list = pages.filter((p) => p.path.startsWith(`content/${section}/`));
-  if (section === 'journal') {
-    list.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+  if (section === 'remarks') {
+    list.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.title.localeCompare(b.title));
     return [['', list]];
   }
   const groups = new Map();
@@ -65,11 +67,11 @@ function listView(section) {
         h('img', { src: GITHUB_ICON, width: 28, height: 28, alt: '' }))) : '');
     return;
   }
-  /* JOURNAL OFF: the list of entries.
   const list = contents(section)[0][1];
-  main.replaceChildren(h('header', { className: 'page-head' }, h('h1', { textContent: 'Journal' }), h('a', { className: 'btn btn-outline-primary', href: '#/new/journal', textContent: 'Write an entry' })),
-    h('div', { className: 'toc' }, list.length ? h('ul', {}, ...list.map((p) => h('li', {}, h('a', { href: `#/read/${pageOf(p.path)}`, textContent: p.title }), p.date ? h('span', { className: 'quiet', textContent: fmtDate(p.date) }) : null, p.summary ? h('p', { textContent: p.summary }) : null))) : h('p', { textContent: 'Nothing here yet.' })));
-  */
+  document.title = 'Remarks · EnjoyMath';
+  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('h1', { textContent: 'Remarks' }), h('p', { textContent: 'Short notes, each with a page of its own. Many also appear beside the rule, proof step or statement they are about. To add one there, press “+ Remark” in that place.' })),
+    h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-secondary', href: '#/new/remark', textContent: 'Write a remark' }))),
+    h('div', { className: 'toc' }, list.length ? h('ul', {}, ...list.map((p) => h('li', {}, h('a', { href: `#/read/${pageOf(p.path)}`, textContent: p.title }), p.date ? h('span', { className: 'quiet', textContent: fmtDate(p.date) }) : null, p.summary ? h('p', { textContent: p.summary }) : null, p.about ? aboutLine(p.about.map((x) => parseAbout(x)[0])) : null))) : h('p', { textContent: 'Nothing here yet.' })));
 }
 
 async function load(path) {
@@ -82,6 +84,8 @@ async function readView(where) {
   const [route, spot] = where.split('@');
   const path = `content/${route}.md`, section = route.split('/')[0];
   const { data, body } = frontMatter(await load(path));
+  let about = [];
+  try { about = parseAbout(data.about); } catch { /* written by hand, and wrongly */ }
   const prose = h('div', { className: 'prose' });
   const comment = h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Comment', ariaPressed: 'false', onclick: () => {
     const on = prose.classList.toggle('commenting');
@@ -91,11 +95,14 @@ async function readView(where) {
   main.replaceChildren(h('div', { className: 'reader' },
     h('article', {},
       h('header', { className: 'page-head' },
-        h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route }), credit(path), tagRow(data.tags ? splitTags(data.tags) : null, { path, name: data.title ?? route })),
+        h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route }), credit(path), tagRow(data.tags ? splitTags(data.tags) : null, { path, name: data.title ?? route }), about.length ? aboutLine(about) : null),
         h('div', { className: 'page-acts' }, comment, h('a', { className: 'btn btn-outline-primary', href: `#/edit/${route}`, textContent: 'Edit' }))),
       prose)));
   document.title = `${data.title} · EnjoyMath`;
   renderInto(prose, body, { working: path, tagging: path, onComment: (raw) => commentOn(path, raw) });
+  // Remarks on a statement stand under it. The others, and those whose statement has changed, come at the end.
+  const slot = remarkSlot(path, { name: data.title ?? 'this page', loose: true, placed: [...prose.querySelectorAll('[data-key]')].map((b) => b.dataset.key), add: section !== 'remarks' });
+  if (slot) prose.after(slot);
   const at = /^[0-9a-f]{12}$/.test(spot ?? '') && prose.querySelector(`[data-key="${spot}"]`);
   if (at) setTimeout(() => { at.scrollIntoView({ block: 'start' }); at.classList.add('is-found'); }, 60);
 }
@@ -121,14 +128,12 @@ function commentOn(path, raw) {
 async function route() {
   const [, view = '', ...rest] = here().split('/');
   const arg = rest.join('/');
-  const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : { edit: 'new', functors: 'categories', graph: 'categories', 'new-rule': 'rules', 'edit-rule': 'rules', prove: 'chases' }[view] ?? view;
+  const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : /^remark/.test(rest[0] ?? '') && ['new', 'edit'].includes(view) ? 'remarks' : { edit: 'new', functors: 'categories', graph: 'categories', 'new-rule': 'rules', 'edit-rule': 'rules', prove: 'chases' }[view] ?? view;
   document.querySelectorAll('[data-nav]').forEach((a) => { const on = a.dataset.nav === nav; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide();
   document.title = 'EnjoyMath';
   try {
-    // JOURNAL OFF: if (view === '' || view === 'journal') listView(view || 'reference');
-    if (view === '') listView('reference');
-    else if (rest[0] === 'journal' && ['read', 'edit'].includes(view)) throw new Error('404'); // JOURNAL OFF: delete this line
+    if (view === '' || view === 'remarks') listView(view || 'reference');
     else if (view === 'read') await readView(arg);
     else if (view === 'diagrams') { document.title = 'Diagrams · EnjoyMath'; await diagramsView(main, arg); }
     else if (view === 'categories' && arg) categoryPage(main, arg);
@@ -144,7 +149,7 @@ async function route() {
     else if (view === 'proposal') await proposalView(main, arg);
     else if (view === 'new-rule') await ruleEditor(main);
     else if (view === 'edit-rule') await ruleEditor(main, arg);
-    // JOURNAL OFF: else if (view === 'new') await editorView(main, { section: rest[0] === 'journal' ? 'journal' : 'reference' });
+    else if (view === 'new' && rest[0] === 'remark') { document.title = 'New remark · EnjoyMath'; await editorView(main, { section: 'remarks', about: rest.slice(1).join('/') }); }
     else if (view === 'new') await editorView(main, { section: 'reference' });
     else if (view === 'edit') await editorView(main, { path: `content/${arg}.md`, source: await load(`content/${arg}.md`) });
     else throw new Error('404');
@@ -163,7 +168,7 @@ initTour();
 initPropose();
 initQuiver();
 initActions();
-[pages] = await Promise.all([getJson('content/index.json').then((p) => p ?? []), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('tags.json').then((t) => { setTopics(tags = t ?? []); }).catch(() => {}), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
+[pages] = await Promise.all([getJson('content/index.json').then((p) => { setRemarks(p ?? []); return p ?? []; }), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('tags.json').then((t) => { setTopics(tags = t ?? []); }).catch(() => {}), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
 const title = document.title, started = main.dataset.page !== undefined && BASE + main.dataset.page === location.pathname && !location.hash.startsWith('#/');
 await initNav(route);
 if (started) document.title = title; // the page came with a fuller title than the app gives it
