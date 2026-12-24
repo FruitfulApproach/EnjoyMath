@@ -124,8 +124,10 @@ The subobjects of $1$ in a topos form a Heyting algebra, the poset of *truth val
 *See* Johnstone, [*Topos Theory*](https://ncatlab.org/nlab/show/Topos+Theory+1977), §1.5.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Elementary toposes](#/read/reference/topos-06-elementary-toposes). Next: [Equivalence relations and partial maps](#/read/reference/topos-08-equivalence-relations).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

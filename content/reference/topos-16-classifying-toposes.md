@@ -111,8 +111,10 @@ For every Grothendieck topos $\mathcal{E}$ there are a locale $X$ and a surjecti
 *See* Johnstone, [*Topos Theory*](https://ncatlab.org/nlab/show/Topos+Theory+1977), §7.5.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Logic in a topos](#/read/reference/topos-15-logic). Next: [Finite objects](#/read/reference/topos-17-finiteness).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

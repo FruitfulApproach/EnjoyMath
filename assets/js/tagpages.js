@@ -7,6 +7,7 @@ import { chasesTagged } from './chases.js';
 import { tagSlug } from './tags.js';
 import { addTag } from './tagging.js';
 import { amount } from './cloud.js';
+import { ownRemark } from './own.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const button = () => h('button', { type: 'button', className: 'btn btn-secondary', textContent: 'Ask for a new tag', onclick: addTag });
@@ -22,7 +23,8 @@ export async function tagView(main, arg, pages, toRoute) {
   const mine = (rules ?? []).filter(has), read = pages.filter(has), said = pages.flatMap((p) => (p.statements ?? []).filter(has).map((s) => ({ p, s }))), drawn = (shapes ?? []).flatMap((s) => s.files.filter(has).map((f) => ({ key: s.key, f })));
   const near = Object.entries(t.near).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k]) => topicBadge(k));
   const part = (title, ...body) => h('section', { className: 'tag-part' }, h('h2', { textContent: title }), ...body), cards = h('div', { className: 'shape-cards' });
-  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/tags', textContent: 'Topics' })), h('h1', { textContent: cap(topicName(tag)) }), t.description ? h('p', { textContent: t.description }) : null, h('p', { className: 'quiet', textContent: amount(t) }))),
+  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/tags', textContent: 'Topics' })), h('h1', { textContent: cap(topicName(tag)) }), h('p', { className: 'quiet', textContent: amount(t) }))),
+    ownRemark(`tag_db/${tagSlug(tag)}.json`, t.description) ?? '',
     near.length ? h('div', { className: 'cd-badges topics-row' }, h('span', { className: 'quiet', textContent: 'See also' }), ...near) : '',
     t.count ? '' : h('p', { textContent: 'Nothing has this tag yet. Open a rule, a proof, a diagram or a page and use “+ Tag”.' }),
     read.length ? part('Pages', h('div', { className: 'toc' }, h('ul', {}, ...read.map((p) => h('li', {}, h('a', { href: `#/read/${toRoute(p.path)}`, textContent: p.title }), p.summary ? h('p', { textContent: p.summary }) : null))))) : '',

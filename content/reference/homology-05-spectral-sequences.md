@@ -91,8 +91,10 @@ For a normal subgroup $N$ of $G$ there is a spectral sequence $E^2_{pq} = H_p(G/
 *See* Weibel, [*An Introduction to Homological Algebra*](https://ncatlab.org/nlab/show/An+Introduction+to+Homological+Algebra), §6.8.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Triangulated and derived categories](#/read/reference/homology-04-triangles).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

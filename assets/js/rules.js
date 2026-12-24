@@ -17,6 +17,7 @@ import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
 import { remarkSlot } from './remarks.js';
+import { ownRemark } from './own.js';
 import { commentButton } from './comments.js';
 import { splitTags } from './tags.js';
 import { tagRow } from './tagging.js';
@@ -72,12 +73,11 @@ const load = async (slug) => { const r = await fetch(`rule_db/${slug}.json`, { c
 
 export async function ruleView(main, slug) {
   await loadBib();
-  const { rule } = await load(slug), about = h('div', { className: 'prose' }), exercise = h('div', { className: 'prose' }), path = `rule_db/${slug}.json`, chases = await chaseSection(slug);
+  const { rule } = await load(slug), exercise = h('div', { className: 'prose' }), path = `rule_db/${slug}.json`, chases = await chaseSection(slug);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/rules', textContent: 'Diagram rules' })), h('h1', { textContent: rule.title }), credit(path)),
     h('div', { className: 'page-acts' }, readingButton(() => rule.steps.length), commentButton({ path, name: rule.title }, () => rule.steps.map((s, i) => ({ label: `Diagram ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
-  tagRow(rule.tags, { path, name: rule.title }), about, chain(rule.steps, null, slug), remarkSlot(path, { name: rule.title, loose: true, part: 'diagram' }), exercise, chases, citationSection(rule.citations, path, rule.title));
-  if (rule.description) renderInto(about, rule.description); else about.remove();
+  tagRow(rule.tags, { path, name: rule.title }), ownRemark(path, rule.description) ?? '', chain(rule.steps, null, slug), remarkSlot(path, { name: rule.title, loose: true, part: 'diagram' }), exercise, chases, citationSection(rule.citations, path, rule.title));
   const proof = h('div', { className: 'prose' });
   exercise.className = 'rule-proof';
   exercise.append(h('div', { className: 'proof-head' }, h('h2', { textContent: 'Proof' }), proofLabel({ ...rule, slug, chases: finishedFor(slug) }),
@@ -94,7 +94,7 @@ export async function ruleEditor(main, slug = null) {
   const title = h('input', { id: 'rule-title', className: 'form-control form-control-lg', value: state.title, maxLength: 120, autocomplete: 'off' });
   const stub = button('Start from a stub', 'btn-sm btn-outline-primary', () => { if (!text.get('proof').trim()) text.set('proof', PROOF_STUB); });
   const text = markdownEditor({ docs: [
-    { key: 'about', label: 'In words', text: state.description ?? '', note: 'Optional. Say what the rule means.' },
+    { key: 'about', label: 'Remark', text: state.description ?? '', note: 'Optional. Say what the rule means. It is shown above the diagrams.' },
     { key: 'proof', label: 'Proof', text: state.proof ?? '', extra: stub, note: 'Optional. Guide the reader with “::: exercise” blocks, closed by “:::”. Leave it empty to show “Proof omitted”.' },
   ], onChange: () => keep() });
   const tags = h('input', { id: 'rule-tags', className: 'form-control', value: (state.tags ?? []).join(', '), autocomplete: 'off', placeholder: 'exact sequences, kernels', oninput: () => keep() }), cites = citationList(state.citations, () => keep());

@@ -11,6 +11,7 @@ import { draw, fitted } from './draw.js';
 import { pairView } from './actions.js';
 import { commentButton } from './comments.js';
 import { remarkSlot } from './remarks.js';
+import { ownRemark } from './own.js';
 import { blobSha } from './editor.js';
 import { renderInto } from './render.js';
 
@@ -100,7 +101,7 @@ export function categoryPage(main, slug) {
   const part = (title, list) => (list ? h('section', { className: 'fct-part' }, h('h2', {}, ...title), list) : null);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/categories', 'Categories')), h('h1', { className: 'math-title' }, tex(c.name)), h('p', { textContent: kindOf(c) }), credit(`cat_db/${slug}.json`)),
     h('div', { className: 'page-acts' }, commentButton({ path: `cat_db/${slug}.json`, name: plainName(c.name) }), button('Edit', 'btn-outline-primary', () => edit(`cat_db/${slug}.json`, categoryForm)), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }))),
-  h('div', { className: 'lead-text' }, prose(c.description), remarkSlot(`cat_db/${slug}.json`, { name: plainName(c.name) })),
+  h('div', { className: 'lead-text' }, ownRemark(`cat_db/${slug}.json`, c.description), remarkSlot(`cat_db/${slug}.json`, { name: plainName(c.name) })),
   ...[part(['Functors from ', tex(c.name)], out.length ? functorList(out, 'codomain') : null), part(['Functors to ', tex(c.name)], into.length ? functorList(into, 'domain') : null),
     part([`Also available, since this is ${/^[aeiou]/.test(c.structure) ? 'an' : 'a'} ${c.structure}`], generic.length ? functorList(generic, 'codomain') : null)].filter(Boolean));
   document.title = `${plainName(c.name)} · EnjoyMath`;
@@ -117,7 +118,7 @@ export async function functorPage(main, slug) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/functors', 'Functors')), h('h1', { textContent: f.name }), credit(`fct_db/${slug}.json`)),
     h('div', { className: 'page-acts' }, commentButton({ path: `fct_db/${slug}.json`, name: f.name }), button('Edit', 'btn-outline-primary', () => edit(`fct_db/${slug}.json`, functorForm)), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${f.domain}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'fct-headline' }, tex(`${display(f)} \\colon`), arrow(f)),
-  h('div', { className: 'lead-text' }, prose(f.description), remarkSlot(`fct_db/${slug}.json`, { name: f.name })),
+  h('div', { className: 'lead-text' }, ownRemark(`fct_db/${slug}.json`, f.description), remarkSlot(`fct_db/${slug}.json`, { name: f.name })),
   h('dl', { className: 'fct-rule' }, h('dt', { textContent: 'Goes from' }), h('dd', {}, catLink(f.domain), ` ${kindOf(category(f.domain)).toLowerCase()}`), h('dt', { textContent: 'Goes to' }), h('dd', {}, catLink(f.codomain), ` ${kindOf(category(f.codomain)).toLowerCase()}`),
     h('dt', { textContent: 'On objects' }), h('dd', {}, tex(`X \\mapsto ${on('X')}`)), h('dt', { textContent: 'On arrows' }), h('dd', {}, tex(`(f \\colon X \\to Y) \\mapsto \\bigl(${on('f')} \\colon ${op ? `${on('Y')} \\to ${on('X')}` : `${on('X')} \\to ${on('Y')}`}\\bigr)`)),
     h('dt', { textContent: 'Variance' }), h('dd', { textContent: op ? 'Contravariant: it turns arrows round.' : 'Covariant: arrows keep their direction.' }),
@@ -167,7 +168,7 @@ function categoryForm(old = null) {
     body: [field('cat-name', 'Name, in LaTeX', name, 'For example \\textbf{Set} or \\mathcal{A}. No dollar signs needed.'),
       h('div', { className: 'row' }, h('div', { className: 'col-sm-7' }, field('cat-structure', 'Type', structure)), h('div', { className: 'col-sm-5' }, field('cat-size', 'Size', size))),
       h('div', { className: 'mb-3' }, h('div', { className: 'form-check form-switch' }, abelian, h('label', { className: 'form-check-label', htmlFor: 'cat-abelian', textContent: 'Is abelian' })), h('div', { className: 'form-text', textContent: 'Rules about kernels and cokernels can only be used in abelian categories.' })),
-      field('cat-about', 'Description', split(about, renderInto), 'What are its objects and arrows? Markdown and $…$ work.'), h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'Its badge' }), shown), noteField()],
+      field('cat-about', 'Remark: what it is', split(about, renderInto), 'What are its objects and arrows? Markdown and $…$ work.'), h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'Its badge' }), shown), noteField()],
     build: () => {
       let c;
       try { c = validateCategory(value()); } catch (e) { return e.message; }
@@ -199,7 +200,7 @@ function functorForm(old = null) {
     title: old ? `Edit the functor “${old.now.name}”` : 'Add a functor',
     body: [field('fct-name', 'Name', name, 'In words, such as “Hom out of an object”.'), field('fct-notation', 'Notation, in LaTeX', notation, 'Put a full stop where the object or arrow goes.'),
       h('div', { className: 'row' }, h('div', { className: 'col-sm-4' }, field('fct-domain', 'Domain', domain)), h('div', { className: 'col-sm-4' }, field('fct-codomain', 'Codomain', codomain)), h('div', { className: 'col-sm-4' }, field('fct-variance', 'Variance', variance))),
-      h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'What it does' }), shown), field('fct-about', 'Description', split(about, renderInto), 'Markdown and $…$ work.'),
+      h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'What it does' }), shown), field('fct-about', 'Remark: what it does', split(about, renderInto), 'Markdown and $…$ work.'),
       h('fieldset', { id: 'fct-keeps', className: 'mb-3' }, h('legend', { className: 'form-label', textContent: 'It preserves' }), h('div', { className: 'keeps' }, ...keeps.map((x) => h('div', { className: 'form-check' }, x.box, x.label))), h('div', { className: 'form-text', textContent: 'Tick only what is always true. Images drop the marks for everything else.' })), noteField()],
     build: () => {
       let f;

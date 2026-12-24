@@ -101,8 +101,10 @@ The relations of a regular category form an allegory, and the category can be re
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §§A3.2 and A3.1.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Finite objects](#/read/reference/topos-17-finiteness).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

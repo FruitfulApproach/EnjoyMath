@@ -107,8 +107,10 @@ Prove it.
 Unfold when $R \le \forall_m(m^* T)$.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Subobjects and images](#/read/reference/topos-02-images). Next: [Exponentials](#/read/reference/topos-04-exponentials).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

@@ -144,8 +144,10 @@ In a topos, $\neg(p \wedge q) \Rightarrow (\neg p \vee \neg q)$ holds internally
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §D4.6.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Geometric morphisms](#/read/reference/topos-14-geometric-morphisms). Next: [Classifying toposes and points](#/read/reference/topos-16-classifying-toposes).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

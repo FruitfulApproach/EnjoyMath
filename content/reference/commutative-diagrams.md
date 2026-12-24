@@ -4,7 +4,9 @@ topic: Category theory
 summary: What it means for a diagram to commute, and why squares can be glued.
 ---
 
+::: remark From picture to statement
 A diagram is a picture of objects and arrows in a category. It becomes a statement once we ask that it *commute*.
+:::
 
 ::: definition Commuting
 A diagram **commutes** if it has no directed cycles and, for any two objects $X$ and $Y$ in it, all composites along directed paths from $X$ to $Y$ are equal. In particular, two parallel arrows in a commuting diagram are equal.

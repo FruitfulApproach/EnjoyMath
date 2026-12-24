@@ -74,7 +74,7 @@ async function content({ meta, blocks }) {
     case 'add-chase': case 'edit-chase': return chasePreview(validateChase(JSON.parse(blocks.chase)));
     case 'delete-chase': { const p = safe(CHASE_PATH), c = p && await json(p); return c ? chasePreview(validateChase(c)) : [gone()]; }
     case 'add-citation': { await loadBib(); const p = safe(RULE_PATH) ?? safe(CHASE_PATH); return [h('p', {}, citation(validateCitation(JSON.parse(blocks.citation)))), p ? h('p', {}, 'For ', link(p.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : `#/chases/${p.slice(9, -5)}`, String(meta.name ?? p))) : gone()]; }
-    case 'add-tag': { const t = validateTag(JSON.parse(blocks.tag)); return [h('div', { className: 'cd-badges' }, h('span', { className: 'cd-badge is-topic', textContent: t.name })), t.description ? h('p', { className: 'mt-3', textContent: t.description }) : '']; }
+    case 'add-tag': case 'edit-tag': { const t = validateTag(JSON.parse(blocks.tag)); return [h('div', { className: 'cd-badges' }, h('span', { className: 'cd-badge is-topic', textContent: t.name })), t.description ? h('p', { className: 'mt-3', textContent: t.description }) : '']; }
     case 'edit-tags': {
       const p = safe(RULE_PATH) ?? safe(CHASE_PATH) ?? safe(PAGE_PATH) ?? safe(DIAGRAM_PATH), list = (l) => (Array.isArray(l) ? l.slice(0, 20).map((t) => validateTag({ name: t }).name) : []);
       const row = (title, tags) => (tags.length ? part(title, h('div', { className: 'cd-badges' }, ...tags.map((t) => h('span', { className: 'cd-badge is-topic', textContent: t })))) : '');

@@ -5,7 +5,9 @@ summary: Terminal objects, products, equalizers and pullbacks: the limits every 
 tags: finite limits, topos theory
 ---
 
+::: remark Why finite limits
 Topos theory starts from categories with finite limits, which the *Elephant* calls *cartesian categories*. This page collects what is needed about them. $\mathcal{C}$ is a category throughout.
+:::
 
 ::: definition Terminal object
 An object $1$ is **terminal** if every object $X$ has exactly one arrow $X \to 1$. An arrow $1 \to X$ is called a **global element**, or a *point*, of $X$.
@@ -200,8 +202,10 @@ Prove it.
 What is an arrow $\Sigma_f(X) \to Y$ over $B$?
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Next: [Subobjects and images](#/read/reference/topos-02-images).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

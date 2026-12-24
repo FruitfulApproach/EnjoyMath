@@ -119,6 +119,16 @@ export function buildIndex(root) {
   write(join(root, 'cd_db/index.json'), shapes);
   // Every diagram drawn anywhere, for the Diagrams page. Not kept in git: it is rebuilt before each publish.
   lines(join(root, 'diagrams.json'), drawnDiagrams({ database, rules, chases: proofs, pages: pages.map((p) => ({ path: p.path, title: p.title, tags: p.tags, source: readFileSync(join(root, p.path), 'utf8') })) }));
+  // The remarks that are part of something else, for the list of remarks. Rebuilt before each publish too.
+  const start = (t) => t.replace(/^```[\s\S]*?^```$/gm, '').trim().split(/\n\s*\n/)[0], own = [];
+  const mine = (kind, of, route, text, title) => { if (text) own.push({ kind, of, route, text: start(text), ...(title && { title }) }); };
+  for (const p of pages) if (p.path.startsWith('content/reference/')) for (const s of statements(readFileSync(join(root, p.path), 'utf8'))) if (s.kind === 'remark') mine('pages', p.title, `#/read/${p.path.slice(8, -3)}@${s.key}`, s.body, s.name);
+  for (const r of rules) mine('rules', r.title, `#/rules/${r.slug}`, JSON.parse(readFileSync(join(root, `rule_db/${r.slug}.json`), 'utf8')).description);
+  for (const c of proofs) mine('proofs', c.title, `#/chases/${c.rule}/${c.slug}`, c.description);
+  for (const c of cats) mine('categories', c.name, `#/categories/${c.slug}`, c.description);
+  for (const f of functors) mine('functors', f.name, `#/functors/${f.slug}`, f.description);
+  if (existsSync(join(root, 'tag_db'))) for (const [slug, t] of read('tag_db', (slug, raw) => [slug, validateTag(raw)])) mine('topics', t.name, `#/tags/${slug}`, t.description);
+  lines(join(root, 'remarks.json'), own);
   for (const s of shapes) for (const f of s.files) count(f.tags, 'diagrams');
 
   // tag_db/<slug>.json says how a tag is written. A tag in use without a file is simply shown as it is.

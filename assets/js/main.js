@@ -18,6 +18,8 @@ import { proposalView } from './preview.js';
 import { cloud } from './cloud.js';
 import { aboutLine, remarkSlot, setRemarks } from './remarks.js';
 import { parseAbout } from './about.js';
+import { loadOwn } from './own.js';
+import { remarksView } from './remarklist.js';
 import { diagramsView } from './gallery.js';
 import { tagsView, tagView } from './tagpages.js';
 import { tagRow } from './tagging.js';
@@ -67,11 +69,6 @@ function listView(section) {
         h('img', { src: GITHUB_ICON, width: 28, height: 28, alt: '' }))) : '');
     return;
   }
-  const list = contents(section)[0][1];
-  document.title = 'Remarks · EnjoyMath';
-  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('h1', { textContent: 'Remarks' }), h('p', { textContent: 'Short notes, each with a page of its own. Many also appear beside the rule, proof step or statement they are about. To add one there, press “+ Remark” in that place.' })),
-    h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-secondary', href: '#/new/remark', textContent: 'Write a remark' }))),
-    h('div', { className: 'toc' }, list.length ? h('ul', {}, ...list.map((p) => h('li', {}, h('a', { href: `#/read/${pageOf(p.path)}`, textContent: p.title }), p.date ? h('span', { className: 'quiet', textContent: fmtDate(p.date) }) : null, p.summary ? h('p', { textContent: p.summary }) : null, p.about ? aboutLine(p.about.map((x) => parseAbout(x)[0])) : null))) : h('p', { textContent: 'Nothing here yet.' })));
 }
 
 async function load(path) {
@@ -133,7 +130,8 @@ async function route() {
   bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide();
   document.title = 'EnjoyMath';
   try {
-    if (view === '' || view === 'remarks') listView(view || 'reference');
+    if (view === '') listView('reference');
+    else if (view === 'remarks') await remarksView(main, arg, contents('remarks')[0][1], fmtDate);
     else if (view === 'read') await readView(arg);
     else if (view === 'diagrams') { document.title = 'Diagrams · EnjoyMath'; await diagramsView(main, arg); }
     else if (view === 'categories' && arg) categoryPage(main, arg);
@@ -151,6 +149,7 @@ async function route() {
     else if (view === 'edit-rule') await ruleEditor(main, arg);
     else if (view === 'new' && rest[0] === 'remark') { document.title = 'New remark · EnjoyMath'; await editorView(main, { section: 'remarks', about: rest.slice(1).join('/') }); }
     else if (view === 'new') await editorView(main, { section: 'reference' });
+    else if (view === 'edit' && rest[0] === 'remark') { document.title = 'Edit a remark · EnjoyMath'; await editorView(main, { section: 'remarks', own: await loadOwn(rest.slice(1).join('/')) }); }
     else if (view === 'edit') await editorView(main, { path: `content/${arg}.md`, source: await load(`content/${arg}.md`) });
     else throw new Error('404');
   } catch (e) {

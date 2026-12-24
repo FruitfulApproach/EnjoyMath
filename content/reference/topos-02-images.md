@@ -169,8 +169,10 @@ Let $R^{\circ}$ be the opposite of a relation $R$ from $A$ to $B$. Then $R$ is t
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §A3.1.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Finite limits](#/read/reference/topos-01-finite-limits). Next: [Unions and coproducts](#/read/reference/topos-03-unions).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

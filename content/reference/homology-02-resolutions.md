@@ -134,8 +134,10 @@ Prove it.
 Take the pullback of $P \to M$ and $Q \to M$.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Chain complexes](#/read/reference/homology-01-complexes). Next: [Derived functors, Tor and Ext](#/read/reference/homology-03-derived-functors).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

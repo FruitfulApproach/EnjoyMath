@@ -147,8 +147,10 @@ The projective dimension of $A$ is at most $d$ if and only if $\operatorname{Ext
 *See* Weibel, [*An Introduction to Homological Algebra*](https://ncatlab.org/nlab/show/An+Introduction+to+Homological+Algebra), §4.1.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Projectives, injectives and resolutions](#/read/reference/homology-02-resolutions). Next: [Triangulated and derived categories](#/read/reference/homology-04-triangles).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

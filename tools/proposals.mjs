@@ -82,6 +82,14 @@ export function plan(root, { meta, blocks }) {
       if (!c) refuse(`There is already a tag “${t.name}”.`);
       return [{ ...c, after: JSON.stringify(t, null, 1) + '\n' }];
     }
+    case 'edit-tag': { // its remark; the name stays
+      if (!/^tag_db\/[a-z0-9-]+\.json$/.test(meta.path ?? '')) refuse('That is not a topic in tag_db/.');
+      const before = read(meta.path), was = JSON.parse(before);
+      if (meta.base !== gitBlob(before)) refuse('It has changed since this was written. Please propose it again from the current version.');
+      let t; try { t = validateTag(JSON.parse(need('tag'))); } catch (e) { refuse(e.message); }
+      if (t.name !== was.name) refuse('A topic keeps its name.');
+      return [{ path: meta.path, before, after: JSON.stringify(t, null, 1) + '\n' }];
+    }
     case 'edit-tags': {
       const p = String(meta.path ?? ''), names = (l) => (l === undefined ? [] : Array.isArray(l) && l.length <= 20 ? l.map(String) : refuse('The list of tags is malformed.'));
       let add, off;

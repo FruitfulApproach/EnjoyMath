@@ -105,8 +105,10 @@ The nuclei on a frame, ordered pointwise, form a frame.
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §C1.1.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Natural number objects](#/read/reference/topos-09-natural-numbers). Next: [Sheaves on a space](#/read/reference/topos-11-sheaves-on-a-space).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

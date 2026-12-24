@@ -122,8 +122,10 @@ A full reflective subcategory of a cartesian closed category is an exponential i
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §A1.5.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Unions and coproducts](#/read/reference/topos-03-unions). Next: [The subobject classifier](#/read/reference/topos-05-subobject-classifier).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

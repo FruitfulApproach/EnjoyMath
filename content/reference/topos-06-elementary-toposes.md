@@ -130,8 +130,10 @@ In a topos, $\Omega$ is injective, every $I^A$ with $I$ injective is injective, 
 *See* Johnstone, [*Topos Theory*](https://ncatlab.org/nlab/show/Topos+Theory+1977), §1.2.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [The subobject classifier](#/read/reference/topos-05-subobject-classifier). Next: [The fundamental theorem](#/read/reference/topos-07-fundamental-theorem).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

@@ -95,8 +95,10 @@ For locales $X$ and $Y$, continuous maps $X \to Y$ correspond, up to isomorphism
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §C1.4.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Frames and locales](#/read/reference/topos-10-frames-and-locales). Next: [Sites and Grothendieck toposes](#/read/reference/topos-12-sites).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

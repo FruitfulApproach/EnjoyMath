@@ -107,8 +107,10 @@ Every Grothendieck topos has a site of definition that has finite limits and a s
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §C2.2.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Sheaves on a space](#/read/reference/topos-11-sheaves-on-a-space). Next: [Topologies in a topos](#/read/reference/topos-13-local-operators).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

@@ -49,7 +49,7 @@ export function renderInto(el, src, opts = {}) {
       if (row) div.querySelector('.stmt-label').append(row);
       if (opts.tagging) {
         const what = name || `this ${kind}`, slot = remarkSlot(opts.tagging, { at: key, name: what, add: false });
-        row?.append(addRemark(opts.tagging, key, what, 'cd-badge add-topic'));
+        if (kind !== 'remark') row?.append(addRemark(opts.tagging, key, what, 'cd-badge add-topic'));
         if (slot) div.append(slot);
       }
     }

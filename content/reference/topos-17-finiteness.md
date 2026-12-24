@@ -65,8 +65,10 @@ If $f$ is a geometric morphism and $A$ is Kuratowski finite then so is $f^* A$.
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §D5.4; Johnstone, [*Topos Theory*](https://ncatlab.org/nlab/show/Topos+Theory+1977), §9.1.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Classifying toposes and points](#/read/reference/topos-16-classifying-toposes). Next: [Internal categories and fibrations](#/read/reference/topos-18-internal-categories).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

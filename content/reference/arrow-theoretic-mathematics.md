@@ -7,14 +7,15 @@ description: What arrow-theoretic (arrow-based) mathematics means. How injective
 tags: basic category theory, monos and epis
 ---
 
+::: remark The idea
 A definition or proof is **arrow-theoretic** if it speaks only of arrows and their composites, never of the elements of an object. Arrow-based mathematics is what category theory makes possible: a statement put this way holds for sets, groups, modules, spaces and sheaves at once.
+:::
 
 ::: definition Arrow-theoretic
 A property of a diagram in a category is **arrow-theoretic** if it can be stated using only sources, targets, identities, composition and equality of arrows.
 :::
 
-## A dictionary
-
+::: remark A dictionary
 | With elements | With arrows |
 | --- | --- |
 | $f$ is injective | $f$ is a [monomorphism](#/rules/cancelling-a-monomorphism): $f \circ u = f \circ v$ implies $u = v$ |
@@ -31,6 +32,7 @@ A property of a diagram in a category is **arrow-theoretic** if it can be stated
 | a truth value | an arrow $1 \to \Omega$ into the [subobject classifier](#/read/reference/topos-05-subobject-classifier) |
 
 The rows do not always agree outside sets. The inclusion $\mathbb{Z} \to \mathbb{Q}$ is an epimorphism of rings and is not surjective.
+:::
 
 ::: proposition Injective functions by arrows
 A function between sets is injective if and only if it is a monomorphism in the category of sets.
@@ -50,11 +52,13 @@ A homomorphism of groups is surjective if and only if it is an epimorphism in th
 One direction is easy. For the other, let $H$ be the image in $G$, and find two homomorphisms from $G$ to a group of permutations that agree exactly on $H$.
 :::
 
-## Why use arrows
-
+::: remark Why use arrows
 - **One proof, many theorems.** The [five lemma](#/rules/five-lemma), proved by arrows, holds in every abelian category.
 - **Duality.** Turn every arrow round and a proof becomes a proof of the dual statement. Compare the lemmas on [kernels](#/rules/taking-a-kernel-row) and [cokernels](#/rules/taking-a-cokernel-row).
 - **It can be drawn.** An arrow-theoretic statement is a [commutative diagram](#/read/reference/commutative-diagrams), and proving it is a [diagram chase](#/read/reference/diagram-chasing). That makes it possible to [check it by computer](#/read/reference/diagram-chasing-software).
 - **A foundation.** A [topos](#/read/reference/topos-06-elementary-toposes) is a category with enough structure to do most of mathematics by arrows alone.
+:::
 
+::: remark Where to read more
 *See* Mac Lane, [*Categories for the Working Mathematician*](https://link.springer.com/book/10.1007/978-1-4757-4721-8), Chapter I, §5.
+:::

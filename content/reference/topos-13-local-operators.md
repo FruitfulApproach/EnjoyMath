@@ -104,8 +104,10 @@ For $U \le 1$ and the open topology $U \Rightarrow (-)$ one has $\operatorname{s
 *See* Johnstone, [*Topos Theory*](https://ncatlab.org/nlab/show/Topos+Theory+1977), §3.5.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Sites and Grothendieck toposes](#/read/reference/topos-12-sites). Next: [Geometric morphisms](#/read/reference/topos-14-geometric-morphisms).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

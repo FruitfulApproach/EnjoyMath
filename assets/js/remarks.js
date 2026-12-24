@@ -57,6 +57,7 @@ export async function describe({ path, at }) {
     if (dir === 'chase_db') return { text: `${at ? `step ${at} of ` : ''}the proof “${d.title}”`, href: `#/chases/${rest.join('/')}`, ...more };
     if (dir === 'fct_db') return { text: `the functor “${d.name}”`, href: `#/functors/${rest[0]}` };
     if (dir === 'cat_db') { const { plainName } = await import('./categories.js'); return { text: `the category ${plainName(d.name)}`, href: `#/categories/${rest[0]}` }; }
+    if (dir === 'tag_db') return { text: `the topic “${d.name}”`, href: `#/tags/${rest[0]}` };
     const m = (await getJson(path.replace(/\.json$/, '.meta.json'))) ?? {};
     return { text: `the diagram “${m.name ?? titleOf(path)}”`, href: '#/diagrams', q: d, meta: { commutes: m.commutes !== false } };
   } catch { return { text: 'something that is no longer on the site', href: null }; }

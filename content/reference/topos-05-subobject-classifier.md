@@ -90,8 +90,10 @@ Prove it.
 Try it in sets first. In general this is a well-known puzzle: take your time.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Exponentials](#/read/reference/topos-04-exponentials). Next: [Elementary toposes](#/read/reference/topos-06-elementary-toposes).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

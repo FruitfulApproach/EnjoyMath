@@ -84,7 +84,7 @@ export function markdownEditor({ docs, onChange }) {
     h('div', { className: 'editor-tools', role: 'toolbar', ariaLabel: 'Formatting' },
       h('div', { className: 'btn-group' }, tool('<b>B</b>', 'Bold', wrap('**')), tool('<i>I</i>', 'Italic', wrap('*')), tool('H', 'Heading', block('## '))),
       h('div', { className: 'btn-group' }, tool('$', 'Inline math', wrap('$')), tool('$$', 'Display math', wrap('$$\n', '\n$$'))),
-      h('div', { className: 'btn-group' }, tool('Definition', 'Insert a definition', stmt('definition')), tool('Theorem', 'Insert a theorem and its exercise', after('::: theorem\n\n:::\n\n::: exercise\nProve it.\n:::')), tool('Exercise', 'Insert an exercise', stmt('exercise'))),
+      h('div', { className: 'btn-group' }, tool('Definition', 'Insert a definition', stmt('definition')), tool('Theorem', 'Insert a theorem and its exercise', after('::: theorem\n\n:::\n\n::: exercise\nProve it.\n:::')), tool('Exercise', 'Insert an exercise', stmt('exercise')), tool('Remark', 'Insert a remark', stmt('remark'))),
       h('button', { type: 'button', className: 'btn btn-sm btn-primary', textContent: 'Quiver diagram', onclick: insertDiagram }),
       h('button', { type: 'button', className: 'btn btn-sm btn-outline-secondary', textContent: 'Citation', title: 'Insert a citation', onclick: () => pickCitation((c) => { cm.replaceSelection(citationMarkdown(c)); cm.focus(); }) }),
       h('button', { type: 'button', className: 'btn btn-sm btn-outline-secondary', textContent: 'Rule', title: 'Insert a link to a diagram rule', onclick: () => pickRule((t) => { cm.replaceSelection(t); cm.focus(); }) }),

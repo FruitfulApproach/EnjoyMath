@@ -36,6 +36,6 @@ export function statements(src) {
   const text = src.replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?\n {0,3}\1[`~]*[ \t]*$/gm, (code) => code.replace(/[^\n]/g, ' ')); // examples in code are not statements
   return [...text.matchAll(/^(:{3,}) *(\w+) *(.*)\n([\s\S]*?)\n\1 *$/gm)].filter((m) => TAGGABLE.includes(m[2])).map((m) => {
     const { name, tags } = splitLabel(m[3]), from = m.index + m[0].indexOf('\n') + 1;
-    return { kind: m[2], name, tags, key: statementKey(m[2], name, src.slice(from, from + m[4].length)), at: m.index, line: m[0].slice(0, m[0].indexOf('\n')), colons: m[1] };
+    return { kind: m[2], name, tags, body: src.slice(from, from + m[4].length), key: statementKey(m[2], name, src.slice(from, from + m[4].length)), at: m.index, line: m[0].slice(0, m[0].indexOf('\n')), colons: m[1] };
   });
 }

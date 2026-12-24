@@ -96,8 +96,10 @@ If $\mathcal{A}$ has enough injectives, then $\operatorname{Ext}^n(A, B)$ is the
 *See* Weibel, [*An Introduction to Homological Algebra*](https://ncatlab.org/nlab/show/An+Introduction+to+Homological+Algebra), §10.7.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Derived functors, Tor and Ext](#/read/reference/homology-03-derived-functors). Next: [Spectral sequences and groups](#/read/reference/homology-05-spectral-sequences).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

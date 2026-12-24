@@ -92,8 +92,10 @@ In a topos with natural number object $N$, the **finite cardinal** $[p]$ of $p :
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §D5.2; Johnstone, [*Topos Theory*](https://ncatlab.org/nlab/show/Topos+Theory+1977), §6.2.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Equivalence relations and partial maps](#/read/reference/topos-08-equivalence-relations). Next: [Frames and locales](#/read/reference/topos-10-frames-and-locales).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

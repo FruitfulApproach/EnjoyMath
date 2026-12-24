@@ -16,6 +16,7 @@ import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
 import { remarkSlot } from './remarks.js';
+import { ownRemark } from './own.js';
 import { commentButton } from './comments.js';
 import { MOST, setStepsShown, stepsShown } from './settings.js';
 import { blobSha } from './editor.js';
@@ -267,17 +268,16 @@ export async function stepHome(rule, slug, at, seen) {
 export async function chaseView(main, rule, slug) {
   await Promise.all([loadRules(), loadBib()]);
   const { chase } = await load(rule, slug), theorem = theoremOf(rule), path = `chase_db/${rule}/${slug}.json`, vote = h('span');
-  const intro = h('div', { className: 'prose' }), vs = verdicts(chase.steps, theorem), extra = chase.steps.map((s, i) => ({ s, i })).filter(({ i }) => vs[i].is === 'premise');
+  const vs = verdicts(chase.steps, theorem), extra = chase.steps.map((s, i) => ({ s, i })).filter(({ i }) => vs[i].is === 'premise');
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/chases', 'Diagram chases'), ' / ', link(`#/chases/${rule}`, theorem.title)), h('h1', { textContent: chase.title }), credit(path)),
     h('div', { className: 'page-acts' }, vote, commentButton({ path, name: chase.title }, () => chase.steps.map((s, i) => ({ label: `Step ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
-  h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), chase.description ? intro : '', carousel(chase, theorem, slug),
+  h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), ownRemark(path, chase.description, { working: path }) ?? '', carousel(chase, theorem, slug),
   remarkSlot(path, { name: chase.title, loose: true, placed: chase.steps.map((_, i) => String(i + 1)), part: 'step' }),
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),
     extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null),
   citationSection(chase.citations, path, chase.title));
   main.querySelector('.page-head').after(tagRow(chase.tags, { path, name: chase.title }));
-  if (chase.description) renderInto(intro, chase.description, { working: path });
   document.title = `${chase.title} · EnjoyMath`;
   loadVotes().then(() => { const v = voteLink({ rule, slug }); if (v) { v.classList.remove('btn-sm'); vote.replaceWith(v); } });
 }
@@ -306,7 +306,7 @@ export async function prover(main, rule, slug = null) {
   let selected = now.steps.length - 1, panelAt = null;
 
   const title = h('input', { id: 'chase-title', className: 'form-control form-control-lg', value: now.title, maxLength: 120, autocomplete: 'off', oninput: () => keep() });
-  const text = markdownEditor({ docs: [{ key: 'about', label: 'Introduction', text: now.description, note: 'Optional. Say what the idea of the proof is.' }], onChange: () => keep() });
+  const text = markdownEditor({ docs: [{ key: 'about', label: 'Remark', text: now.description, note: 'Optional. Say what the idea of the proof is.' }], onChange: () => keep() });
   const cites = citationList(now.citations ?? saved?.chase.citations, () => keep());
   const status = h('span', { className: 'quiet', role: 'status', textContent: draft ? 'Your unsent draft, restored.' : '' });
   const undo = button('Undo', 'btn-outline-primary', () => { now.steps = past.pop(); selected = now.steps.length - 1; keep(); show(); say('Undone.'); });
@@ -533,7 +533,7 @@ export async function prover(main, rule, slug = null) {
     h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'chase-title', textContent: 'Name of this proof' }), title), button('Propose…', 'btn-success btn-lg', send)),
     h('section', { className: 'prove-top' }, h('div', { className: 'prove-what' }, h('h1', {}, 'Prove: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem)), goal),
     h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Your proof' }), undo, turn, h('span', { className: 'quiet', textContent: 'Press a diagram, then Rules, to find rules that start from it.' })),
-    area, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Introduction' })), text.el, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'References' })), cites.el,
+    area, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Remark: the idea of the proof' })), text.el, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'References' })), cites.el,
     h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } reroute(); }))));
   text.mount();
   show();

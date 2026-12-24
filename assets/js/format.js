@@ -33,6 +33,7 @@ const HEADLINES = {
   'delete-chase': (m) => `Delete the diagram chase “${m.name}”`,
   'add-citation': (m) => `Add a citation to “${m.name}”`,
   'add-tag': (m) => `Add the tag “${m.name}”`,
+  'edit-tag': (m) => `Edit the remark on the topic “${m.name}”`,
   'edit-tags': (m) => `Tag “${m.name}”`,
   'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
 };

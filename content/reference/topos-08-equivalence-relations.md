@@ -95,8 +95,10 @@ In $[\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]$ the representable functors are pr
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §A2.4.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [The fundamental theorem](#/read/reference/topos-07-fundamental-theorem). Next: [Natural number objects](#/read/reference/topos-09-natural-numbers).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

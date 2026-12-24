@@ -4,7 +4,9 @@ topic: Homological algebra
 summary: Four isomorphisms around the edge force a fifth in the middle.
 ---
 
+::: remark Setting
 Work in the category of modules over a ring $R$.
+:::
 
 ::: definition Exactness
 A sequence $A \xrightarrow{f} B \xrightarrow{g} C$ is **exact** at $B$ if $\im f = \ker g$. A longer sequence is exact if it is exact at every interior term.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync } from 'node:fs';
+import { readdirSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -141,7 +141,7 @@ test('issues carry links a person can open', () => {
   assert.equal(liveRoute(plan(root, parseIssue(b))), '#/read/remarks/n');
 });
 test('the rules list knows which rules have a proof', async () => {
-  const { readFileSync } = await import('node:fs');
+  const { readdirSync, readFileSync } = await import('node:fs');
   const step = { diagram: [0, 1, [0, 0, 'A']], commutes: true, category: 'any' };
   writeFileSync(join(root, 'rule_db/with.json'), JSON.stringify({ title: 'With', proof: '::: exercise\nDo it.\n:::', steps: [step] }));
   writeFileSync(join(root, 'rule_db/without.json'), JSON.stringify({ title: 'Without', steps: [step] }));
@@ -291,4 +291,18 @@ test('a remark can be about a place that exists, and follows a diagram that move
   const moved = ask({ action: 'edit-diagram', path: at, base: blob(at), commutes: true, categories: ['any'] }, { diagram: '[0,2,[0,0,"A"],[1,0,"B"],[0,1,"f"]]' });
   apply(root, moved);
   assert.match(readFileSync(join(root, 'content/remarks/r.md'), 'utf8'), new RegExp(`about: ${moved[0].path}`));
+});
+test('the remark on a topic can be edited, its name can not', () => {
+  const path = 'tag_db/homology.json'; mkdirSync(join(root, 'tag_db'), { recursive: true }); writeFileSync(join(root, path), '{"name":"homology"}\n');
+  const base = git('hash-object', path).trim(), t = JSON.parse(readFileSync(join(root, path), 'utf8'));
+  const ask = (tag, b = base) => plan(root, trip({ action: 'edit-tag', path, name: t.name, base: b }, { tag: JSON.stringify(tag) }));
+  assert.equal(JSON.parse(ask({ ...t, description: 'New words.' })[0].after).description, 'New words.');
+  assert.throws(() => ask({ name: 'other' }), Refusal); assert.throws(() => ask(t, 'f'.repeat(40)), Refusal);
+});
+test('prose on reference pages stands in remarks', () => {
+  for (const f of readdirSync(new URL('../content/reference/', import.meta.url))) {
+    let src = readFileSync(new URL(`../content/reference/${f}`, import.meta.url), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^```[\s\S]*?^```/gm, '');
+    src = src.replace(/^(:{3,}) *\w[^\n]*\n[\s\S]*?\n\1 *$/gm, '').replace(/^(?:Before this|Next): .*$/gm, '').replace(/^---$/gm, '').trim();
+    assert.equal(src, '', f);
+  }
 });

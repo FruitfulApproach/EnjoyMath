@@ -5,7 +5,9 @@ summary: Complexes, homology, homotopies and the long exact sequence.
 tags: chain complexes, homology, homological algebra
 ---
 
+::: remark Setting
 $\mathcal{A}$ is an abelian category throughout. For the lemmas about a single diagram see the [diagram rules](#/tags/homological-algebra).
+:::
 
 ::: definition Chain complex
 A **chain complex** $C_\bullet$ in $\mathcal{A}$ is a family of objects $C_n$, $n \in \mathbb{Z}$, with *differentials* $d_n : C_n \to C_{n-1}$ such that $d_{n} \circ d_{n+1} = 0$. A **chain map** $f : C_\bullet \to D_\bullet$ is a family $f_n : C_n \to D_n$ with $d_n \circ f_n = f_{n-1} \circ d_n$.
@@ -186,8 +188,10 @@ Prove it.
 Explain why it allows diagram chases with elements in any abelian category.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Next: [Projectives, injectives and resolutions](#/read/reference/homology-02-resolutions).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

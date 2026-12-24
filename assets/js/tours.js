@@ -73,7 +73,7 @@ export const TOURS = [
   { id: 'write-rule', title: 'Write a rule', about: 'State a theorem as a chain of diagrams.', page: /^#\/(new-rule|edit-rule|rules)/, steps: [
     { go: '#/new-rule', at: '#rule-title', title: 'Name it', text: 'Give the theorem a short title.' },
     { go: '#/new-rule', at: '.step-add', title: 'Add diagrams', text: 'Draw the first diagram, then the next. The last one is the conclusion, and everything before it is a hypothesis.\n\nIf you copied a diagram elsewhere on the site, Paste puts it here.' },
-    { go: '#/new-rule', at: '.doc-tabs', title: 'Words and proof', text: 'Two documents in one editor. In words says what the rule means. Proof guides the reader with exercises. Leave it empty and the rule is marked “Proof omitted”.' },
+    { go: '#/new-rule', at: '.doc-tabs', title: 'Words and proof', text: 'Two documents in one editor. Remark says what the rule means. Proof guides the reader with exercises. Leave it empty and the rule is marked “Proof omitted”.' },
     { go: '#/new-rule', at: '.editor-head .btn-success', title: 'Propose it', text: 'Your draft is kept in this browser until you send it.' },
   ] },
   { id: 'write', title: 'Write a page', about: 'The editor, mathematics, diagrams and sending it in.', page: /^#\/(new|edit)(\/|$)/, steps: [

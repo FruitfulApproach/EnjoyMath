@@ -126,8 +126,10 @@ $p : \mathcal{E} \to \mathcal{S}$ is bounded if and only if $\mathcal{E}$ is equ
 *See* Johnstone, [*Sketches of an Elephant*](https://ncatlab.org/nlab/show/Sketches+of+an+Elephant), §B3.3; Johnstone, [*Topos Theory*](https://ncatlab.org/nlab/show/Topos+Theory+1977), §4.4.
 :::
 
+::: remark Sources
+The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.
+:::
+
 ---
 
 Before this: [Topologies in a topos](#/read/reference/topos-13-local-operators). Next: [Logic in a topos](#/read/reference/topos-15-logic).
-
-The statements are standard and are put here in our own words and order. A section number says where the subject is treated in the book.

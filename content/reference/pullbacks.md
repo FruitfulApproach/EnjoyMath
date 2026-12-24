@@ -4,7 +4,9 @@ topic: Category theory
 summary: The universal commutative square over a cospan, and how such squares paste.
 ---
 
+::: remark Setting
 Fix arrows $f \colon A \to C$ and $g \colon B \to C$ in a category $\mathcal{C}$.
+:::
 
 ::: definition Pullback
 A **pullback** of $f$ and $g$ is an object $P$ with arrows $p_A \colon P \to A$ and $p_B \colon P \to B$ satisfying $f p_A = g p_B$, such that for every $T$ with $a \colon T \to A$ and $b \colon T \to B$ satisfying $fa = gb$ there is a unique $T \to P$ making the diagram commute.
