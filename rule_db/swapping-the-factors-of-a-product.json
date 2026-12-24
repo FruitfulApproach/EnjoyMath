@@ -1,0 +1,24 @@
+{
+ "title": "Swapping the factors of a product",
+ "description": "$A \\times B$ and $B \\times A$ are isomorphic. The arrow $\\langle \\mathrm{pr}_2, \\mathrm{pr}_1 \\rangle$ swaps the factors, and doing it twice changes nothing.\n\nUsed the other way round, with $A$ and $B$ exchanged, the rule says that the other composite is the identity too.",
+ "proof": "::: exercise\nWhat does the arrow do to a pair $(a, b)$ of elements?\n:::\n\n::: exercise\nIn the same way, show that $(A \\times B) \\times C$ and $A \\times (B \\times C)$ are isomorphic.\n:::",
+ "tags": [
+  "products",
+  "basic category theory"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter III, §4"
+  },
+  {
+   "source": "nlab",
+   "where": "cartesian product",
+   "url": "https://ncatlab.org/nlab/show/cartesian+product"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,2,[0,0,"A"],[1,0,"B"]],"commutes":true,"category":"with-finite-products"},
+  {"diagram":[0,3,[0,0,"A \\times B"],[1,0,"B \\times A"],[1,1,"A \\times B"],[0,1,"\\langle \\mathrm{pr}_2, \\mathrm{pr}_1 \\rangle"],[1,2,"\\langle \\mathrm{pr}_2, \\mathrm{pr}_1 \\rangle"],[0,2,"1_{A \\times B}",2]],"commutes":true,"category":"with-finite-products"}
+ ]
+}

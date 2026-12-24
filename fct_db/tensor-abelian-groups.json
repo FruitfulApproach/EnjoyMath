@@ -10,5 +10,11 @@
   "pushouts"
  ],
  "description": "For a fixed abelian group $M$. It is right exact, and exact precisely when $M$ is torsion-free.",
- "builtin": true
+ "builtin": true,
+ "where": [
+  {
+   "name": "M",
+   "type": "an abelian group"
+  }
+ ]
 }

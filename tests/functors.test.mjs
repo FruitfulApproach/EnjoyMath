@@ -113,3 +113,34 @@ test('the graph of categories is a diagram in BigCat_0, which is not one of its 
   assert.ok(cats.filter((c) => !c.slug.startsWith('bigcat')).every(inGraph));
   assert.ok(!applies(F('hom-out'), its)); assert.ok(applies(F('hom-out'), C('set')));
 });
+test('products of categories know their factors, and projections land in them', async () => {
+  const { productCategory, validateCategory } = await import('../assets/js/categories.js');
+  const p = productCategory('binary', [C('set'), C('ab')]), v = { slug: 'x', ...validateCategory(p) };
+  assert.equal(v.name, '\\mathbf{Set} \\times \\mathbf{Ab}'); assert.equal(v.structure, 'category'); assert.equal(v.products, 'all');
+  assert.equal(productCategory('binary', [C('ab'), C('r-mod')]).structure, 'abelian category');
+  assert.equal(productCategory('binary', [C('ab'), C('additive')]).structure, 'additive category');
+  assert.equal(productCategory('finite', [C('vect')]).name, '(\\mathbf{Vect}_k)^{n}');
+  assert.equal(productCategory('family', [C('c-i')]).name, C('product-of-a-family-of-categories').name);
+  const one = F('projection-onto-the-first-factor'), two = F('projection-onto-the-second-factor');
+  assert.ok(applies(one, v) && !applies(one, C('set')) && !applies(one, { ...v, product: { kind: 'finite', of: ['set'] } }));
+  assert.deepEqual([target(one, v), target(two, v)], ['set', 'ab']);
+  assert.deepEqual(image([0, 2, [0, 0, '(A, (B, C))'], [1, 0, 'X'], [0, 1, '(f, g)']], two, v).slice(2).map((c) => c[2]), ['(B, C)', '\\mathrm{pr}_2({X})', 'g']);
+  assert.throws(() => validateCategory({ ...p, product: { kind: 'binary', of: ['set'] } }));
+});
+test('rules about products need a category that has them', () => {
+  const fits = (r, c) => applies({ domain: r }, C(c));
+  for (const c of ['set', 'ab', 'abelian', 'additive', 'with-products']) assert.ok(fits('with-finite-products', c), c);
+  for (const c of ['simplex', 'any']) assert.ok(!fits('with-finite-products', c), c);
+  assert.ok(fits('with-products', 'set') && !fits('with-products', 'abelian') && fits('any', 'bigcat-0'));
+});
+test('a variable without a type is an integer', async () => {
+  const { typesOf, parseWhere, validateWhere, whereText, UNTYPED } = await import('../assets/js/types.js'), { variables } = await import('../assets/js/chase.js');
+  const line = 'n : \\mathbb{N}; k : \\{1, \\dots, n\\}; m', w = validateWhere(parseWhere(line));
+  assert.equal(whereText(w), line);
+  assert.deepEqual(typesOf(['H_{n+j}(X^k)'], w).map((x) => [x.name, x.type]), [['n', '\\mathbb{N}'], ['k', '\\{1, \\dots, n\\}'], ['m', UNTYPED], ['j', UNTYPED]]);
+  assert.throws(() => validateWhere(parseWhere('two words : x'))); assert.throws(() => validateWhere(parseWhere('n; n')));
+  assert.deepEqual(typesOf([F('homology').notation], F('homology').where), [{ name: 'n', type: UNTYPED }]);
+  // No rule mentions an index whose type is left open.
+  for (const r of load('rule_db')) assert.deepEqual(typesOf(r.steps.flatMap((s) => s.diagram.slice(2).map((c) => (typeof c[2] === 'string' ? c[2] : ''))), r.where, variables(r.steps)).filter((x) => x.type === UNTYPED), [], r.slug);
+  for (const x of [...cats, ...fs]) for (const t of typesOf([x.name && !x.notation ? x.name : x.notation], x.where)) if (t.type === UNTYPED) assert.equal(t.name, 'n', x.slug);
+});

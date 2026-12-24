@@ -3,5 +3,6 @@
  "size": "large",
  "structure": "2-category",
  "description": "Small categories, functors, and natural transformations as arrows between arrows.",
- "builtin": true
+ "builtin": true,
+ "products": "all"
 }

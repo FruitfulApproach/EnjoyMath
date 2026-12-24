@@ -9,5 +9,11 @@
   "pullbacks"
  ],
  "description": "Sends a commutative ring to its group of invertible $n \\times n$ matrices.",
- "builtin": true
+ "builtin": true,
+ "where": [
+  {
+   "name": "n",
+   "type": "\\mathbb{N}"
+  }
+ ]
 }

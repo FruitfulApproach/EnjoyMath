@@ -616,3 +616,5 @@ a.cd-badge.is-commutes:hover, a.cd-badge.is-not:hover { filter: brightness(1.12)
 .remark-list { display: grid; gap: .25rem; margin-top: 1rem; } .remark-item { padding: .85rem 0; border-bottom: 1px solid var(--em-rule); min-height: 5rem; } .remark-item h2 { font-size: 1.25rem; margin: 0 0 .25rem; } .remark-item .quiet { font-size: .9375rem; }
 .stmt-remark table, .stmt-remark th, .stmt-remark td { --bs-table-bg: transparent; background: transparent; } .remark.is-own .prose > .blk:last-child { margin-bottom: 0; } #page-title[readonly] { background: var(--em-wash); color: var(--em-soft); }
 .graph-where { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-block: .25rem .75rem; } .graph-where p { margin: 0; }
+.types { font: .9375rem/1.6 var(--bs-body-font-family); color: var(--em-soft); margin: .5rem 0; } .types .katex { color: var(--em-ink); } .types-now .types { margin: .35rem 0 0; }
+.types a .katex { color: var(--em-link); }

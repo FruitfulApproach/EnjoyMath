@@ -1748,5 +1748,13 @@
   ],
   "commutes": false,
   "category": "any"
+ },
+ {
+  "path": "content/remarks/types-of-variables.md",
+  "title": "The types of variables",
+  "summary": "On this site a variable that nothing gives a type is an integer.",
+  "tags": [
+   "basic category theory"
+  ]
  }
 ]

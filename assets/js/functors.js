@@ -2,7 +2,8 @@
 //
 // A notation marks its argument with a full stop: \operatorname{Hom}_{\mathcal{C}}(A, .)
 // sends X to Hom(A, X) and f to Hom(A, f). With no full stop, F means F(.).
-import { SLUG, isAbelian } from './categories.js';
+import { SLUG, hasProducts, isAbelian } from './categories.js';
+import { validateWhere } from './types.js';
 
 // A functor out of "an arbitrary abelian category" can be used in every abelian category, and so on.
 const GENERIC = {
@@ -10,11 +11,18 @@ const GENERIC = {
   additive: (c) => isAbelian(c) || ['additive category', 'pre-abelian category', 'abelian category', 'triangulated category'].includes(c.structure),
   abelian: isAbelian,
   triangulated: (c) => c.structure === 'triangulated category',
+  'with-finite-products': (c) => hasProducts(c),
+  'with-products': (c) => hasProducts(c, 'all'),
+  'product-of-two-categories': (c) => c.product?.kind === 'binary',
+  'product-of-finitely-many-categories': (c) => c.product?.kind === 'finite',
+  'product-of-a-family-of-categories': (c) => c.product?.kind === 'family',
 };
 // The arrows between two objects of a very large category need not form a set in Set, so only its endofunctors carry over.
-export const applies = (f, c) => f.domain === c.slug || (!!GENERIC[f.domain]?.(c) && (c.size !== 'very large' || f.codomain === f.domain));
+export const applies = (f, c) => f.domain === c.slug || (!!GENERIC[f.domain]?.(c) && (c.size !== 'very large' || !f.codomain || f.codomain === f.domain));
 /** Where the image lives. An endofunctor of "any category" stays where it is used. */
-export const target = (f, c) => (f.codomain === f.domain && GENERIC[f.domain] ? c.slug : f.codomain);
+/** The factor that a projection out of a product of categories lands in. */
+const factor = (f, c) => (f.onto === undefined ? undefined : c?.product?.of[f.onto]);
+export const target = (f, c) => factor(f, c) ?? (f.codomain === f.domain && GENERIC[f.domain] ? c.slug : f.codomain);
 
 const SLOT = /(?<!\\left|\\right|\\[bB]igg?[lr]?|\\|\d)\.(?!\d)/g;
 const compound = (s) => /\\(?:circ|times|otimes|oplus|sqcup|cup|cap|cdot)(?![a-zA-Z])|[+\-,]|\S\s+\S/.test(s.replace(/\{[^{}]*\}/g, ''));
@@ -54,7 +62,16 @@ export function image(q, functor, c, generic = null) {
   const f = fresh(functor, q);
   const n = q[1], notation = inPlace(f, c, generic), contra = f.variance === 'contravariant';
   const keeps = (what) => !!f.preserves?.includes(what);
-  const on = (label) => (!label || label === '\\bullet' || (label === '0' && f.additive) ? label ?? '' : applyTo(notation, label));
+  // A projection takes (X, Y) to X: there is no need to write pr_1(X, Y).
+  const pick = (label) => {
+    const m = factor(f, c) && label.match(/^\((.*)\)(_\{i \\in I\})?$/);
+    if (!m) return null;
+    if (c.product.kind !== 'binary') return m[2] && c.product.kind === 'family' ? m[1].trim() : null;
+    const parts = ['']; let depth = 0;
+    for (const x of m[2] ? '' : m[1]) { if ('([{'.includes(x)) depth++; if (')]}'.includes(x)) depth--; if (depth < 0) return null; if (x === ',' && !depth) parts.push(''); else parts[parts.length - 1] += x; }
+    return parts.length === 2 ? parts[f.onto].trim() : null;
+  };
+  const on = (label) => (!label || label === '\\bullet' || (label === '0' && f.additive) ? label ?? '' : pick(label) ?? applyTo(notation, label));
   const vertices = q.slice(2, 2 + n).map(([x, y, label = '', ...rest]) => (label ? [x, y, on(label), ...rest] : [x, y]));
   const out = [], next = Array.from({ length: n }, () => []);
   const optsOf = (e) => e.find((o) => o && typeof o === 'object' && !Array.isArray(o));
@@ -102,6 +119,6 @@ export function validateFunctor(f) {
   ok(SLUG.test(f.domain ?? '') && SLUG.test(f.codomain ?? ''), 'Choose a domain and a codomain.');
   ok(['covariant', 'contravariant'].includes(f.variance), 'Say whether it is covariant or contravariant.');
   ok(text('description') && text('description').length <= 2000, 'The functor needs a description of at most 2000 characters.');
-  const preserves = ['monos', 'epis', 'pullbacks', 'pushouts'].filter((p) => f.preserves?.includes?.(p));
-  return { name: text('name'), notation, domain: f.domain, codomain: f.codomain, variance: f.variance, ...(f.additive === true && { additive: true }), ...(preserves.length && { preserves }), description: text('description') };
+  const where = validateWhere(f.where), preserves = ['monos', 'epis', 'pullbacks', 'pushouts'].filter((p) => f.preserves?.includes?.(p));
+  return { name: text('name'), notation, domain: f.domain, codomain: f.codomain, variance: f.variance, ...(f.additive === true && { additive: true }), ...([0, 1].includes(f.onto) && { onto: f.onto }), ...(where && { where }), ...(preserves.length && { preserves }), description: text('description') };
 }

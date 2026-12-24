@@ -17,7 +17,7 @@ export function factors(ts) {
   const parts = [[]];
   let depth = 0, wraps = ts[0]?.t === '(';
   ts.forEach((x, i) => {
-    if ('([{'.includes(x.t)) depth++; else if (')]}'.includes(x.t)) depth--;
+    if ('([{'.includes(x.t) || x.t === '\\langle') depth++; else if (')]}'.includes(x.t) || x.t === '\\rangle') depth--;
     if (!depth && i < ts.length - 1) wraps = false;
     if (x.t === '\\circ' && !depth) parts.push([]); else parts.at(-1).push(x);
   });

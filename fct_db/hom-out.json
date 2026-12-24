@@ -10,5 +10,11 @@
  ],
  "description": "For a fixed object $A$, sends $X$ to the set of arrows $A \\to X$, and $f \\colon X \\to Y$ to composition with $f$ on the left. It preserves all limits that exist. The category must be locally small.",
  "builtin": true,
- "popular": 1
+ "popular": 1,
+ "where": [
+  {
+   "name": "A",
+   "type": "an object of $\\mathcal{C}$"
+  }
+ ]
 }

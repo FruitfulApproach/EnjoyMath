@@ -16,6 +16,7 @@ import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
 import { remarkSlot } from './remarks.js';
+import { ruleTypes } from './rules.js';
 import { ownRemark } from './own.js';
 import { commentButton } from './comments.js';
 import { MOST, setStepsShown, stepsShown } from './settings.js';
@@ -272,7 +273,7 @@ export async function chaseView(main, rule, slug) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/chases', 'Diagram chases'), ' / ', link(`#/chases/${rule}`, theorem.title)), h('h1', { textContent: chase.title }), credit(path)),
     h('div', { className: 'page-acts' }, vote, commentButton({ path, name: chase.title }, () => chase.steps.map((s, i) => ({ label: `Step ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
-  h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), ownRemark(path, chase.description, { working: path }) ?? '', carousel(chase, theorem, slug),
+  h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), ruleTypes(theorem) ?? '', ownRemark(path, chase.description, { working: path }) ?? '', carousel(chase, theorem, slug),
   remarkSlot(path, { name: chase.title, loose: true, placed: chase.steps.map((_, i) => String(i + 1)), part: 'step' }),
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),
     extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null),

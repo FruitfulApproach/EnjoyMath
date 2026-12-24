@@ -74,6 +74,7 @@ export function plan(root, { meta, blocks }) {
       return after === before ? [] : [{ path, before, after }];
     });
   };
+  const factors = (c) => { for (const s of c.product?.of ?? []) if (!existsSync(join(root, `cat_db/${s}.json`))) refuse(`There is no category “${s}” yet. Add it first.`); };
   switch (meta.action) {
     case 'add-tag': {
       let t;
@@ -126,6 +127,7 @@ export function plan(root, { meta, blocks }) {
     case 'add-category': {
       let c;
       try { c = validateCategory(JSON.parse(need('category'))); } catch (e) { refuse(e.message); }
+      factors(c);
       const base = slugify(plainName(c.name)) || 'category';
       const slug = [base, `${slugify(c.structure)}-${base}`].find((s) => s !== 'index' && !existsSync(join(root, `cat_db/${s}.json`)));
       if (!slug) refuse('A category with this name and type already exists.');
@@ -147,6 +149,7 @@ export function plan(root, { meta, blocks }) {
       let next;
       try { next = (isCat ? validateCategory : validateFunctor)(JSON.parse(need(isCat ? 'category' : 'functor'))); } catch (e) { refuse(e.message); }
       if (!isCat) for (const c of [next.domain, next.codomain]) if (!existsSync(join(root, `cat_db/${c}.json`))) refuse(`There is no category “${c}” yet. Add it first.`);
+      if (isCat) { factors(next); if (next.product?.of.includes(slug)) refuse('A category is not a factor of itself.'); }
       const { builtin, popular } = JSON.parse(before); // the site's own marks stay
       return [{ path: meta.path, before, after: JSON.stringify({ ...next, ...(builtin && { builtin }), ...(popular && { popular }) }, null, 1) + '\n' }];
     }

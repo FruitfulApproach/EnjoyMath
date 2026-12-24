@@ -3,5 +3,6 @@
  "size": "large",
  "structure": "category",
  "description": "Commutative rings with unit and unit-preserving homomorphisms.",
- "builtin": true
+ "builtin": true,
+ "products": "all"
 }

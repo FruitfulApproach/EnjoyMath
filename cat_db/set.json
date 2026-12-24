@@ -4,5 +4,6 @@
  "structure": "category",
  "description": "Sets and functions.",
  "builtin": true,
- "popular": 3
+ "popular": 3,
+ "products": "all"
 }

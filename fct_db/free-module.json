@@ -10,5 +10,11 @@
   "pushouts"
  ],
  "description": "Sends a set to the free $R$-module on it.",
- "builtin": true
+ "builtin": true,
+ "where": [
+  {
+   "name": "R",
+   "type": "a ring"
+  }
+ ]
 }

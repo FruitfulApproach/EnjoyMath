@@ -10,5 +10,11 @@
   "pushouts"
  ],
  "description": "Sends a set to the vector space with that set as a basis.",
- "builtin": true
+ "builtin": true,
+ "where": [
+  {
+   "name": "k",
+   "type": "a field"
+  }
+ ]
 }

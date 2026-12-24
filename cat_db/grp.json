@@ -4,5 +4,6 @@
  "structure": "category",
  "description": "Groups and group homomorphisms.",
  "builtin": true,
- "popular": 7
+ "popular": 7,
+ "products": "all"
 }

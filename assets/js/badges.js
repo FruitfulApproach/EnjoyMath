@@ -1,3 +1,4 @@
+import { inWords } from './types.js';
 import config from '../../config.js';
 import { phrase } from './categories.js';
 import { exactPhrase } from './exact.js';
@@ -31,6 +32,12 @@ export function tex(source) {
 }
 /** With a link, it leads to the remark that says what it means. */
 export const commutesBadge = (on, link = false) => h(link ? 'a' : 'span', { className: `cd-badge ${on ? 'is-commutes' : 'is-not'}`, textContent: on ? 'Commutes' : 'Non-commutative', ...(link && { href: `#/read/remarks/${on ? 'commutes' : 'non-commutative'}`, title: 'What does this mean?' }) });
+/** "n ∈ ℕ, k is a field": what the letters stand for. Letters without a type are integers. */
+export function typesLine(list) {
+  if (!list.length) return null;
+  const words = (t) => t.split('$').flatMap((x, i) => (x ? [i % 2 ? tex(x) : x] : []));
+  return h('p', { className: 'types' }, h('a', { href: '#/read/remarks/types-of-variables', textContent: 'Variables' }), ': ', ...list.flatMap((x, i) => [i ? ', ' : '', ...(inWords(x.type) ? [tex(x.name), ' is ', ...words(x.type)] : [tex(`${x.name} \\in ${x.type.replace(/^\$|\$$/g, '')}`)])]));
+}
 export function categoryBadge(slug, { link = true, short = false } = {}) {
   const c = category(slug);
   return h(link ? 'a' : 'span', { className: 'cd-badge is-category', ...(link && { href: `#/categories/${slug}` }) }, ...(short ? [] : [`${phrase(c)} `]), tex(c.name));

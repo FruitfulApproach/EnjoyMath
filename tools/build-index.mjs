@@ -48,6 +48,7 @@ export function buildIndex(root) {
   }).sort((a, b) => (a.popular ?? 99) - (b.popular ?? 99) || a.slug.localeCompare(b.slug));
   write(join(root, 'cat_db/index.json'), cats);
   const known = new Set(cats.map((c) => c.slug));
+  for (const c of cats) for (const s of c.product?.of ?? []) if (!known.has(s)) throw new Error(`cat_db/${c.slug}.json: there is no category “${s}”`);
   const read = (dir, check) => readdirSync(join(root, dir)).filter((f) => f.endsWith('.json') && f !== 'index.json').sort().map((f) => {
     if (!SLUG.test(f.slice(0, -5))) throw new Error(`${dir}/${f}: use lower-case letters, digits and dashes`);
     const raw = JSON.parse(readFileSync(join(root, dir, f), 'utf8'));
@@ -65,7 +66,7 @@ export function buildIndex(root) {
   const rules = read('rule_db', (slug, raw) => {
     const r = validateRule(raw);
     r.steps.forEach((s) => must(s.category)); cited(r.citations);
-    return { slug, title: r.title, ...(r.proof && { proof: true }), ...(r.tags && { tags: r.tags }), steps: r.steps };
+    return { slug, title: r.title, ...(r.where && { where: r.where }), ...(r.proof && { proof: true }), ...(r.tags && { tags: r.tags }), steps: r.steps };
   });
 
   // Diagram chases: chase_db/<rule>/<name>.json. The list carries what sorting and avatars need.

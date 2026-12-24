@@ -1,0 +1,34 @@
+{
+ "title": "Components of an arrow into a finite product",
+ "description": "An arrow $h$ into the product is made of its components: $h = \\langle \\mathrm{pr}_k \\circ h \\rangle_{k=1}^{n}$. The diagram shows one index $k$, and stands for all of them.",
+ "where": [
+  {
+   "name": "n",
+   "type": "\\mathbb{N}"
+  },
+  {
+   "name": "k",
+   "type": "\\{1, \\dots, n\\}"
+  }
+ ],
+ "proof": "::: exercise\nCompare the two arrows after each projection.\n:::\n\n::: exercise\nWhat does this say when $h$ is the identity of $\\prod_{k=1}^{n} A_k$?\n:::",
+ "tags": [
+  "products",
+  "basic category theory"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter III, §4"
+  },
+  {
+   "source": "nlab",
+   "where": "cartesian product",
+   "url": "https://ncatlab.org/nlab/show/cartesian+product"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,3,[0,0,"T"],[0,1,"\\prod_{k=1}^{n} A_k"],[1,1,"A_k"],[0,1,"h",2],[1,2,"\\mathrm{pr}_k",2]],"commutes":true,"category":"with-finite-products"},
+  {"diagram":[0,2,[0,0,"T"],[1,0,"\\prod_{k=1}^{n} A_k"],[0,1,"h",0,{"offset":-1}],[0,1,"\\langle \\mathrm{pr}_k \\circ h \\rangle_{k=1}^{n}",2,{"offset":1}]],"commutes":true,"category":"with-finite-products"}
+ ]
+}

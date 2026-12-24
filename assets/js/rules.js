@@ -2,7 +2,10 @@ import { reroute } from './nav.js';
 // Diagram rules: view, list and editor. J1 => J2 => ... => Jn, bracketed to the right.
 import { h, propose, noteField, noteValue } from './propose.js';
 import { icon } from './icons.js';
-import { badges, tex } from './badges.js';
+import { badges, tex, typesLine } from './badges.js';
+import { parseWhere, typesOf, whereText } from './types.js';
+import { variables } from './chase.js';
+import { whereField } from './explore.js';
 import { roomy, sizeOf } from './draw.js';
 import { actions, copyDiagram, lookAtClipboard, usedUp, waiting } from './actions.js';
 import { openQuiver, resumeQuiver, getJson } from './quiver.js';
@@ -71,13 +74,16 @@ export function ruleList(rules, filter = rules.length > 8) {
 
 const load = async (slug) => { const r = await fetch(`rule_db/${slug}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error('404'); const text = (await r.text()).replace(/\r\n?/g, '\n'); return { text, rule: validateRule(JSON.parse(text)) }; };
 
+/** The letters of a rule that are neither objects nor arrows, with their types. */
+export const ruleTypes = (rule) => typesLine(typesOf(rule.steps.flatMap((s) => s.diagram.slice(2).map((c) => (typeof c[2] === 'string' ? c[2] : ''))), rule.where, variables(rule.steps)));
+
 export async function ruleView(main, slug) {
   await loadBib();
   const { rule } = await load(slug), exercise = h('div', { className: 'prose' }), path = `rule_db/${slug}.json`, chases = await chaseSection(slug);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/rules', textContent: 'Diagram rules' })), h('h1', { textContent: rule.title }), credit(path)),
     h('div', { className: 'page-acts' }, readingButton(() => rule.steps.length), commentButton({ path, name: rule.title }, () => rule.steps.map((s, i) => ({ label: `Diagram ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
-  tagRow(rule.tags, { path, name: rule.title }), ownRemark(path, rule.description) ?? '', chain(rule.steps, null, slug), remarkSlot(path, { name: rule.title, loose: true, part: 'diagram' }), exercise, chases, citationSection(rule.citations, path, rule.title));
+  tagRow(rule.tags, { path, name: rule.title }), ruleTypes(rule) ?? '', ownRemark(path, rule.description) ?? '', chain(rule.steps, null, slug), remarkSlot(path, { name: rule.title, loose: true, part: 'diagram' }), exercise, chases, citationSection(rule.citations, path, rule.title));
   const proof = h('div', { className: 'prose' });
   exercise.className = 'rule-proof';
   exercise.append(h('div', { className: 'proof-head' }, h('h2', { textContent: 'Proof' }), proofLabel({ ...rule, slug, chases: finishedFor(slug) }),
@@ -98,8 +104,10 @@ export async function ruleEditor(main, slug = null) {
     { key: 'proof', label: 'Proof', text: state.proof ?? '', extra: stub, note: 'Optional. Guide the reader with “::: exercise” blocks, closed by “:::”. Leave it empty to show “Proof omitted”.' },
   ], onChange: () => keep() });
   const tags = h('input', { id: 'rule-tags', className: 'form-control', value: (state.tags ?? []).join(', '), autocomplete: 'off', placeholder: 'exact sequences, kernels', oninput: () => keep() }), cites = citationList(state.citations, () => keep());
+  const where = whereField(() => { keep(); where.show(); }, () => state.steps.flatMap((s) => s.diagram.slice(2).map((c) => (typeof c[2] === 'string' ? c[2] : ''))), 'rule-where', () => variables(state.steps));
+  where.input.value = whereText(state.where);
   const area = h('div', {}), status = h('span', { className: 'quiet', role: 'status', textContent: draft ? 'Your unsent draft, restored.' : '' });
-  const keep = () => { state.title = title.value; state.description = text.get('about'); state.proof = text.get('proof'); state.tags = splitTags(tags.value); state.citations = cites.get(); try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } };
+  const keep = () => { state.title = title.value; state.description = text.get('about'); state.proof = text.get('proof'); state.tags = splitTags(tags.value); state.where = parseWhere(where.value); state.citations = cites.get(); try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } };
   title.oninput = () => keep();
   const say = (message, undo) => status.replaceChildren(message, undo ? button('Undo', 'btn-link btn-sm', () => { state.steps = undo; keep(); show(); }) : '');
   const step = (q, m, old) => { const exact = carryExact(old, q); return { ...named(m), diagram: q, commutes: m.commutes, category: m.category, ...(exact && { exact }) }; };
@@ -128,6 +136,7 @@ export async function ruleEditor(main, slug = null) {
   }
   const relabel = () => area.querySelectorAll('.step-tools').forEach((b) => b.clip.refresh());
   function show() {
+    where.show();
     const c = chain(state.steps, tools);
     c.querySelectorAll('.step').forEach((f) => { f.onmouseenter = () => lookAtClipboard().then(relabel); });
     c.append(h('div', { className: 'link' }, state.steps.length ? implies() : null, h('div', { className: 'step-add' },
@@ -139,7 +148,7 @@ export async function ruleEditor(main, slug = null) {
     h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'rule-title', textContent: slug ? 'Title' : 'Title of the new rule' }), title), readingButton(() => state.steps.length), button('Propose…', 'btn-success btn-lg', send)),
     area,
     h('div', { className: 'mt-4' }, text.el),
-    h('div', { className: 'mt-4' }, h('label', { className: 'form-label', htmlFor: 'rule-tags', textContent: 'Tags, separated by commas' }), tags),
+    h('div', { className: 'mt-4' }, h('label', { className: 'form-label', htmlFor: 'rule-tags', textContent: 'Tags, separated by commas' }), tags), h('div', { className: 'mt-3' }, where.el),
     h('div', { className: 'proof-head mt-4' }, h('h2', { className: 'h5', textContent: 'References' })), cites.el,
     h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } reroute(); }))));
   show();
@@ -154,7 +163,7 @@ export async function ruleEditor(main, slug = null) {
 
   function send() {
     let rule;
-    try { rule = validateRule({ title: title.value, description: text.get('about'), proof: text.get('proof'), tags: splitTags(tags.value), citations: cites.get(), steps: state.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
+    try { rule = validateRule({ title: title.value, description: text.get('about'), proof: text.get('proof'), tags: splitTags(tags.value), citations: cites.get(), ...(where.value.trim() && { where: parseWhere(where.value) }), steps: state.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
     propose({
       title: slug ? `Propose changes to “${saved.rule.title}”` : `Propose “${rule.title}”`,
       body: [h('p', { textContent: `A chain of ${rule.steps.length} ${rule.steps.length === 1 ? 'diagram' : 'diagrams'}.` }), noteField()],

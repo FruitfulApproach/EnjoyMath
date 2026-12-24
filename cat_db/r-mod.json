@@ -4,5 +4,12 @@
  "structure": "abelian category",
  "description": "Left modules over a ring $R$ and $R$-linear maps.",
  "builtin": true,
- "popular": 5
+ "popular": 5,
+ "products": "all",
+ "where": [
+  {
+   "name": "R",
+   "type": "a ring"
+  }
+ ]
 }

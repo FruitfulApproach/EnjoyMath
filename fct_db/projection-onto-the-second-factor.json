@@ -1,0 +1,16 @@
+{
+ "name": "Projection onto the second factor",
+ "notation": "\\mathrm{pr}_2(.)",
+ "domain": "product-of-two-categories",
+ "codomain": "d",
+ "variance": "covariant",
+ "onto": 1,
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Sends the pair $(X, Y)$ to $Y$ and the pair of arrows $(f, g)$ to $g$.",
+ "builtin": true
+}

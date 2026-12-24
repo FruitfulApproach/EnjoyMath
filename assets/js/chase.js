@@ -33,7 +33,7 @@ export function substitute(label, sub) {
     const value = sub.get(x.t), at = solid.indexOf(i), before = ts[solid[at - 1]]?.t ?? '', after = ts[solid[at + 1]]?.t ?? '';
     if (before === '_' || before === '^') return { t: `{${value}}` };
     const fs = factors(lex(value)), plain = fs.length === 1 && (fs[0].length === 1 || !fs[0].some((y) => /^[+\-,]$/.test(y.t)) && fs[0][0].t.startsWith('\\'));
-    const open = ['', '(', '[', '{', ','], shut = ['', ')', ']', '}', ',', "'"];
+    const open = ['', '(', '[', '{', ',', '\\langle'], shut = ['', ')', ']', '}', ',', "'", '\\rangle'];
     const safe = open.includes(before) && shut.includes(after) || (fs.length > 1 && [...open, '\\circ'].includes(before) && [...shut, '\\circ'].includes(after));
     return { t: plain || safe || fs[0].length === 1 && fs.length === 1 ? value : `(${value})` };
   }));

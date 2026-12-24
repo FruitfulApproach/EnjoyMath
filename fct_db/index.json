@@ -6,6 +6,12 @@
   "domain": "any",
   "codomain": "set",
   "variance": "covariant",
+  "where": [
+   {
+    "name": "A",
+    "type": "an object of $\\mathcal{C}$"
+   }
+  ],
   "preserves": [
    "monos",
    "pullbacks"
@@ -21,6 +27,12 @@
   "domain": "any",
   "codomain": "set",
   "variance": "contravariant",
+  "where": [
+   {
+    "name": "B",
+    "type": "an object of $\\mathcal{C}$"
+   }
+  ],
   "preserves": [
    "epis",
    "pushouts"
@@ -37,6 +49,12 @@
   "codomain": "ab",
   "variance": "covariant",
   "additive": true,
+  "where": [
+   {
+    "name": "A",
+    "type": "an object of $\\mathcal{A}$"
+   }
+  ],
   "preserves": [
    "monos",
    "pullbacks"
@@ -53,6 +71,12 @@
   "codomain": "ab",
   "variance": "contravariant",
   "additive": true,
+  "where": [
+   {
+    "name": "B",
+    "type": "an object of $\\mathcal{A}$"
+   }
+  ],
   "preserves": [
    "epis",
    "pushouts"
@@ -144,6 +168,12 @@
   "codomain": "vect",
   "variance": "contravariant",
   "additive": true,
+  "where": [
+   {
+    "name": "k",
+    "type": "a field"
+   }
+  ],
   "preserves": [
    "monos",
    "epis",
@@ -191,6 +221,16 @@
   "codomain": "ab",
   "variance": "covariant",
   "additive": true,
+  "where": [
+   {
+    "name": "n",
+    "type": "\\mathbb{N}"
+   },
+   {
+    "name": "A",
+    "type": "an object of $\\mathcal{A}$"
+   }
+  ],
   "description": "The right derived functors of $\\operatorname{Hom}_{\\mathcal{A}}(A, \\cdot)$, for a fixed $n \\ge 0$. Assumes that $\\mathcal{A}$ has enough injectives.",
   "builtin": true
  },
@@ -231,6 +271,12 @@
   "domain": "set",
   "codomain": "r-mod",
   "variance": "covariant",
+  "where": [
+   {
+    "name": "R",
+    "type": "a ring"
+   }
+  ],
   "preserves": [
    "monos",
    "epis",
@@ -246,6 +292,12 @@
   "domain": "set",
   "codomain": "vect",
   "variance": "covariant",
+  "where": [
+   {
+    "name": "k",
+    "type": "a field"
+   }
+  ],
   "preserves": [
    "monos",
    "epis",
@@ -261,6 +313,12 @@
   "domain": "cring",
   "codomain": "grp",
   "variance": "covariant",
+  "where": [
+   {
+    "name": "n",
+    "type": "\\mathbb{N}"
+   }
+  ],
   "preserves": [
    "monos",
    "pullbacks"
@@ -481,6 +539,94 @@
   "builtin": true
  },
  {
+  "slug": "projection-from-a-family-of-factors",
+  "name": "Projection from a family of factors",
+  "notation": "\\mathrm{pr}_i(.)",
+  "domain": "product-of-a-family-of-categories",
+  "codomain": "c-i",
+  "variance": "covariant",
+  "onto": 0,
+  "where": [
+   {
+    "name": "i",
+    "type": "I"
+   },
+   {
+    "name": "I",
+    "type": "a set"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends the family $(X_i)_{i \\in I}$ to its member $X_i$ at the index $i$.",
+  "builtin": true
+ },
+ {
+  "slug": "projection-from-finitely-many-factors",
+  "name": "Projection from finitely many factors",
+  "notation": "\\mathrm{pr}_i(.)",
+  "domain": "product-of-finitely-many-categories",
+  "codomain": "c-i",
+  "variance": "covariant",
+  "onto": 0,
+  "where": [
+   {
+    "name": "i",
+    "type": "\\{1, \\dots, n\\}"
+   },
+   {
+    "name": "n",
+    "type": "\\mathbb{N}"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends the list $(X_1, \\dots, X_n)$ to its $i$-th entry $X_i$.",
+  "builtin": true
+ },
+ {
+  "slug": "projection-onto-the-first-factor",
+  "name": "Projection onto the first factor",
+  "notation": "\\mathrm{pr}_1(.)",
+  "domain": "product-of-two-categories",
+  "codomain": "any",
+  "variance": "covariant",
+  "onto": 0,
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends the pair $(X, Y)$ to $X$ and the pair of arrows $(f, g)$ to $f$.",
+  "builtin": true
+ },
+ {
+  "slug": "projection-onto-the-second-factor",
+  "name": "Projection onto the second factor",
+  "notation": "\\mathrm{pr}_2(.)",
+  "domain": "product-of-two-categories",
+  "codomain": "d",
+  "variance": "covariant",
+  "onto": 1,
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends the pair $(X, Y)$ to $Y$ and the pair of arrows $(f, g)$ to $g$.",
+  "builtin": true
+ },
+ {
   "slug": "objects",
   "name": "Set of objects",
   "notation": "\\operatorname{Ob}(.)",
@@ -540,6 +686,16 @@
   "codomain": "ab",
   "variance": "covariant",
   "additive": true,
+  "where": [
+   {
+    "name": "R",
+    "type": "a ring"
+   },
+   {
+    "name": "M",
+    "type": "a right $R$-module"
+   }
+  ],
   "preserves": [
    "epis",
    "pushouts"
@@ -555,6 +711,12 @@
   "codomain": "ab",
   "variance": "covariant",
   "additive": true,
+  "where": [
+   {
+    "name": "M",
+    "type": "an abelian group"
+   }
+  ],
   "preserves": [
    "epis",
    "pushouts"

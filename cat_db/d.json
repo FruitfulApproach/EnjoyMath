@@ -1,0 +1,7 @@
+{
+ "name": "\\mathcal{D}",
+ "size": "",
+ "structure": "category",
+ "description": "A second arbitrary category, for when $\\mathcal{C}$ is already in use.",
+ "builtin": true
+}

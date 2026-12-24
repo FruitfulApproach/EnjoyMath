@@ -11,5 +11,11 @@
  ],
  "description": "The Hom functor with its natural abelian group structure. It is left exact, and exact precisely when $A$ is projective.",
  "builtin": true,
- "popular": 3
+ "popular": 3,
+ "where": [
+  {
+   "name": "A",
+   "type": "an object of $\\mathcal{A}$"
+  }
+ ]
 }

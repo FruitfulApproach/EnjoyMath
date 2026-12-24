@@ -10,5 +10,11 @@
  ],
  "description": "For a fixed object $B$, sends $X$ to the set of arrows $X \\to B$, and $f \\colon X \\to Y$ to composition with $f$ on the right. It turns colimits into limits. The category must be locally small.",
  "builtin": true,
- "popular": 2
+ "popular": 2,
+ "where": [
+  {
+   "name": "B",
+   "type": "an object of $\\mathcal{C}$"
+  }
+ ]
 }

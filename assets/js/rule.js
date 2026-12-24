@@ -5,6 +5,7 @@ import { validateTags } from './tags.js';
 import { validateCitations } from './cite.js';
 import { validateExact } from './exact.js';
 import { hasCycle } from './cycles.js';
+import { validateWhere } from './types.js';
 
 /** What a new proof starts from. */
 export const PROOF_STUB = `::: exercise
@@ -36,8 +37,8 @@ export function validateRule(r) {
     try { exact = validateExact(s.diagram, s.exact); } catch (e) { throw new Error(`Diagram ${i + 1}: ${e.message}`); }
     return { ...named(s), diagram: s.diagram, commutes: s.commutes, category: s.category, ...(exact && { exact }) };
   });
-  const citations = validateCitations(r.citations), tags = validateTags(r.tags);
-  return { title, ...(description && { description }), ...(proof && { proof }), ...(tags && { tags }), ...(citations && { citations }), steps };
+  const where = validateWhere(r.where), citations = validateCitations(r.citations), tags = validateTags(r.tags);
+  return { title, ...(description && { description }), ...(where && { where }), ...(proof && { proof }), ...(tags && { tags }), ...(citations && { citations }), steps };
 }
 
 /** KaTeX for the reading with every bracket shown, e.g. J_1 => (J_2 => J_3). */

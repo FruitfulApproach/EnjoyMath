@@ -2,9 +2,10 @@
 import { credit } from './credits.js';
 import { split } from './split.js';
 import { h, propose, noteField, noteValue } from './propose.js';
-import { badges, categories, category, categoryBadge, functor, functors, tex } from './badges.js';
-import { GRAPH_CATEGORY, SIZES, STRUCTURES, canBeAbelian, inGraph, kindOf, phrase, plainName, validateCategory } from './categories.js';
-import { applies, applyTo, display, validateFunctor } from './functors.js';
+import { typesOf, parseWhere, validateWhere, whereText } from './types.js';
+import { badges, categories, category, categoryBadge, functor, functors, tex, typesLine } from './badges.js';
+import { GRAPH_CATEGORY, SIZES, STRUCTURES, canBeAbelian, inGraph, kindOf, PRODUCTS, PRODUCT_KINDS, productCategory, phrase, plainName, validateCategory } from './categories.js';
+import { applies, applyTo, display, target, validateFunctor } from './functors.js';
 import { functorGraph } from './graph.js';
 import { choose, choosing, getJson, openQuiver } from './quiver.js';
 import { draw, fitted } from './draw.js';
@@ -93,7 +94,7 @@ function showGraph(body, around) {
 }
 
 /* ---- pages ---- */
-const functorList = (fs, side) => h('ul', { className: 'fct-list' }, ...fs.map((f) => h('li', {}, link(`#/functors/${f.slug}`, tex(display(f))), h('span', { textContent: f.name }), h('span', { className: 'fct-type' }, side === 'codomain' ? 'to ' : 'from ', catLink(f[side])))));
+const functorList = (fs, side, c = null) => h('ul', { className: 'fct-list' }, ...fs.map((f) => h('li', {}, link(`#/functors/${f.slug}`, tex(display(f))), h('span', { textContent: f.name }), h('span', { className: 'fct-type' }, side === 'codomain' ? 'to ' : 'from ', catLink(c ? target(f, c) : f[side])))));
 export function categoryPage(main, slug) {
   const c = categories().find((x) => x.slug === slug);
   if (!c) throw new Error('404');
@@ -101,9 +102,9 @@ export function categoryPage(main, slug) {
   const part = (title, list) => (list ? h('section', { className: 'fct-part' }, h('h2', {}, ...title), list) : null);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/categories', 'Categories')), h('h1', { className: 'math-title' }, tex(c.name)), h('p', { textContent: kindOf(c) }), credit(`cat_db/${slug}.json`)),
     h('div', { className: 'page-acts' }, commentButton({ path: `cat_db/${slug}.json`, name: plainName(c.name) }), button('Edit', 'btn-outline-primary', () => edit(`cat_db/${slug}.json`, categoryForm)), inGraph(c) ? h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }) : h('a', { className: 'btn btn-outline-primary', href: '#/graph', textContent: 'See the graph' }))),
-  h('div', { className: 'lead-text' }, ownRemark(`cat_db/${slug}.json`, c.description), remarkSlot(`cat_db/${slug}.json`, { name: plainName(c.name) })),
+  h('div', { className: 'lead-text' }, typesLine(typesOf([c.name], c.where)), c.product ? h('p', { className: 'types' }, c.product.of.length > 1 ? 'Factors: ' : 'Every factor: ', ...c.product.of.flatMap((s, i) => [i ? ' and ' : '', catLink(s)])) : null, ownRemark(`cat_db/${slug}.json`, c.description), remarkSlot(`cat_db/${slug}.json`, { name: plainName(c.name) })),
   ...[part(['Functors from ', tex(c.name)], out.length ? functorList(out, 'codomain') : null), part(['Functors to ', tex(c.name)], into.length ? functorList(into, 'domain') : null),
-    part([`Also available, since this is ${/^[aeiou]/.test(c.structure) ? 'an' : 'a'} ${c.structure}`], generic.length ? functorList(generic, 'codomain') : null)].filter(Boolean));
+    part([`Also available, since this is ${/^[aeiou]/.test(c.structure) ? 'an' : 'a'} ${c.structure}`], generic.length ? functorList(generic, 'codomain', c) : null)].filter(Boolean));
   document.title = `${plainName(c.name)} · EnjoyMath`;
 }
 export async function functorPage(main, slug) {
@@ -118,7 +119,7 @@ export async function functorPage(main, slug) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/functors', 'Functors')), h('h1', { textContent: f.name }), credit(`fct_db/${slug}.json`)),
     h('div', { className: 'page-acts' }, commentButton({ path: `fct_db/${slug}.json`, name: f.name }), button('Edit', 'btn-outline-primary', () => edit(`fct_db/${slug}.json`, functorForm)), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${f.domain}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'fct-headline' }, tex(`${display(f)} \\colon`), arrow(f)),
-  h('div', { className: 'lead-text' }, ownRemark(`fct_db/${slug}.json`, f.description), remarkSlot(`fct_db/${slug}.json`, { name: f.name })),
+  h('div', { className: 'lead-text' }, typesLine(typesOf([f.notation], f.where)), ownRemark(`fct_db/${slug}.json`, f.description), remarkSlot(`fct_db/${slug}.json`, { name: f.name })),
   h('dl', { className: 'fct-rule' }, h('dt', { textContent: 'Goes from' }), h('dd', {}, catLink(f.domain), ` ${kindOf(category(f.domain)).toLowerCase()}`), h('dt', { textContent: 'Goes to' }), h('dd', {}, catLink(f.codomain), ` ${kindOf(category(f.codomain)).toLowerCase()}`),
     h('dt', { textContent: 'On objects' }), h('dd', {}, tex(`X \\mapsto ${on('X')}`)), h('dt', { textContent: 'On arrows' }), h('dd', {}, tex(`(f \\colon X \\to Y) \\mapsto \\bigl(${on('f')} \\colon ${op ? `${on('Y')} \\to ${on('X')}` : `${on('X')} \\to ${on('Y')}`}\\bigr)`)),
     h('dt', { textContent: 'Variance' }), h('dd', { textContent: op ? 'Contravariant: it turns arrows round.' : 'Covariant: arrows keep their direction.' }),
@@ -133,6 +134,13 @@ const field = (id, label, input, hint) => h('div', { className: 'mb-3' }, h('lab
 const select = (id, options) => h('select', { id, className: 'form-select' }, ...options.map(([v, t]) => h('option', { value: v, textContent: t })));
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const bare = (s) => s.trim().replace(/^\$+|\$+$/g, '');
+
+/** One line that declares variables, with what it comes to below it. labels() are the names it is about. */
+export function whereField(changed, labels, id = 'where', known = () => new Set()) {
+  const input = h('input', { id, className: 'form-control font-monospace', maxLength: 600, autocomplete: 'off', placeholder: 'n : \\mathbb{N}; k : a field', oninput: () => changed() }), out = h('div', { className: 'types-now' });
+  const show = () => { let list; try { list = typesOf(labels(), validateWhere(parseWhere(input.value)), known()); } catch (e) { out.textContent = e.message; return; } out.replaceChildren(typesLine(list) ?? ''); };
+  return { input, show, get value() { return input.value; }, el: h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: id, textContent: 'Variables and their types (optional)' }), input, h('div', { className: 'form-text', textContent: 'Separate them with semicolons. A variable without a type is an integer.' }), out) };
+}
 
 /** The badge as it will be once saved, even before the form is complete. */
 const shape = (c) => validateCategory({ ...c, name: 'C', description: 'x' });
@@ -152,11 +160,25 @@ function categoryForm(old = null) {
   const structure = select('cat-structure', STRUCTURES.map((s) => [s, cap(s)])), size = select('cat-size', Object.entries(SIZES));
   const about = h('textarea', { id: 'cat-about', className: 'form-control', rows: 5, maxLength: 2000 }), shown = h('div', { className: 'cat-preview' });
   const abelian = h('input', { type: 'checkbox', className: 'form-check-input', id: 'cat-abelian', role: 'switch' });
-  const value = () => ({ name: name.value, size: size.value, structure: structure.value, ...(abelian.checked && { abelian: true }), description: about.value });
-  const show = () => shown.replaceChildren(h('span', { className: 'cd-badge is-category' }, `${phrase(shape(value()))} `, tex(bare(name.value) || '\\ldots')));
+  const value = () => ({ name: name.value, size: size.value, structure: structure.value, ...(abelian.checked && { abelian: true }), ...(has.value && { products: has.value }), ...(product && { product }), ...(where.value.trim() && { where: parseWhere(where.value) }), description: about.value });
+  const has = select('cat-products', Object.entries(PRODUCTS)), where = whereField(() => show(), () => [bare(name.value)]);
+  let product = old?.now.product ?? null;
+  const show = () => { let b; try { b = shape({ ...value(), where: undefined }); } catch { b = { structure: structure.value }; } shown.replaceChildren(h('span', { className: 'cd-badge is-category' }, `${phrase(b)} `, tex(bare(name.value) || '\\ldots'))); where.show(); };
+  // A product of categories fills in the rest of the form, which can still be changed.
+  const plain = [...categories()].sort((x, y) => plainName(x.name).localeCompare(plainName(y.name))), listed = (id, first) => { const s = select(id, plain.map((c) => [c.slug, `${plainName(c.name)} (${kindOf(c).toLowerCase()})`])); s.value = first; return s; };
+  const kind = select('cat-start', [['', 'A category of its own'], ...Object.entries(PRODUCT_KINDS)]), one = listed('cat-one', 'any'), two = listed('cat-two', 'd'), each = listed('cat-each', 'c-i');
+  const pair = h('div', { className: 'row' }, h('div', { className: 'col-sm-6' }, field('cat-one', 'First factor', one)), h('div', { className: 'col-sm-6' }, field('cat-two', 'Second factor', two))), every = field('cat-each', 'Every factor', each, 'The factors C_i may all differ. Choose another category for a power, such as Set^n.');
+  const fill = () => {
+    pair.hidden = kind.value !== 'binary'; every.hidden = !['finite', 'family'].includes(kind.value);
+    if (!kind.value) { product = null; return show(); }
+    const p = productCategory(kind.value, (kind.value === 'binary' ? [one, two] : [each]).map((s) => category(s.value)));
+    product = p.product; name.value = p.name; size.value = p.size; structure.value = p.structure; has.value = p.products ?? ''; where.input.value = whereText(p.where); about.value = p.description; about.dispatchEvent(new Event('input')); byHand = false;
+    structure.onchange(); return null;
+  };
+  kind.onchange = one.onchange = two.onchange = each.onchange = fill; pair.hidden = every.hidden = true;
   name.oninput = size.onchange = abelian.onchange = show;
   let byHand = false;
-  if (old) { const c = old.now; name.value = c.name; structure.value = c.structure; size.value = c.size ?? ''; about.value = c.description; byHand = c.abelian === true; abelian.checked = byHand; }
+  if (old) { const c = old.now; name.value = c.name; structure.value = c.structure; size.value = c.size ?? ''; about.value = c.description; has.value = c.products ?? ''; where.input.value = whereText(c.where); byHand = c.abelian === true; abelian.checked = byHand; }
   abelian.oninput = () => { byHand = abelian.checked; };
   structure.onchange = () => { // some types settle the question
     const is = structure.value === 'abelian category', can = canBeAbelian(structure.value);
@@ -165,9 +187,10 @@ function categoryForm(old = null) {
   if (old) structure.onchange(); else show();
   propose({
     title: old ? `Edit the category “${plainName(old.now.name)}”` : 'Add a category',
-    body: [field('cat-name', 'Name, in LaTeX', name, 'For example \\textbf{Set} or \\mathcal{A}. No dollar signs needed.'),
+    body: [...(old ? [] : [field('cat-start', 'What is it?', kind), pair, every]), field('cat-name', 'Name, in LaTeX', name, 'For example \\textbf{Set} or \\mathcal{A}. No dollar signs needed.'),
       h('div', { className: 'row' }, h('div', { className: 'col-sm-7' }, field('cat-structure', 'Type', structure)), h('div', { className: 'col-sm-5' }, field('cat-size', 'Size', size))),
       h('div', { className: 'mb-3' }, h('div', { className: 'form-check form-switch' }, abelian, h('label', { className: 'form-check-label', htmlFor: 'cat-abelian', textContent: 'Is abelian' })), h('div', { className: 'form-text', textContent: 'Rules about kernels and cokernels can only be used in abelian categories.' })),
+      field('cat-products', 'Products it has', has, 'Rules about products can only be used where there are products. Additive and abelian categories, cartesian closed ones and toposes have the finite ones anyway.'), where.el,
       field('cat-about', 'Remark: what it is', split(about, renderInto), 'What are its objects and arrows? Markdown and $…$ work.'), h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'Its badge' }), shown), noteField()],
     build: () => {
       let c;
@@ -185,22 +208,23 @@ function functorForm(old = null) {
   codomain.value = 'set';
   const about = h('textarea', { id: 'fct-about', className: 'form-control', rows: 4, maxLength: 2000 }), shown = h('div', { className: 'cat-preview' });
   const keeps = ['monos', 'epis', 'pullbacks', 'pushouts'].map((k) => ({ k, box: h('input', { type: 'checkbox', className: 'form-check-input', id: `keeps-${k}` }), label: h('label', { className: 'form-check-label', htmlFor: `keeps-${k}` }) }));
-  const value = () => ({ name: name.value, notation: notation.value, domain: domain.value, codomain: codomain.value, variance: variance.value, preserves: keeps.filter((x) => x.box.checked).map((x) => x.k), description: about.value });
+  const value = () => ({ name: name.value, notation: notation.value, domain: domain.value, codomain: codomain.value, variance: variance.value, preserves: keeps.filter((x) => x.box.checked).map((x) => x.k), ...(old?.now.onto !== undefined && { onto: old.now.onto }), ...(old?.now.additive && { additive: true }), ...(where.value.trim() && { where: parseWhere(where.value) }), description: about.value });
+  const where = whereField(() => {}, () => [bare(notation.value)]);
   const show = () => {
     const n = bare(notation.value) || 'F', op = variance.value === 'contravariant';
     const words = op ? { monos: 'monos to epis', epis: 'epis to monos', pullbacks: 'pullbacks to pushouts', pushouts: 'pushouts to pullbacks' } : { monos: 'monos', epis: 'epis', pullbacks: 'pullbacks', pushouts: 'pushouts' };
     keeps.forEach((x) => { x.label.textContent = cap(words[x.k]); });
     document.querySelector('#fct-keeps legend')?.replaceChildren(op ? 'It sends' : 'It preserves');
     const side = (c) => category(c).name;
-    shown.replaceChildren(tex(`${side(domain.value)}${op ? '^{\\mathrm{op}}' : ''} \\to ${side(codomain.value)}, \\qquad X \\mapsto ${applyTo(n, 'X')}, \\qquad f \\mapsto ${applyTo(n, 'f')}`));
+    shown.replaceChildren(tex(`${side(domain.value)}${op ? '^{\\mathrm{op}}' : ''} \\to ${side(codomain.value)}, \\qquad X \\mapsto ${applyTo(n, 'X')}, \\qquad f \\mapsto ${applyTo(n, 'f')}`)); where.show();
   };
   notation.oninput = domain.onchange = codomain.onchange = variance.onchange = show;
-  if (old) { const f = old.now; name.value = f.name; notation.value = f.notation; domain.value = f.domain; codomain.value = f.codomain; variance.value = f.variance; about.value = f.description ?? ''; keeps.forEach((x) => { x.box.checked = !!f.preserves?.includes(x.k); }); }
+  if (old) { const f = old.now; name.value = f.name; notation.value = f.notation; domain.value = f.domain; codomain.value = f.codomain; variance.value = f.variance; about.value = f.description ?? ''; where.input.value = whereText(f.where); keeps.forEach((x) => { x.box.checked = !!f.preserves?.includes(x.k); }); }
   propose({
     title: old ? `Edit the functor “${old.now.name}”` : 'Add a functor',
     body: [field('fct-name', 'Name', name, 'In words, such as “Hom out of an object”.'), field('fct-notation', 'Notation, in LaTeX', notation, 'Put a full stop where the object or arrow goes.'),
       h('div', { className: 'row' }, h('div', { className: 'col-sm-4' }, field('fct-domain', 'Domain', domain)), h('div', { className: 'col-sm-4' }, field('fct-codomain', 'Codomain', codomain)), h('div', { className: 'col-sm-4' }, field('fct-variance', 'Variance', variance))),
-      h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'What it does' }), shown), field('fct-about', 'Remark: what it does', split(about, renderInto), 'Markdown and $…$ work.'),
+      h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'What it does' }), shown), where.el, field('fct-about', 'Remark: what it does', split(about, renderInto), 'Markdown and $…$ work.'),
       h('fieldset', { id: 'fct-keeps', className: 'mb-3' }, h('legend', { className: 'form-label', textContent: 'It preserves' }), h('div', { className: 'keeps' }, ...keeps.map((x) => h('div', { className: 'form-check' }, x.box, x.label))), h('div', { className: 'form-text', textContent: 'Tick only what is always true. Images drop the marks for everything else.' })), noteField()],
     build: () => {
       let f;

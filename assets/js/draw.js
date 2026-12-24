@@ -102,7 +102,7 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
     if (labels && e[2]) {
       const u = (o.label_position ?? 50) / 100, bez = (z) => (1 - u) ** 2 * p[z] + 2 * u * (1 - u) * c[z] + u * u * r[z], mid = [bez(0), bez(1)];
       const side = typeof e[3] === 'number' ? e[3] : 0;
-      const k = side === 1 || side === 3 ? 0 : (side === 2 ? -1 : 1) * (9 + Math.abs(nrm[0]) * labelWidth(e[2]) * 3.5);
+      const k = side === 1 || side === 3 ? 0 : (side === 2 ? -1 : 1) * (9 + Math.abs(nrm[0]) * labelWidth(e[2]) * 3.5 + (/\\(?:prod|coprod|sum|bigoplus|frac)(?![a-zA-Z])/.test(e[2]) ? Math.abs(nrm[1]) * 6 : 0));
       put(e[2], mid[0] + nrm[0] * k, mid[1] + nrm[1] * k, `cd-e${k ? '' : ' cd-over'}`, { e: i }, ink);
     }
   });

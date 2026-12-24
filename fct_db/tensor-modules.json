@@ -10,5 +10,15 @@
   "pushouts"
  ],
  "description": "For a fixed right $R$-module $M$. It is right exact, and exact precisely when $M$ is flat.",
- "builtin": true
+ "builtin": true,
+ "where": [
+  {
+   "name": "R",
+   "type": "a ring"
+  },
+  {
+   "name": "M",
+   "type": "a right $R$-module"
+  }
+ ]
 }

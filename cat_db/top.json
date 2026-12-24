@@ -4,5 +4,6 @@
  "structure": "category",
  "description": "Topological spaces and continuous maps.",
  "builtin": true,
- "popular": 8
+ "popular": 8,
+ "products": "all"
 }

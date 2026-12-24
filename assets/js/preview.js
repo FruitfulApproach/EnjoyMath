@@ -6,7 +6,8 @@ import { validateCategory, metaOf } from './categories.js';
 import { validateFunctor } from './functors.js';
 import { validateRule } from './rule.js';
 import { renderInto } from './render.js';
-import { badges, tex } from './badges.js';
+import { badges, tex, typesLine } from './badges.js';
+import { typesOf } from './types.js';
 import { withActions } from './actions.js';
 import { roomy } from './draw.js';
 import { validateChase, CHASE_PATH } from './chase.js';
@@ -63,11 +64,11 @@ async function content({ meta, blocks }) {
     case 'delete-page': { const p = safe(PAGE_PATH), t = p && await file(p); return t ? page(t) : [gone()]; }
     case 'add-category': case 'edit-category': {
       const c = validateCategory(JSON.parse(blocks.category));
-      return [h('h3', {}, tex(c.name)), h('p', { textContent: `${c.size} ${c.structure}`.trim() }), prose(c.description)];
+      return [h('h3', {}, tex(c.name)), h('p', { textContent: `${c.size} ${c.structure}`.trim() }), typesLine(typesOf([c.name], c.where)) ?? '', prose(c.description)];
     }
     case 'add-functor': case 'edit-functor': {
       const f = validateFunctor(JSON.parse(blocks.functor));
-      return [h('h3', {}, tex(f.notation.replaceAll('.', '{\\cdot}'))), h('p', { textContent: `${f.variance}, from “${f.domain}” to “${f.codomain}”` }), prose(f.description)];
+      return [h('h3', {}, tex(f.notation.replaceAll('.', '{\\cdot}'))), h('p', { textContent: `${f.variance}, from “${f.domain}” to “${f.codomain}”` }), typesLine(typesOf([f.notation], f.where)) ?? '', prose(f.description)];
     }
     case 'add-rule': case 'edit-rule': return rule(validateRule(JSON.parse(blocks.rule)));
     case 'delete-rule': { const p = safe(RULE_PATH), r = p && await json(p); return r ? rule(validateRule(r)) : [gone()]; }

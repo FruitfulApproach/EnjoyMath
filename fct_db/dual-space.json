@@ -12,5 +12,11 @@
   "pushouts"
  ],
  "description": "Sends $V$ to the space of linear maps $V \\to k$, and a linear map to its transpose.",
- "builtin": true
+ "builtin": true,
+ "where": [
+  {
+   "name": "k",
+   "type": "a field"
+  }
+ ]
 }

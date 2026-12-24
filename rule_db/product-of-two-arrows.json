@@ -1,0 +1,24 @@
+{
+ "title": "Product of two arrows",
+ "description": "Arrows $f$ and $g$ have a product $f \\times g$, which works on each factor separately. It is $\\langle f \\circ \\mathrm{pr}_1, g \\circ \\mathrm{pr}_2 \\rangle$ by definition.",
+ "proof": "::: exercise\nShow that $\\langle f \\circ \\mathrm{pr}_1, g \\circ \\mathrm{pr}_2 \\rangle$ makes the diagram commute.\n:::\n\n::: exercise\nShow that it is the only arrow that does.\n:::\n\n::: exercise\nShow that products of arrows respect composition and identities, so that the product is a functor.\n:::",
+ "tags": [
+  "products",
+  "basic category theory"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter III, §4"
+  },
+  {
+   "source": "nlab",
+   "where": "cartesian product",
+   "url": "https://ncatlab.org/nlab/show/cartesian+product"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"A"],[0,1,"A'"],[1,0,"B"],[1,1,"B'"],[0,1,"f",2],[2,3,"g"]],"commutes":true,"category":"with-finite-products"},
+  {"diagram":[0,6,[1,0,"A \\times B"],[1,1,"A' \\times B'"],[0,0,"A"],[0,1,"A'"],[2,0,"B"],[2,1,"B'"],[0,1,"f \\times g",0,{"style":{"body":{"name":"dashed"}}}],[0,2,"\\mathrm{pr}_1",2],[0,4,"\\mathrm{pr}_2"],[1,3,"\\mathrm{pr}_1"],[1,5,"\\mathrm{pr}_2",2],[2,3,"f",2],[4,5,"g"]],"commutes":true,"category":"with-finite-products"}
+ ]
+}

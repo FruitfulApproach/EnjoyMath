@@ -4,5 +4,12 @@
  "structure": "abelian category",
  "description": "Vector spaces over a field $k$ and $k$-linear maps.",
  "builtin": true,
- "popular": 6
+ "popular": 6,
+ "products": "all",
+ "where": [
+  {
+   "name": "k",
+   "type": "a field"
+  }
+ ]
 }

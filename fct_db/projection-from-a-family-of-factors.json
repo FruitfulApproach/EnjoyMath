@@ -1,0 +1,26 @@
+{
+ "name": "Projection from a family of factors",
+ "notation": "\\mathrm{pr}_i(.)",
+ "domain": "product-of-a-family-of-categories",
+ "codomain": "c-i",
+ "variance": "covariant",
+ "onto": 0,
+ "where": [
+  {
+   "name": "i",
+   "type": "I"
+  },
+  {
+   "name": "I",
+   "type": "a set"
+  }
+ ],
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Sends the family $(X_i)_{i \\in I}$ to its member $X_i$ at the index $i$.",
+ "builtin": true
+}

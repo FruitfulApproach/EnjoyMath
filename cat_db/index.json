@@ -22,6 +22,7 @@
   "name": "\\mathbf{Set}",
   "size": "large",
   "structure": "category",
+  "products": "all",
   "description": "Sets and functions.",
   "builtin": true,
   "popular": 3
@@ -31,6 +32,7 @@
   "name": "\\mathbf{Ab}",
   "size": "large",
   "structure": "abelian category",
+  "products": "all",
   "description": "Abelian groups and group homomorphisms.",
   "builtin": true,
   "popular": 4
@@ -40,6 +42,13 @@
   "name": "R\\text{-}\\mathbf{Mod}",
   "size": "large",
   "structure": "abelian category",
+  "products": "all",
+  "where": [
+   {
+    "name": "R",
+    "type": "a ring"
+   }
+  ],
   "description": "Left modules over a ring $R$ and $R$-linear maps.",
   "builtin": true,
   "popular": 5
@@ -49,6 +58,13 @@
   "name": "\\mathbf{Vect}_k",
   "size": "large",
   "structure": "abelian category",
+  "products": "all",
+  "where": [
+   {
+    "name": "k",
+    "type": "a field"
+   }
+  ],
   "description": "Vector spaces over a field $k$ and $k$-linear maps.",
   "builtin": true,
   "popular": 6
@@ -58,6 +74,7 @@
   "name": "\\mathbf{Grp}",
   "size": "large",
   "structure": "category",
+  "products": "all",
   "description": "Groups and group homomorphisms.",
   "builtin": true,
   "popular": 7
@@ -67,6 +84,7 @@
   "name": "\\mathbf{Top}",
   "size": "large",
   "structure": "category",
+  "products": "all",
   "description": "Topological spaces and continuous maps.",
   "builtin": true,
   "popular": 8
@@ -84,6 +102,13 @@
   "name": "\\textbf{BigCat}_{v}",
   "size": "very large",
   "structure": "2-category",
+  "products": "all",
+  "where": [
+   {
+    "name": "v",
+    "type": "\\mathbb{N}"
+   }
+  ],
   "description": "Categories at universe level $v$, functors, and natural transformations as arrows between arrows.\n\nFix universes of sets $\\mathcal{U}_0 \\in \\mathcal{U}_1 \\in \\mathcal{U}_2 \\in \\cdots$, where the sets in $\\mathcal{U}_0$ are the ones usually called small. An object of $\\textbf{BigCat}_{v}$ is a category whose objects form a set in $\\mathcal{U}_{v+1}$, with a set in $\\mathcal{U}_v$ of arrows between any two of them.\n\nNo level contains itself: $\\textbf{BigCat}_{v}$ is not an object of $\\textbf{BigCat}_{v}$, but it is one of $\\textbf{BigCat}_{v+1}$. Everything at level $v$ is also at level $v+1$. The lowest level is [$\\textbf{BigCat}_0$](#/categories/bigcat-0).",
   "builtin": true
  },
@@ -92,7 +117,26 @@
   "name": "\\textbf{BigCat}_0",
   "size": "very large",
   "structure": "2-category",
+  "products": "all",
   "description": "The category that the [graph of categories and functors](#/graph) is a diagram in. Its objects are the locally small categories, whether small or large, such as $\\mathbf{Set}$, $\\mathbf{Ab}$, $\\mathbf{Top}$ and $\\mathbf{Cat}$. Its arrows are functors, and its arrows between arrows are natural transformations.\n\nIt is [$\\textbf{BigCat}_{v}$](#/categories/bigcat) at universe level $v = 0$. [$\\mathbf{Cat}$](#/categories/cat) is the part of it made of small categories.\n\nIt is not an object of itself, so it is not a point of that graph. It is an object of $\\textbf{BigCat}_1$. A contravariant functor from $\\mathcal{C}$ to $\\mathcal{D}$ is here an arrow $\\mathcal{C}^{\\mathrm{op}} \\to \\mathcal{D}$, which the graph draws dashed from $\\mathcal{C}$.",
+  "builtin": true
+ },
+ {
+  "slug": "c-i",
+  "name": "\\mathcal{C}_i",
+  "size": "",
+  "structure": "category",
+  "where": [
+   {
+    "name": "i",
+    "type": "I"
+   },
+   {
+    "name": "I",
+    "type": "a set"
+   }
+  ],
+  "description": "One arbitrary category for each index $i$, in a family $(\\mathcal{C}_i)_{i \\in I}$. In a list of $n$ categories the index set is $I = \\{1, \\dots, n\\}$.",
   "builtin": true
  },
  {
@@ -100,6 +144,7 @@
   "name": "\\mathbf{Cat}",
   "size": "large",
   "structure": "2-category",
+  "products": "all",
   "description": "Small categories, functors, and natural transformations as arrows between arrows.",
   "builtin": true
  },
@@ -108,6 +153,12 @@
   "name": "\\mathbf{Ch}(\\mathcal{A})",
   "size": "",
   "structure": "abelian category",
+  "where": [
+   {
+    "name": "\\mathcal{A}",
+    "type": "an abelian category"
+   }
+  ],
   "description": "Chain complexes in an abelian category $\\mathcal{A}$ and chain maps.",
   "builtin": true
  },
@@ -116,7 +167,16 @@
   "name": "\\mathbf{CRing}",
   "size": "large",
   "structure": "category",
+  "products": "all",
   "description": "Commutative rings with unit and unit-preserving homomorphisms.",
+  "builtin": true
+ },
+ {
+  "slug": "d",
+  "name": "\\mathcal{D}",
+  "size": "",
+  "structure": "category",
+  "description": "A second arbitrary category, for when $\\mathcal{C}$ is already in use.",
   "builtin": true
  },
  {
@@ -124,7 +184,75 @@
   "name": "\\mathbf{Pos}",
   "size": "large",
   "structure": "category",
+  "products": "all",
   "description": "Partially ordered sets and order-preserving maps.",
+  "builtin": true
+ },
+ {
+  "slug": "product-of-a-family-of-categories",
+  "name": "\\prod_{i \\in I} \\mathcal{C}_i",
+  "size": "",
+  "structure": "category",
+  "product": {
+   "kind": "family",
+   "of": [
+    "c-i"
+   ]
+  },
+  "where": [
+   {
+    "name": "I",
+    "type": "a set"
+   },
+   {
+    "name": "i",
+    "type": "I"
+   }
+  ],
+  "description": "Families. An object is a family $(X_i)_{i \\in I}$ with $X_i$ an object of $\\mathcal{C}_i$. An arrow is a family of arrows $X_i \\to Y_i$, and families are composed one index at a time.",
+  "builtin": true
+ },
+ {
+  "slug": "product-of-finitely-many-categories",
+  "name": "\\mathcal{C}_1 \\times \\cdots \\times \\mathcal{C}_n",
+  "size": "",
+  "structure": "category",
+  "product": {
+   "kind": "finite",
+   "of": [
+    "c-i"
+   ]
+  },
+  "where": [
+   {
+    "name": "n",
+    "type": "\\mathbb{N}"
+   },
+   {
+    "name": "i",
+    "type": "\\{1, \\dots, n\\}"
+   },
+   {
+    "name": "I",
+    "type": "a set"
+   }
+  ],
+  "description": "Lists of length $n$. An object is a list $(X_1, \\dots, X_n)$ with $X_i$ an object of $\\mathcal{C}_i$. An arrow is a list of arrows $X_i \\to Y_i$, and lists are composed one place at a time. For $n = 0$ there is one object and one arrow.",
+  "builtin": true
+ },
+ {
+  "slug": "product-of-two-categories",
+  "name": "\\mathcal{C} \\times \\mathcal{D}",
+  "size": "",
+  "structure": "category",
+  "product": {
+   "kind": "binary",
+   "of": [
+    "any",
+    "d"
+   ]
+  },
+  "description": "Pairs. An object is a pair $(X, Y)$ of an object $X$ of $\\mathcal{C}$ and an object $Y$ of $\\mathcal{D}$. An arrow $(X, Y) \\to (X', Y')$ is a pair of arrows $X \\to X'$ and $Y \\to Y'$, and pairs are composed one side at a time.",
   "builtin": true
  },
  {
@@ -132,6 +260,7 @@
   "name": "\\mathbf{Ring}",
   "size": "large",
   "structure": "category",
+  "products": "all",
   "description": "Rings with unit and unit-preserving homomorphisms.",
   "builtin": true
  },
@@ -149,6 +278,24 @@
   "size": "",
   "structure": "triangulated category",
   "description": "An arbitrary triangulated category: an additive category with a shift functor and distinguished triangles.",
+  "builtin": true
+ },
+ {
+  "slug": "with-finite-products",
+  "name": "\\mathcal{C}_{\\times}",
+  "size": "",
+  "structure": "category",
+  "products": "finite",
+  "description": "An arbitrary category with finite products: every two objects $A$ and $B$ have a product $A \\times B$, and there is a terminal object, which is the product of no objects.\n\nThe rules about finite products are stated here, so they can be used in every category that has them. That includes $\\mathbf{Set}$, $\\mathbf{Grp}$, $\\mathbf{Top}$ and every additive or abelian category.",
+  "builtin": true
+ },
+ {
+  "slug": "with-products",
+  "name": "\\mathcal{C}_{\\prod}",
+  "size": "",
+  "structure": "category",
+  "products": "all",
+  "description": "An arbitrary category with products over every index set $I$: every family $(A_i)_{i \\in I}$ of objects has a product $\\prod_{i \\in I} A_i$.\n\nThe rules about such products are stated here. $\\mathbf{Set}$, $\\mathbf{Ab}$ and $\\mathbf{Top}$ have all products. Finite abelian groups form an abelian category that has only the finite ones.",
   "builtin": true
  }
 ]
