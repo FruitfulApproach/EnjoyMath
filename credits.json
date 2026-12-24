@@ -342,6 +342,7 @@
  "rule_db/product-of-two-objects.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/pullback-of-an-epimorphism.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/pushout-of-a-monomorphism.json": [{"author":"claude","date":"2026-12-23"}],
+ "rule_db/right-identity-axiom.json": [{"login":"FruitfulApproach","issue":10,"date":"2026-12-24"}],
  "rule_db/second-triangle-identity.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/short-five-lemma-for-epimorphisms.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/short-five-lemma-for-monomorphisms.json": [{"author":"claude","date":"2026-12-23"}],

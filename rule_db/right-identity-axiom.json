@@ -1,0 +1,13 @@
+{
+ "title": "Right identity axiom",
+ "description": "In any category $\\mathcal{C}$, for any morphism $f: X \\to Y$, there exists a morphism $1_Y:Y\\to Y$ such that $1_Y \\circ f = f$.  \n\n\nThat is $1_Y$ forms a left identity under composition in $\\mathcal{C}$.",
+ "proof": "::: proof \nBy definition of category.   QED\n:::\n\n::: exercise\nFind a definition of \"category\" that you like, and note its composition axiom. \n:::",
+ "tags": [
+  "kernels"
+ ],
+ "steps": [
+  {"diagram":[0,2,[0,0,"X"],[1,0,"Y"],[0,1,"f",2]],"commutes":true,"category":"any"},
+  {"diagram":[0,3,[2,0,"X"],[0,0,"Y"],[1,0,"Y"],[2,0,"f"],[1,2,"1_Y",0,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"any"},
+  {"diagram":[0,3,[1,1,"X"],[0,0,"Y"],[0,1,"Y"],[2,0,"f",2],[1,2,"1_Y",2],[1,0,"f",0,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"any"}
+ ]
+}

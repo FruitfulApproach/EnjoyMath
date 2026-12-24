@@ -42,6 +42,7 @@
  {"tag":"isomorphism theorems","description":"Quotients by kernels, and quotients of quotients.","count":6,"rules":3,"proofs":3,"pages":0,"diagrams":0,"near":{"abelian categories":6,"exact sequences":6}},
  {"tag":"universal properties","count":6,"rules":2,"proofs":4,"pages":0,"diagrams":0,"near":{"abelian categories":6,"kernels and cokernels":6,"diagram chasing":4}},
  {"tag":"pullbacks and pushouts","description":"Fibre products and their duals.","count":4,"rules":2,"proofs":2,"pages":0,"diagrams":0,"near":{"abelian categories":4}},
+ {"tag":"kernels","count":1,"rules":1,"proofs":0,"pages":0,"diagrams":0,"near":{}},
  {"tag":"abelian groups","description":"Commutative groups.","count":0,"rules":0,"proofs":0,"pages":0,"diagrams":0,"near":{}},
  {"tag":"group theory","description":"Groups and their homomorphisms.","count":0,"rules":0,"proofs":0,"pages":0,"diagrams":0,"near":{}}
 ]
