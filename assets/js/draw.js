@@ -85,8 +85,10 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
     const mid = [(p[0] + r[0]) / 4 + c[0] / 2, (p[1] + r[1]) / 4 + c[1] / 2];
     mids[i] = mid;
     const body = st.body?.name, g = S('g', { class: e[0] >= n ? 'cell2' : 'arrow', 'data-e': i, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-    const line = (k) => `M${p[0] + nrm[0] * k} ${p[1] + nrm[1] * k}Q${c[0] + nrm[0] * k} ${c[1] + nrm[1] * k} ${r[0] + nrm[0] * k} ${r[1] + nrm[1] * k}`;
-    if (interactive) g.append(S('path', { d: line(0), class: 'hit' }));
+    // A mono tail is a vee whose point is a little way in: the line starts there, not behind it.
+    const inset = (k) => (st.tail?.name === 'mono' ? 5 - Math.abs(k) / 0.7 : 0), lead = towards(p, c);
+    const line = (k, from = inset(k)) => `M${p[0] + nrm[0] * k + lead[0] * from} ${p[1] + nrm[1] * k + lead[1] * from}Q${c[0] + nrm[0] * k} ${c[1] + nrm[1] * k} ${r[0] + nrm[0] * k} ${r[1] + nrm[1] * k}`;
+    if (interactive) g.append(S('path', { d: line(0, 0), class: 'hit' }));
     if (body !== 'none') for (const k of (o.level ?? (e[0] >= n ? 2 : 1)) > 1 ? [-2, 2] : [0]) g.append(S('path', { d: line(k), ...(/^dash/.test(body) && { 'stroke-dasharray': '5 4' }), ...(/^dot/.test(body) && { 'stroke-dasharray': '1 4' }) }));
     const tip = (at, d, s = 5.5) => S('path', { d: `M${at[0] - d[0] * s - d[1] * s * 0.7} ${at[1] - d[1] * s + d[0] * s * 0.7}L${at[0]} ${at[1]}L${at[0] - d[0] * s + d[1] * s * 0.7} ${at[1] - d[1] * s - d[0] * s * 0.7}` });
     const d1 = towards(c, r), d0 = towards(p, c), head = st.head?.name ?? 'arrowhead', tail = st.tail?.name;
