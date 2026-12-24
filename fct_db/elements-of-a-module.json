@@ -16,5 +16,6 @@
   "pullbacks"
  ],
  "description": "Forgets the addition and the action of $R$.",
- "builtin": true
+ "builtin": true,
+ "forgetful": true
 }

@@ -1,6 +1,6 @@
 // The equalities a commuting diagram states: for every two objects, all ways from one to the other are equal.
 // No page code here.
-import { blank, factors, lex, normal } from './labels.js';
+import { blank, factors, lex, normal, splitElements } from './labels.js';
 
 const optsOf = (c) => c.find((o) => o && typeof o === 'object' && !Array.isArray(o)) ?? {};
 const LIMIT = 4000, PER_LINE = 40;
@@ -21,7 +21,7 @@ function compare(a, b) {
 export function equalPaths(q) {
   const n = q[1], cells = q.slice(2), out = Array.from({ length: n }, () => []);
   cells.forEach((c, i) => { if (i >= n && c[0] < n && c[1] < n && !/^corner/.test(optsOf(c).style?.name ?? '')) out[c[0]].push(i); });
-  const object = (v) => (blank(cells[v][2]) ? '\\bullet' : cells[v][2]);
+  const object = (v) => (blank(cells[v][2]) ? '\\bullet' : splitElements(cells[v][2]).object);
   const isSum = (l) => factors(lex(l)).length > 1 || (() => { let d = 0; return lex(l).some(({ t }) => { if ('([{'.includes(t)) d++; else if (')]}'.includes(t)) d--; return !d && /^[+\-]$/.test(t); }); })();
   const name = (i, alone) => { const l = cells[i][2]; return blank(l) ? `(${object(cells[i][0])} \\to ${object(cells[i][1])})` : !alone && isSum(l) ? `(${l})` : l; };
   const key = (i) => (blank(cells[i][2]) ? `~${cells[i][0]}` : normal(cells[i][2]));

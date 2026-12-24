@@ -9,10 +9,25 @@ const TOKEN = new RegExp([
 const bare = (s) => { for (let was; was !== s;) { was = s; s = s.replace(/([(\[,]\s*)\{([^{}]*)\}(?=\s*[)\],])/g, '$1$2').replace(/(^|\s|\\(?:otimes|times|circ|oplus|Sigma))\{([A-Za-z]'*)\}/g, (_, a, b) => (a.startsWith('\\') ? `${a} ${b}` : a + b)); } return s; };
 export const tidy = (s) => bare(s.replace(/\^\{?\\prime\}?/g, "'").replace(/_\{([A-Za-z0-9])\}/g, '_$1'));
 /** [{t: text, v: is it a letter that can stand for something}] */
+/** "x, y \\in X" -> {elements: ['x', 'y'], object: 'X'}. Only an \\in outside all brackets counts. */
+export function splitElements(label) {
+  const s = String(label ?? '');
+  if (!s.includes('\\in')) return { elements: [], object: s };
+  const elements = [];
+  for (let i = 0, from = 0, depth = 0; i < s.length; i++) {
+    if ('([{'.includes(s[i]) || s.startsWith('\\langle', i)) depth++; else if (')]}'.includes(s[i]) || s.startsWith('\\rangle', i)) depth--;
+    else if (!depth && s[i] === ',') { elements.push(s.slice(from, i).trim()); from = i + 1; } else if (!depth && /^\\in(?![a-zA-Z])/.test(s.slice(i, i + 4))) { elements.push(s.slice(from, i).trim()); const object = s.slice(i + 3).trim(); return elements.every(Boolean) && object ? { elements, object } : { elements: [], object: s }; }
+  }
+  return { elements: [], object: s };
+}
+export const joinElements = (elements, object) => (elements.length ? `${elements.join(', ')} \\in ${object}` : object);
+/** An object is known by its own name, whatever elements are written in front of it. */
+const objectOf = (label) => splitElements(label).object;
+
 const seen = new Map(); // the same few labels are read over and over
 export const lex = (s) => {
   let r = seen.get(s);
-  if (!r) { r = Object.freeze([...tidy(s).matchAll(TOKEN)].map((m) => Object.freeze({ t: m[0], v: m.groups.v !== undefined }))); if (seen.size > 4000) seen.clear(); seen.set(s, r); }
+  if (!r) { r = Object.freeze([...tidy(objectOf(s)).matchAll(TOKEN)].map((m) => Object.freeze({ t: m[0], v: m.groups.v !== undefined }))); if (seen.size > 4000) seen.clear(); seen.set(s, r); }
   return r;
 };
 export const join = (ts) => ts.reduce((out, { t }) => out + (/\\[a-zA-Z]+$/.test(out) && /^[a-zA-Z]/.test(t) ? ' ' : '') + t, '');

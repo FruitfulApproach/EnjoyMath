@@ -25,7 +25,8 @@
   "products": "all",
   "description": "Sets and functions.",
   "builtin": true,
-  "popular": 3
+  "popular": 3,
+  "concrete": []
  },
  {
   "slug": "ab",
@@ -35,7 +36,10 @@
   "products": "all",
   "description": "Abelian groups and group homomorphisms.",
   "builtin": true,
-  "popular": 4
+  "popular": 4,
+  "concrete": [
+   "elements-of-an-abelian-group"
+  ]
  },
  {
   "slug": "r-mod",
@@ -51,7 +55,10 @@
   ],
   "description": "Left modules over a ring $R$ and $R$-linear maps.",
   "builtin": true,
-  "popular": 5
+  "popular": 5,
+  "concrete": [
+   "elements-of-a-module"
+  ]
  },
  {
   "slug": "vect",
@@ -67,7 +74,10 @@
   ],
   "description": "Vector spaces over a field $k$ and $k$-linear maps.",
   "builtin": true,
-  "popular": 6
+  "popular": 6,
+  "concrete": [
+   "elements-of-a-vector-space"
+  ]
  },
  {
   "slug": "grp",
@@ -77,7 +87,10 @@
   "products": "all",
   "description": "Groups and group homomorphisms.",
   "builtin": true,
-  "popular": 7
+  "popular": 7,
+  "concrete": [
+   "elements-of-a-group"
+  ]
  },
  {
   "slug": "top",
@@ -87,7 +100,10 @@
   "products": "all",
   "description": "Topological spaces and continuous maps.",
   "builtin": true,
-  "popular": 8
+  "popular": 8,
+  "concrete": [
+   "points"
+  ]
  },
  {
   "slug": "additive",
@@ -169,7 +185,12 @@
   "structure": "category",
   "products": "all",
   "description": "Commutative rings with unit and unit-preserving homomorphisms.",
-  "builtin": true
+  "builtin": true,
+  "concrete": [
+   "commutative-rings-are-rings",
+   "additive-group",
+   "elements-of-an-abelian-group"
+  ]
  },
  {
   "slug": "d",
@@ -223,7 +244,10 @@
   "structure": "category",
   "products": "all",
   "description": "Partially ordered sets and order-preserving maps.",
-  "builtin": true
+  "builtin": true,
+  "concrete": [
+   "elements-of-a-poset"
+  ]
  },
  {
   "slug": "product-of-a-family-of-categories",
@@ -299,7 +323,11 @@
   "structure": "category",
   "products": "all",
   "description": "Rings with unit and unit-preserving homomorphisms.",
-  "builtin": true
+  "builtin": true,
+  "concrete": [
+   "additive-group",
+   "elements-of-an-abelian-group"
+  ]
  },
  {
   "slug": "simplex",

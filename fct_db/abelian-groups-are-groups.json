@@ -10,5 +10,6 @@
   "pullbacks"
  ],
  "description": "Regards an abelian group as a group.",
- "builtin": true
+ "builtin": true,
+ "forgetful": true
 }

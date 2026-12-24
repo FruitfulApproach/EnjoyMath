@@ -1708,6 +1708,15 @@
   "category": "any"
  },
  {
+  "path": "content/remarks/concrete-categories.md",
+  "title": "Concrete categories and elements",
+  "summary": "Where objects have elements, and how to chase them in a diagram.",
+  "tags": [
+   "basic category theory",
+   "diagram chasing"
+  ]
+ },
+ {
   "path": "content/remarks/non-commutative.md",
   "title": "What “non-commutative” means",
   "summary": "No claim is made that the paths agree. They might, or might not.",

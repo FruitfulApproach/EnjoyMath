@@ -4,6 +4,7 @@
 // sends X to Hom(A, X) and f to Hom(A, f). With no full stop, F means F(.).
 import { SLUG, hasProducts, isAbelian } from './categories.js';
 import { validateWhere } from './types.js';
+import { joinElements, splitElements } from './labels.js';
 
 // A functor out of "an arbitrary abelian category" can be used in every abelian category, and so on.
 const GENERIC = {
@@ -72,7 +73,11 @@ export function image(q, functor, c, generic = null) {
     return parts.length === 2 ? parts[f.onto].trim() : null;
   };
   const on = (label) => (!label || label === '\\bullet' || (label === '0' && f.additive) ? label ?? '' : pick(label) ?? applyTo(notation, label));
-  const vertices = q.slice(2, 2 + n).map(([x, y, label = '', ...rest]) => (label ? [x, y, on(label), ...rest] : [x, y]));
+  const vertices = q.slice(2, 2 + n).map(([x, y, label = '', ...rest]) => {
+    // Forgetting structure keeps the elements. Any other functor may move them.
+    const { elements, object } = splitElements(label), name = on(object);
+    return label ? [x, y, f.forgetful && elements.length ? joinElements(elements, name) : name, ...rest] : [x, y];
+  });
   const out = [], next = Array.from({ length: n }, () => []);
   const optsOf = (e) => e.find((o) => o && typeof o === 'object' && !Array.isArray(o));
   const isCorner = (e) => /^corner/.test(optsOf(e)?.style?.name ?? '');
@@ -118,7 +123,8 @@ export function validateFunctor(f) {
   ok(notation && notation.length <= 160 && !/[\n$]/.test(notation), 'The functor needs a notation.');
   ok(SLUG.test(f.domain ?? '') && SLUG.test(f.codomain ?? ''), 'Choose a domain and a codomain.');
   ok(['covariant', 'contravariant'].includes(f.variance), 'Say whether it is covariant or contravariant.');
+  ok(f.forgetful !== true || f.variance === 'covariant', 'A forgetful functor is covariant.');
   ok(text('description') && text('description').length <= 2000, 'The functor needs a description of at most 2000 characters.');
   const where = validateWhere(f.where), preserves = ['monos', 'epis', 'pullbacks', 'pushouts'].filter((p) => f.preserves?.includes?.(p));
-  return { name: text('name'), notation, domain: f.domain, codomain: f.codomain, variance: f.variance, ...(f.additive === true && { additive: true }), ...([0, 1].includes(f.onto) && { onto: f.onto }), ...(where && { where }), ...(preserves.length && { preserves }), description: text('description') };
+  return { name: text('name'), notation, domain: f.domain, codomain: f.codomain, variance: f.variance, ...(f.additive === true && { additive: true }), ...(f.forgetful === true && { forgetful: true }), ...([0, 1].includes(f.onto) && { onto: f.onto }), ...(where && { where }), ...(preserves.length && { preserves }), description: text('description') };
 }

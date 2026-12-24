@@ -5,7 +5,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const S = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 
 export const labelWidth = (tex) => {
-  const plain = (tex ?? '').replace(/\\(ker|dim|hom|lim|deg|det|max|min|sup|inf|log|exp)(?![a-zA-Z])/g, '$1').replace(/\\(?:times|sqcup|circ|cong|otimes|oplus|to)(?![a-zA-Z])/g, 'MM').replace(/\\(?:operatorname|mathrm|mathbb|mathbf|mathcal|text)\b/g, '').replace(/\\[a-zA-Z]+/g, 'M').replace(/[{}^_\s\\]/g, '');
+  const plain = (tex ?? '').replace(/\\(ker|dim|hom|lim|deg|det|max|min|sup|inf|log|exp)(?![a-zA-Z])/g, '$1').replace(/\\(?:times|sqcup|circ|cong|otimes|oplus|to)(?![a-zA-Z])/g, 'MM').replace(/\\in(?![a-zA-Z])/g, 'MMM').replace(/\\(?:operatorname|mathrm|mathbb|mathbf|mathcal|text)\b/g, '').replace(/\\[a-zA-Z]+/g, 'M').replace(/[{}^_\s\\]/g, '');
   return Math.max(1, plain.length);
 };
 
@@ -80,7 +80,7 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
     const m = [(a[0] + b[0]) / 2 + nrm[0] * curve, (a[1] + b[1]) / 2 + nrm[1] * curve];
     const towards = (from, to) => { const L = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1; return [(to[0] - from[0]) / L, (to[1] - from[1]) / L]; };
     const ta = towards(a, m), tb = towards(b, m), ga = gap(e[0], ta), gb = gap(e[1], tb);
-    const p = [a[0] + ta[0] * ga, a[1] + ta[1] * ga], r = [b[0] + tb[0] * gb, b[1] + tb[1] * gb], c = m;
+    const p = [a[0] + ta[0] * ga, a[1] + ta[1] * ga], r = [b[0] + tb[0] * gb, b[1] + tb[1] * gb], c = curve ? m : [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2]; // labels of different lengths move the middle
     lines[i] = [p, c, r];
     const mid = [(p[0] + r[0]) / 4 + c[0] / 2, (p[1] + r[1]) / 4 + c[1] / 2];
     mids[i] = mid;

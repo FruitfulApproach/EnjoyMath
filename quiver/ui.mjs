@@ -8612,6 +8612,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    // For the page around: which cells are selected, and a new label for one of them, which can be undone.
+    window.enjoymathSelection = () => ui.quiver.cells.flatMap((level) => [...level]).flatMap((cell, i) => (ui.selection.has(cell) ? [i] : []));
+    let relabelling = false;
+    window.enjoymathRelabel = (i, to) => {
+        const cell = ui.quiver.cells.flatMap((level) => [...level])[i];
+        if (!cell || cell.label === to) return;
+        relabelling = true;
+        ui.history.add(ui, [{ kind: "label", labels: [{ cell, from: cell.label, to }] }], true);
+        relabelling = false;
+        ui.panel.update(ui);
+    };
+
     // Remove-only editing (#only=remove): everything Quiver does passes through its history, so any
     // step there that is not a deletion or a move is taken back at once. The page around it counts them.
     if (url_parameters().has("only")) {
@@ -8622,7 +8634,7 @@ document.addEventListener("DOMContentLoaded", () => {
         history.add = (ui, actions, ...rest) => {
             const before = history.present;
             add(ui, actions, ...rest);
-            if (back_to !== null || actions.every(({ kind }) => ["delete", "move"].includes(kind))) return;
+            if (relabelling || back_to !== null || actions.every(({ kind }) => ["delete", "move"].includes(kind))) return;
             back_to = before;
             // Quiver finishes what it was doing first.
             setTimeout(() => {

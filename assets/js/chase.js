@@ -9,7 +9,8 @@ import { validate } from './qjson.js';
 import { SLUG, named } from './categories.js';
 import { hasCycle } from './cycles.js';
 import { applies, image, target } from './functors.js';
-import { blank, factors, join, keyOf, lex, normal as norm, textOf, tidy } from './labels.js';
+import { blank, factors, join, joinElements, keyOf, lex, normal as norm, splitElements, textOf, tidy } from './labels.js';
+import { includes, used, weigh } from './elements.js';
 import { glue } from './glue.js';
 import { validateCitations } from './cite.js';
 import { exactAt, validateExact } from './exact.js';
@@ -22,11 +23,13 @@ const labels = (steps) => steps.flatMap((s) => s.diagram.slice(2).map((c) => c[2
 /** The variables of a rule: every letter that names an object, an arrow, or a factor of a composite. */
 export const variables = (steps) => new Set(labels(steps).flatMap((l) => factors(lex(l))).filter((f) => f.length === 1 && f[0].v).map((f) => f[0].t));
 /** Every letter used in these diagrams. */
-export const lettersIn = (steps) => new Set(labels(steps).flatMap((l) => lex(l).filter((x) => x.v).map((x) => x.t)));
+export const lettersIn = (steps) => used(labels(steps));
 
 /** Replaces variables, bracketing only where the reading would change. */
 export function substitute(label, sub) {
   if (blank(label)) return label ?? '';
+  const { elements, object } = splitElements(label);
+  if (elements.length) return joinElements(elements.map((x) => substitute(x, sub)), substitute(object, sub));
   const ts = lex(label), solid = ts.map((x, i) => i).filter((i) => ts[i].t.trim());
   return join(ts.map((x, i) => {
     if (!x.v || !sub.has(x.t)) return x;
@@ -196,7 +199,8 @@ export const consequences = (slug, rule, sub, at, ours) => rule.steps.slice(1).m
  * "hand" is left to the reader as an exercise.
  */
 export function check(steps, theorem, rules, cats, functors = () => null, only = null) {
-  return steps.map((s, i) => {
+  const carried = (i) => { const by = steps[i].by, f = by?.functor && by.from < i && functors(by.functor), made = f?.forgetful && functorImage(steps[by.from], f, cats); return made ? [made] : []; };
+  return weigh(steps.map((s, i) => {
     if (only && !only.includes(i)) return null;
     const by = s.by ?? {}, earlier = steps.slice(0, i), from = by.from < i ? steps[by.from] : null;
     if (by.given !== undefined && by.given < theorem.steps.length - 1 && follows(s, theorem.steps[by.given])) return { is: 'given', uses: [], ...cut(s, theorem.steps[by.given]) };
@@ -242,7 +246,7 @@ export function check(steps, theorem, rules, cats, functors = () => null, only =
     }
     const claimed = by.rule ? 'The rule named here does' : by.functor ? 'The functor named here does' : by.glue ? 'Gluing the steps named here does' : '';
     return { is: 'hand', uses: from ? [by.from] : [], ...(from && { step: by.from }), ...(claimed && { why: `${claimed} not give this diagram (any more).` }) };
-  });
+  }), steps, theorem, cats, carried);
 }
 
 /** The image of a step under a functor, or null when the functor does not start from its category. */
@@ -315,7 +319,7 @@ export function canSwap(steps, i, theorem, rules, cats, functors) {
 /** Totals for lists: is it finished, and how big is it? */
 export function summary(chase, theorem, rules, cats, functors) {
   const v = check(chase.steps, theorem, rules, cats, functors), count = (k) => v.filter((x) => x.is === k).length;
-  const reached = same(chase.steps.at(-1), theorem.steps.at(-1)) && v.at(-1).is !== 'given';
+  const reached = same(chase.steps.at(-1), theorem.steps.at(-1)) && includes(theorem.steps.at(-1), chase.steps.at(-1)) && v.at(-1).is !== 'given';
   return { finished: reached && !count('need'), reached, needs: count('need'), hand: count('hand'), premises: count('premise'), length: chase.steps.length,
     rules: [...new Set(v.filter((x) => x.is === 'rule').map((x) => x.rule))], largest: Math.max(...chase.steps.map((s) => s.diagram.length - 2)) };
 }

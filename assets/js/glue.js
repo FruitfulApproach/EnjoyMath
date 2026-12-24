@@ -4,7 +4,7 @@
 // bottom right corner, and so on for the other sides. When the right side of A and the left side of
 // B are the same directed path p, name by name, A and B can be glued along p. If both commute, so
 // does the result: any route that crosses p can be pushed along p, back into one of the two.
-import { normal } from './labels.js';
+import { joinElements, normal, splitElements } from './labels.js';
 
 const optsOf = (c) => c.find((o) => o && typeof o === 'object' && !Array.isArray(o)) ?? {};
 const isCorner = (c) => /^corner/.test(optsOf(c).style?.name ?? '');
@@ -66,7 +66,7 @@ export function seam(a, b, side) {
   return { a: p, b: r };
 }
 /** KaTeX for the path, e.g. A \xrightarrow{f} B. */
-export const pathTex = (q, p) => p.vertices.map((v, k) => `${k ? `\\xrightarrow{${q[2 + p.arrows[k - 1]][2] ?? ''}}` : ''}${q[2 + v][2]}`).join(' ');
+export const pathTex = (q, p) => p.vertices.map((v, k) => `${k ? `\\xrightarrow{${q[2 + p.arrows[k - 1]][2] ?? ''}}` : ''}${splitElements(q[2 + v][2]).object}`).join(' ');
 
 /** Both diagrams as one, or null when they do not share that side. */
 export function glue(a, b, side) {
@@ -97,6 +97,8 @@ export function glue(a, b, side) {
     return (x) => ranks.indexOf(Math.round(x * 1e6));
   };
   const fu = tidy(0), fw = tidy(1), cellsV = [...A.slice(0, nA), ...own.map((v) => B[v])].map((c, i) => [...put([fu(spots[i][0]), fw(spots[i][1])]), ...c.slice(2)]);
+  // Elements written on either drawing of a shared object are kept.
+  for (const [v, w] of shared) { const x = splitElements(cellsV[w][2]), y = splitElements(B[v][2]), more = y.elements.filter((e) => !x.elements.some((z) => normal(z) === normal(e))); if (more.length) cellsV[w] = [cellsV[w][0], cellsV[w][1], joinElements([...x.elements, ...more], x.object), ...cellsV[w].slice(3)]; }
   const n = cellsV.length, fromA = (i) => (i < nA ? i : i - nA + n), nextB = new Map(own.map((v, k) => [v, nA + k]));
   for (const [v, w] of shared) nextB.set(v, w);
   s.b.arrows.forEach((e, k) => nextB.set(e, fromA(s.a.arrows[k])));

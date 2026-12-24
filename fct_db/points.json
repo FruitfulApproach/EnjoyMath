@@ -11,5 +11,6 @@
   "pushouts"
  ],
  "description": "Forgets the topology.",
- "builtin": true
+ "builtin": true,
+ "forgetful": true
 }

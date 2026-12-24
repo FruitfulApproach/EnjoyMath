@@ -13,6 +13,7 @@ import { hasCycle } from '../assets/js/cycles.js';
 import { canonicalKey } from '../assets/js/canon.js';
 import { validate, fromUrl } from '../assets/js/qjson.js';
 import { drawnDiagrams } from './drawn.mjs';
+import { concrete } from '../assets/js/elements.js';
 import { aboutText, parseAbout } from '../assets/js/about.js';
 import { instances, mismatch, validateAdjunction } from '../assets/js/adjunctions.js';
 
@@ -47,7 +48,6 @@ export function buildIndex(root) {
     if (!SLUG.test(slug)) throw new Error(`cat_db/${f}: use lower-case letters, digits and dashes`);
     try { return { slug, ...validateCategory(raw), ...(raw.builtin && { builtin: true }), ...(raw.popular && { popular: raw.popular }) }; } catch (e) { throw new Error(`cat_db/${f}: ${e.message}`); }
   }).sort((a, b) => (a.popular ?? 99) - (b.popular ?? 99) || a.slug.localeCompare(b.slug));
-  write(join(root, 'cat_db/index.json'), cats);
   const known = new Set(cats.map((c) => c.slug));
   for (const c of cats) for (const s of c.product?.of ?? []) if (!known.has(s)) throw new Error(`cat_db/${c.slug}.json: there is no category “${s}”`);
   const read = (dir, check) => readdirSync(join(root, dir)).filter((f) => f.endsWith('.json') && f !== 'index.json').sort().map((f) => {
@@ -64,6 +64,9 @@ export function buildIndex(root) {
     return { slug, ...f, ...(raw.builtin && { builtin: true }), ...(raw.popular && { popular: raw.popular }) };
   }).sort((a, b) => (a.popular ?? 99) - (b.popular ?? 99) || a.name.localeCompare(b.name));
   write(join(root, 'fct_db/index.json'), functors);
+  const ways = concrete(functors);
+  for (const c of cats) if (ways.has(c.slug)) c.concrete = ways.get(c.slug);
+  write(join(root, 'cat_db/index.json'), cats);
   const adjs = existsSync(join(root, 'adj_db')) ? read('adj_db', (slug, raw) => {
     const a = validateAdjunction(raw), at = (s) => functors.find((f) => f.slug === s), wrong = mismatch(at(a.left), at(a.right));
     if (wrong) throw new Error(wrong);

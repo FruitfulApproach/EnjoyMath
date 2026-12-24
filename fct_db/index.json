@@ -106,6 +106,7 @@
   "domain": "ring",
   "codomain": "ab",
   "variance": "covariant",
+  "forgetful": true,
   "preserves": [
    "monos",
    "pullbacks"
@@ -278,6 +279,7 @@
   "domain": "grp",
   "codomain": "set",
   "variance": "covariant",
+  "forgetful": true,
   "preserves": [
    "monos",
    "epis",
@@ -293,6 +295,7 @@
   "domain": "r-mod",
   "codomain": "set",
   "variance": "covariant",
+  "forgetful": true,
   "where": [
    {
     "name": "R",
@@ -314,6 +317,7 @@
   "domain": "pos",
   "codomain": "set",
   "variance": "covariant",
+  "forgetful": true,
   "preserves": [
    "monos",
    "epis",
@@ -329,6 +333,7 @@
   "domain": "vect",
   "codomain": "set",
   "variance": "covariant",
+  "forgetful": true,
   "where": [
    {
     "name": "k",
@@ -350,6 +355,7 @@
   "domain": "ab",
   "codomain": "set",
   "variance": "covariant",
+  "forgetful": true,
   "preserves": [
    "monos",
    "epis",
@@ -619,6 +625,7 @@
   "domain": "ab",
   "codomain": "grp",
   "variance": "covariant",
+  "forgetful": true,
   "preserves": [
    "monos",
    "epis",
@@ -634,6 +641,7 @@
   "domain": "cring",
   "codomain": "ring",
   "variance": "covariant",
+  "forgetful": true,
   "preserves": [
    "monos",
    "epis",
@@ -763,6 +771,7 @@
   "domain": "top",
   "codomain": "set",
   "variance": "covariant",
+  "forgetful": true,
   "preserves": [
    "monos",
    "epis",
@@ -1122,6 +1131,7 @@
   "codomain": "ab",
   "variance": "covariant",
   "additive": true,
+  "forgetful": true,
   "preserves": [
    "monos",
    "epis",

@@ -628,3 +628,4 @@ a.cd-badge.is-commutes:hover, a.cd-badge.is-not:hover { filter: brightness(1.12)
 .adj-pic { width: fit-content; max-width: 100%; margin-block: 1rem; } .adj-rule { margin-top: 1.5rem; } .adj-rule h3 { font-size: 1.15rem; }
 .graph-stage .cd-e { font-size: 1.2rem; }
 .graph-stage.is-lit { padding-bottom: 11rem; }
+.element-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .5rem 1rem; min-height: 3rem; border-top: 1px solid var(--em-rule); } .element-acts[hidden] { display: none; } .element-acts .katex { font-size: 1.05em; } .takes { margin: .3rem 0 0; }

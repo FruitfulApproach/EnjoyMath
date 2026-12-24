@@ -16,5 +16,6 @@
   "pullbacks"
  ],
  "description": "Forgets the addition and the scalars.",
- "builtin": true
+ "builtin": true,
+ "forgetful": true
 }

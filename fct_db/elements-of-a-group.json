@@ -10,5 +10,6 @@
   "pullbacks"
  ],
  "description": "Forgets the group structure.",
- "builtin": true
+ "builtin": true,
+ "forgetful": true
 }

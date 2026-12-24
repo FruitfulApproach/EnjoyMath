@@ -9,5 +9,6 @@
   "pullbacks"
  ],
  "description": "Forgets the multiplication.",
- "builtin": true
+ "builtin": true,
+ "forgetful": true
 }

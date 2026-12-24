@@ -10,5 +10,6 @@
   "pullbacks"
  ],
  "description": "Forgets the addition.",
- "builtin": true
+ "builtin": true,
+ "forgetful": true
 }

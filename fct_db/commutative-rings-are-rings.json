@@ -10,5 +10,6 @@
   "pullbacks"
  ],
  "description": "Regards a commutative ring as a ring.",
- "builtin": true
+ "builtin": true,
+ "forgetful": true
 }
