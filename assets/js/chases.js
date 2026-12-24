@@ -15,6 +15,7 @@ import { citationList, citationSection, loadBib } from './citations.js';
 import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
+import { MOST, setStepsShown, stepsShown } from './settings.js';
 import { blobSha } from './editor.js';
 import { credit, creditsOf, nameOf } from './credits.js';
 import { glue, pathTex, seam } from './glue.js';
@@ -156,15 +157,10 @@ function reason(s, v, steps, long = false) {
 }
 
 /* ---- the proof as a carousel ---- */
-/** How many consecutive steps are on screen at once, so earlier ones need not be remembered. */
-const SHOWN = 'enjoymath.shown', MOST = 8, USUAL = 3;
-const readShown = () => { try { const n = Number(localStorage.getItem(SHOWN)); return Number.isInteger(n) && n >= 1 && n <= MOST ? n : USUAL; } catch { return USUAL; } };
-let shown = null;
-
 /** Works for stored proofs and for proposals nobody has approved yet. */
 export function carousel(chase, theorem) {
   const vs = verdicts(chase.steps, theorem), id = `chase-${Math.random().toString(36).slice(2, 8)}`, n = chase.steps.length;
-  shown ??= readShown();
+  let shown = stepsShown();
   let start = 0, cols = 1;
   const pics = chase.steps.map((s) => roomy(s.diagram, Infinity, s.commutes));
   const slides = chase.steps.map((s, i) => h('div', { className: 'stage-step', role: 'group', ariaLabel: `Step ${i + 1} of ${n}` },
@@ -176,7 +172,13 @@ export function carousel(chase, theorem) {
   const box = h('div', { className: 'stage-track', id, tabIndex: 0, role: 'group', ariaLabel: 'Proof steps' }, ...slides);
   const range = h('span', { className: 'quiet', role: 'status' });
   const pick = h('select', { className: 'form-select form-select-sm', id: `${id}-shown` }, ...Array.from({ length: MOST }, (_, k) => h('option', { value: k + 1, textContent: k + 1, selected: k + 1 === shown })));
-  pick.onchange = () => { shown = Number(pick.value); try { localStorage.setItem(SHOWN, shown); } catch { /* lasts for this visit */ } show(start); };
+  pick.onchange = () => setStepsShown(Number(pick.value));
+  // The same setting is in the gear menu.
+  const follow = () => {
+    if (!box.isConnected) { removeEventListener('stepsshown', follow); return; }
+    shown = stepsShown(); pick.value = shown; show(start);
+  };
+  addEventListener('stepsshown', follow);
 
   /** Each diagram is sized to the column it is in. */
   function fit() {

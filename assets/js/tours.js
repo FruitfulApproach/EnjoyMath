@@ -29,7 +29,7 @@ export const TOURS = [
     { open: menu, at: '[data-nav="rules"]', title: 'Rules and chases', text: 'Rules are theorems written in diagrams: this diagram implies that one. Chases are their proofs, one diagram at a time.' },
     { open: menu, at: '[data-nav="categories"]', title: 'Categories', text: 'Where diagrams live, and the functors between them.' },
     { at: '.site-bar [data-act="search"]', title: 'Search by diagram', text: 'Draw a shape and find every diagram that has it. This works from any page.' },
-    { at: '.settings-button', title: 'Settings', text: 'Turn tutorial mode on or off here, and the grid in the diagram editor. Next to it is the switch between the light and dark theme.' },
+    { at: '.settings-button', title: 'Settings', text: 'Turn tutorial mode on or off here, choose how many proof steps to see at once, and switch the grid in the diagram editor. Next to it is the switch between the light and dark theme.' },
   ] },
   { id: 'read', title: 'Read a page and do an exercise', about: 'Statements, working space and comments.', page: /^#\/read\//, steps: [
     { go: '#/read/reference/pullbacks', at: '.stmt-definition', title: 'A definition', text: 'The bar on the left tells you what you are looking at: yellow for a definition, blue for a theorem, orange for something you do.' },

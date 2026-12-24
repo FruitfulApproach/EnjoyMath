@@ -409,6 +409,7 @@ legend.form-label { font-size: 1rem; }
 
 .stage-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; }
 .stage-nav { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--em-act); color: var(--em-act-ink); } .stage-nav:disabled { background: var(--em-wash); color: var(--em-line); } .stage-nav:hover:not(:disabled) { background: var(--em-act-hover); }
+.set-steps { display: flex; align-items: center; justify-content: space-between; gap: .75rem; } .set-steps select { width: auto; }
 .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-bottom: .6rem; } .stage-bar select { width: auto; }
 .stage-track { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 1px; background: var(--em-surface); border: 1px solid var(--em-rule); border-radius: 10px; overflow: hidden; }
 .stage-step { display: flex; flex-direction: column; min-width: 0; box-shadow: 0 0 0 1px var(--em-rule); } .stage-step[hidden] { display: none; }

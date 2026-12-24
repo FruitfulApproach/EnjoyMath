@@ -10,7 +10,7 @@ It shows every diagram drawn on the site (database, rules, proofs and pages), ea
 
 ## Reading a diagram chase
 
-Several consecutive steps are on screen at once, so earlier ones don't have to be remembered. "Steps shown at once" above the proof sets how many, from 1 to 8 (3 unless changed), and the browser remembers it. The arrows, the left and right keys and swiping move on by one step.
+Several consecutive steps are on screen at once, so earlier ones don't have to be remembered. "Steps shown at once" above the proof, also in the gear menu, sets how many, from 1 to 8 (3 unless changed), and the browser remembers it. The arrows, the left and right keys and swiping move on by one step.
 
 ## Put it online
 
