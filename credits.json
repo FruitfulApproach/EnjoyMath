@@ -400,7 +400,7 @@
  "tag_db/commutative-squares.json": [{"author":"claude","date":"2026-12-23"}],
  "tag_db/coproducts.json": [{"author":"claude","date":"2026-12-23"}],
  "tag_db/derived-functors.json": [{"author":"claude","date":"2026-12-23"}],
- "tag_db/diagram-chasing.json": [{"author":"claude","date":"2026-12-23"}],
+ "tag_db/diagram-chasing.json": [{"author":"claude","date":"2026-12-23"},{"login":"FruitfulApproach","issue":12,"date":"2026-12-24","edit":true}],
  "tag_db/elementary-toposes.json": [{"author":"claude","date":"2026-12-23"}],
  "tag_db/equivalence-relations.json": [{"author":"claude","date":"2026-12-23"}],
  "tag_db/exact-sequences.json": [{"author":"claude","date":"2026-12-23"}],
