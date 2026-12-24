@@ -1,0 +1,17 @@
+{
+ "rule": "covering-the-start-of-an-exact-sequence",
+ "in": "r-mod",
+ "title": "Chase an element",
+ "description": "Take $b \\in B$ with $g(b) = 0$. Lift your way through $A$ and $S$, to find where $b$ comes from: the row is exact at $B$.",
+ "tags": [
+  "diagram chasing"
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"S"],[1,0,"A"],[2,0,"B"],[3,0,"C"],[0,1,"e",0,{"style":{"head":{"name":"epi"}}}],[1,2,"f",0],[2,3,"g",0]],"commutes":true,"category":"r-mod","exact":[[5,6]],"by":{"given":0}},
+  {"diagram":[0,4,[0,0,"S"],[1,0,"A"],[2,0,"b \\in B"],[3,0,"g(b) = 0 \\in C"],[0,1,"e",0,{"style":{"head":{"name":"epi"}}}],[1,2,"f",0],[2,3,"g",0]],"commutes":true,"category":"r-mod","exact":[[5,6]],"by":{"from":0}},
+  {"diagram":[0,4,[0,0,"S"],[1,0,"a \\in A"],[2,0,"b = f(a) \\in B"],[3,0,"g(b) = 0 \\in C"],[0,1,"e",0,{"style":{"head":{"name":"epi"}}}],[1,2,"f",0],[2,3,"g",0]],"commutes":true,"category":"r-mod","exact":[[5,6]],"by":{"from":1}},
+  {"diagram":[0,4,[0,0,"s \\in S"],[1,0,"a = e(s) \\in A"],[2,0,"b = f(a) \\in B"],[3,0,"g(b) = 0 \\in C"],[0,1,"e",0,{"style":{"head":{"name":"epi"}}}],[1,2,"f",0],[2,3,"g",0]],"commutes":true,"category":"r-mod","exact":[[5,6]],"by":{"from":2}},
+  {"diagram":[0,4,[0,0,"s \\in S"],[1,0,"a = e(s) \\in A"],[2,0,"b = f(a) = f(e(s)) \\in B"],[3,0,"g(b) = 0 \\in C"],[0,1,"e",0,{"style":{"head":{"name":"epi"}}}],[1,2,"f",0],[2,3,"g",0]],"commutes":true,"category":"r-mod","exact":[[5,6]],"by":{"from":3}},
+  {"diagram":[0,3,[0,0,"S"],[1,0,"B"],[2,0,"C"],[0,1,"f \\circ e",0],[1,2,"g",0]],"commutes":true,"category":"r-mod","exact":[[3,4]],"by":{"from":4}}
+ ]
+}

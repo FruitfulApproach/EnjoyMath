@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { concrete, letterFor, mapped, take, valueOf } from '../assets/js/elements.js';
+import { concrete, letterFor, lifted, mapped, take, valueOf } from '../assets/js/elements.js';
 import { normal, splitElements } from '../assets/js/labels.js';
 import { check, matches, summary, within } from '../assets/js/chase.js';
 import { image } from '../assets/js/functors.js';
@@ -52,4 +52,26 @@ test('rules see the object, and the checker looks after the elements', () => {
   assert.equal(run(c3, t3)[1].is, 'part');
   // Leaving the element out does not reach the goal.
   assert.ok(summary({ steps: c3 }, t3, rule, at).finished); assert.ok(!summary({ steps: [c3[0], S(arrow('X', 'Y'), { from: 0 })] }, t3, rule, at).finished);
+});
+test('an element chase in modules is followed step by step', async () => {
+  const { placed } = await import('../assets/js/chase.js'), four = rule('four-lemma-for-monomorphisms'), T = placed(four, 'r-mod', at), base = T.steps[0];
+  const on = (o) => ({ ...base, diagram: base.diagram.map((c, i) => (i > 1 && i < 2 + base.diagram[1] && o[c[2]] ? [c[0], c[1], `${o[c[2]]} \\in ${c[2]}`] : c)) });
+  const steps = [on({}), on({ C: 'z', "C'": 'c(z) = 0' }), on({ "D'": "d(h(z)) = h'(c(z)) = 0" }), on({ D: 'h(z) = 0' }), on({ B: 'y', C: 'g(y) = z' }), on({ "A'": "x'", "B'": "f'(x') = b(y)" }), on({ A: 'x', "A'": "a(x) = x'" }), on({ B: 'f(x) = y' }), on({ C: 'z = g(f(x)) = 0' }), T.steps.at(-1)].map((s, i) => ({ ...s, by: i ? { from: i - 1 } : { given: 0 } }));
+  const v = check(steps, T, rule, at); assert.ok(v.every((x) => x.is !== 'hand'), JSON.stringify(v)); assert.deepEqual(v.at(-1).told, [{ kind: 'mono', letter: 'z' }]);
+  assert.ok(summary({ in: 'r-mod', steps }, four, rule, at).finished); assert.ok(!summary({ steps }, four, rule, at).finished);
+  // Nothing may be skipped, and nothing false is let through.
+  for (const o of [{ C: 'z = 0' }, { C: '2z = 0' }, { A: 'x', C: 'g(f(x)) = z' }, { "A'": 'c(z)' }, { A: 'f' }, { B: 'y', "B'": 'b(y) = w' }, { D: 'h(z) = 1' }]) assert.equal(check([steps[0], steps[1], { ...on(o), by: { from: 1 } }], T, rule, at)[2].is, 'hand', JSON.stringify(o));
+  assert.equal(check([steps[0], steps[1], { ...T.steps.at(-1), by: { from: 1 } }], T, rule, at)[2].is, 'hand');
+  // An element with more known about it than the claim allows proves nothing.
+  const extra = [steps[0], { ...on({ C: 'z', D: 'h(z) = 0', "C'": 'c(z) = 0' }), by: { from: 0 } }, { ...on({ B: 'y', C: 'g(y) = z' }), by: { from: 1 } }, steps[5], steps[6], steps[7], steps[8], steps[9]].map((s, i) => ({ ...s, by: i ? { from: i - 1 } : { given: 0 } }));
+  assert.equal(check(extra, T, rule, at).at(-1).is, 'hand');
+});
+test('the element chases on the site are finished, and leave nothing to the reader', () => {
+  const list = load('chase_db').filter((c) => c.in); assert.ok(list.length >= 50);
+  for (const c of list) assert.ok(c.finished && !c.hand && !c.premises && c.in === 'r-mod', c.rule);
+});
+test('mapping and lifting equations', () => {
+  assert.equal(mapped(arrow('z = g(y), h(z) = 0 \\in X', 'Y'), 2), 'f(z) = f(g(y)), f(h(z)) = 0 \\in Y');
+  assert.deepEqual(lifted(arrow('X', 'y \\in Y'), 2), { 0: 'x \\in X', 1: 'y = f(x) \\in Y' });
+  assert.equal(lifted(arrow('x \\in X', 'y = f(x) \\in Y'), 2), null); assert.equal(lifted(arrow('X', 'Y'), 2), null);
 });

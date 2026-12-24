@@ -1,0 +1,17 @@
+{
+ "rule": "short-five-lemma-for-epimorphisms",
+ "in": "r-mod",
+ "title": "Chase an element",
+ "description": "Take any $d \\in B'$. Lift your way through $A'$ and $A$, to find something that $b$ sends to $d$: it is surjective.",
+ "tags": [
+  "diagram chasing"
+ ],
+ "steps": [
+  {"diagram":[0,6,[2,1,"C'"],[1,1,"B'"],[0,1,"A'"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"g'",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f'",2,{"style":{"tail":{"name":"mono"}}}],[4,3,"g",0,{"style":{"head":{"name":"epi"}}}],[5,4,"f",0,{"style":{"tail":{"name":"mono"}}}],[3,0,"c",0,{"style":{"head":{"name":"epi"}}}],[4,1,"b",2],[5,2,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","exact":[[7,6],[9,8]],"by":{"given":0}},
+  {"diagram":[0,6,[2,1,"C'"],[1,1,"d \\in B'"],[0,1,"A'"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"g'",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f'",2,{"style":{"tail":{"name":"mono"}}}],[4,3,"g",0,{"style":{"head":{"name":"epi"}}}],[5,4,"f",0,{"style":{"tail":{"name":"mono"}}}],[3,0,"c",0,{"style":{"head":{"name":"epi"}}}],[4,1,"b",2],[5,2,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","exact":[[7,6],[9,8]],"by":{"from":0}},
+  {"diagram":[0,6,[2,1,"C'"],[1,1,"d = f'(e) \\in B'"],[0,1,"e \\in A'"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"g'",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f'",2,{"style":{"tail":{"name":"mono"}}}],[4,3,"g",0,{"style":{"head":{"name":"epi"}}}],[5,4,"f",0,{"style":{"tail":{"name":"mono"}}}],[3,0,"c",0,{"style":{"head":{"name":"epi"}}}],[4,1,"b",2],[5,2,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","exact":[[7,6],[9,8]],"by":{"from":1}},
+  {"diagram":[0,6,[2,1,"C'"],[1,1,"d = f'(e) \\in B'"],[0,1,"e = a(h) \\in A'"],[2,0,"C"],[1,0,"B"],[0,0,"h \\in A"],[1,0,"g'",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f'",2,{"style":{"tail":{"name":"mono"}}}],[4,3,"g",0,{"style":{"head":{"name":"epi"}}}],[5,4,"f",0,{"style":{"tail":{"name":"mono"}}}],[3,0,"c",0,{"style":{"head":{"name":"epi"}}}],[4,1,"b",2],[5,2,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","exact":[[7,6],[9,8]],"by":{"from":2}},
+  {"diagram":[0,6,[2,1,"C'"],[1,1,"d = f'(e) = b(f(h)) = f'(a(h)) \\in B'"],[0,1,"e = a(h) \\in A'"],[2,0,"C"],[1,0,"B"],[0,0,"h \\in A"],[1,0,"g'",2,{"style":{"head":{"name":"epi"}}}],[2,1,"f'",2,{"style":{"tail":{"name":"mono"}}}],[4,3,"g",0,{"style":{"head":{"name":"epi"}}}],[5,4,"f",0,{"style":{"tail":{"name":"mono"}}}],[3,0,"c",0,{"style":{"head":{"name":"epi"}}}],[4,1,"b",2],[5,2,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","exact":[[7,6],[9,8]],"by":{"from":3}},
+  {"diagram":[0,2,[1,0,"B'"],[0,0,"B"],[1,0,"b",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","by":{"from":4}}
+ ]
+}

@@ -10,11 +10,12 @@ import { SLUG, named } from './categories.js';
 import { hasCycle } from './cycles.js';
 import { applies, image, target } from './functors.js';
 import { blank, factors, join, joinElements, keyOf, lex, normal as norm, splitElements, textOf, tidy } from './labels.js';
-import { includes, used, weigh } from './elements.js';
+import { includes, mentions, used, weigh } from './elements.js';
 import { glue } from './glue.js';
 import { validateCitations } from './cite.js';
 import { exactAt, validateExact } from './exact.js';
-import { derive } from './derive.js';
+import { derive, knowledge } from './derive.js';
+import { Elements, modular, weighStep } from './modules.js';
 
 /* ---- labels ---- */
 /** The variable a label consists of, or null. */
@@ -200,8 +201,25 @@ export const consequences = (slug, rule, sub, at, ours) => rule.steps.slice(1).m
  */
 export function check(steps, theorem, rules, cats, functors = () => null, only = null) {
   const carried = (i) => { const by = steps[i].by, f = by?.functor && by.from < i && functors(by.functor), made = f?.forgetful && functorImage(steps[by.from], f, cats); return made ? [made] : []; };
+  // Elements of modules: what the steps so far say about them, kept up as the steps go by.
+  const logs = new Map(), logOf = (c) => { if (!logs.has(c)) logs.set(c, []); return logs.get(c); };
+  const lectured = (i, v) => {
+    const s = steps[i], log = logOf(s.category);
+    if (!mentions(s)) return v;
+    const sound = !v || v.is !== 'hand', near = steps.slice(0, sound ? i + 1 : i), names = new Set(near.concat(s, theorem.steps).flatMap((t) => t.diagram.slice(2).filter((c) => !blank(c[2])).flatMap((c) => { const f = factors(lex(c[2])); return f.length === 1 && f[0].length === 1 ? [f[0][0].t] : []; })));
+    const got = weighStep(new Elements(knowledge(near, s.category, true), log), s, names);
+    if (got.why) return v && { ...v, is: 'hand', why: got.why };
+    log.push(...got.log);
+    if (!v) return v;
+    const uses = steps.slice(0, i).flatMap((t, k) => (t.category === s.category && mentions(t) ? [k] : []));
+    return { ...v, uses: [...new Set([...v.uses, ...(got.says.some((x) => !x.take) ? uses : [])])].sort((a, b) => a - b), ...(got.says.length && { says: got.says }) };
+  };
   return weigh(steps.map((s, i) => {
-    if (only && !only.includes(i)) return null;
+    const v = only && !only.includes(i) ? null : judge(s, i);
+    return modular(cats(s.category)) ? lectured(i, v) : v;
+  }), steps, theorem, cats, carried);
+
+  function judge(s, i) {
     const by = s.by ?? {}, earlier = steps.slice(0, i), from = by.from < i ? steps[by.from] : null;
     if (by.given !== undefined && by.given < theorem.steps.length - 1 && follows(s, theorem.steps[by.given])) return { is: 'given', uses: [], ...cut(s, theorem.steps[by.given]) };
     if (by.functor && from) {
@@ -241,12 +259,13 @@ export function check(steps, theorem, rules, cats, functors = () => null, only =
       return follows(goal, s) ? { is: 'need', uses: [], why: 'This contains what is to be proved, so it cannot be assumed.' } : { is: 'premise', uses: [] };
     }
     if (!by.rule && !by.functor && !by.glue) {
-      const chased = derive(s, earlier, applies({ domain: 'additive' }, cats(s.category)));
-      if (chased) return { is: 'chase', uses: chased.uses };
+      const told = [], log = logs.get(s.category), pointed = applies({ domain: 'additive' }, cats(s.category));
+      const chased = derive(s, earlier, pointed) ?? (log?.length ? derive(s, earlier, pointed, new Elements(knowledge(earlier, s.category, pointed), log), told) : null);
+      if (chased) return { is: 'chase', uses: [...new Set([...chased.uses, ...(told.length ? earlier.flatMap((e, k) => (mentions(e) ? [k] : [])) : [])])].sort((a, b) => a - b), ...(told.length && { told: told.map(({ kind, letter }) => ({ kind, letter })) }) };
     }
     const claimed = by.rule ? 'The rule named here does' : by.functor ? 'The functor named here does' : by.glue ? 'Gluing the steps named here does' : '';
     return { is: 'hand', uses: from ? [by.from] : [], ...(from && { step: by.from }), ...(claimed && { why: `${claimed} not give this diagram (any more).` }) };
-  }), steps, theorem, cats, carried);
+  }
 }
 
 /** The image of a step under a functor, or null when the functor does not start from its category. */
@@ -317,7 +336,17 @@ export function canSwap(steps, i, theorem, rules, cats, functors) {
   return before[i].is === after[i + 1].is && before[i + 1].is === after[i].is;
 }
 /** Totals for lists: is it finished, and how big is it? */
-export function summary(chase, theorem, rules, cats, functors) {
+/**
+ * A rule about any abelian category, read in one of them: chase.in names a category, and the proof is about that one only.
+ * Modules have elements, so there a proof can use them.
+ */
+export function placed(theorem, category, cats) {
+  if (!category || theorem.placed === category) return theorem;
+  const c = cats(category), into = (x) => (x !== category && c && applies({ domain: x }, c) ? category : x);
+  return { ...theorem, placed: category, steps: theorem.steps.map((s) => ({ ...s, category: into(s.category) })) };
+}
+export function summary(chase, whole, rules, cats, functors) {
+  const theorem = placed(whole, chase.in, cats);
   const v = check(chase.steps, theorem, rules, cats, functors), count = (k) => v.filter((x) => x.is === k).length;
   const reached = same(chase.steps.at(-1), theorem.steps.at(-1)) && includes(theorem.steps.at(-1), chase.steps.at(-1)) && v.at(-1).is !== 'given';
   return { finished: reached && !count('need'), reached, needs: count('need'), hand: count('hand'), premises: count('premise'), length: chase.steps.length,
@@ -359,5 +388,6 @@ export function validateChase(c) {
     return { ...named(s), diagram: s.diagram, commutes: s.commutes, category: s.category, ...(exact && { exact }), by };
   });
   const citations = validateCitations(c.citations), tags = validateTags(c.tags);
-  return { rule: c.rule, title, ...(description && { description }), ...(tags && { tags }), ...(citations && { citations }), steps };
+  ok(c.in === undefined || SLUG.test(c.in), 'The category of the proof is malformed.');
+  return { rule: c.rule, ...(c.in && { in: c.in }), title, ...(description && { description }), ...(tags && { tags }), ...(citations && { citations }), steps };
 }

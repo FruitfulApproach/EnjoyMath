@@ -1,0 +1,17 @@
+{
+ "rule": "exactness-by-embedding-the-cokernel",
+ "in": "r-mod",
+ "title": "Chase an element",
+ "description": "Take $b \\in B$ with $g(b) = 0$. Lift it to $A$, to find where $b$ comes from: the row is exact at $B$.",
+ "tags": [
+  "diagram chasing"
+ ],
+ "steps": [
+  {"diagram":[0,5,[2,1,"S"],[1,1,"\\operatorname{coker} f"],[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"m",2,{"style":{"tail":{"name":"mono"}}}],[2,0,"x",0],[3,1,"\\mathrm{p}_f",2,{"style":{"head":{"name":"epi"}}}],[3,2,"g",0],[4,3,"f",0],[4,2,"0",0,{"curve":-2}]],"commutes":true,"category":"r-mod","by":{"given":0}},
+  {"diagram":[0,5,[2,1,"S"],[1,1,"\\operatorname{coker} f"],[2,0,"g(b) = 0 \\in C"],[1,0,"b \\in B"],[0,0,"A"],[1,0,"m",2,{"style":{"tail":{"name":"mono"}}}],[2,0,"x",0],[3,1,"\\mathrm{p}_f",2,{"style":{"head":{"name":"epi"}}}],[3,2,"g",0],[4,3,"f",0],[4,2,"0",0,{"curve":-2}]],"commutes":true,"category":"r-mod","by":{"from":0}},
+  {"diagram":[0,5,[2,1,"m(\\mathrm{p}_f(b)) = x(g(b)) = 0 \\in S"],[1,1,"\\operatorname{coker} f"],[2,0,"g(b) = 0 \\in C"],[1,0,"b \\in B"],[0,0,"A"],[1,0,"m",2,{"style":{"tail":{"name":"mono"}}}],[2,0,"x",0],[3,1,"\\mathrm{p}_f",2,{"style":{"head":{"name":"epi"}}}],[3,2,"g",0],[4,3,"f",0],[4,2,"0",0,{"curve":-2}]],"commutes":true,"category":"r-mod","by":{"from":1}},
+  {"diagram":[0,5,[2,1,"S"],[1,1,"\\mathrm{p}_f(b) = 0 \\in \\operatorname{coker} f"],[2,0,"g(b) = 0 \\in C"],[1,0,"b \\in B"],[0,0,"A"],[1,0,"m",2,{"style":{"tail":{"name":"mono"}}}],[2,0,"x",0],[3,1,"\\mathrm{p}_f",2,{"style":{"head":{"name":"epi"}}}],[3,2,"g",0],[4,3,"f",0],[4,2,"0",0,{"curve":-2}]],"commutes":true,"category":"r-mod","by":{"from":2}},
+  {"diagram":[0,5,[2,1,"S"],[1,1,"\\operatorname{coker} f"],[2,0,"g(b) = 0 \\in C"],[1,0,"b = f(a) \\in B"],[0,0,"a \\in A"],[1,0,"m",2,{"style":{"tail":{"name":"mono"}}}],[2,0,"x",0],[3,1,"\\mathrm{p}_f",2,{"style":{"head":{"name":"epi"}}}],[3,2,"g",0],[4,3,"f",0],[4,2,"0",0,{"curve":-2}]],"commutes":true,"category":"r-mod","by":{"from":3}},
+  {"diagram":[0,3,[2,0,"C"],[1,0,"B"],[0,0,"A"],[1,0,"g",2],[2,1,"f",2]],"commutes":true,"category":"r-mod","exact":[[4,3]],"by":{"from":4}}
+ ]
+}

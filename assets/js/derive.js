@@ -149,18 +149,23 @@ function gather(earlier, pointed) {
     for (const { w, uses } of epis.values()) if (w.t === u.s && w.list.length === 1) { const r = equal(cat(w, u), cat(w, v), depth - 1); if (r) return joinU(r, uses); }
     return null;
   };
-  return { word, path, equal, split, monos, epis, exact, keyOf, info, objects };
+  return { word, path, equal, split, spread, monos, epis, exact, keyOf, info, objects };
 }
 
 let memory = { list: [], pointed: null, know: null };
-/** The steps this one follows from, or null. */
-export function derive(s, earlier, pointed) {
-  const p = parse(s);
-  if (p.odd || p.cut || !earlier.length) return null;
-  const list = earlier.map((e, k) => [e, k]).filter(([e]) => e.category === s.category);
+/** What these steps say about arrows. */
+export function knowledge(earlier, category, pointed) {
+  const list = earlier.map((e, k) => [e, k]).filter(([e]) => e.category === category);
   const again = memory.pointed === pointed && memory.list.length === list.length && list.every((x, i) => x[0] === memory.list[i][0] && x[1] === memory.list[i][1]);
   if (!again) memory = { list, pointed, know: gather(list, pointed) };
-  const know = memory.know, uses = new Set(), words = new Map(), use = (set) => { if (!set) return false; set.forEach((k) => uses.add(k)); return true; };
+  return memory.know;
+}
+/** The steps this one follows from, or null. */
+/** by: an element argument (modules.js) that may show what following arrows does not. told collects what it showed. */
+export function derive(s, earlier, pointed, by = null, told = []) {
+  const p = parse(s);
+  if (p.odd || p.cut || !earlier.length) return null;
+  const know = knowledge(earlier, s.category, pointed), tell = (x) => { if (x) told.push(x); return !!x; }, uses = new Set(), words = new Map(), use = (set) => { if (!set) return false; set.forEach((k) => uses.add(k)); return true; };
   for (const o of p.objects) if (o === null || !(know.objects.has(o) || (pointed && o === '0'))) return null;
   for (const a of p.arrows.values()) {
     const w = know.word(a);
@@ -170,19 +175,20 @@ export function derive(s, earlier, pointed) {
   }
   p.objects.forEach((o, v) => { if (o !== '0' && ![...p.arrows.values()].some((a) => a.s === o || a.t === o)) uses.add(know.objects.get(o)); });
   for (const a of p.arrows.values()) {
-    if (a.mono && !(a.s === '0' && pointed) && !use(know.split(know.monos, words.get(a.i)))) return null;
-    if (a.epi && !(a.t === '0' && pointed) && !use(know.split(know.epis, words.get(a.i)))) return null;
+    if (a.mono && !(a.s === '0' && pointed) && !use(know.split(know.monos, words.get(a.i))) && !tell(by?.mono(words.get(a.i)))) return null;
+    if (a.epi && !(a.t === '0' && pointed) && !use(know.split(know.epis, words.get(a.i))) && !tell(by?.epi(words.get(a.i)))) return null;
   }
   for (const [i, j] of p.exact) {
     const u = words.get(i), v = words.get(j), k = know.exact.get(`${know.keyOf(u)}|${know.keyOf(v)}`);
     if (k !== undefined) { uses.add(k); continue; }
     if (pointed && u.s === '0' && use(know.split(know.monos, v))) continue;
     if (pointed && v.t === '0' && use(know.split(know.epis, u))) continue;
+    if (by && tell(by.exact(u, v)) && (u.zero || v.zero || use(know.equal({ ...u, list: [...u.list, ...v.list], t: v.t }, { list: [], s: u.s, t: v.t, zero: true })) || tell(by.equal({ ...u, list: [...u.list, ...v.list], t: v.t }, { list: [], s: u.s, t: v.t, zero: true })))) continue;
     return null;
   }
   for (const line of p.lines) {
     const [first, ...others] = line.map((x) => x.map((i) => words.get(i)).reduce((a, b) => ({ list: [...a.list, ...b.list], s: a.s, t: b.t, zero: a.zero || b.zero })));
-    for (const o of others) if (!use(know.equal(first, o))) return null;
+    for (const o of others) if (!use(know.equal(first, o)) && !tell(by?.equal(first, o))) return null;
   }
   return { uses: [...uses].sort((a, b) => a - b) };
 }

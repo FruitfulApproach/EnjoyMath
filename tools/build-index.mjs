@@ -91,14 +91,14 @@ export function buildIndex(root) {
       const c = validateChase(JSON.parse(readFileSync(join(root, path), 'utf8'))), rule = ruleOf(c.rule);
       if (c.rule !== d) throw new Error(`it proves “${c.rule}”, so it belongs in chase_db/${c.rule}/`);
       if (!rule) throw new Error(`there is no rule “${d}”`);
-      c.steps.forEach((s) => must(s.category)); cited(c.citations);
+      c.steps.forEach((s) => must(s.category)); cited(c.citations); if (c.in) must(c.in);
       proofs.push({ ...c, slug: f.slice(0, -5) });
       const pic = ({ diagram, commutes, category, exact }) => ({ diagram, commutes, category, ...(exact && { exact }) });
-      chases.push({ rule: d, slug: f.slice(0, -5), title: c.title, ...(c.tags && { tags: c.tags }), ...summary(c, rule, ruleOf, catOf, (slug) => functors.find((x) => x.slug === slug)), first: pic(c.steps[0]), last: pic(c.steps.at(-1)) });
+      chases.push({ rule: d, slug: f.slice(0, -5), ...(c.in && { in: c.in }), title: c.title, ...(c.tags && { tags: c.tags }), ...summary(c, rule, ruleOf, catOf, (slug) => functors.find((x) => x.slug === slug)), first: pic(c.steps[0]), last: pic(c.steps.at(-1)) });
     } catch (e) { throw new Error(`${path}: ${e.message}`); }
   }
   lines(join(chaseDir, 'index.json'), chases);
-  for (const r of rules) { const n = chases.filter((c) => c.rule === r.slug && c.finished && !c.premises).length; if (n) r.chases = n; }
+  for (const r of rules) { const n = chases.filter((c) => c.rule === r.slug && c.finished && !c.premises && !c.in).length, e = chases.filter((c) => c.rule === r.slug && c.finished && !c.premises && c.in).length; if (n) r.chases = n; if (e) r.elements = e; }
   lines(join(root, 'rule_db/index.json'), rules);
 
   // How much there is under each tag, and which tags go together: for the cloud on the front page.
@@ -130,7 +130,7 @@ export function buildIndex(root) {
   }
   write(join(root, 'cd_db/index.json'), shapes);
   // Every diagram drawn anywhere, for the Diagrams page. Not kept in git: it is rebuilt before each publish.
-  lines(join(root, 'diagrams.json'), drawnDiagrams({ database, rules, chases: proofs, pages: pages.map((p) => ({ path: p.path, title: p.title, tags: p.tags, source: readFileSync(join(root, p.path), 'utf8') })) }));
+  lines(join(root, 'diagrams.json'), drawnDiagrams({ database, rules, chases: proofs.filter((c) => !c.in), pages: pages.map((p) => ({ path: p.path, title: p.title, tags: p.tags, source: readFileSync(join(root, p.path), 'utf8') })) }));
   // The remarks that are part of something else, for the list of remarks. Rebuilt before each publish too.
   const start = (t) => t.replace(/^```[\s\S]*?^```$/gm, '').trim().split(/\n\s*\n/)[0], own = [];
   const mine = (kind, of, route, text, title) => { if (text) own.push({ kind, of, route, text: start(text), ...(title && { title }) }); };

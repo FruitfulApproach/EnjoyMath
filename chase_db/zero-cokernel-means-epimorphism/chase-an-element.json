@@ -1,0 +1,15 @@
+{
+ "rule": "zero-cokernel-means-epimorphism",
+ "in": "r-mod",
+ "title": "Chase an element",
+ "description": "Take any $b \\in B$. Lift it to $A$, to find something that $a$ sends to $b$: it is surjective.",
+ "tags": [
+  "diagram chasing"
+ ],
+ "steps": [
+  {"diagram":[0,3,[2,0,"\\operatorname{coker} a"],[1,0,"B"],[0,0,"A"],[1,0,"\\mathrm{p}_a",2,{"curve":1}],[1,0,"0",0,{"curve":-1}],[2,1,"a",2]],"commutes":true,"category":"r-mod","by":{"given":0}},
+  {"diagram":[0,3,[2,0,"\\operatorname{coker} a"],[1,0,"b \\in B"],[0,0,"A"],[1,0,"\\mathrm{p}_a",2,{"curve":1}],[1,0,"0",0,{"curve":-1}],[2,1,"a",2]],"commutes":true,"category":"r-mod","by":{"from":0}},
+  {"diagram":[0,3,[2,0,"\\operatorname{coker} a"],[1,0,"b = a(c) \\in B"],[0,0,"c \\in A"],[1,0,"\\mathrm{p}_a",2,{"curve":1}],[1,0,"0",0,{"curve":-1}],[2,1,"a",2]],"commutes":true,"category":"r-mod","by":{"from":1}},
+  {"diagram":[0,2,[1,0,"B"],[0,0,"A"],[1,0,"a",2,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","by":{"from":2}}
+ ]
+}

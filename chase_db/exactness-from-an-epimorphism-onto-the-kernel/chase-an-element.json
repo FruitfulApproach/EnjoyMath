@@ -1,0 +1,17 @@
+{
+ "rule": "exactness-from-an-epimorphism-onto-the-kernel",
+ "in": "r-mod",
+ "title": "Chase an element",
+ "description": "Take $b \\in B$ with $g(b) = 0$. Lift your way through $\\ker g$ and $A$, to find where $b$ comes from: the row is exact at $B$.",
+ "tags": [
+  "diagram chasing"
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"A"],[1,0,"\\ker g"],[1,1,"B"],[2,1,"C"],[0,1,"h",0,{"style":{"head":{"name":"epi"}}}],[1,2,"\\mathrm{i}_g",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"f",2],[2,3,"g",0]],"commutes":true,"category":"r-mod","by":{"given":0}},
+  {"diagram":[0,4,[0,0,"A"],[1,0,"\\ker g"],[1,1,"b \\in B"],[2,1,"g(b) = 0 \\in C"],[0,1,"h",0,{"style":{"head":{"name":"epi"}}}],[1,2,"\\mathrm{i}_g",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"f",2],[2,3,"g",0]],"commutes":true,"category":"r-mod","by":{"from":0}},
+  {"diagram":[0,4,[0,0,"A"],[1,0,"i \\in \\ker g"],[1,1,"b = \\mathrm{i}_g(i) \\in B"],[2,1,"g(b) = 0 \\in C"],[0,1,"h",0,{"style":{"head":{"name":"epi"}}}],[1,2,"\\mathrm{i}_g",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"f",2],[2,3,"g",0]],"commutes":true,"category":"r-mod","by":{"from":1}},
+  {"diagram":[0,4,[0,0,"a \\in A"],[1,0,"i = h(a) \\in \\ker g"],[1,1,"b = \\mathrm{i}_g(i) \\in B"],[2,1,"g(b) = 0 \\in C"],[0,1,"h",0,{"style":{"head":{"name":"epi"}}}],[1,2,"\\mathrm{i}_g",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"f",2],[2,3,"g",0]],"commutes":true,"category":"r-mod","by":{"from":2}},
+  {"diagram":[0,4,[0,0,"a \\in A"],[1,0,"i = h(a) \\in \\ker g"],[1,1,"b = \\mathrm{i}_g(i) = f(a) = \\mathrm{i}_g(h(a)) \\in B"],[2,1,"g(b) = 0 \\in C"],[0,1,"h",0,{"style":{"head":{"name":"epi"}}}],[1,2,"\\mathrm{i}_g",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"f",2],[2,3,"g",0]],"commutes":true,"category":"r-mod","by":{"from":3}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"f",0],[1,2,"g",0]],"commutes":true,"category":"r-mod","exact":[[3,4]],"by":{"from":4}}
+ ]
+}

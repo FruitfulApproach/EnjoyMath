@@ -1,0 +1,17 @@
+{
+ "rule": "two-apart-in-an-exact-sequence",
+ "in": "r-mod",
+ "title": "Chase an element",
+ "description": "Take $c \\in C$ with $h(c) = 0$. Lift your way through $B$ and $A$, to see that $c = 0$: $h$ is injective.",
+ "tags": [
+  "diagram chasing"
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"A"],[1,0,"B"],[2,0,"C"],[3,0,"D"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0],[2,3,"h",0]],"commutes":true,"category":"r-mod","exact":[[4,5],[5,6]],"by":{"given":0}},
+  {"diagram":[0,4,[0,0,"A"],[1,0,"B"],[2,0,"c \\in C"],[3,0,"h(c) = 0 \\in D"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0],[2,3,"h",0]],"commutes":true,"category":"r-mod","exact":[[4,5],[5,6]],"by":{"from":0}},
+  {"diagram":[0,4,[0,0,"A"],[1,0,"b \\in B"],[2,0,"c = g(b) \\in C"],[3,0,"h(c) = 0 \\in D"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0],[2,3,"h",0]],"commutes":true,"category":"r-mod","exact":[[4,5],[5,6]],"by":{"from":1}},
+  {"diagram":[0,4,[0,0,"a \\in A"],[1,0,"b = f(a) \\in B"],[2,0,"c = g(b) \\in C"],[3,0,"h(c) = 0 \\in D"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0],[2,3,"h",0]],"commutes":true,"category":"r-mod","exact":[[4,5],[5,6]],"by":{"from":2}},
+  {"diagram":[0,4,[0,0,"a \\in A"],[1,0,"b = f(a) \\in B"],[2,0,"c = g(b) = g(f(a)) = 0 \\in C"],[3,0,"h(c) = 0 \\in D"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0],[2,3,"h",0]],"commutes":true,"category":"r-mod","exact":[[4,5],[5,6]],"by":{"from":3}},
+  {"diagram":[0,2,[0,0,"C"],[1,0,"D"],[0,1,"h",0,{"style":{"tail":{"name":"mono"}}}]],"commutes":true,"category":"r-mod","by":{"from":4}}
+ ]
+}

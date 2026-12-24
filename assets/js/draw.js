@@ -1,4 +1,6 @@
 // Draws a Quiver diagram as a small picture, for lists and recent sketches.
+import { splitElements } from './labels.js';
+import { chain } from './modules.js';
 import config from '../../config.js';
 import { withRed } from './cycles.js';
 const NS = 'http://www.w3.org/2000/svg';
@@ -9,6 +11,14 @@ export const labelWidth = (tex) => {
   return Math.max(1, plain.length);
 };
 
+/** What stands at a node: a short "x \\in X" as it is, otherwise the object with its elements in small lines beside it. */
+export function face(label) {
+  const { elements, object } = splitElements(label);
+  if (!elements.length || (labelWidth(label) <= 9 && !label.includes('='))) return { name: label ?? '', lines: [] };
+  return { name: object, lines: elements.flatMap((e) => { const c = chain(e); return labelWidth(e) <= 15 || c.length < 3 ? [e] : c.map((x, k) => (k ? `\\quad = ${x}` : x)).reduce((l, x, k) => (k === 1 ? [`${l[0]} ${x.replace('\\quad ', '')}`] : [...l, x]), []); }) };
+}
+const nameWidth = (label) => labelWidth(face(label).name);
+
 const css = (c) => (Array.isArray(c) && c.every((x) => typeof x === 'number') && (c[0] || c[1] || c[2]) ? `hsl(${c[0]} ${c[1]}% ${c[2]}% / ${c[3] ?? 1})` : '');
 
 /** commutes: draw any directed cycle in red. */
@@ -16,9 +26,12 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
   q = withRed(q, commutes);
   const n = q[1], vs = q.slice(2, 2 + n), es = q.slice(2 + n);
   const x0 = Math.min(...vs.map((v) => v[0])), y0 = Math.min(...vs.map((v) => v[1]));
-  const pad = labels ? 34 : 14, ch = cell * 0.8;
-  const pos = vs.map(([x, y]) => [pad + (x - x0) * cell, pad + (y - y0) * ch]);
-  const W = Math.max(...pos.map((p) => p[0])) + pad, H = Math.max(...pos.map((p) => p[1])) + pad;
+  const pad = labels ? 34 : 14, faces = vs.map((v) => (labels ? face(v[2]) : { lines: [] })), y1 = Math.max(...vs.map((v) => v[1])), LINE = 17;
+  // Elements go above the top row and below everything else.
+  const above = (i) => vs[i][1] === y0 && y1 > y0, room = (top) => Math.max(0, ...faces.map((f, i) => (above(i) === top && (top || vs[i][1] === y1) ? f.lines.length * LINE : 0)));
+  const head = room(true), foot = room(false), ch = Math.max(cell * 0.8, 60 + Math.max(0, ...faces.map((f, i) => (!above(i) && vs[i][1] < y1 ? f.lines.length * LINE : 0))));
+  const pos = vs.map(([x, y]) => [pad + (x - x0) * cell, pad + head + (y - y0) * ch]);
+  const W = Math.max(...pos.map((p) => p[0])) + pad, H = Math.max(...pos.map((p) => p[1])) + pad + foot;
   const box = document.createElement('div');
   box.className = 'cd';
   box.style.cssText = `width:${W}px;height:${H}px`;
@@ -32,7 +45,15 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
     box.append(s);
   };
   vs.forEach((v, i) => {
-    if (labels && v[2]) put(v[2], ...pos[i], 'cd-v', { v: i }, css(v[3]));
+    if (labels && v[2]) {
+      put(faces[i].name, ...pos[i], 'cd-v', { v: i }, css(v[3]));
+      if (faces[i].lines.length) {
+        const note = document.createElement('div'), mid = v[1] > y0 && v[1] < y1;
+        note.className = `cd-el${above(i) ? ' is-above' : ''}${mid ? ' is-mid' : ''}`; note.style.cssText = `left:${pos[i][0] + (mid ? 6 : 0)}px;top:${pos[i][1] + (above(i) ? -14 : 13)}px`;
+        for (const l of faces[i].lines) { const d = document.createElement('div'); katex.render(l, d, { throwOnError: false, macros: { ...config.macros } }); note.append(d); }
+        box.append(note);
+      }
+    }
     else svg.append(S('circle', { cx: pos[i][0], cy: pos[i][1], r: labels ? 2.5 : 3.2, fill: 'currentColor' }));
   });
   const mids = [], lines = [];
@@ -53,7 +74,7 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
     const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
     if (e[0] === e[1]) { // loop, leaving towards o.angle (clockwise from the top, as in Quiver)
       const w = (o.angle ?? 0) * Math.PI / 180, d = [Math.sin(w), -Math.cos(w)], m = [-d[1], d[0]];
-      const hw = labels && vs[e[0]]?.[2] ? 6 + labelWidth(vs[e[0]][2]) * 5 : 8, g = Math.min(hw / Math.max(Math.abs(d[0]), 1e-6), 13 / Math.max(Math.abs(d[1]), 1e-6), Math.hypot(hw, 13));
+      const hw = labels && vs[e[0]]?.[2] ? 6 + nameWidth(vs[e[0]][2]) * 5 : 8, g = Math.min(hw / Math.max(Math.abs(d[0]), 1e-6), 13 / Math.max(Math.abs(d[1]), 1e-6), Math.hypot(hw, 13));
       const pt = (r, k) => [a[0] + d[0] * (g + r) + m[0] * k, a[1] + d[1] * (g + r) + m[1] * k];
       const [p0, c1, c2, p3] = [pt(0, -6), pt(38, -24), pt(38, 24), pt(0, 6)];
       const L = Math.hypot(p3[0] - c2[0], p3[1] - c2[1]), u = [(p3[0] - c2[0]) / L, (p3[1] - c2[1]) / L];
@@ -73,7 +94,7 @@ export function draw(q, { cell = 84, labels = true, interactive = false, commute
     const gap = (k, t) => {
       if (k >= n) return 7;
       if (!labels || !vs[k][2]) return 8;
-      const hw = 8 + labelWidth(vs[k][2]) * 5.4 + (interactive ? 8 : 0), hh = interactive ? 23 : 13;
+      const hw = 8 + nameWidth(vs[k][2]) * 5.4 + (interactive ? 8 : 0), hh = interactive ? 23 : 13;
       return Math.min(hw / Math.max(Math.abs(t[0]), 1e-6), hh / Math.max(Math.abs(t[1]), 1e-6), Math.hypot(hw, hh));
     };
     // Aim each end at the bend, so curved arrows leave and arrive cleanly.
@@ -116,12 +137,14 @@ export const fitted = (q, commutes = false, cell = 84, width = 208) => draw(q, {
 
 /** Spread out enough for long labels such as Hom(A, X), then shrunk to fit a width. */
 export function roomy(q, max = Infinity, commutes = false) {
-  const n = q[1], vs = q.slice(2, 2 + n), half = (t) => 8 + labelWidth(t ?? '') * 5.4;
+  const n = q[1], vs = q.slice(2, 2 + n), half = (t) => 8 + nameWidth(t ?? '') * 5.4, wide = (t) => Math.max(0, ...face(t ?? '').lines.map((l) => labelWidth(l) * 4.1 + 8));
   const need = q.slice(2 + n).filter((e) => e[0] < n && e[1] < n && vs[e[0]][0] !== vs[e[1]][0])
     .map((e) => (half(vs[e[0]][2]) + half(vs[e[1]][2]) + 26 + (/mono|hook|epi/.test(JSON.stringify(e[4]?.style ?? '')) ? 14 : 0) + (typeof e[2] === 'string' && vs[e[0]][1] === vs[e[1]][1] ? labelWidth(e[2]) * 5 : 0)) / Math.abs(vs[e[0]][0] - vs[e[1]][0]));
+  // Lines of elements in one row need room beside each other too.
+  for (const [i, a] of vs.entries()) for (const [j, b] of vs.entries()) if (i !== j && a[1] === b[1] && b[0] > a[0] && (wide(a[2]) || wide(b[2])) && !vs.some((c) => c[1] === a[1] && c[0] > a[0] && c[0] < b[0])) need.push((Math.max(wide(a[2]), half(a[2])) + Math.max(wide(b[2]), half(b[2])) + 14) / (b[0] - a[0]));
   const d = draw(q, { cell: Math.min(300, Math.max(84, ...need)), commutes });
   // The end labels may reach past the grid.
-  const xs = vs.map((v) => v[0]), over = (x) => Math.max(0, ...vs.filter((v) => v[0] === x).map((v) => half(v[2]) - 30));
+  const xs = vs.map((v) => v[0]), over = (x) => Math.max(0, ...vs.filter((v) => v[0] === x).map((v) => Math.max(half(v[2]), wide(v[2])) - 30));
   // So may the labels of upright arrows along either edge.
   const beside = (x, dir) => Math.max(0, ...q.slice(2 + n).filter((e) => typeof e[2] === 'string' && vs[e[0]]?.[0] === x && vs[e[1]]?.[0] === x && Math.sign(vs[e[1]][1] - vs[e[0]][1]) * (e[3] === 2 ? -1 : 1) === dir).map((e) => 9 + labelWidth(e[2]) * 6.2 - 26));
   const lo = Math.min(...xs), hi = Math.max(...xs);

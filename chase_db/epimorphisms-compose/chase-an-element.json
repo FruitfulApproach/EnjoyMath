@@ -1,0 +1,17 @@
+{
+ "rule": "epimorphisms-compose",
+ "in": "r-mod",
+ "title": "Chase an element",
+ "description": "Take any $c \\in C$. Lift your way through $B$ and $A$, to find something that $g \\circ f$ sends to $c$: it is surjective.",
+ "tags": [
+  "diagram chasing"
+ ],
+ "steps": [
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"C"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","by":{"given":0}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"B"],[2,0,"c \\in C"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","by":{"from":0}},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"b \\in B"],[2,0,"c = g(b) \\in C"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","by":{"from":1}},
+  {"diagram":[0,3,[0,0,"a \\in A"],[1,0,"b = f(a) \\in B"],[2,0,"c = g(b) \\in C"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","by":{"from":2}},
+  {"diagram":[0,3,[0,0,"a \\in A"],[1,0,"b = f(a) \\in B"],[2,0,"c = g(b) = g(f(a)) \\in C"],[0,1,"f",0,{"style":{"head":{"name":"epi"}}}],[1,2,"g",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","by":{"from":3}},
+  {"diagram":[0,2,[0,0,"A"],[1,0,"C"],[0,1,"g \\circ f",0,{"style":{"head":{"name":"epi"}}}]],"commutes":true,"category":"r-mod","by":{"from":4}}
+ ]
+}

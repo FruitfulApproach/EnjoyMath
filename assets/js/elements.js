@@ -1,5 +1,6 @@
 // Elements of objects in a concrete category: a label "x, y \in X" says that x and y are elements of X. Shared with the workflow.
 // A category is concrete when forgetful functors of the database lead from it to Set.
+import { chain, modular } from './modules.js';
 import { blank, factors, lex, normal, splitElements, joinElements } from './labels.js';
 
 /** The slugs of all concrete categories, each with the functors that lead to Set. */
@@ -37,9 +38,21 @@ export function valueOf(arrow, x) {
 export function mapped(q, e) {
   const [s, t, f] = q[2 + e], from = splitElements(q[2 + s]?.[2]), to = splitElements(q[2 + t]?.[2]);
   if (!from.elements.length || blank(f) || blank(q[2 + t]?.[2])) return null;
-  const have = new Set(to.elements.map(normal)), next = [...to.elements];
-  for (const x of from.elements) { const y = valueOf(f, x); if (!have.has(normal(y))) { have.add(normal(y)); next.push(y); } }
+  const have = new Set(to.elements.flatMap(chain).map(normal)), next = [...to.elements];
+  // "z = g(y)" goes to "f(z) = f(g(y))"
+  for (const x of from.elements) { const y = chain(x).map((t) => (t === '0' ? '0' : valueOf(f, t))); if (!y.every((t) => t === '0' || have.has(normal(t)))) { y.forEach((t) => have.add(normal(t))); next.push(y.join(' = ')); } }
   return next.length > to.elements.length ? joinElements(next, to.object) : null;
+}
+
+/** The other way: a new element at the start of arrow e that goes to the last element at its end. {at: label} for both cells, or null. */
+export function lifted(q, e) {
+  const [s, t, f] = q[2 + e], to = splitElements(q[2 + t]?.[2]), from = splitElements(q[2 + s]?.[2]);
+  if (!to.elements.length || blank(f) || blank(q[2 + s]?.[2])) return null;
+  const open = to.elements.map((x, i) => [i, chain(x)]).filter(([, c]) => !c.includes('0') && !c.some((x) => x.startsWith(`${f}(`) || x.startsWith(`(${f})(`))).at(-1);
+  if (!open) return null;
+  const x = letterFor(from.object, used(q.slice(2).map((c) => c[2]))), next = [...to.elements];
+  next[open[0]] = [...open[1], valueOf(f, x)].join(' = ');
+  return { [s]: joinElements([...from.elements, x], from.object), [t]: joinElements(next, to.object) };
 }
 
 /* ---- checking ---- */
@@ -67,7 +80,7 @@ export function weigh(verdicts, steps, theorem, cats, carried = () => []) {
     const s = steps[i], news = [], uses = new Set(v?.uses);
     if (v?.is === 'premise') learn(s, (x, e) => ({ text: e, free: false, at: i }));
     for (const made of carried(i)) learn(made, (x, e) => ({ text: e, free: true, at: i }));
-    if (!mentions(s)) return v;
+    if (!mentions(s) || modular(cats(s.category))) return v; // modules have more to say: see modules.js
     if (!cats(s.category)?.concrete) return v && { ...v, is: 'hand', why: 'Only objects of a concrete category have elements.' };
     let open = nodes(s).flatMap((x) => x.raw.elements.map((e) => ({ e, key: normal(e), object: x.object, name: x.raw.object })));
     const arrows = [...steps.slice(0, i), s].filter((t) => t.category === s.category).flatMap((t) => t.diagram.slice(2 + t.diagram[1]).filter((c) => c[0] < t.diagram[1] && c[1] < t.diagram[1] && !blank(c[2]) && !blank(t.diagram[2 + c[0]][2]) && !blank(t.diagram[2 + c[1]][2])).map((c) => ({ f: c[2], from: normal(t.diagram[2 + c[0]][2]), to: normal(t.diagram[2 + c[1]][2]) })));

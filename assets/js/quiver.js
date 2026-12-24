@@ -1,6 +1,6 @@
 // The pop-up Quiver editor: search the database by shape, reuse a recent sketch,
 // propose a new diagram, or insert one into the page being written.
-import { mapped, take } from './elements.js';
+import { lifted, mapped, take } from './elements.js';
 import { blank, joinElements, splitElements } from './labels.js';
 import { here } from './nav.js';
 import { tagRow } from './tagging.js';
@@ -258,16 +258,21 @@ function finishInsert(q, m = null) {
 let offered = '';
 function offerElements(w, q) {
   const box = el('element-acts'), picked = w.enjoymathSelection?.() ?? [], one = picked.length === 1 && q ? picked[0] : -1, home = !!category(meta.category).concrete, on = one >= 0 && home && q[2 + one];
-  const node = on && one < q[1], arrow = on && !node && on[0] < q[1] && on[1] < q[1], from = arrow ? splitElements(q[2 + on[0]][2]) : null;
-  const key = node || (arrow && from.elements.length) ? JSON.stringify([one, meta.category, q]) : home ? 'hint' : '';
+  const node = on && one < q[1], arrow = on && !node && on[0] < q[1] && on[1] < q[1], from = arrow ? splitElements(q[2 + on[0]][2]) : null, to = arrow ? splitElements(q[2 + on[1]][2]) : null;
+  const key = node || (arrow && from.elements.length + to.elements.length) ? JSON.stringify([one, meta.category, q]) : home ? 'hint' : '';
   if (key === offered) return;
   offered = key; box.hidden = !key;
   if (!key) return box.replaceChildren();
   // The row stays, so the drawing does not jump when something is selected.
   if (key === 'hint') return box.replaceChildren(h('span', { className: 'quiet', textContent: 'Select one object to take an element of it, or an arrow to map elements along it.' }));
-  const act = (words, name, why, i, label) => { const b = h('button', { type: 'button', className: 'btn btn-secondary btn-sm', disabled: !!why || label === null, title: why || (label === null ? 'They are all there already.' : ''), onclick: () => { w.enjoymathRelabel(i, label); offered = '-'; markCycles(); } }, words, name ? tex(name) : ''); return b; };
+  const act = (words, name, why, i, label) => { const b = h('button', { type: 'button', className: 'btn btn-secondary btn-sm', disabled: !!why || label === null, title: why || (label === null ? 'They are all there already.' : ''), onclick: () => { w.enjoymathRelabel(typeof label === 'object' ? label : { [i]: label }); offered = '-'; markCycles(); } }, words, name ? tex(name) : ''); return b; };
   if (node) box.replaceChildren(act('Take element @ ', splitElements(on[2] ?? '').object, blank(on[2]) ? 'Give the object a name first.' : '', one, blank(on[2]) ? null : take(q, one)));
-  else box.replaceChildren(act(`Map ${from.elements.length === 1 ? 'the element' : 'elements'} along `, on[2], blank(on[2]) ? 'Give the arrow a name first.' : blank(q[2 + on[1]][2]) ? 'Give the object it points to a name first.' : '', on[1], mapped(q, one)), h('span', { className: 'quiet' }, tex(joinElements(from.elements, from.object))));
+  else {
+    const why = blank(on[2]) ? 'Give the arrow a name first.' : '', named = (k, what) => why || (blank(q[2 + on[k]][2]) ? `Give the object it ${what} a name first.` : '');
+    const map = from.elements.length ? act(`Map ${from.elements.length === 1 ? 'the element' : 'elements'} along `, on[2], named(1, 'points to'), on[1], mapped(q, one)) : null, lift = to.elements.length ? act('Lift along ', on[2], named(0, 'starts from'), on[0], lifted(q, one)) : null;
+    if (map) map.dataset.do = 'map'; if (lift) lift.dataset.do = 'lift';
+    box.replaceChildren(...[map, lift].filter(Boolean), h('span', { className: 'quiet' }, ...[from, to].filter((x) => x.elements.length).flatMap((x, k) => [k ? ', ' : '', tex(joinElements(x.elements, x.object))])));
+  }
 }
 
 // While the editor is open, watch the drawing and keep its cycles red.

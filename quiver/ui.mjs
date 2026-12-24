@@ -8612,14 +8612,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
-    // For the page around: which cells are selected, and a new label for one of them, which can be undone.
+    // For the page around: which cells are selected, and new labels {cell: label}, which can be undone in one go.
     window.enjoymathSelection = () => ui.quiver.cells.flatMap((level) => [...level]).flatMap((cell, i) => (ui.selection.has(cell) ? [i] : []));
     let relabelling = false;
-    window.enjoymathRelabel = (i, to) => {
-        const cell = ui.quiver.cells.flatMap((level) => [...level])[i];
-        if (!cell || cell.label === to) return;
+    window.enjoymathRelabel = (labels) => {
+        const cells = ui.quiver.cells.flatMap((level) => [...level]);
+        const change = Object.entries(labels).map(([i, to]) => ({ cell: cells[i], from: cells[i]?.label, to })).filter(({ cell, from, to }) => cell && from !== to);
+        if (!change.length) return;
         relabelling = true;
-        ui.history.add(ui, [{ kind: "label", labels: [{ cell, from: cell.label, to }] }], true);
+        ui.history.add(ui, [{ kind: "label", labels: change }], true);
         relabelling = false;
         ui.panel.update(ui);
     };

@@ -2,7 +2,7 @@ import { reroute } from './nav.js';
 // Diagram rules: view, list and editor. J1 => J2 => ... => Jn, bracketed to the right.
 import { h, propose, noteField, noteValue } from './propose.js';
 import { icon } from './icons.js';
-import { badges, tex, typesLine } from './badges.js';
+import { badges, category, tex, typesLine } from './badges.js';
 import { parseWhere, typesOf, whereText } from './types.js';
 import { variables } from './chase.js';
 import { whereField } from './explore.js';
@@ -13,7 +13,7 @@ import { bracketed, validateRule, PROOF_STUB } from './rule.js';
 import { embedCode } from './qjson.js';
 import { renderInto } from './render.js';
 import { markdownEditor } from './mdeditor.js';
-import { chaseSection, finishedFor } from './chases.js';
+import { chaseSection, finishedFor, withElements } from './chases.js';
 import { credit } from './credits.js';
 import { citationList, citationSection, loadBib } from './citations.js';
 import { carryExact, places } from './exact.js';
@@ -42,7 +42,8 @@ export const chain = (steps, tools, slug = null) => h('div', { className: 'chain
 const label = (cls, text) => h('span', { className: `cd-badge ${cls}`, textContent: text });
 /** What proofs a rule has. "Proof omitted" only when there is none of any kind. */
 export const proofLabel = (rule) => h('div', { className: 'cd-badges' }, rule.proof ? label('is-commutes', 'Proof by exercise') : null,
-  rule.chases ? h('a', { className: 'cd-badge is-checked', href: `#/chases/${rule.slug}`, textContent: `${rule.chases} diagram ${rule.chases === 1 ? 'chase' : 'chases'}` }) : null, rule.proof || rule.chases ? null : label('is-omitted', 'Proof omitted'));
+  rule.chases ? h('a', { className: 'cd-badge is-checked', href: `#/chases/${rule.slug}`, textContent: `${rule.chases} diagram ${rule.chases === 1 ? 'chase' : 'chases'}` }) : null,
+  rule.elements ? h('a', { className: 'cd-badge is-checked', href: `#/chases/${rule.slug}` }, 'With elements, in ', tex(category('r-mod').name)) : null, rule.proof || rule.chases ? null : label('is-omitted', 'Proof omitted'));
 let writingProof = false; // set when the editor is opened to write one
 
 /** The "?" button. */
@@ -86,7 +87,7 @@ export async function ruleView(main, slug) {
   tagRow(rule.tags, { path, name: rule.title }), ruleTypes(rule) ?? '', ownRemark(path, rule.description) ?? '', chain(rule.steps, null, slug), remarkSlot(path, { name: rule.title, loose: true, part: 'diagram' }), exercise, chases, citationSection(rule.citations, path, rule.title));
   const proof = h('div', { className: 'prose' });
   exercise.className = 'rule-proof';
-  exercise.append(h('div', { className: 'proof-head' }, h('h2', { textContent: 'Proof' }), proofLabel({ ...rule, slug, chases: finishedFor(slug) }),
+  exercise.append(h('div', { className: 'proof-head' }, h('h2', { textContent: 'Proof' }), proofLabel({ ...rule, slug, chases: finishedFor(slug), elements: withElements(slug) }),
     rule.proof ? '' : h('button', { type: 'button', className: 'btn btn-outline-primary btn-sm', textContent: 'Write the proof', onclick: () => { writingProof = true; location.hash = `#/edit-rule/${slug}`; } })), proof);
   renderInto(proof, rule.proof ?? '::: exercise\nProve this rule.\n:::\n', { working: path });
   document.title = `${rule.title} · EnjoyMath`;
