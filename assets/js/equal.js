@@ -1,5 +1,6 @@
 // "Equal paths": a panel listing what a commuting diagram says, which can light the paths up in the picture.
-// It can be moved about, and shrinks to a toolbar while a line is highlighted.
+// It can be moved about. A highlighted line is shown in the same panel, which stays as it is; only where it would
+// hide the diagram, as on a phone, does it shrink to a toolbar beside it.
 import { h } from './propose.js';
 import { icon } from './icons.js';
 import { tex } from './badges.js';
@@ -92,19 +93,23 @@ export function showPaths(q, wrap, back) {
     head.onpointerup = head.onpointercancel = () => { head.onpointermove = null; el.classList.remove('is-moving'); };
   };
 
-  /** Highlights line i and becomes a toolbar; -1 puts everything back. */
+  const covers = () => { const a = el.getBoundingClientRect(), b = wrap.getBoundingClientRect(); return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; };
+  let bar = false;
+  /** Highlights line i in this panel; -1 goes back to the list. */
   function mark(i) {
+    const one = i >= 0, was = bar;
+    if (one && me.on < 0) { bar = covers(); if (!bar) el.style.minHeight = `${el.offsetHeight}px`; }
+    if (!one) { bar = false; el.style.minHeight = ''; }
     me.undo?.(); me.undo = null; me.on = i;
-    const bar = i >= 0;
-    el.classList.toggle('is-bar', bar); list.hidden = bar; strip.hidden = !bar;
-    if (bar) {
+    el.classList.toggle('is-bar', bar); el.classList.toggle('is-one', one && !bar); list.hidden = one; strip.hidden = !one;
+    if (one) {
       me.undo = light(wrap, q, lines[i]);
       now.replaceChildren(h('div', { className: 'path-line' }, tex(lines[i].tex)));
       strip.replaceChildren(now, h('div', { className: 'path-moves' }, tool('before', 'Previous line', () => mark((i + lines.length - 1) % lines.length), { disabled: lines.length < 2 }), h('span', { className: 'quiet', textContent: `${i + 1} of ${lines.length}` }), tool('after', 'Next line', () => mark((i + 1) % lines.length), { disabled: lines.length < 2 }), h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary', textContent: 'Back', title: 'Back to the list', onclick: () => mark(-1) })));
       const r = wrap.getBoundingClientRect();
       if (r.bottom < 80 || r.top > innerHeight - 80) wrap.scrollIntoView({ block: 'center' });
     }
-    if (moved) me.stay(); else beside();
+    if (bar !== was && !moved) beside(); else me.stay();
   }
   me.onKey = (e) => { if (e.key !== 'Escape' || !el.isConnected) return; e.preventDefault(); e.stopPropagation(); if (me.on >= 0) mark(-1); else closePaths(); };
   document.addEventListener('keydown', me.onKey, true); window.addEventListener('routechange', closePaths); window.addEventListener('resize', me.stay);
