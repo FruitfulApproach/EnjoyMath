@@ -104,9 +104,12 @@ export async function siteFetch(path) {
 export async function prepare({ meta, blocks }) {
   await ready;
   const fit = list.filter((p) => !wrong.has(p.id)), mine = { meta, blocks };
+  // Sent all the same, but not shown: a comment changes nothing, and without a connection there is nothing to work it out from.
+  const unseen = { commit: (more) => add({ meta, blocks, route: '', marks: [], ...more }) };
+  if (meta.action === 'comment') return unseen;
   let w;
   try { w = await work([...fit, mine]); } catch (e) {
-    if (/^(Failed to fetch|Load failed|NetworkError|source\.json|chase_db\/index\.json)/.test(e.message)) throw e; // not the fault of the change
+    if (/^(Failed to fetch|Load failed|NetworkError|source\.json|chase_db\/index\.json)/.test(e.message)) { console.warn('The change can’t be shown before it is published.', e); return unseen; } // not the fault of the change
     return { error: `The site would not build with this change: ${e.message}` };
   }
   const { changes, error } = w.done.at(-1);
@@ -117,13 +120,13 @@ export async function prepare({ meta, blocks }) {
     const file = changes[0].path.split('/').pop(), key = changes[0].path.split('/')[1], n = JSON.parse(w.lists.get('diagrams.json')).findIndex((x) => x.key === key && x.file === file);
     if (n >= PER_PAGE) route += `/${Math.floor(n / PER_PAGE) + 1}`;
   }
-  return { commit({ id, title, note, draft }) {
-    const change = { id, at: Date.now(), title, meta, blocks, note, route, marks: changes.map((c) => [c.path, c.after === null ? null : sha256(c.after)]) };
-    if (draft) try { const text = localStorage.getItem(draft); if (text !== null) { change.draft = [draft, text]; localStorage.removeItem(draft); } } catch { /* no draft */ }
-    list = [...list, change]; keep();
-    over = w.out;
-    tell('added', change);
-  } };
+  return { commit: (more) => { over = w.out; add({ meta, blocks, route, marks: changes.map((c) => [c.path, c.after === null ? null : sha256(c.after)]), ...more }); } };
+}
+function add({ draft, ...rest }) {
+  const change = { ...rest, at: Date.now(), tried: false };
+  if (draft) try { const text = localStorage.getItem(draft); if (text !== null) { change.draft = [draft, text]; localStorage.removeItem(draft); } } catch { /* no draft */ }
+  list = [...list, change]; keep();
+  tell('added', change);
 }
 /** Stops showing a change, and gives back the draft it was written from. */
 export async function takeBack(id, kind = 'undone') {
@@ -134,8 +137,10 @@ export async function takeBack(id, kind = 'undone') {
   await (ready = lay());
   tell(kind, change);
 }
-/** What GitHub says about a change: {number, state}. */
-export function setIssue(id, issue) { const p = list.find((x) => x.id === id); if (p) { p.issue = issue; keep(); } }
+/** Notes how sending a change is going: issue {number, state}, tried, or problem. */
+export function update(id, more) { reread(); list = list.map((p) => (p.id === id ? { ...p, ...more } : p)); keep(); }
+/** Picks up what other tabs have noted. */
+export function reread() { try { if (localStorage.getItem(KEY) !== null) { const now = stored(), have = new Set(list.map((p) => p.id)); if (now.length === list.length && now.every((p) => have.has(p.id))) list = now; } } catch { /* only this tab */ } }
 
 // Another tab of the site changed something.
-window.addEventListener('storage', (e) => { if (e.key === KEY) { list = stored(); (ready = lay()).then(() => tell('elsewhere')); } });
+window.addEventListener('storage', (e) => { if (e.key !== KEY) return; const old = list.map((p) => p.id).join(); list = stored(); if (list.map((p) => p.id).join() === old) tell('status'); else { (ready = lay()).then(() => tell('elsewhere')); } });

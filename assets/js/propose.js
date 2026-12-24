@@ -1,4 +1,4 @@
-// The one way out of the site: a pre-filled GitHub issue.
+// The one way to change the site: a proposal, which becomes a GitHub issue.
 import config from '../../config.js';
 import { buildIssue } from './format.js';
 import { url } from './nav.js';
@@ -30,6 +30,7 @@ export function propose({ title, body, build, onSent, draft }) {
   preload().catch(() => {}); // so that sending does not have to wait for it
   el('propose-title').textContent = title;
   el('propose-go').className = `btn btn-${/^Delete\b/.test(title) ? 'danger' : 'success'}`;
+  el('propose-go').textContent = /^Delete\b/.test(title) ? 'Delete' : /^Comment\b/.test(title) ? 'Send' : 'Save';
   el('propose-body').replaceChildren(...body, h('div', { id: 'propose-error', className: 'text-danger-emphasis', role: 'alert' }));
   modal().show();
 }
@@ -38,41 +39,27 @@ export const noteField = (label = 'Note to the owner (optional)') =>
   h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: 'propose-note', textContent: label }), split(h('textarea', { id: 'propose-note', className: 'form-control', rows: 5 }), renderInto));
 export const noteValue = () => el('propose-note')?.value ?? '';
 
-/** The address of a filled-in issue, or null if it is too long for one. GitHub refuses longer addresses. */
-const address = (title, body) => { const to = `${repoUrl}/issues/new?${new URLSearchParams({ title, body })}`; return to.length > 7500 ? null : to; };
-export const issueAddress = ({ meta, blocks, note, id }) => { const { title, body } = buildIssue({ ...meta, id }, blocks, note); return address(title, body); };
 const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, '0')).join('');
-
 /**
- * Opens the GitHub issue for a proposal, and shows the change on the site from then on. fail(...nodes) says what went wrong.
- * draft: where this browser keeps the text it was written from. True once the tab is open.
+ * Makes a change. It shows on the site at once, and outbox.js posts it to GitHub in the background. fail(...nodes) says what went wrong.
+ * draft: where this browser keeps the text it was written from. True once the change is made.
  */
-export async function send({ meta: asked, blocks, note }, fail, draft = null) {
-  const id = newId(), meta = { ...asked, id };
+export async function send({ meta, blocks = {}, note }, fail, draft = null) {
   if (!owner) { fail('No GitHub account is set for this copy of the site. Fill in “owner” in config.js.'); return false; }
-  const { title, body } = buildIssue(meta, blocks, note);
-  if (body.length > 65000) { fail('This is longer than a GitHub issue can hold. Split it into two pages.'); return false; }
-  let change = null;
-  if (meta.action !== 'comment') {
-    try { change = await prepare({ meta: asked, blocks: blocks ?? {} }); } catch (e) { console.warn('The change can’t be shown before it is published.', e); }
-    if (change?.error) { fail(change.error); return false; }
-  }
-  const sent = () => change?.commit({ id, title, note, draft }), byHand = () => { sent(); bootstrap.Modal.getInstance(el('propose-modal'))?.hide(); };
-  let target = address(title, body);
-  if (!target) { // the text travels by clipboard
-    try { await navigator.clipboard.writeText(body); } catch {
-      const area = h('textarea', { className: 'form-control font-monospace mt-2', rows: 6, value: body, readOnly: true });
-      fail('Copy this text, then ', h('a', { href: address(title, ''), target: '_blank', rel: 'noopener', textContent: 'open the issue', onclick: byHand }), ' and paste it in.', area);
-      area.select();
-      return false;
-    }
-    target = address(title, 'Paste here. The proposal is on your clipboard.');
-  }
-  const opened = window.open(target, '_blank');
-  if (!opened) { fail('Your browser blocked the new tab. ', h('a', { href: target, target: '_blank', rel: 'noopener', textContent: 'Open the issue', onclick: byHand })); return false; }
-  opened.opener = null;
-  sent();
+  const id = newId(), { title, body } = buildIssue({ ...meta, id }, blocks, note);
+  if (body.length > 65000) { fail('This is longer than a proposal can be. Split it into two.'); return false; }
+  const change = await prepare({ meta, blocks });
+  if (change.error) { fail(change.error); return false; }
+  change.commit({ id, title, note, draft });
   return true;
+}
+
+/** Where readers can't sign in yet: opens the issue on GitHub, filled in. */
+export function sendByHand({ title, body }) {
+  const at = (b) => `${repoUrl}/issues/new?${new URLSearchParams({ title, body: b })}`;
+  let to = at(body);
+  if (to.length > 7500) { navigator.clipboard?.writeText(body).catch(() => {}); to = at('Paste here. The proposal is on your clipboard.'); } // GitHub refuses longer addresses
+  window.open(to, '_blank', 'noopener');
 }
 
 export function initPropose() {

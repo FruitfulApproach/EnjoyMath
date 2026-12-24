@@ -28,6 +28,7 @@ import { tagRow } from './tagging.js';
 import { splitTags } from './tags.js';
 import { editorView } from './editor.js';
 import { initUpdates } from './updates.js';
+import { finishSignIn } from './github.js';
 
 const main = document.getElementById('main');
 const pageOf = (path) => path.replace(/^content\//, '').replace(/\.md$/, '');
@@ -175,6 +176,9 @@ initActions();
 async function shared() {
   [pages] = await Promise.all([getJson('content/index.json').then((p) => { setRemarks(p ?? []); return p ?? []; }), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('adj_db/index.json').then((a) => setAdjunctions(a ?? [])).catch(() => {}), getJson('tags.json').then((t) => { setTopics(tags = t ?? []); }).catch(() => {}), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
 }
+// The small window GitHub comes back to has nothing else to show.
+const done = await finishSignIn();
+if (done) { main.replaceChildren(h('div', { className: 'lede' }, h('h1', { textContent: done === true ? 'You are signed in' : 'Signing in did not work' }), h('p', { textContent: done === true ? 'You can close this window.' : `${done} Close this window and try again.` }))); await new Promise(() => {}); }
 await shared();
 const title = document.title, started = main.dataset.page !== undefined && BASE + main.dataset.page === location.pathname && !location.hash.startsWith('#/');
 await initNav(route);

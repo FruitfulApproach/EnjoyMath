@@ -3,6 +3,11 @@
 export default {
   owner: '',
   repo: 'HomeyMath',
+  // Lets readers sign in once, so their changes are sent without leaving the site. README.md says how to fill these in.
+  github: {
+    clientId: '', // of the GitHub App
+    exchange: '', // the address of the worker, https://….workers.dev
+  },
   // From Google Search Console, “HTML tag”: only the code inside content="…".
   googleVerification: '',
   // From Bing Webmaster Tools, “HTML Meta Tag”.

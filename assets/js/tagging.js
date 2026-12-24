@@ -78,7 +78,7 @@ function tagEditor(old, { details, ...target }, done) {
   }
   draw();
   return h('div', { className: 'tag-edit' }, h('div', { className: 'tag-box' }, chips, h('span', { className: 'tag-find' }, field, menu)),
-    h('div', { className: 'tag-acts' }, h('button', { type: 'button', className: 'btn btn-sm btn-success', textContent: 'Save', title: 'Opens a GitHub issue, filled in', onclick: save }), h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary', textContent: 'Cancel', onclick: () => done() })), say);
+    h('div', { className: 'tag-acts' }, h('button', { type: 'button', className: 'btn btn-sm btn-success', textContent: 'Save', onclick: save }), h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary', textContent: 'Cancel', onclick: () => done() })), say);
 }
 
 export function addTag() {

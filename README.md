@@ -40,7 +40,7 @@ For the approval emails, check that email is on under [GitHub notification setti
 
 ## How a change gets in
 
-1. A visitor comments on a passage, edits a page, adds or deletes a diagram, or adds a category, functor or rule. The site opens a GitHub issue, filled in and ready for them to submit.
+1. A visitor comments on a passage, edits a page, adds or deletes a diagram, or adds a category, functor or rule. The site posts it as a GitHub issue in the background, under their GitHub name.
 2. The Proposals workflow replies with the exact change and mentions you, so GitHub emails you.
 3. You reply **okay**, on GitHub or straight from the email. The change is committed, the issue closes and the site republishes. **no** closes it unchanged.
 
@@ -135,6 +135,25 @@ A tag has a `"name"`, which is what files refer to and never changes, and an opt
 Whoever proposes a change sees it on the site immediately, before anybody has okayed it. `assets/js/source.js` keeps the proposal in the browser and lays it over the published files, using the same code as the workflow (`plan.js` for what a proposal does, `site.js` for the lists), so what is shown is what will be published, and a proposal the workflow would refuse is stopped before it reaches GitHub. Comments change nothing and are left out. A button at the bottom left lists the changes that are not published yet, each with *Undo*. A proposal that is closed with “no” disappears again, and its draft comes back.
 
 Every publish writes `build.json` (the build number and what was published lately) and `source.json` (all content in one file). Open pages ask for `build.json` every two minutes, or every 20 seconds while a change of their own is waiting. When the number has changed they load the page again and say what is new, with a link. Someone who is writing, or has a dialog open, is asked first. These messages are Bootstrap toasts (`assets/js/updates.js`).
+
+## Sending changes without leaving the site
+
+`assets/js/outbox.js` posts every change as an issue in the background. A badge at the bottom left says how it is going, and the GitHub mark on it is the only way to GitHub. *Undo* closes the issue too. GitHub has to know who is posting, so each person connects once per browser.
+
+**You, as the owner,** can connect right away: make a change, press the badge, open *Site owner? Connect with a token*, and follow the link. The token needs “Issues: Read and write” on this repository and nothing else. It is kept in this browser's storage.
+
+**Everyone else** signs in with a small GitHub App. Until it is set up, they send a change by pressing the GitHub mark, which opens the issue filled in. To set it up, once:
+
+1. At <https://github.com/settings/apps/new>: any name; homepage and *Callback URL* `https://fruitfulapproach.github.io/HomeyMath/`; untick *Webhook → Active*; under *Repository permissions* set *Issues* to *Read and write*; choose *Any account*. Create it, note the **Client ID**, and generate a **client secret**.
+2. *Install App*, on your account, for *Only select repositories*: HomeyMath.
+3. GitHub gives the key to a signed-in reader only through someone who holds the secret, which a public page can't. `worker/` does that on Cloudflare's free plan. Put the Client ID in `worker/wrangler.toml`, then run in `worker/`:
+   ```
+   npx wrangler deploy
+   npx wrangler secret put CLIENT_SECRET
+   ```
+4. Put the Client ID and the address that `deploy` printed into `github` in `config.js`, and push.
+
+Never write the client secret into a file here. The app can only write issues, only in this repository, and the worker stores nothing.
 
 ## Tutorials
 

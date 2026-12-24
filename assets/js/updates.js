@@ -1,11 +1,14 @@
 // Messages about changes, and keeping the page up to date. Asks for the build number (build.json) every now and then,
 // loads the page again when the site has been published anew, and says what is new. Messages are Bootstrap toasts.
-import { h, issueAddress, repoUrl } from './propose.js';
-import { landed, outdated, pending, published, setIssue, takeBack, whyNot } from './source.js';
+import { h, repoUrl, sendByHand } from './propose.js';
+import { landed, outdated, pending, published, takeBack, update, whyNot } from './source.js';
+import { account, canSignIn, signIn, signOut, useToken } from './github.js';
+import { flush, isSending, issueOf, issuesFor, undo, unsent } from './outbox.js';
+import { CAT } from './icons.js';
 import { withMath } from './badges.js';
 import { here, reroute } from './nav.js';
 
-const OFTEN = 20e3, SELDOM = 120e3, ISSUES = 180e3; // GitHub answers 60 questions an hour without an account
+const OFTEN = 20e3, SELDOM = 120e3, ISSUES = () => (account() ? 40e3 : 180e3); // GitHub answers 60 questions an hour without an account
 const mine = document.querySelector('meta[name="homey-build"]')?.content ?? '';
 const SEEN = 'homey.updated', TRIED = 'homey.tried', ASKED = 'homey.asked';
 const kept = { get: (k) => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* fine */ } }, drop: (k) => { try { sessionStorage.removeItem(k); } catch { /* fine */ } } };
@@ -31,7 +34,7 @@ const view = (route, text = 'View') => h('a', { className: 'btn btn-sm btn-succe
 const line = (text, route) => h('p', { className: 'toast-line' }, route ? h('a', { href: route }, withMath(text)) : withMath(text));
 
 /** Is the reader in the middle of something that loading the page again would spoil? */
-const busy = () => FORMS.test(here()) || !!document.querySelector('.modal.show, .tour-layer, .tag-edit, .title-edit, .prose.commenting') || !!document.activeElement?.closest('input, textarea, select, .CodeMirror, [contenteditable="true"]');
+const busy = () => isSending() || FORMS.test(here()) || !!document.querySelector('.modal.show, .tour-layer, .tag-edit, .title-edit, .prose.commenting') || !!document.activeElement?.closest('input, textarea, select, .CodeMirror, [contenteditable="true"]');
 
 /* ---- a new build ---- */
 let fresh = null;
@@ -64,7 +67,7 @@ async function poll() {
     const b = await published();
     if (!b) on = false; // a local preview
     else if (mine && b.build !== mine.split(' ')[0]) { if (fresh?.build !== b.build) outdated(); fresh = b; offer(); }
-    if (on) await askGitHub();
+    if (on) { await post(); await askGitHub(); }
   } catch { /* offline: try again later */ }
   asking = false;
   if (on && !document.hidden) timer = setTimeout(poll, pending().length || fresh ? OFTEN : SELDOM);
@@ -75,61 +78,101 @@ async function askGitHub(now = false) {
   const list = pending();
   if (!list.length || !repoUrl) return;
   let last = 0; try { last = Number(localStorage.getItem(ASKED)); } catch { /* ask */ }
-  if (!now && Date.now() - last < ISSUES) return;
+  if (!now && Date.now() - last < ISSUES()) return;
   try { localStorage.setItem(ASKED, String(Date.now())); } catch { /* fine */ }
-  const since = new Date(Math.min(...list.map((p) => p.at)) - 6e4).toISOString();
-  const r = await fetch(`${repoUrl.replace('https://github.com/', 'https://api.github.com/repos/')}/issues?state=all&per_page=100&since=${since}`, { headers: { accept: 'application/vnd.github+json' } });
-  if (!r.ok) return;
-  const issues = (await r.json()).filter((i) => !i.pull_request);
+  const find = await issuesFor(list);
   for (const p of [...list]) {
-    const i = issues.find((x) => x.body?.includes(`"id":"${p.id}"`));
+    const i = find(p);
     if (!i) continue;
     const no = i.state === 'closed' && i.state_reason !== 'completed', yes = i.state === 'closed' && !no;
-    setIssue(p.id, { number: i.number, state: yes ? 'accepted' : 'open' });
-    if (no) { await takeBack(p.id, 'declined'); toast({ key: p.id, title: 'Not accepted', stay: true, body: [line(p.title), h('p', { className: 'toast-line', textContent: 'The site is shown without it again.' })], acts: [h('a', { className: 'btn btn-sm btn-outline-primary', href: `${repoUrl}/issues/${i.number}`, target: '_blank', rel: 'noopener', textContent: 'See why on GitHub' })] }); }
+    if (p.meta.action === 'comment') { await takeBack(p.id, 'sent'); continue; }
+    update(p.id, { issue: { number: i.number, state: yes ? 'accepted' : 'open' }, problem: undefined });
+    if (no) { await takeBack(p.id, 'declined'); toast({ key: p.id, title: 'Not accepted', stay: true, body: [line(p.title), h('p', { className: 'toast-line', textContent: 'The site is shown without it again.' })], acts: [cat(`${repoUrl}/issues/${i.number}`, 'See why on GitHub')] }); }
     else if (yes && Date.now() - Date.parse(i.closed_at) > 36e5) await takeBack(p.id, 'published'); // long since on the site, and perhaps changed again
   }
   pill();
 }
 
 /* ---- the changes that wait ---- */
-let waiting = null;
-function pill() {
-  const n = pending().length;
-  if (!waiting) { waiting = h('button', { type: 'button', className: 'waiting-pill', onclick: showWaiting }); document.body.append(waiting); }
-  waiting.hidden = !n; document.body.classList.toggle('has-waiting', !!n);
-  waiting.textContent = `${n} ${n === 1 ? 'change' : 'changes'} not published yet`;
+/** GitHub is kept out of sight, except behind its mark. to: an address, or what to do. */
+const cat = (to, label) => (typeof to === 'string' ? h('a', { className: 'cat-link', href: to, target: '_blank', rel: 'noopener', title: label, ariaLabel: label, innerHTML: CAT }) : h('button', { type: 'button', className: 'cat-link', title: label, ariaLabel: label, innerHTML: CAT, onclick: to }));
+const byHand = (p) => { update(p.id, { tried: true }); sendByHand(issueOf(p)); };
+const catOf = (p) => (p.issue ? cat(`${repoUrl}/issues/${p.issue.number}`, 'See it on GitHub') : account() || canSignIn ? null : cat(() => byHand(p), 'Send it on GitHub'));
+
+const many = (list) => { const talk = list.every((p) => p.meta.action === 'comment'); return `${list.length} ${talk ? 'comment' : 'change'}${list.length === 1 ? '' : 's'}`; };
+/** One line on how things stand, the most pressing first. */
+function status(list) {
+  const left = list.filter(unsent), bad = list.filter((p) => p.problem || whyNot(p.id));
+  if (isSending() && left.some((p) => !p.problem)) return `Sending ${many(left)}…`;
+  if (bad.length) return `${many(bad)} couldn’t be sent`;
+  if (left.length) return !account() ? (canSignIn ? `Sign in to send ${many(left)}` : `${many(left)} not sent yet`) : navigator.onLine ? `Sending ${many(left)}…` : `${many(left)} will be sent when you’re online`;
+  const yes = list.filter((p) => p.issue.state === 'accepted');
+  return yes.length ? `Publishing ${many(yes)}…` : `${many(list)} waiting for approval`;
 }
-const stateOf = (p) => whyNot(p.id) ? `No longer fits the site, so it isn’t shown: ${whyNot(p.id)}` : p.issue?.state === 'accepted' ? 'Accepted. The site is being published.' : p.issue ? 'Waiting for the owner’s okay on GitHub.' : 'Shown only to you. If you haven’t submitted the issue on GitHub yet, open it again.';
+let waiting = null, said = null;
+function pill() {
+  const list = pending();
+  if (!waiting) { said = h('button', { type: 'button', className: 'waiting-text', onclick: showWaiting }); said.setAttribute('aria-live', 'polite'); waiting = h('div', { className: 'waiting-pill' }); document.body.append(waiting); }
+  waiting.hidden = !list.length; document.body.classList.toggle('has-waiting', !!list.length);
+  if (!list.length) return;
+  const text = status(list), out = list.filter((p) => p.issue);
+  if (said.dataset.text !== text) { said.dataset.text = text; said.replaceChildren(/…$/.test(text) ? h('span', { className: 'spinner-border spinner-border-sm', ariaHidden: 'true' }) : '', text); }
+  waiting.replaceChildren(said, (out.length > 1 ? cat(`${repoUrl}/issues?${new URLSearchParams({ q: 'is:issue author:@me sort:created-desc' })}`, 'See them on GitHub') : catOf(out[0] ?? list[0])) ?? '');
+}
+const post = () => flush(pill, (p) => toast({ key: p.id, title: 'Comment sent', body: [line(p.title)] }));
+
+const stateOf = (p) => whyNot(p.id) ? `No longer fits the site, so it isn’t shown: ${whyNot(p.id)}` : p.problem ? `Not sent. ${p.problem}` : p.issue?.state === 'accepted' ? 'Approved. The site is being published.' : p.issue ? 'Waiting for the owner’s approval.' : account() ? 'Being sent.' : canSignIn ? 'Will be sent when you have signed in.' : 'Not sent yet.';
+async function takeAway(id) {
+  try { await undo(id); return true; } catch (e) { toast({ key: `undo-${id}`, title: 'Couldn’t undo that', body: [h('p', { className: 'toast-line', textContent: e.status === 401 ? 'Sign in first, so that the proposal can be withdrawn too.' : e.message })] }); pill(); return false; }
+}
+/** Who the changes are sent as, or how to say so. */
+function who(draw) {
+  const a = account();
+  if (a) return h('p', { className: 'quiet' }, `Sent as ${a.login}. `, h('button', { type: 'button', className: 'btn btn-link btn-sm p-0 align-baseline', textContent: 'Sign out', onclick: () => { signOut(); draw(); } }));
+  const field = h('input', { type: 'password', className: 'form-control form-control-sm', autocomplete: 'off', placeholder: 'github_pat_…', ariaLabel: 'GitHub token' }), say = h('p', { className: 'text-danger-emphasis mb-0', role: 'alert' });
+  const connect = async (e) => { e.preventDefault(); if (!field.value.trim()) return; try { await useToken(field.value.trim()); draw(); } catch (x) { say.textContent = x.status === 401 ? 'GitHub does not know this token.' : x.message; } };
+  return h('div', { className: 'sign-in' }, canSignIn ? h('p', {}, 'Sign in once, and your changes are sent by themselves from then on. ', button('Sign in with GitHub', signIn, 'btn-success')) : null,
+    h('details', {}, h('summary', { textContent: 'Site owner? Connect with a token' }), h('form', { onsubmit: connect }, h('p', { className: 'form-text' }, 'Make a ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new?name=HomeyMath&issues=write', target: '_blank', rel: 'noopener', textContent: 'fine-grained token' }), ' for this repository only, with “Issues: Read and write”. It stays in this browser and is sent only to GitHub.'), h('div', { className: 'd-flex gap-2' }, field, h('button', { type: 'submit', className: 'btn btn-sm btn-success', textContent: 'Connect' })), say)));
+}
+let drawWaiting = null;
 function showWaiting() {
-  const draw = () => {
+  const body = document.getElementById('info-body'), el = document.getElementById('info-modal'), modal = bootstrap.Modal.getOrCreateInstance(el);
+  const draw = drawWaiting = () => {
     const list = pending();
-    document.getElementById('info-body').replaceChildren(h('p', { textContent: 'You see these changes already. Everyone else sees them once they are published.' }), h('ul', { className: 'waiting-list' }, ...list.map((p) => h('li', {}, h('div', {}, line(p.title, whyNot(p.id) ? '' : p.route), h('p', { className: 'quiet', textContent: stateOf(p) })), h('div', { className: 'toast-acts' },
-      h('a', { className: 'btn btn-sm btn-outline-primary', target: '_blank', rel: 'noopener', href: p.issue ? `${repoUrl}/issues/${p.issue.number}` : issueAddress(p) ?? `${repoUrl}/issues`, textContent: p.issue ? 'Open the issue' : 'Submit it on GitHub' }),
-      button('Undo', async () => { await takeBack(p.id); if (pending().length) draw(); else bootstrap.Modal.getInstance(document.getElementById('info-modal'))?.hide(); }, 'btn-outline-danger'))))));
+    body.replaceChildren(h('p', { textContent: 'You see these changes already. Everyone else sees them once they are approved and published.' }), h('ul', { className: 'waiting-list' }, ...list.map((p) => h('li', {}, h('div', {}, line(p.title, whyNot(p.id) ? '' : p.route), h('p', { className: 'quiet', textContent: stateOf(p) })), h('div', { className: 'toast-acts' },
+      p.problem ? button('Try again', () => { update(p.id, { problem: undefined }); post().then(draw); draw(); }, 'btn-success') : null,
+      p.issue?.state === 'accepted' ? null : button('Undo', async (e) => { e.currentTarget.disabled = true; await takeAway(p.id); if (pending().length) draw(); else modal.hide(); }, 'btn-outline-danger'), catOf(p))))), who(draw));
   };
-  document.getElementById('info-title').textContent = 'Not published yet';
+  document.getElementById('info-title').textContent = 'Your changes';
   draw();
-  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('info-modal'));
-  document.getElementById('info-body').onclick = (e) => { if (e.target.closest('a:not([target])')) modal.hide(); };
+  body.onclick = (e) => { if (e.target.closest('a:not([target])')) modal.hide(); };
+  el.addEventListener('hidden.bs.modal', () => { drawWaiting = null; }, { once: true });
+  document.querySelectorAll('.homey-toasts .toast').forEach((t) => bootstrap.Toast.getInstance(t)?.hide()); // they would cover the list
   modal.show();
-  askGitHub(true).then(() => { if (document.querySelector('#info-modal.show .waiting-list')) draw(); }).catch(() => {});
+  askGitHub(true).then(() => drawWaiting?.()).catch(() => {});
 }
 
 const closed = async () => { for (let i = 0; i < 100 && document.querySelector('.modal.show, .modal-backdrop'); i++) await new Promise((r) => setTimeout(r, 40)); };
+
+/** Said until the reader has signed in. */
+const unsentNote = (p) => ({ key: p.id, title: 'One step left', stay: true, body: [line(p.title), h('p', { className: 'toast-line' }, canSignIn ? 'Sign in with GitHub once. This change and all later ones are then sent by themselves.' : 'To send it, press the GitHub cat below.')], acts: [canSignIn ? button('Sign in with GitHub', signIn, 'btn-success') : null, button('Undo', () => takeAway(p.id))].filter(Boolean) });
 
 /** load() reads what the whole app shares, such as the names of topics. */
 export async function initUpdates(load) {
   const again = async (y = scrollY) => { await reroute(); scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y)); };
   window.addEventListener('homey:changed', async ({ detail: { kind, change } }) => {
     pill();
+    if (kind === 'sent' || kind === 'status') { drawWaiting?.(); return; }
     if (kind === 'added') {
-      await closed(); await load();
+      post(); // meanwhile
+      await closed();
+      if (change.meta.action === 'comment') { if (!account()) toast(unsentNote(change)); return; }
+      await load();
       const { action } = change.meta, go = change.route && (FORMS.test(here()) || action === 'add-diagram');
-      const gone = !change.route && (FORMS.test(here()) || here().replace(/@.*/, '') === change.meta.path?.replace(/^content\//, '#/read/').replace(/^rule_db\//, '#/rules/').replace(/^chase_db\//, '#/chases/').replace(/\.\w+$/, ''));
+      const gone = !change.route && (FORMS.test(here()) || action.startsWith('delete-') && here().replace(/@.*/, '') === change.meta.path?.replace(/^content\//, '#/read/').replace(/^rule_db\//, '#/rules/').replace(/^chase_db\//, '#/chases/').replace(/\.\w+$/, ''));
       if (go || gone) { const to = go ? change.route : { content: '#/', rule_db: '#/rules', chase_db: '#/chases' }[change.meta.path.split('/')[0]] ?? '#/'; if (here() === to) await again(); else { location.hash = to; await new Promise((r) => setTimeout(r, 60)); } } else await again();
-      if (action === 'add-diagram') found(change.marks[0][0]);
-      toast({ key: change.id, title: 'Changed here', body: [line(change.title), h('p', { className: 'toast-line', textContent: 'You see it now. Submit the issue in the GitHub tab, and everyone sees it once it is published.' })], acts: [...(change.route && here() !== change.route ? [view(change.route)] : []), button('Undo', () => takeBack(change.id))] });
+      if (action === 'add-diagram' && change.marks.length) found(change.marks[0][0]);
+      toast(account() ? { key: change.id, title: 'Saved', body: [line(change.title)], acts: [...(change.route && here() !== change.route ? [view(change.route)] : []), button('Undo', () => takeAway(change.id))] } : unsentNote(change));
       poll();
       return;
     }
@@ -140,6 +183,11 @@ export async function initUpdates(load) {
     // The page itself may have been the change.
     if (/^(new|add)-/.test(change?.meta.action ?? '') && change.route && here() === change.route && !change.route.startsWith('#/diagrams')) location.hash = change.route.replace(/^(#\/(?:tags|rules|chases|categories|functors|adjunctions))\/.*/, '$1').replace(/^#\/read\/.*/, '#/'); else await again();
   });
+  window.addEventListener('homey:account', () => {
+    if (account()) document.querySelectorAll('.toast').forEach((t) => { if (pending().some((p) => p.id === t.dataset.key)) bootstrap.Toast.getInstance(t)?.hide(); });
+    pill(); drawWaiting?.(); post().then(() => drawWaiting?.());
+  });
+  window.addEventListener('online', () => { pill(); post(); }); window.addEventListener('offline', pill);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 
   pill();

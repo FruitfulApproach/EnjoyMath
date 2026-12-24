@@ -68,7 +68,7 @@ export const TOURS = [
     { go: BOARD, at: '.goal', title: 'Proved', text: 'That is the goal, and every step is checked. You have just proved a theorem about abelian categories.' },
     { go: BOARD, at: () => cards()[0]?.querySelector('.step-tools'), title: 'Other moves', text: 'F(·) takes the image under a functor. The plus sign lets you draw a step yourself. The pencil removes arrows from a step, or edits a hypothesis freely.' },
     { go: BOARD, at: '.sequence .between', title: 'Between two steps', text: 'Swap appears when neither step depends on the other. If a rule brings hypotheses you have not shown, buttons let you make each one a goal or an extra premise.' },
-    { go: BOARD, at: '.editor-head .btn-success', title: 'Share it', text: 'With a proof of your own, press Propose. It opens a GitHub issue, filled in, and you are credited as the author once it is accepted.' },
+    { go: BOARD, at: '.editor-head .btn-success', title: 'Share it', text: 'With a proof of your own, press Propose. It is sent to the site’s owner, and you are credited as the author once it is accepted.' },
   ] },
   { id: 'write-rule', title: 'Write a rule', about: 'State a theorem as a chain of diagrams.', page: /^#\/(new-rule|edit-rule|rules)/, steps: [
     { go: '#/new-rule', at: '#rule-title', title: 'Name it', text: 'Give the theorem a short title.' },
@@ -81,7 +81,7 @@ export const TOURS = [
     { go: '#/new', at: '.editor', title: 'Write and see', text: 'Markdown goes on the left, the finished page appears on the right. On a phone, use the Write and Preview buttons.' },
     { go: '#/new', at: '.editor-tools', title: 'Building blocks', text: 'Insert headings, mathematics, definitions and theorems. Theorem adds an exercise along with it, because proofs here are always exercises.' },
     { go: '#/new', at: button('.editor-tools', 'Quiver diagram'), title: 'Diagrams', text: 'Draw one and insert it at the cursor. Afterwards, press its label in the text to change it.' },
-    { go: '#/new', at: '.editor-head .btn-success', title: 'Propose it', text: 'This opens a GitHub issue with your page in it. Nothing appears on the site until the owner agrees.' },
+    { go: '#/new', at: '.editor-head .btn-success', title: 'Propose it', text: 'You see your page on the site at once. Everyone else does when the owner agrees.' },
   ] },
   { id: 'categories', title: 'Categories and functors', about: 'Browse them, see the graph, take an image, add your own.', page: /^#\/(categories|functors|graph)/, steps: [
     { go: '#/categories', at: '.cat', title: 'A category', text: 'Each card is a category that diagrams can live in. Press its name for its functors.' },
@@ -91,6 +91,6 @@ export const TOURS = [
     { go: '#/categories', at: button('.page-acts', 'Add a category'), title: 'Add a category', text: 'Press Add a category.', need: () => shown($('#cat-name')), act: () => button('.page-acts', 'Add a category')().click() },
     { go: '#/categories', open: dialog('#propose-modal', button('.page-acts', 'Add a category')), at: '#cat-name', title: 'Its name', text: 'Written in LaTeX, without dollar signs.' },
     { go: '#/categories', open: dialog('#propose-modal', button('.page-acts', 'Add a category')), at: () => $('#cat-abelian')?.parentElement, title: 'Is it abelian?', text: 'Turn this on and every rule about kernels and cokernels can be used there.' },
-    { go: '#/categories', open: dialog('#propose-modal', button('.page-acts', 'Add a category')), at: '#propose-form [type="submit"]', title: 'Send it', text: 'Every proposal leaves through a button like this. It opens a public GitHub issue for you to submit. We won’t press it now.' },
+    { go: '#/categories', open: dialog('#propose-modal', button('.page-acts', 'Add a category')), at: '#propose-form [type="submit"]', title: 'Send it', text: 'Every proposal leaves through a button like this. It is sent to the site’s owner. We won’t press it now.' },
   ] },
 ];
