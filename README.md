@@ -61,6 +61,7 @@ Publishing runs `tools/prerender.mjs`, which writes a real page for every rule, 
 | Path | What it holds |
 | --- | --- |
 | `content/reference/` | Pages. The site's own “Writing pages” explains the format. |
+| `adj_db/` | Adjunctions: a left and a right functor from `fct_db/`. Rules marked `"adjunction": true` hold for each of them (`assets/js/adjunctions.js`). |
 | `content/remarks/` | Remarks. A line `about: rule_db/x.json@2` hangs one on a place: a file, and after `@` a step or diagram by number, or a statement by its key. `commutes.md` and `non-commutative.md` explain the two badges. |
 | `cd_db/<shape>/<name>.json` | Diagrams in Quiver's JSON format, filed by canonical shape |
 | `cd_db/<shape>/<name>.meta.json` | That diagram's badges: `commutes`, and the `categories` it is valid in |

@@ -29,6 +29,8 @@ export function validateRule(r) {
   ok(proof !== PROOF_STUB.trim(), 'The proof is still the unedited stub. Write it, or clear the box.');
   ok(!proof || /^:{3,} *exercise\b/m.test(proof), 'A proof is given as exercises: it needs at least one “::: exercise” block.');
   ok(Array.isArray(r.steps) && r.steps.length >= 1 && r.steps.length <= 30, 'A rule needs between 1 and 30 diagrams.');
+  // About F ⊣ G: F goes from C to D. See adjunctions.js.
+  ok(r.adjunction !== true || r.steps.every((s) => ['any', 'd'].includes(s?.category)), 'A rule about an adjunction F ⊣ G has its diagrams in 𝒞, where F starts, or in 𝒟, where F arrives.');
   const steps = r.steps.map((s, i) => {
     try { validate(s.diagram); } catch { throw new Error(`Diagram ${i + 1} is not a Quiver diagram.`); }
     ok(typeof s.commutes === 'boolean' && SLUG.test(s.category ?? ''), `Diagram ${i + 1} is missing its badges.`);
@@ -38,7 +40,7 @@ export function validateRule(r) {
     return { ...named(s), diagram: s.diagram, commutes: s.commutes, category: s.category, ...(exact && { exact }) };
   });
   const where = validateWhere(r.where), citations = validateCitations(r.citations), tags = validateTags(r.tags);
-  return { title, ...(description && { description }), ...(where && { where }), ...(proof && { proof }), ...(tags && { tags }), ...(citations && { citations }), steps };
+  return { title, ...(description && { description }), ...(r.adjunction === true && { adjunction: true }), ...(where && { where }), ...(proof && { proof }), ...(tags && { tags }), ...(citations && { citations }), steps };
 }
 
 /** KaTeX for the reading with every bracket shown, e.g. J_1 => (J_2 => J_3). */

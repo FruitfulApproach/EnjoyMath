@@ -1,0 +1,20 @@
+{
+ "name": "Elements of a module",
+ "notation": "U(.)",
+ "domain": "r-mod",
+ "codomain": "set",
+ "variance": "covariant",
+ "where": [
+  {
+   "name": "R",
+   "type": "a ring"
+  }
+ ],
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks"
+ ],
+ "description": "Forgets the addition and the action of $R$.",
+ "builtin": true
+}

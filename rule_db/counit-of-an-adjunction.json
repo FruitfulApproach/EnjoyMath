@@ -1,0 +1,29 @@
+{
+ "title": "Counit of an adjunction",
+ "description": "An adjunction $F \\dashv G$ gives every object $Y$ of $\\mathcal{D}$ an arrow $\\mathrm{\\varepsilon}_Y$ from $F(G(Y))$, the *counit*.",
+ "adjunction": true,
+ "where": [
+  {
+   "name": "F",
+   "type": "a functor $\\mathcal{C} \\to \\mathcal{D}$"
+  },
+  {
+   "name": "G",
+   "type": "a functor $\\mathcal{D} \\to \\mathcal{C}$, right adjoint to $F$"
+  }
+ ],
+ "proof": "::: exercise\nWhat is the counit for free groups?\n:::\n\n::: exercise\nObtain $\\mathrm{\\varepsilon}_Y$ from the identity of $G(Y)$.\n:::",
+ "tags": [
+  "adjunctions"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,1,[0,0,"Y"]],"commutes":true,"category":"d"},
+  {"diagram":[0,2,[0,0,"F(G(Y))"],[1,0,"Y"],[0,1,"\\mathrm{\\varepsilon}_{Y}"]],"commutes":true,"category":"d"}
+ ]
+}

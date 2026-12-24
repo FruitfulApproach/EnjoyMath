@@ -1,0 +1,13 @@
+{
+ "name": "Discrete orders",
+ "left": "discrete-order",
+ "right": "elements-of-a-poset",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "description": "Every function from a discrete order preserves the order. So an order-preserving map out of it is just a function.\n\nThe unit is the identity, and the counit is the identity on elements.",
+ "builtin": true
+}

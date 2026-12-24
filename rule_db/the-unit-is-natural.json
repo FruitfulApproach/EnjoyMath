@@ -1,0 +1,29 @@
+{
+ "title": "The unit is natural",
+ "description": "The unit goes along with every arrow $h$ of $\\mathcal{C}$.",
+ "adjunction": true,
+ "where": [
+  {
+   "name": "F",
+   "type": "a functor $\\mathcal{C} \\to \\mathcal{D}$"
+  },
+  {
+   "name": "G",
+   "type": "a functor $\\mathcal{D} \\to \\mathcal{C}$, right adjoint to $F$"
+  }
+ ],
+ "proof": "::: exercise\nBoth ways round the square are transposes of $F(h)$. Why?\n:::",
+ "tags": [
+  "adjunctions"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,2,[0,0,"X"],[1,0,"X'"],[0,1,"h"]],"commutes":true,"category":"any"},
+  {"diagram":[0,4,[0,0,"X"],[2,0,"X'"],[0,1,"G(F(X))"],[2,1,"G(F(X'))"],[0,1,"h"],[0,2,"\\mathrm{\\eta}_{X}",2],[1,3,"\\mathrm{\\eta}_{X'}"],[2,3,"G(F(h))",2]],"commutes":true,"category":"any"}
+ ]
+}

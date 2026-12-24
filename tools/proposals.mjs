@@ -21,6 +21,7 @@ import { validateRule } from '../assets/js/rule.js';
 import { sha256 } from '../assets/js/sha256.js';
 import { LOGIN } from '../assets/js/credits.js';
 import { parseAbout } from '../assets/js/about.js';
+import { mismatch, validateAdjunction } from '../assets/js/adjunctions.js';
 import { buildIndex } from './build-index.mjs';
 
 export class Refusal extends Error {}
@@ -152,6 +153,19 @@ export function plan(root, { meta, blocks }) {
       if (isCat) { factors(next); if (next.product?.of.includes(slug)) refuse('A category is not a factor of itself.'); }
       const { builtin, popular } = JSON.parse(before); // the site's own marks stay
       return [{ path: meta.path, before, after: JSON.stringify({ ...next, ...(builtin && { builtin }), ...(popular && { popular }) }, null, 1) + '\n' }];
+    }
+    case 'add-adjunction': case 'edit-adjunction': {
+      const old = meta.action === 'edit-adjunction';
+      if (old && (!/^adj_db\/[a-z0-9-]+\.json$/.test(meta.path ?? '') || meta.path === 'adj_db/index.json')) refuse('That is not an adjunction in adj_db/.');
+      const before = old ? read(meta.path) : null;
+      if (old && meta.base !== gitBlob(before)) refuse('It has changed since this was written. Please propose it again from the current version.');
+      let a; try { a = validateAdjunction(JSON.parse(need('adjunction'))); } catch (e) { refuse(e.message); }
+      const functor = (s) => (existsSync(join(root, `fct_db/${s}.json`)) ? JSON.parse(readFileSync(join(root, `fct_db/${s}.json`), 'utf8')) : null), wrong = mismatch(functor(a.left), functor(a.right));
+      if (wrong) refuse(wrong);
+      known(a.citations);
+      const slug = slugify(a.name) || refuse('The adjunction needs a name with letters or digits.'), path = old ? meta.path : `adj_db/${slug}.json`;
+      if (!old && (slug === 'index' || existsSync(join(root, path)))) refuse(`There is already an adjunction called “${slug}”. Pick another name.`);
+      return [{ path, before, after: JSON.stringify({ ...a, ...(old && JSON.parse(before).builtin && { builtin: true }) }, null, 1) + '\n' }];
     }
     case 'add-rule': case 'edit-rule': case 'delete-rule': {
       const old = meta.action !== 'add-rule';
@@ -333,7 +347,7 @@ export function liveRoute([first]) {
   if (after === null) return '';
   const [dir] = path.split('/'), rest = path.slice(dir.length + 1).replace(/\.(md|json)$/, '');
   if (dir === 'content') return `#/read/${rest}`;
-  return { rule_db: `#/rules/${rest}`, chase_db: `#/chases/${rest}`, fct_db: `#/functors/${rest}`, cat_db: `#/categories/${rest}`, cd_db: '#/diagrams', tag_db: dir === 'tag_db' && `#/tags/${rest}` }[dir] ?? '';
+  return { rule_db: `#/rules/${rest}`, chase_db: `#/chases/${rest}`, fct_db: `#/functors/${rest}`, adj_db: `#/adjunctions/${rest}`, cat_db: `#/categories/${rest}`, cd_db: '#/diagrams', tag_db: dir === 'tag_db' && `#/tags/${rest}` }[dir] ?? '';
 }
 
 export function requestText(owner, body, changes, proposal, edited, view = '') {
@@ -417,7 +431,7 @@ async function main() {
     apply(root, changes);
     credit(root, changes, { login, issue: issue.number, date: new Date().toISOString().slice(0, 10) });
     const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' });
-    git('add', '-A', 'content', 'cd_db', 'cat_db', 'fct_db', 'rule_db', 'chase_db', 'tag_db', 'credits.json', 'tags.json');
+    git('add', '-A', 'content', 'cd_db', 'cat_db', 'fct_db', 'adj_db', 'rule_db', 'chase_db', 'tag_db', 'credits.json', 'tags.json');
     git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
       'commit', '-m', `Apply proposal #${issue.number}`, '-m', `Proposed by ${issue.user.login}, approved by ${owner}.`,
       // GitHub reads this line and credits the person on the commit and in the contributors list.

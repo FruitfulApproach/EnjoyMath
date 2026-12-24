@@ -1,0 +1,13 @@
+{
+ "name": "Indiscrete category",
+ "notation": "\\operatorname{Indisc}(.)",
+ "domain": "set",
+ "codomain": "cat",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "pullbacks"
+ ],
+ "description": "Regards a set as a category with exactly one arrow from each object to each object.",
+ "builtin": true
+}

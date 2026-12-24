@@ -1,0 +1,13 @@
+{
+ "name": "Abelianization",
+ "left": "abelianization",
+ "right": "abelian-groups-are-groups",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §2"
+  }
+ ],
+ "description": "A homomorphism from a group $G$ to an abelian group kills all commutators, so it is the same as a homomorphism from $G^{\\mathrm{ab}}$.\n\nThe unit is the quotient map $G \\to G^{\\mathrm{ab}}$. The counit is an isomorphism, since an abelian group has no commutators to kill.",
+ "builtin": true
+}

@@ -1,0 +1,15 @@
+{
+ "name": "\\mathcal{C}_{\\times} \\times \\mathcal{C}_{\\times}",
+ "size": "",
+ "structure": "category",
+ "products": "finite",
+ "product": {
+  "kind": "binary",
+  "of": [
+   "with-finite-products",
+   "with-finite-products"
+  ]
+ },
+ "description": "Pairs. An object is a pair $(X, Y)$ of an object $X$ of $\\mathcal{C}_{\\times}$ and an object $Y$ of $\\mathcal{C}_{\\times}$. An arrow $(X, Y) \\to (X', Y')$ is a pair of arrows $X \\to X'$ and $Y \\to Y'$, and pairs are composed one side at a time.",
+ "builtin": true
+}

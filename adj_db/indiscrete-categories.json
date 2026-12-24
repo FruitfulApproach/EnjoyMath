@@ -1,0 +1,13 @@
+{
+ "name": "Indiscrete categories",
+ "left": "objects",
+ "right": "indiscrete-category",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "description": "A functor into an indiscrete category is determined by what it does to objects, and any function on objects will do.\n\nThe counit is the identity. The unit $X \\to \\operatorname{Indisc}(\\operatorname{Ob}(X))$ keeps the objects and forgets which arrow is which.",
+ "builtin": true
+}

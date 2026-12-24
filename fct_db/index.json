@@ -131,6 +131,46 @@
   "builtin": true
  },
  {
+  "slug": "connected-components",
+  "name": "Connected components",
+  "notation": "\\pi_0(.)",
+  "domain": "cat",
+  "codomain": "set",
+  "variance": "covariant",
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends a small category to the set of its connected components: two objects are in the same one when a zigzag of arrows joins them.",
+  "builtin": true
+ },
+ {
+  "slug": "constant-family",
+  "name": "Constant family",
+  "notation": "(.)_{i \\in I}",
+  "domain": "with-products",
+  "codomain": "families-with-products",
+  "variance": "covariant",
+  "where": [
+   {
+    "name": "I",
+    "type": "a set"
+   },
+   {
+    "name": "i",
+    "type": "I"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends $X$ to the family that is $X$ at every index.",
+  "builtin": true
+ },
+ {
   "slug": "continuous-functions",
   "name": "Continuous functions",
   "notation": "C(., \\mathbb{R})",
@@ -142,6 +182,54 @@
    "pushouts"
   ],
   "description": "Sends a space to its ring of real-valued continuous functions, with pointwise operations.",
+  "builtin": true
+ },
+ {
+  "slug": "diagonal",
+  "name": "Diagonal",
+  "notation": "(., .)",
+  "domain": "with-finite-products",
+  "codomain": "pairs-with-finite-products",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends $X$ to the pair $(X, X)$ and $f$ to $(f, f)$.",
+  "builtin": true
+ },
+ {
+  "slug": "discrete-category",
+  "name": "Discrete category",
+  "notation": "\\operatorname{Disc}(.)",
+  "domain": "set",
+  "codomain": "cat",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Regards a set as a category whose only arrows are identities.",
+  "builtin": true
+ },
+ {
+  "slug": "discrete-order",
+  "name": "Discrete order",
+  "notation": "\\operatorname{Disc}(.)",
+  "domain": "set",
+  "codomain": "pos",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Orders a set so that every element is comparable only to itself.",
   "builtin": true
  },
  {
@@ -199,6 +287,27 @@
   "builtin": true
  },
  {
+  "slug": "elements-of-a-module",
+  "name": "Elements of a module",
+  "notation": "U(.)",
+  "domain": "r-mod",
+  "codomain": "set",
+  "variance": "covariant",
+  "where": [
+   {
+    "name": "R",
+    "type": "a ring"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks"
+  ],
+  "description": "Forgets the addition and the action of $R$.",
+  "builtin": true
+ },
+ {
   "slug": "elements-of-a-poset",
   "name": "Elements of a poset",
   "notation": "U(.)",
@@ -211,6 +320,42 @@
    "pullbacks"
   ],
   "description": "Forgets the order.",
+  "builtin": true
+ },
+ {
+  "slug": "elements-of-a-vector-space",
+  "name": "Elements of a vector space",
+  "notation": "U(.)",
+  "domain": "vect",
+  "codomain": "set",
+  "variance": "covariant",
+  "where": [
+   {
+    "name": "k",
+    "type": "a field"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks"
+  ],
+  "description": "Forgets the addition and the scalars.",
+  "builtin": true
+ },
+ {
+  "slug": "elements-of-an-abelian-group",
+  "name": "Elements of an abelian group",
+  "notation": "U(.)",
+  "domain": "ab",
+  "codomain": "set",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks"
+  ],
+  "description": "Forgets the addition.",
   "builtin": true
  },
  {
@@ -232,6 +377,26 @@
    }
   ],
   "description": "The right derived functors of $\\operatorname{Hom}_{\\mathcal{A}}(A, \\cdot)$, for a fixed $n \\ge 0$. Assumes that $\\mathcal{A}$ has enough injectives.",
+  "builtin": true
+ },
+ {
+  "slug": "extension-of-scalars",
+  "name": "Extension of scalars",
+  "notation": "R \\otimes_{\\mathbb{Z}} .",
+  "domain": "ab",
+  "codomain": "r-mod",
+  "variance": "covariant",
+  "where": [
+   {
+    "name": "R",
+    "type": "a ring"
+   }
+  ],
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "Turns an abelian group into a left $R$-module, freely.",
   "builtin": true
  },
  {
@@ -307,6 +472,26 @@
   "builtin": true
  },
  {
+  "slug": "functions-from-a-set",
+  "name": "Functions from a set",
+  "notation": ".^{S}",
+  "domain": "set",
+  "codomain": "set",
+  "variance": "covariant",
+  "where": [
+   {
+    "name": "S",
+    "type": "a set"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Sends $Y$ to the set of functions $S \\to Y$.",
+  "builtin": true
+ },
+ {
   "slug": "general-linear-group",
   "name": "General linear group",
   "notation": "\\operatorname{GL}_n(.)",
@@ -367,6 +552,50 @@
   "builtin": true
  },
  {
+  "slug": "homomorphisms-from-a-module",
+  "name": "Homomorphisms from a module",
+  "notation": "\\operatorname{Hom}_{\\mathbb{Z}}(M, .)",
+  "domain": "ab",
+  "codomain": "r-mod",
+  "variance": "covariant",
+  "where": [
+   {
+    "name": "R",
+    "type": "a ring"
+   },
+   {
+    "name": "M",
+    "type": "a right $R$-module"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Sends an abelian group $X$ to the additive maps $M \\to X$, for a fixed right $R$-module $M$. The ring acts by $(r f)(m) = f(m r)$.",
+  "builtin": true
+ },
+ {
+  "slug": "homomorphisms-from-an-abelian-group",
+  "name": "Homomorphisms from an abelian group",
+  "notation": "\\operatorname{Hom}(M, .)",
+  "domain": "ab",
+  "codomain": "ab",
+  "variance": "covariant",
+  "where": [
+   {
+    "name": "M",
+    "type": "an abelian group"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Sends an abelian group $X$ to the group of homomorphisms $M \\to X$, with pointwise addition.",
+  "builtin": true
+ },
+ {
   "slug": "identity",
   "name": "Identity",
   "notation": "1_{\\mathcal{C}}(.)",
@@ -414,6 +643,35 @@
   "builtin": true
  },
  {
+  "slug": "indiscrete-category",
+  "name": "Indiscrete category",
+  "notation": "\\operatorname{Indisc}(.)",
+  "domain": "set",
+  "codomain": "cat",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Regards a set as a category with exactly one arrow from each object to each object.",
+  "builtin": true
+ },
+ {
+  "slug": "indiscrete-space",
+  "name": "Indiscrete space",
+  "notation": "\\operatorname{Indisc}(.)",
+  "domain": "set",
+  "codomain": "top",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks"
+  ],
+  "description": "Gives a set the topology whose only open sets are the empty set and everything.",
+  "builtin": true
+ },
+ {
   "slug": "inverse-image",
   "name": "Inverse image",
   "notation": "2^{.}",
@@ -426,6 +684,36 @@
    "pushouts"
   ],
   "description": "Sends a set to its set of subsets, and a function $f$ to $f^{-1}$.",
+  "builtin": true
+ },
+ {
+  "slug": "inverse-shift",
+  "name": "Inverse shift",
+  "notation": "\\Sigma^{-1} .",
+  "domain": "triangulated",
+  "codomain": "triangulated",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Undoes the shift. It is an equivalence.",
+  "builtin": true
+ },
+ {
+  "slug": "largest-commutative-quotient",
+  "name": "Largest commutative quotient",
+  "notation": ".^{\\mathrm{c}}",
+  "domain": "ring",
+  "codomain": "cring",
+  "variance": "covariant",
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends a ring to its quotient by the ideal generated by all $xy - yx$.",
   "builtin": true
  },
  {
@@ -515,6 +803,20 @@
   "builtin": true
  },
  {
+  "slug": "underlying-poset",
+  "name": "Poset of a category",
+  "notation": "\\operatorname{Po}(.)",
+  "domain": "cat",
+  "codomain": "pos",
+  "variance": "covariant",
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "Puts $x \\le y$ when there is an arrow $x \\to y$, and identifies $x$ and $y$ when there are arrows both ways.",
+  "builtin": true
+ },
+ {
   "slug": "power-set",
   "name": "Power set",
   "notation": "\\mathcal{P}(.)",
@@ -536,6 +838,66 @@
   "codomain": "top",
   "variance": "contravariant",
   "description": "Sends a commutative ring to its space of prime ideals with the Zariski topology, and a homomorphism to inverse image.",
+  "builtin": true
+ },
+ {
+  "slug": "product-of-a-family",
+  "name": "Product of a family",
+  "notation": "\\operatorname{Prod}(.)",
+  "domain": "families-with-products",
+  "codomain": "with-products",
+  "variance": "covariant",
+  "where": [
+   {
+    "name": "I",
+    "type": "a set"
+   },
+   {
+    "name": "i",
+    "type": "I"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Sends the family $(A_i)_{i \\in I}$ to $\\prod_{i \\in I} A_i$ and $(f_i)_{i \\in I}$ to $\\prod_{i \\in I} f_i$.",
+  "builtin": true
+ },
+ {
+  "slug": "product-of-a-pair",
+  "name": "Product of a pair",
+  "notation": "\\operatorname{Prod}(.)",
+  "domain": "pairs-with-finite-products",
+  "codomain": "with-finite-products",
+  "variance": "covariant",
+  "preserves": [
+   "monos",
+   "pullbacks"
+  ],
+  "description": "Sends the pair $(A, B)$ to $A \\times B$ and $(f, g)$ to $f \\times g$.",
+  "builtin": true
+ },
+ {
+  "slug": "product-with-a-set",
+  "name": "Product with a set",
+  "notation": ". \\times S",
+  "domain": "set",
+  "codomain": "set",
+  "variance": "covariant",
+  "where": [
+   {
+    "name": "S",
+    "type": "a set"
+   }
+  ],
+  "preserves": [
+   "monos",
+   "epis",
+   "pullbacks",
+   "pushouts"
+  ],
+  "description": "Sends $X$ to the set of pairs $(x, s)$ with $x \\in X$ and $s \\in S$.",
   "builtin": true
  },
  {
@@ -722,6 +1084,20 @@
    "pushouts"
   ],
   "description": "For a fixed abelian group $M$. It is right exact, and exact precisely when $M$ is torsion-free.",
+  "builtin": true
+ },
+ {
+  "slug": "tensor-ring",
+  "name": "Tensor ring",
+  "notation": "T(.)",
+  "domain": "ab",
+  "codomain": "ring",
+  "variance": "covariant",
+  "preserves": [
+   "epis",
+   "pushouts"
+  ],
+  "description": "Sends an abelian group $M$ to $\\mathbb{Z} \\oplus M \\oplus (M \\otimes M) \\oplus \\cdots$, with the tensor product as multiplication.",
   "builtin": true
  },
  {

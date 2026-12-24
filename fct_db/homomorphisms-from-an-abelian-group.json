@@ -1,0 +1,19 @@
+{
+ "name": "Homomorphisms from an abelian group",
+ "notation": "\\operatorname{Hom}(M, .)",
+ "domain": "ab",
+ "codomain": "ab",
+ "variance": "covariant",
+ "where": [
+  {
+   "name": "M",
+   "type": "an abelian group"
+  }
+ ],
+ "preserves": [
+  "monos",
+  "pullbacks"
+ ],
+ "description": "Sends an abelian group $X$ to the group of homomorphisms $M \\to X$, with pointwise addition.",
+ "builtin": true
+}

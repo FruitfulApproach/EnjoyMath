@@ -24,6 +24,7 @@
  {"tag":"classifying toposes","description":"Toposes that stand for theories.","count":15,"rules":0,"proofs":0,"pages":15,"diagrams":0,"near":{"topos theory":15}},
  {"tag":"internal categories","description":"Categories inside a category.","count":15,"rules":0,"proofs":0,"pages":15,"diagrams":0,"near":{"topos theory":15}},
  {"tag":"resolutions","description":"Replacing an object by a complex of simpler ones.","count":15,"rules":0,"proofs":0,"pages":15,"diagrams":0,"near":{"homological algebra":15}},
+ {"tag":"adjunctions","description":"Pairs of adjoint functors, with their units, counits and transposes.","count":14,"rules":12,"proofs":2,"pages":0,"diagrams":0,"near":{}},
  {"tag":"coproducts","description":"Sums and disjoint unions.","count":14,"rules":0,"proofs":0,"pages":14,"diagrams":0,"near":{"subobjects":14,"topos theory":14}},
  {"tag":"exponentials","description":"Objects of arrows.","count":14,"rules":0,"proofs":0,"pages":14,"diagrams":0,"near":{"topos theory":14}},
  {"tag":"locales","description":"Spaces without points.","count":14,"rules":0,"proofs":0,"pages":14,"diagrams":0,"near":{"topos theory":14}},

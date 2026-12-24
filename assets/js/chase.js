@@ -90,7 +90,7 @@ const LIMIT = 40000; // enough for any diagram a person draws; stops hostile inp
 export function* placements(p, d, label, start) {
   const n = p[1], N = d[1], P = p.slice(2), D = d.slice(2);
   if (P.length > D.length || n > N) return;
-  const has = D.map((c, i) => (i < N ? [] : claims(c))), wants = P.map((c, i) => (i < n ? [] : claims(c)));
+  const has = D.map((c, i) => (i < N ? [] : claims(c))), wants = P.map((c, i) => (i < n ? [] : claims(c))), turn = [P, D].map((l) => l.map((c) => !!corner(c)));
   // Arrows that touch what is already placed come first.
   const order = [], seen = new Set(), rest = new Set(P.keys());
   for (const i of [...rest]) if (i < n) rest.delete(i);
@@ -115,9 +115,10 @@ export function* placements(p, d, label, start) {
     if (k === order.length) { yield { map, state }; return; }
     const i = order[k];
     for (let j = i < n ? 0 : N; j < (i < n ? N : D.length); j++) {
-      if (used.has(j) || !wants[i].every((w) => has[j].includes(w)) || !!corner(P[i]) !== !!corner(D[j])) continue;
+      if (used.has(j) || !wants[i].every((w) => has[j].includes(w)) || turn[0][i] !== turn[1][j]) continue;
       if (i >= n && ((P[i][0] < n) !== (D[j][0] < N) || (P[i][1] < n) !== (D[j][1] < N))) continue;
       const pairs = i < n ? [[i, j]] : [[i, j], [P[i][0], D[j][0]], [P[i][1], D[j][1]]];
+      if (pairs.some(([a, b]) => (map.has(a) ? map.get(a) !== b : used.has(b)))) continue; // no room: say so before copying anything
       for (const [m, u, s] of place(pairs, map, used, state)) yield* go(k + 1, m, u, s);
     }
   }
@@ -137,10 +138,13 @@ export const follows = (a, b) => a.category === b.category && within(a, b);
 const cut = (s, whole) => (s.diagram.length === whole.diagram.length ? {} : { trimmed: true });
 export const same = (a, b) => a.category === b.category && a.commutes === b.commutes && a.diagram.length === b.diagram.length && a.diagram[1] === b.diagram[1] && within(a, b) && within(b, a);
 
-const fits = (ruleCategory, ours, cats) => ruleCategory === ours || applies({ domain: ruleCategory }, cats(ours));
+/** strict: a rule about an adjunction holds in exactly the categories it names. */
+const fits = (ruleCategory, ours, cats, strict = false) => ruleCategory === ours || (!strict && applies({ domain: ruleCategory }, cats(ours)));
+/** Rules about F ⊣ G as such only help to prove other rules about it. Elsewhere they are used for a given adjunction. */
+export const usable = (r, theorem) => r.adjunction !== true || theorem.adjunction === true;
 
-function* matchStep(pattern, step, vars, sub, cats) {
-  if ((pattern.commutes && !step.commutes) || !fits(pattern.category, step.category, cats)) return;
+function* matchStep(pattern, step, vars, sub, cats, strict) {
+  if ((pattern.commutes && !step.commutes) || !fits(pattern.category, step.category, cats, strict)) return;
   const label = (x, y, s) => {
     if (blank(x)) return [s];
     if (blank(y)) return single(x) && vars.has(single(x)) ? [s] : [];
@@ -159,10 +163,10 @@ export function freshName(v, taken) { while (taken.has(v)) v = /_/.test(v) ? v.r
 export function matches(rule, steps, at, cats, max = 12) {
   if (rule.steps.length < 2) return [];
   const vars = variables(rule.steps), step = steps[at], found = new Map(), taken = lettersIn(steps);
-  for (const { map, state } of matchStep(rule.steps[0], step, vars, new Map(), cats)) {
+  for (const { map, state } of matchStep(rule.steps[0], step, vars, new Map(), cats, !!rule.adjunction)) {
     let sub = state;
     for (const hyp of rule.steps.slice(1, -1)) for (const s of steps.slice(0, at + 1)) {
-      const hit = matchStep(hyp, s, vars, sub, cats).next();
+      const hit = matchStep(hyp, s, vars, sub, cats, !!rule.adjunction).next();
       if (!hit.done) { sub = hit.value.state; break; }
     }
     const key = JSON.stringify([...sub].map(([k, v]) => [k, norm(v)]).sort());
@@ -205,10 +209,10 @@ export function check(steps, theorem, rules, cats, functors = () => null, only =
       if (made && follows(s, made)) return { ...cut(s, made), is: 'glue', steps: by.glue, uses: [...by.glue] };
     }
     const inside = earlier.findIndex((e) => e.category === s.category && within(s, e));
-    const r = by.rule && rules(by.rule);
+    const named = by.rule && rules(by.rule), r = named && usable(named, theorem) ? named : null;
     if (r && from && by.at < r.steps.length) {
       const sub = new Map(Object.entries(by.with ?? {})), last = r.steps.length - 1;
-      const holds = (k, e) => fits(r.steps[k].category, e.category, cats) && within(instance(r, k, sub, e.category), e, true);
+      const holds = (k, e) => fits(r.steps[k].category, e.category, cats, !!r.adjunction) && within(instance(r, k, sub, e.category), e, true);
       if (holds(0, from) && (by.at < last ? same : follows)(s, instance(r, by.at, sub, from.category))) {
         if (by.at < last) {
           const open = { hyp: true, rule: by.rule, uses: [by.from] };
@@ -218,7 +222,7 @@ export function check(steps, theorem, rules, cats, functors = () => null, only =
           return goal.category === s.category && within(goal, s) ? { ...open, is: 'need', why: 'This contains what is to be proved, so it cannot be assumed.' } : { ...open, is: 'premise' };
         }
         // Names that first appear in the conclusion say "there is a ..." and must be new.
-        const old = variables(r.steps.slice(0, last)), news = [...variables([r.steps[last]])].filter((v) => !old.has(v));
+        const old = lettersIn(r.steps.slice(0, last)), news = [...variables([r.steps[last]])].filter((v) => !old.has(v));
         const taken = lettersIn(earlier), clash = news.map((v) => sub.get(v) ?? v).find((v) => taken.has(tidy(v)));
         if (clash) return { is: 'hand', uses: [by.from], why: `The name $${clash}$ was already in use, but this rule introduces a new one.` };
         const shown = r.steps.slice(1, last).map((_, k) => earlier.findIndex((e) => holds(k + 1, e))), missing = shown.indexOf(-1);
@@ -317,6 +321,7 @@ export function summary(chase, theorem, rules, cats, functors) {
 }
 
 export const CHASE_PATH = /^chase_db\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
+const RULE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:@[a-z0-9]+(?:-[a-z0-9]+)*)?$/; // a rule, or a rule for one adjunction
 export function validateChase(c) {
   const ok = (cond, why) => { if (!cond) throw new Error(why); };
   ok(c && typeof c === 'object', 'Not a diagram chase.');
@@ -337,7 +342,7 @@ export function validateChase(c) {
     else if (b.rule !== undefined && small(b.from)) {
       const w = Object.entries(b.with ?? {});
       ok(b.rule !== c.rule, `Step ${i + 1} uses the rule that is being proved.`);
-      ok(SLUG.test(b.rule) && b.from < i && small(b.at) && b.at > 0 && w.length <= 100 && w.every(([k, v]) => k.length <= 60 && typeof v === 'string' && v.length <= 400), `Step ${i + 1} has a malformed reason.`);
+      ok(RULE.test(b.rule) && b.from < i && small(b.at) && b.at > 0 && w.length <= 100 && w.every(([k, v]) => k.length <= 60 && typeof v === 'string' && v.length <= 400), `Step ${i + 1} has a malformed reason.`);
       by = { rule: b.rule, from: b.from, at: b.at, with: Object.fromEntries(w), ...(['premise', 'goal'].includes(b.as) && { as: b.as }) };
     }
     else if (b.functor !== undefined) { ok(SLUG.test(b.functor) && small(b.from) && b.from < i, `Step ${i + 1} has a malformed reason.`); by = { functor: b.functor, from: b.from }; }

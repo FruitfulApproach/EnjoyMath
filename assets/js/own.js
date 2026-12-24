@@ -8,6 +8,7 @@ import { validateChase } from './chase.js';
 import { plainName, validateCategory } from './categories.js';
 import { validateFunctor } from './functors.js';
 import { validateTag } from './tags.js';
+import { validateAdjunction } from './adjunctions.js';
 import { blobSha } from './editor.js';
 
 const KINDS = {
@@ -15,9 +16,10 @@ const KINDS = {
   chase_db: { title: 'The idea of the proof', check: validateChase, block: 'chase', action: 'edit-chase', name: (x) => x.title },
   cat_db: { title: 'What it is', check: validateCategory, block: 'category', action: 'edit-category', name: (x) => x.name },
   fct_db: { title: 'What it does', check: validateFunctor, block: 'functor', action: 'edit-functor', name: (x) => x.name },
+  adj_db: { title: 'What it says', check: validateAdjunction, block: 'adjunction', action: 'edit-adjunction', name: (x) => x.name },
   tag_db: { title: 'What it is about', check: validateTag, block: 'tag', action: 'edit-tag', name: (x) => x.name },
 };
-const PATH = /^(?:(?:rule|cat|fct|tag)_db\/[a-z0-9-]+|chase_db\/[a-z0-9-]+\/[a-z0-9-]+)\.json$/;
+const PATH = /^(?:(?:rule|cat|fct|adj|tag)_db\/[a-z0-9-]+|chase_db\/[a-z0-9-]+\/[a-z0-9-]+)\.json$/;
 
 /** The remark of a thing, always unfolded. opts go to renderInto. */
 export function ownRemark(path, text, opts = {}) {

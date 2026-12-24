@@ -37,7 +37,7 @@ function avatar(s, i, tools = null, home = null) {
     h('div', { className: 'pic-wrap' }, h('div', { className: 'match-pic' }, roomy(s.diagram, big ? big === ' is-huge' ? 560 : 400 : 270, s.commutes)), actions(s.diagram, s, { home }), tools),
     h('figcaption', {}, h('span', { className: 'step-name' }, tex(`J_{${i + 1}}`)), badges(s, { q: s.diagram })));
 }
-const chain = (steps, tools, slug = null) => h('div', { className: 'chain' }, ...steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, avatar(s, i, tools?.(s, i), slug && { rule: slug, step: i }))));
+export const chain = (steps, tools, slug = null) => h('div', { className: 'chain' }, ...steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, avatar(s, i, tools?.(s, i), slug && { rule: slug, step: i }))));
 
 const label = (cls, text) => h('span', { className: `cd-badge ${cls}`, textContent: text });
 /** What proofs a rule has. "Proof omitted" only when there is none of any kind. */
@@ -81,7 +81,7 @@ export async function ruleView(main, slug) {
   await loadBib();
   const { rule } = await load(slug), exercise = h('div', { className: 'prose' }), path = `rule_db/${slug}.json`, chases = await chaseSection(slug);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/rules', textContent: 'Diagram rules' })), h('h1', { textContent: rule.title }), credit(path)),
-    h('div', { className: 'page-acts' }, readingButton(() => rule.steps.length), commentButton({ path, name: rule.title }, () => rule.steps.map((s, i) => ({ label: `Diagram ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
+    h('div', { className: 'page-acts' }, rule.adjunction ? h('a', { className: 'btn btn-outline-primary', href: '#/adjunctions', textContent: 'Adjunctions' }) : null, readingButton(() => rule.steps.length), commentButton({ path, name: rule.title }, () => rule.steps.map((s, i) => ({ label: `Diagram ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
   tagRow(rule.tags, { path, name: rule.title }), ruleTypes(rule) ?? '', ownRemark(path, rule.description) ?? '', chain(rule.steps, null, slug), remarkSlot(path, { name: rule.title, loose: true, part: 'diagram' }), exercise, chases, citationSection(rule.citations, path, rule.title));
   const proof = h('div', { className: 'prose' });
@@ -106,8 +106,9 @@ export async function ruleEditor(main, slug = null) {
   const tags = h('input', { id: 'rule-tags', className: 'form-control', value: (state.tags ?? []).join(', '), autocomplete: 'off', placeholder: 'exact sequences, kernels', oninput: () => keep() }), cites = citationList(state.citations, () => keep());
   const where = whereField(() => { keep(); where.show(); }, () => state.steps.flatMap((s) => s.diagram.slice(2).map((c) => (typeof c[2] === 'string' ? c[2] : ''))), 'rule-where', () => variables(state.steps));
   where.input.value = whereText(state.where);
+  const adj = h('input', { type: 'checkbox', className: 'form-check-input', id: 'rule-adj', role: 'switch', checked: state.adjunction === true, onchange: () => keep() });
   const area = h('div', {}), status = h('span', { className: 'quiet', role: 'status', textContent: draft ? 'Your unsent draft, restored.' : '' });
-  const keep = () => { state.title = title.value; state.description = text.get('about'); state.proof = text.get('proof'); state.tags = splitTags(tags.value); state.where = parseWhere(where.value); state.citations = cites.get(); try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } };
+  const keep = () => { state.title = title.value; state.description = text.get('about'); state.proof = text.get('proof'); state.tags = splitTags(tags.value); state.where = parseWhere(where.value); state.adjunction = adj.checked; state.citations = cites.get(); try { localStorage.setItem(key, JSON.stringify(state)); status.textContent = 'Draft saved in this browser.'; } catch { status.textContent = 'This browser won’t save drafts.'; } };
   title.oninput = () => keep();
   const say = (message, undo) => status.replaceChildren(message, undo ? button('Undo', 'btn-link btn-sm', () => { state.steps = undo; keep(); show(); }) : '');
   const step = (q, m, old) => { const exact = carryExact(old, q); return { ...named(m), diagram: q, commutes: m.commutes, category: m.category, ...(exact && { exact }) }; };
@@ -149,6 +150,7 @@ export async function ruleEditor(main, slug = null) {
     area,
     h('div', { className: 'mt-4' }, text.el),
     h('div', { className: 'mt-4' }, h('label', { className: 'form-label', htmlFor: 'rule-tags', textContent: 'Tags, separated by commas' }), tags), h('div', { className: 'mt-3' }, where.el),
+    h('div', { className: 'mb-3' }, h('div', { className: 'form-check form-switch' }, adj, h('label', { className: 'form-check-label', htmlFor: 'rule-adj', textContent: 'About an adjunction F ⊣ G' })), h('div', { className: 'form-text', textContent: 'F goes from 𝒞 to 𝒟 and G goes back. Write F(X), G(Y), \\mathrm{\\eta}_X for the unit and \\mathrm{\\varepsilon}_Y for the counit. The rule is then available for every adjunction on the site.' })),
     h('div', { className: 'proof-head mt-4' }, h('h2', { className: 'h5', textContent: 'References' })), cites.el,
     h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } reroute(); }))));
   show();
@@ -163,7 +165,7 @@ export async function ruleEditor(main, slug = null) {
 
   function send() {
     let rule;
-    try { rule = validateRule({ title: title.value, description: text.get('about'), proof: text.get('proof'), tags: splitTags(tags.value), citations: cites.get(), ...(where.value.trim() && { where: parseWhere(where.value) }), steps: state.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
+    try { rule = validateRule({ title: title.value, description: text.get('about'), proof: text.get('proof'), tags: splitTags(tags.value), citations: cites.get(), ...(where.value.trim() && { where: parseWhere(where.value) }), ...(adj.checked && { adjunction: true }), steps: state.steps }); } catch (e) { say(e.message); if (!title.value.trim()) title.focus(); return; }
     propose({
       title: slug ? `Propose changes to “${saved.rule.title}”` : `Propose “${rule.title}”`,
       body: [h('p', { textContent: `A chain of ${rule.steps.length} ${rule.steps.length === 1 ? 'diagram' : 'diagrams'}.` }), noteField()],

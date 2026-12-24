@@ -14,6 +14,7 @@ import { canonicalKey } from '../assets/js/canon.js';
 import { validate, fromUrl } from '../assets/js/qjson.js';
 import { drawnDiagrams } from './drawn.mjs';
 import { aboutText, parseAbout } from '../assets/js/about.js';
+import { instances, mismatch, validateAdjunction } from '../assets/js/adjunctions.js';
 
 // The first diagram on a page illustrates it in the contents.
 const pick = (body) => { const tag = body.match(/<iframe class="quiver-embed"[^>]*>/)?.[0] ?? '', diagram = fromUrl(tag); return diagram ? { diagram, ...metaOf(tag) } : {}; };
@@ -63,14 +64,21 @@ export function buildIndex(root) {
     return { slug, ...f, ...(raw.builtin && { builtin: true }), ...(raw.popular && { popular: raw.popular }) };
   }).sort((a, b) => (a.popular ?? 99) - (b.popular ?? 99) || a.name.localeCompare(b.name));
   write(join(root, 'fct_db/index.json'), functors);
+  const adjs = existsSync(join(root, 'adj_db')) ? read('adj_db', (slug, raw) => {
+    const a = validateAdjunction(raw), at = (s) => functors.find((f) => f.slug === s), wrong = mismatch(at(a.left), at(a.right));
+    if (wrong) throw new Error(wrong);
+    cited(a.citations);
+    return { slug, ...a, ...(raw.builtin && { builtin: true }) };
+  }) : [];
+  if (existsSync(join(root, 'adj_db'))) write(join(root, 'adj_db/index.json'), adjs);
   const rules = read('rule_db', (slug, raw) => {
     const r = validateRule(raw);
     r.steps.forEach((s) => must(s.category)); cited(r.citations);
-    return { slug, title: r.title, ...(r.where && { where: r.where }), ...(r.proof && { proof: true }), ...(r.tags && { tags: r.tags }), steps: r.steps };
+    return { slug, title: r.title, ...(r.adjunction && { adjunction: true }), ...(r.where && { where: r.where }), ...(r.proof && { proof: true }), ...(r.tags && { tags: r.tags }), steps: r.steps };
   });
 
   // Diagram chases: chase_db/<rule>/<name>.json. The list carries what sorting and avatars need.
-  const ruleOf = (slug) => rules.find((r) => r.slug === slug), catOf = (slug) => cats.find((c) => c.slug === slug) ?? { slug };
+  const special = instances(rules, adjs, (s) => functors.find((f) => f.slug === s)), ruleOf = (slug) => (slug.includes('@') ? special : rules).find((r) => r.slug === slug), catOf = (slug) => cats.find((c) => c.slug === slug) ?? { slug };
   const chaseDir = join(root, 'chase_db'), chases = [], proofs = [];
   mkdirSync(chaseDir, { recursive: true });
   for (const d of readdirSync(chaseDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) for (const f of readdirSync(join(chaseDir, d)).sort()) {
@@ -127,6 +135,7 @@ export function buildIndex(root) {
   for (const r of rules) mine('rules', r.title, `#/rules/${r.slug}`, JSON.parse(readFileSync(join(root, `rule_db/${r.slug}.json`), 'utf8')).description);
   for (const c of proofs) mine('proofs', c.title, `#/chases/${c.rule}/${c.slug}`, c.description);
   for (const c of cats) mine('categories', c.name, `#/categories/${c.slug}`, c.description);
+  for (const a of adjs) mine('adjunctions', a.name, `#/adjunctions/${a.slug}`, a.description);
   for (const f of functors) mine('functors', f.name, `#/functors/${f.slug}`, f.description);
   if (existsSync(join(root, 'tag_db'))) for (const [slug, t] of read('tag_db', (slug, raw) => [slug, validateTag(raw)])) mine('topics', t.name, `#/tags/${slug}`, t.description);
   lines(join(root, 'remarks.json'), own);

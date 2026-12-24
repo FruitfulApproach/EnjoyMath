@@ -68,6 +68,8 @@ The menu lists the most used categories, and **More…** opens the [full list](#
 ::: remark Functors and rules
 Point at the corner of any diagram and choose **Take functorial image** to see what a functor does to it. In the editor, **Functorial image…** can put a diagram and its image into the page side by side, and the image is redrawn whenever you change the diagram. A functor's notation marks its argument with a full stop: `\operatorname{Hom}_{\mathcal{C}}(A, .)` sends $X$ to $\operatorname{Hom}_{\mathcal{C}}(A, X)$ and $f$ to $\operatorname{Hom}_{\mathcal{C}}(A, f)$.
 
+[Adjunctions](#/adjunctions) are pairs of functors $F \dashv G$. Rules about them are written once, for any $F$ and $G$, and can then be used for every adjunction on the site.
+
 [Diagram rules](#/rules) are propositions written as chains, $J_1 \implies J_2 \implies \cdots \implies J_n$, with brackets collecting on the right.
 :::
 

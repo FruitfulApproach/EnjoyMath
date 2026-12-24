@@ -1,0 +1,15 @@
+{
+ "name": "Discrete category",
+ "notation": "\\operatorname{Disc}(.)",
+ "domain": "set",
+ "codomain": "cat",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Regards a set as a category whose only arrows are identities.",
+ "builtin": true
+}

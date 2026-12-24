@@ -306,3 +306,12 @@ test('prose on reference pages stands in remarks', () => {
     assert.equal(src, '', f);
   }
 });
+test('an adjunction needs two functors that go back and forth', () => {
+  mkdirSync(join(root, 'adj_db'), { recursive: true });
+  const f = (name, domain, codomain) => writeFileSync(join(root, `fct_db/${name}.json`), JSON.stringify({ name, notation: `${name.toUpperCase()}(.)`, domain, codomain, variance: 'covariant', description: 'x' }));
+  writeFileSync(join(root, 'cat_db/other.json'), JSON.stringify({ name: 'O', structure: 'category', description: 'x' })); f('l', 'any', 'other'); f('r', 'other', 'any');
+  const ask = (left, right) => plan(root, trip({ action: 'add-adjunction', name: 'L and R' }, { adjunction: JSON.stringify({ name: 'L and R', left, right, description: 'Words.' }) }));
+  assert.throws(() => ask('l', 'l'), Refusal); assert.throws(() => ask('l', 'nope'), Refusal);
+  const c = ask('l', 'r'); assert.equal(c[0].path, 'adj_db/l-and-r.json'); apply(root, c);
+  assert.equal(JSON.parse(readFileSync(join(root, 'adj_db/index.json'), 'utf8'))[0].slug, 'l-and-r'); assert.equal(liveRoute(c), '#/adjunctions/l-and-r');
+});

@@ -1,6 +1,6 @@
 // What a remark is about: "about: rule_db/x.json@2" in its front matter. Shared with the workflow.
 //   a file, and after "@" a step or diagram by its number, or a statement of a page by its key. Several are separated by commas.
-const FILE = /^(?:rule_db\/[a-z0-9-]+\.json|chase_db\/[a-z0-9-]+\/[a-z0-9-]+\.json|(?:cat|fct)_db\/[a-z0-9-]+\.json|cd_db\/[\w.-]+\/[a-z0-9-]+\.json|content\/(?:reference|remarks)\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.md)$/;
+const FILE = /^(?:rule_db\/[a-z0-9-]+\.json|chase_db\/[a-z0-9-]+\/[a-z0-9-]+\.json|(?:cat|fct|adj)_db\/[a-z0-9-]+\.json|cd_db\/[\w.-]+\/[a-z0-9-]+\.json|content\/(?:reference|remarks)\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.md)$/;
 
 /** [{path, at}]. Throws on anything else. */
 export function parseAbout(text) {

@@ -17,13 +17,14 @@ import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
 import { remarkSlot } from './remarks.js';
 import { ruleTypes } from './rules.js';
+import { instances } from './adjunctions.js';
 import { ownRemark } from './own.js';
 import { commentButton } from './comments.js';
 import { MOST, setStepsShown, stepsShown } from './settings.js';
 import { blobSha } from './editor.js';
 import { credit, creditsOf, nameOf } from './credits.js';
 import { glue, pathTex, seam } from './glue.js';
-import { canSwap, check, consequences, follows as partOf, freshName, functorImage, lettersIn, matches, redirect, same, settle, summary, swapped, validateChase } from './chase.js';
+import { canSwap, check, consequences, follows as partOf, freshName, functorImage, lettersIn, matches, redirect, same, settle, summary, swapped, usable, validateChase } from './chase.js';
 
 const button = (text, cls, onclick) => h('button', { type: 'button', className: `btn ${cls}`, textContent: text, onclick });
 const link = (href, text) => h('a', { href, textContent: text });
@@ -33,7 +34,8 @@ const implies = () => h('div', { className: 'implies', role: 'img', ariaLabel: '
 const pic = (s, width) => h('div', { className: 'match-pic' }, roomy(s.diagram, width, s.commutes));
 
 let rules = [];
-const loadRules = async () => { rules = (await getJson('rule_db/index.json')) ?? []; };
+const loadRules = async () => { const [own, adjs] = await Promise.all([getJson('rule_db/index.json'), getJson('adj_db/index.json')]); rules = [...(own ?? []), ...instances(own ?? [], adjs ?? [], functor)]; };
+const ruleHref = (slug) => (slug.includes('@') ? `#/adjunctions/${slug.split('@')[1]}` : `#/rules/${slug}`);
 const ruleOf = (slug) => rules.find((r) => r.slug === slug);
 const verdicts = (steps, theorem) => check(steps, theorem, ruleOf, category, functor);
 const theoremOf = (slug) => { const r = SLUG.test(slug ?? '') && ruleOf(slug); if (!r) throw new Error('404'); return r; };
@@ -142,7 +144,7 @@ export async function chasesTagged(tag) {
 }
 
 /* ---- why a step holds ---- */
-const ruleLink = (slug) => h('a', { href: `#/rules/${slug}`, target: '_blank', rel: 'noopener', textContent: ruleOf(slug)?.title ?? slug });
+const ruleLink = (slug) => h('a', { href: ruleHref(slug), target: '_blank', rel: 'noopener', textContent: ruleOf(slug)?.title ?? slug });
 const stepName = (k) => `step ${k + 1}`;
 function reason(s, v, steps, long = false) {
   const rest = v.trimmed ? ' Parts are left out.' : '';
@@ -500,9 +502,9 @@ export async function prover(main, rule, slug = null) {
   function results() {
     const at = panelAt, step = now.steps[at], want = find.value.trim().toLowerCase();
     // A rule may not be used to prove itself.
-    const hits = rules.filter((r) => r.slug !== rule && r.title.toLowerCase().includes(want)).flatMap((r) => matches(r, now.steps, at, category).map((m) => ({ r, m }))).sort((a, b) => b.m.whole - a.m.whole);
+    const hits = rules.filter((r) => r.slug !== rule && usable(r, theorem) && r.title.toLowerCase().includes(want)).flatMap((r) => matches(r, now.steps, at, category).map((m) => ({ r, m }))).sort((a, b) => b.m.whole - a.m.whole);
     // Say so when a rule would fit but for the category.
-    const barred = rules.filter((r) => { const c = r.steps[0].category; return r.slug !== rule && c !== step.category && r.title.toLowerCase().includes(want) && !hits.some((x) => x.r === r) && matches(r, now.steps.map((s, k) => (k === at ? { ...s, category: c } : s)), at, category).length; });
+    const barred = rules.filter((r) => { const c = r.steps[0].category; return r.slug !== rule && !r.adjunction && c !== step.category && r.title.toLowerCase().includes(want) && !hits.some((x) => x.r === r) && matches(r, now.steps.map((s, k) => (k === at ? { ...s, category: c } : s)), at, category).length; });
     const elsewhere = barred.length ? h('div', { className: 'result' }, h('h3', { textContent: 'Only in another category' }), h('ul', { className: 'barred' }, ...barred.map((r) => h('li', {}, ruleLink(r.slug), h('span', { className: 'quiet' }, ` ${phrase(category(r.steps[0].category))}`))))) : '';
     list.replaceChildren(...(hits.length ? hits.map(({ r, m }) => result(r, m, at, step)) : [h('p', { textContent: want ? 'No rule with that name starts from this diagram.' : 'No rule in the database starts from this diagram or a part of it.' }), h('p', {}, 'Draw the next step yourself, or ', h('a', { href: '#/new-rule', target: '_blank', rel: 'noopener', textContent: 'write the rule you need' }), '.')]), elsewhere);
   }
@@ -515,7 +517,7 @@ export async function prover(main, rule, slug = null) {
     const names = m.choose.map((v) => h('label', { className: 'name-field' }, tex(`${v} :=`), h('input', { className: 'form-control form-control-sm', value: sub.get(v), maxLength: 60, ariaLabel: `Name for ${v}`, spellcheck: false, oninput: (e) => { if (e.target.value.trim()) { sub.set(v, e.target.value.trim()); preview(); } } })));
     const bound = [...m.sub].filter(([v, x]) => !m.choose.includes(v) && v !== x);
     preview();
-    const box = h('article', { className: 'result' }, h('h3', {}, h('a', { href: `#/rules/${r.slug}`, target: '_blank', rel: 'noopener', textContent: r.title })),
+    const box = h('article', { className: 'result' }, h('h3', {}, h('a', { href: ruleHref(r.slug), target: '_blank', rel: 'noopener', textContent: r.title })),
       h('p', { className: 'quiet', textContent: m.whole ? 'Matches the whole diagram' : 'Matches the green part' }),
       m.whole ? null : h('div', { className: 'match-pic' }, roomy(lit(step.diagram, m.cells), 330, false)),
       bound.length ? h('p', { className: 'bindings' }, ...bound.map(([v, x]) => h('span', {}, tex(`${v} := ${x}`)))) : null,

@@ -1,0 +1,13 @@
+{
+ "name": "Discrete spaces",
+ "left": "discrete-space",
+ "right": "points",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "description": "Every function from a discrete space is continuous. So a continuous map out of $\\operatorname{Disc}(X)$ is just a function on $X$.\n\nThe unit is the identity. The counit $\\operatorname{Disc}(U(Y)) \\to Y$ is the identity on points, and is continuous because its source is discrete.",
+ "builtin": true
+}

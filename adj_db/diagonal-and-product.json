@@ -1,0 +1,13 @@
+{
+ "name": "Diagonal and product",
+ "left": "diagonal",
+ "right": "product-of-a-pair",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §2"
+  }
+ ],
+ "description": "An arrow $(X, X) \\to (A, B)$ in the category of pairs is an arrow $X \\to A$ and an arrow $X \\to B$. By the [universal property of the product](#/rules/arrow-into-a-product-of-two-objects) that is the same as one arrow $X \\to A \\times B$.\n\nThe unit is the diagonal $\\langle 1_X, 1_X \\rangle : X \\to X \\times X$. The counit is the pair of projections $(\\mathrm{pr}_1, \\mathrm{pr}_2)$.",
+ "builtin": true
+}

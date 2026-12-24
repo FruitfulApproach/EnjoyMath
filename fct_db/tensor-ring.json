@@ -1,0 +1,13 @@
+{
+ "name": "Tensor ring",
+ "notation": "T(.)",
+ "domain": "ab",
+ "codomain": "ring",
+ "variance": "covariant",
+ "preserves": [
+  "epis",
+  "pushouts"
+ ],
+ "description": "Sends an abelian group $M$ to $\\mathbb{Z} \\oplus M \\oplus (M \\otimes M) \\oplus \\cdots$, with the tensor product as multiplication.",
+ "builtin": true
+}

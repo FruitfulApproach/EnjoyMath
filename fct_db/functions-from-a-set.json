@@ -1,0 +1,19 @@
+{
+ "name": "Functions from a set",
+ "notation": ".^{S}",
+ "domain": "set",
+ "codomain": "set",
+ "variance": "covariant",
+ "where": [
+  {
+   "name": "S",
+   "type": "a set"
+  }
+ ],
+ "preserves": [
+  "monos",
+  "pullbacks"
+ ],
+ "description": "Sends $Y$ to the set of functions $S \\to Y$.",
+ "builtin": true
+}

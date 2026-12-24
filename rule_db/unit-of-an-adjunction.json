@@ -1,0 +1,29 @@
+{
+ "title": "Unit of an adjunction",
+ "description": "An adjunction $F \\dashv G$ gives every object $X$ of $\\mathcal{C}$ an arrow $\\mathrm{\\eta}_X$ to $G(F(X))$, the *unit*.",
+ "adjunction": true,
+ "where": [
+  {
+   "name": "F",
+   "type": "a functor $\\mathcal{C} \\to \\mathcal{D}$"
+  },
+  {
+   "name": "G",
+   "type": "a functor $\\mathcal{D} \\to \\mathcal{C}$, right adjoint to $F$"
+  }
+ ],
+ "proof": "::: exercise\nWhat is the unit for free groups?\n:::\n\n::: exercise\nObtain $\\mathrm{\\eta}_X$ from the identity of $F(X)$ and the bijection $\\operatorname{Hom}(F(X), Y) \\cong \\operatorname{Hom}(X, G(Y))$.\n:::",
+ "tags": [
+  "adjunctions"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,1,[0,0,"X"]],"commutes":true,"category":"any"},
+  {"diagram":[0,2,[0,0,"X"],[1,0,"G(F(X))"],[0,1,"\\mathrm{\\eta}_{X}"]],"commutes":true,"category":"any"}
+ ]
+}

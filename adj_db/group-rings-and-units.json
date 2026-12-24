@@ -1,0 +1,13 @@
+{
+ "name": "Group rings and units",
+ "left": "group-ring",
+ "right": "group-of-units",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "description": "A ring homomorphism $\\mathbb{Z}[G] \\to R$ is the same as a group homomorphism from $G$ to the units of $R$.\n\nThe unit sends $g$ to $g$, which is invertible in $\\mathbb{Z}[G]$. The counit $\\mathbb{Z}[R^{\\times}] \\to R$ evaluates a formal sum of units in $R$.",
+ "builtin": true
+}

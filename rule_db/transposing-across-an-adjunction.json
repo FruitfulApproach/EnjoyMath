@@ -1,0 +1,29 @@
+{
+ "title": "Transposing across an adjunction",
+ "description": "An arrow $g$ out of $F(X)$ in $\\mathcal{D}$ becomes an arrow out of $X$ in $\\mathcal{C}$: apply $G$, and put the unit in front.\n\nThe first diagram is in $\\mathcal{D}$ and the second is in $\\mathcal{C}$. That is what an adjunction does: it moves arrows from one category to the other. The way back is [Transposing back across an adjunction](#/rules/transposing-back-across-an-adjunction).",
+ "adjunction": true,
+ "where": [
+  {
+   "name": "F",
+   "type": "a functor $\\mathcal{C} \\to \\mathcal{D}$"
+  },
+  {
+   "name": "G",
+   "type": "a functor $\\mathcal{D} \\to \\mathcal{C}$, right adjoint to $F$"
+  }
+ ],
+ "proof": "::: exercise\nFor free groups, what does this do to a homomorphism $F(X) \\to Y$?\n:::\n\n::: exercise\nWhich arrow do you get from $g = 1_{F(X)}$?\n:::",
+ "tags": [
+  "adjunctions"
+ ],
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,2,[0,0,"F(X)"],[1,0,"Y"],[0,1,"g"]],"commutes":true,"category":"d"},
+  {"diagram":[0,3,[0,0,"X"],[0,1,"G(F(X))"],[2,1,"G(Y)"],[0,1,"\\mathrm{\\eta}_{X}",2],[1,2,"G(g)",2],[0,2,"G(g) \\circ \\mathrm{\\eta}_{X}",0,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"any"}
+ ]
+}

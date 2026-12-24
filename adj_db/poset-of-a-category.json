@@ -1,0 +1,13 @@
+{
+ "name": "Poset of a category",
+ "left": "underlying-poset",
+ "right": "posets-are-categories",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "description": "In a poset there is at most one arrow between two objects. So a functor from a small category to a poset only sees which objects are joined by an arrow.\n\nThe unit sends an object to its class. The counit is an isomorphism.",
+ "builtin": true
+}

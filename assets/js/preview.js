@@ -4,9 +4,10 @@ import { parseIssue, PAGE_PATH, RULE_PATH, DIAGRAM_PATH, frontMatter, metaPath }
 import { validate } from './qjson.js';
 import { validateCategory, metaOf } from './categories.js';
 import { validateFunctor } from './functors.js';
+import { symbol, validateAdjunction } from './adjunctions.js';
 import { validateRule } from './rule.js';
 import { renderInto } from './render.js';
-import { badges, tex, typesLine } from './badges.js';
+import { badges, functor, tex, typesLine } from './badges.js';
 import { typesOf } from './types.js';
 import { withActions } from './actions.js';
 import { roomy } from './draw.js';
@@ -56,8 +57,8 @@ async function content({ meta, blocks }) {
     case 'edit-block': return [part('Now reads', prose(blocks.original ?? '')), part('Proposed', prose(blocks.replacement ?? ''))];
     case 'comment': {
       if (blocks.passage) return [part('About this passage', prose(blocks.passage))];
-      const p = safe(RULE_PATH) ?? safe(CHASE_PATH) ?? safe(PAGE_PATH), other = String(meta.path ?? '').match(/^(cat|fct)_db\/([a-z0-9-]+)\.json$/);
-      const to = p?.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : p?.startsWith('chase_db') ? `#/chases/${p.slice(9, -5)}` : p ? `#/read/${p.slice(8, -3)}` : other ? `#/${other[1] === 'cat' ? 'categories' : 'functors'}/${other[2]}` : '#/diagrams';
+      const p = safe(RULE_PATH) ?? safe(CHASE_PATH) ?? safe(PAGE_PATH), other = String(meta.path ?? '').match(/^(cat|fct|adj)_db\/([a-z0-9-]+)\.json$/);
+      const to = p?.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : p?.startsWith('chase_db') ? `#/chases/${p.slice(9, -5)}` : p ? `#/read/${p.slice(8, -3)}` : other ? `#/${{ cat: 'categories', fct: 'functors', adj: 'adjunctions' }[other[1]]}/${other[2]}` : '#/diagrams';
       const q = blocks.diagram && validate(JSON.parse(blocks.diagram));
       return [h('p', {}, 'About ', link(to, String(meta.name ?? 'this')), meta.about ? `, ${String(meta.about).toLowerCase()}` : ''), q ? h('div', { className: 'proposal-pic' }, h('div', { className: 'match-pic' }, roomy(q, 900))) : ''];
     }
@@ -69,6 +70,10 @@ async function content({ meta, blocks }) {
     case 'add-functor': case 'edit-functor': {
       const f = validateFunctor(JSON.parse(blocks.functor));
       return [h('h3', {}, tex(f.notation.replaceAll('.', '{\\cdot}'))), h('p', { textContent: `${f.variance}, from “${f.domain}” to “${f.codomain}”` }), typesLine(typesOf([f.notation], f.where)) ?? '', prose(f.description)];
+    }
+    case 'add-adjunction': case 'edit-adjunction': {
+      const x = validateAdjunction(JSON.parse(blocks.adjunction)), F = functor(x.left), G = functor(x.right);
+      return [h('h3', { textContent: x.name }), h('p', {}, F && G ? tex(symbol(F, G)) : `${x.left} ⊣ ${x.right}`), prose(x.description)];
     }
     case 'add-rule': case 'edit-rule': return rule(validateRule(JSON.parse(blocks.rule)));
     case 'delete-rule': { const p = safe(RULE_PATH), r = p && await json(p); return r ? rule(validateRule(r)) : [gone()]; }

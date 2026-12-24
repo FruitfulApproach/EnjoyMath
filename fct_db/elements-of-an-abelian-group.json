@@ -1,0 +1,14 @@
+{
+ "name": "Elements of an abelian group",
+ "notation": "U(.)",
+ "domain": "ab",
+ "codomain": "set",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks"
+ ],
+ "description": "Forgets the addition.",
+ "builtin": true
+}

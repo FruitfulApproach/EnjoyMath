@@ -1,0 +1,13 @@
+{
+ "name": "Connected components",
+ "notation": "\\pi_0(.)",
+ "domain": "cat",
+ "codomain": "set",
+ "variance": "covariant",
+ "preserves": [
+  "epis",
+  "pushouts"
+ ],
+ "description": "Sends a small category to the set of its connected components: two objects are in the same one when a zigzag of arrows joins them.",
+ "builtin": true
+}

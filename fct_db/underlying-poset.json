@@ -1,0 +1,13 @@
+{
+ "name": "Poset of a category",
+ "notation": "\\operatorname{Po}(.)",
+ "domain": "cat",
+ "codomain": "pos",
+ "variance": "covariant",
+ "preserves": [
+  "epis",
+  "pushouts"
+ ],
+ "description": "Puts $x \\le y$ when there is an arrow $x \\to y$, and identifies $x$ and $y$ when there are arrows both ways.",
+ "builtin": true
+}

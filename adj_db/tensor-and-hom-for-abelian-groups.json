@@ -1,0 +1,13 @@
+{
+ "name": "Tensor and Hom for abelian groups",
+ "left": "tensor-abelian-groups",
+ "right": "homomorphisms-from-an-abelian-group",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "description": "A homomorphism $M \\otimes X \\to Y$ is a map $M \\times X \\to Y$ that is additive in each variable. Fixing the second variable gives a homomorphism $X \\to \\operatorname{Hom}(M, Y)$.\n\nThe unit sends $x$ to the map $m \\mapsto m \\otimes x$. The counit is evaluation, $m \\otimes f \\mapsto f(m)$. As a left adjoint, $M \\otimes {-}$ is right exact, and as a right adjoint, $\\operatorname{Hom}(M, -)$ is left exact.",
+ "builtin": true
+}

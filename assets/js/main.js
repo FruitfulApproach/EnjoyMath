@@ -10,6 +10,7 @@ import { split } from './split.js';
 import { badges, setTopics, setCategories, setFunctors } from './badges.js';
 import { initActions } from './actions.js';
 import { browseView, categoryPage, functorPage } from './explore.js';
+import { adjunctionPage, setAdjunctions } from './adjoint.js';
 import { rulesView, ruleView, ruleEditor } from './rules.js';
 import { chasesView, chaseView, prover } from './chases.js';
 import { credit, setCredits } from './credits.js';
@@ -125,7 +126,7 @@ function commentOn(path, raw) {
 async function route() {
   const [, view = '', ...rest] = here().split('/');
   const arg = rest.join('/');
-  const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : /^remark/.test(rest[0] ?? '') && ['new', 'edit'].includes(view) ? 'remarks' : { edit: 'new', functors: 'categories', graph: 'categories', 'new-rule': 'rules', 'edit-rule': 'rules', prove: 'chases' }[view] ?? view;
+  const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : /^remark/.test(rest[0] ?? '') && ['new', 'edit'].includes(view) ? 'remarks' : { edit: 'new', functors: 'categories', graph: 'categories', adjunctions: 'categories', 'new-rule': 'rules', 'edit-rule': 'rules', prove: 'chases' }[view] ?? view;
   document.querySelectorAll('[data-nav]').forEach((a) => { const on = a.dataset.nav === nav; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide();
   document.title = 'EnjoyMath';
@@ -136,7 +137,8 @@ async function route() {
     else if (view === 'diagrams') { document.title = 'Diagrams · EnjoyMath'; await diagramsView(main, arg); }
     else if (view === 'categories' && arg) categoryPage(main, arg);
     else if (view === 'functors' && arg) await functorPage(main, arg);
-    else if (['categories', 'functors', 'graph'].includes(view)) { document.title = `${view[0].toUpperCase()}${view.slice(1)} · EnjoyMath`; browseView(main, view, arg); }
+    else if (view === 'adjunctions' && arg) await adjunctionPage(main, arg);
+    else if (['categories', 'functors', 'adjunctions', 'graph'].includes(view)) { document.title = `${view[0].toUpperCase()}${view.slice(1)} · EnjoyMath`; browseView(main, view, arg); }
     else if (view === 'rules' && arg) await ruleView(main, arg);
     else if (view === 'rules') { document.title = 'Diagram rules · EnjoyMath'; await rulesView(main); }
     else if (view === 'chases' && rest.length > 1) await chaseView(main, rest[0], rest[1]);
@@ -167,7 +169,7 @@ initTour();
 initPropose();
 initQuiver();
 initActions();
-[pages] = await Promise.all([getJson('content/index.json').then((p) => { setRemarks(p ?? []); return p ?? []; }), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('tags.json').then((t) => { setTopics(tags = t ?? []); }).catch(() => {}), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
+[pages] = await Promise.all([getJson('content/index.json').then((p) => { setRemarks(p ?? []); return p ?? []; }), getJson('cat_db/index.json').then((c) => setCategories(c ?? [])), getJson('fct_db/index.json').then((f) => setFunctors(f ?? [])), getJson('adj_db/index.json').then((a) => setAdjunctions(a ?? [])).catch(() => {}), getJson('tags.json').then((t) => { setTopics(tags = t ?? []); }).catch(() => {}), getJson('credits.json').then((c) => setCredits(c ?? {})).catch(() => {})]);
 const title = document.title, started = main.dataset.page !== undefined && BASE + main.dataset.page === location.pathname && !location.hash.startsWith('#/');
 await initNav(route);
 if (started) document.title = title; // the page came with a fuller title than the app gives it

@@ -1,0 +1,15 @@
+{
+ "name": "Discrete order",
+ "notation": "\\operatorname{Disc}(.)",
+ "domain": "set",
+ "codomain": "pos",
+ "variance": "covariant",
+ "preserves": [
+  "monos",
+  "epis",
+  "pullbacks",
+  "pushouts"
+ ],
+ "description": "Orders a set so that every element is comparable only to itself.",
+ "builtin": true
+}

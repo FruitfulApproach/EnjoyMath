@@ -7,7 +7,7 @@ import { renderInto } from './render.js';
 import { aboutLine } from './remarks.js';
 import { parseAbout } from './about.js';
 
-const TABS = [['', 'Written as remarks'], ['pages', 'In pages'], ['rules', 'On rules'], ['proofs', 'On proofs'], ['categories', 'On categories'], ['functors', 'On functors'], ['topics', 'On topics']];
+const TABS = [['', 'Written as remarks'], ['pages', 'In pages'], ['rules', 'On rules'], ['proofs', 'On proofs'], ['categories', 'On categories'], ['functors', 'On functors'], ['adjunctions', 'On adjunctions'], ['topics', 'On topics']];
 const text = (md) => { const d = h('div', { className: 'prose' }); renderInto(d, md); return d; };
 
 export async function remarksView(main, tab, written, date) {

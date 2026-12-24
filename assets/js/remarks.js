@@ -56,6 +56,7 @@ export async function describe({ path, at }) {
     if (dir === 'rule_db') return { text: `${at ? `diagram ${at} of ` : ''}the rule “${d.title}”`, href: `#/rules/${rest[0]}`, ...more };
     if (dir === 'chase_db') return { text: `${at ? `step ${at} of ` : ''}the proof “${d.title}”`, href: `#/chases/${rest.join('/')}`, ...more };
     if (dir === 'fct_db') return { text: `the functor “${d.name}”`, href: `#/functors/${rest[0]}` };
+    if (dir === 'adj_db') return { text: `the adjunction “${d.name}”`, href: `#/adjunctions/${rest[0]}` };
     if (dir === 'cat_db') { const { plainName } = await import('./categories.js'); return { text: `the category ${plainName(d.name)}`, href: `#/categories/${rest[0]}` }; }
     if (dir === 'tag_db') return { text: `the topic “${d.name}”`, href: `#/tags/${rest[0]}` };
     const m = (await getJson(path.replace(/\.json$/, '.meta.json'))) ?? {};

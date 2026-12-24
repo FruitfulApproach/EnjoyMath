@@ -1,0 +1,23 @@
+{
+ "name": "Homomorphisms from a module",
+ "notation": "\\operatorname{Hom}_{\\mathbb{Z}}(M, .)",
+ "domain": "ab",
+ "codomain": "r-mod",
+ "variance": "covariant",
+ "where": [
+  {
+   "name": "R",
+   "type": "a ring"
+  },
+  {
+   "name": "M",
+   "type": "a right $R$-module"
+  }
+ ],
+ "preserves": [
+  "monos",
+  "pullbacks"
+ ],
+ "description": "Sends an abelian group $X$ to the additive maps $M \\to X$, for a fixed right $R$-module $M$. The ring acts by $(r f)(m) = f(m r)$.",
+ "builtin": true
+}

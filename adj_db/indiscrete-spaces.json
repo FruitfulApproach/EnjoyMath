@@ -1,0 +1,13 @@
+{
+ "name": "Indiscrete spaces",
+ "left": "points",
+ "right": "indiscrete-space",
+ "citations": [
+  {
+   "source": "maclane",
+   "where": "Chapter IV, §1"
+  }
+ ],
+ "description": "Every function to an indiscrete space is continuous. So a continuous map $X \\to \\operatorname{Indisc}(Y)$ is just a function on points.\n\nTogether with [Discrete spaces](#/adjunctions/discrete-spaces), the functor $U$ has an adjoint on both sides, so it preserves all limits and all colimits.",
+ "builtin": true
+}

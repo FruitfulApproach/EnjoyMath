@@ -15,7 +15,7 @@ export function functorGraph(cats, functors) {
   const cell = fs.map((f) => [at.get(f.domain), at.get(f.codomain), display(f), 0, f.variance === 'contravariant' ? { style: { body: { name: 'dashed' } } } : {}]);
   // Functors between the same two categories fan out; the sign follows the arrow's own direction.
   for (const list of pairs.values()) list.forEach((i, k) => {
-    const slot = k - (list.length - 1) / 2, bend = slot * (list.length > 3 ? 2 : 3), forward = cell[i][0] < cell[i][1];
+    const slot = k - (list.length - 1) / 2, bend = slot * (list.length > 3 ? 4 : 5), forward = cell[i][0] < cell[i][1];
     if (list.length > 1) cell[i][4].label_position = Math.round(50 + slot * (forward ? 1 : -1) * Math.min(18, 50 / list.length));
     cell[i][3] = 1;
     if (bend) cell[i][4].curve = Math.round(bend) * (forward ? 1 : -1);
@@ -23,17 +23,19 @@ export function functorGraph(cats, functors) {
   // Endofunctors loop out through the sides with the fewest neighbours.
   for (const [v, list] of loops) {
     const busy = [...pairs.keys()].map((k) => k.split(',').map(Number)).filter((p) => p.includes(v)).map(([a, b]) => { const w = a === v ? b : a; return Math.atan2(pos[w][0] - pos[v][0], -(pos[w][1] - pos[v][1])) * 180 / Math.PI; });
-    const used = [...busy];
+    const used = [...busy], taken = new Set();
     for (const i of list) {
       const gap = (a) => Math.min(181, ...used.map((b) => Math.abs(((a - b + 540) % 360) - 180)));
-      const best = [0, 45, 90, 135, 180, -135, -90, -45].sort((a, b) => gap(b) - gap(a))[0];
+      const best = [0, 45, 90, 135, 180, -135, -90, -45].sort((a, b) => taken.has(a) - taken.has(b) || gap(b) - gap(a))[0];
+      taken.add(best);
       used.push(best);
       Object.assign(cell[i][4], { shape: 'arc', radius: 3, ...(best && { angle: best }) });
     }
   }
   const x0 = Math.min(...pos.map((p) => p[0])), y0 = Math.min(...pos.map((p) => p[1]));
+  // One empty square of the grid between neighbours, so the labels have room.
   const arrows = cell.map((c) => (Object.keys(c[4]).length ? c : c.slice(0, 4)));
-  return { q: [0, cats.length, ...cats.map((c, i) => [pos[i][0] - x0, pos[i][1] - y0, c.name]), ...arrows], functors: fs };
+  return { q: [0, cats.length, ...cats.map((c, i) => [(pos[i][0] - x0) * 2, (pos[i][1] - y0) * 2, c.name]), ...arrows], functors: fs };
 }
 
 // Simulated annealing with a fixed seed: short edges, no edge through a node, few crossings.

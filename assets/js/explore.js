@@ -7,6 +7,7 @@ import { badges, categories, category, categoryBadge, functor, functors, tex, ty
 import { GRAPH_CATEGORY, SIZES, STRUCTURES, canBeAbelian, inGraph, kindOf, PRODUCTS, PRODUCT_KINDS, productCategory, phrase, plainName, validateCategory } from './categories.js';
 import { applies, applyTo, display, target, validateFunctor } from './functors.js';
 import { functorGraph } from './graph.js';
+import { adjunctionForm, adjunctionsOf, highlighter, listAdjunctions } from './adjoint.js';
 import { choose, choosing, getJson, openQuiver } from './quiver.js';
 import { draw, fitted } from './draw.js';
 import { pairView } from './actions.js';
@@ -20,19 +21,19 @@ const button = (text, cls, onclick) => h('button', { type: 'button', className: 
 const prose = (md) => { const d = h('div', { className: 'prose' }); renderInto(d, md); return d; };
 const link = (href, ...kids) => h('a', { href }, ...kids);
 export const catLink = (slug) => link(`#/categories/${slug}`, tex(category(slug).name));
-const arrow = (f) => h('span', { className: 'fct-type' }, link(`#/categories/${f.domain}`, tex(`${category(f.domain).name}${f.variance === 'contravariant' ? '^{\\mathrm{op}}' : ''}`)), tex('\\to'), catLink(f.codomain));
+export const arrow = (f) => h('span', { className: 'fct-type' }, link(`#/categories/${f.domain}`, tex(`${category(f.domain).name}${f.variance === 'contravariant' ? '^{\\mathrm{op}}' : ''}`)), tex('\\to'), catLink(f.codomain));
 
-/** #/categories, #/functors and #/graph are three tabs of one page. */
+/** #/categories, #/functors and #/graph are tabs of one page, with #/adjunctions. */
 export function browseView(main, tab, around = '') {
-  const tabs = h('nav', { className: 'nav nav-tabs', ariaLabel: 'Categories and functors' }, ...[['categories', 'Categories'], ['functors', 'Functors'], ['graph', 'Graph']].map(([t, name]) => h('a', { className: `nav-link${t === tab ? ' active' : ''}`, href: `#/${t}`, textContent: name, ...(t === tab && { ariaCurrent: 'page' }) })));
+  const tabs = h('nav', { className: 'nav nav-tabs', ariaLabel: 'Categories and functors' }, ...[['categories', 'Categories'], ['functors', 'Functors'], ['adjunctions', 'Adjunctions'], ['graph', 'Graph']].map(([t, name]) => h('a', { className: `nav-link${t === tab ? ' active' : ''}`, href: `#/${t}`, textContent: name, ...(t === tab && { ariaCurrent: 'page' }) })));
   const p = choosing(), body = h('div', { className: 'tab-body' });
   main.replaceChildren(h('header', { className: 'page-head is-tabbed' }, h('div', {}, h('h1', { textContent: 'Categories' }), h('p', { textContent: 'Where diagrams live, and the functors that carry them from one place to another.' })),
-    h('div', { className: 'page-acts' }, button('Add a category', tab === 'functors' ? 'btn-outline-primary' : 'btn-secondary', addCategory), button('Add a functor', tab === 'functors' ? 'btn-secondary' : 'btn-outline-primary', addFunctor))), tabs,
+    h('div', { className: 'page-acts' }, button('Add a category', ['functors', 'adjunctions'].includes(tab) ? 'btn-outline-primary' : 'btn-secondary', addCategory), button('Add a functor', tab === 'functors' ? 'btn-secondary' : 'btn-outline-primary', addFunctor), tab === 'adjunctions' ? button('Add an adjunction', 'btn-secondary', () => adjunctionForm()) : null)), tabs,
   p ? h('div', { className: 'choosing', role: 'status' }, p.q ? h('div', { className: 'match-pic' }, fitted(p.q, p.meta.commutes)) : null, h('div', {}, h('p', { textContent: 'Choosing a category for your diagram. It is currently' }), categoryBadge(p.meta.category, { link: false })),
     button('Back to the diagram', 'btn-outline-primary', () => choose(null))) : '', body);
-  ({ categories: listCategories, functors: listFunctors, graph: showGraph })[tab](body, around);
+  ({ categories: listCategories, functors: listFunctors, adjunctions: listAdjunctions, graph: showGraph })[tab](body, around);
 }
-function filtered(body, label, all, text, make) {
+export function filtered(body, label, all, text, make) {
   const list = h('div', { className: 'cats' });
   const fill = (q = '') => {
     const hits = all.filter((x) => text(x).toLowerCase().includes(q.trim().toLowerCase()));
@@ -52,13 +53,15 @@ const listFunctors = (body) => filtered(body, 'Filter functors', functors(), (f)
 function showGraph(body, around) {
   const select = h('select', { id: 'graph-show', className: 'form-select', ariaLabel: 'What to show' }, h('option', { value: '', textContent: 'All' }), h('option', { value: '*abelian', textContent: 'Abelian categories' }), h('option', { value: '*added', textContent: 'Added here' }),
     h('optgroup', { label: 'Around one category' }, ...categories().filter(inGraph).map((c) => h('option', { value: c.slug, textContent: `${plainName(c.name)} (${c.structure})` }))));
-  select.value = around;
+  const wanted = around.startsWith('@') ? around.slice(1) : '';
+  select.value = wanted ? '' : around;
   if (select.selectedIndex < 0) select.value = '';
   const tick = (id, text) => { const box = h('input', { type: 'checkbox', className: 'form-check-input', id, checked: true }); box.onchange = show; return { box, el: h('div', { className: 'form-check' }, box, h('label', { className: 'form-check-label', htmlFor: id, textContent: text })) }; };
   const co = tick('graph-co', 'Covariant'), contra = tick('graph-contra', 'Contravariant (dashed)');
   const stage = h('div', { className: 'graph-stage', tabIndex: 0, role: 'group', ariaLabel: 'Graph of categories and functors' }), info = h('p', { className: 'graph-info', role: 'status' });
   let zoom = 1, shown;
-  const scale = (z) => { zoom = Math.min(2, Math.max(0.3, z)); if (stage.firstChild) stage.firstChild.style.zoom = zoom; };
+  const fit = () => Math.min((stage.clientWidth - 24) / parseFloat(stage.firstChild.style.width), (stage.clientHeight - 24) / parseFloat(stage.firstChild.style.height));
+  const scale = (z) => { zoom = Math.min(2, Math.max(0.2, z)); if (stage.firstChild) stage.firstChild.style.zoom = zoom; };
   function show() {
     const v = select.value, ok = (f) => (f.variance === 'covariant' ? co : contra).box.checked;
     let fs = functors().filter(ok), cs = categories().filter(inGraph);
@@ -71,26 +74,38 @@ function showGraph(body, around) {
     shown = { cs, ...functorGraph(cs, fs) };
     const pic = draw(shown.q, { cell: 215, interactive: true });
     stage.replaceChildren(pic);
-    scale(Math.min(1, (stage.clientWidth - 24) / parseFloat(pic.style.width), (stage.clientHeight - 24) / parseFloat(pic.style.height)));
-    info.textContent = `${cs.length} ${cs.length === 1 ? 'category' : 'categories'}, ${shown.functors.length} ${shown.functors.length === 1 ? 'functor' : 'functors'}. Double-click one to open its page.`;
+    // Large graphs open at a size that can be read, in the middle. Drag to see the rest.
+    scale(Math.min(1, Math.max(0.75, fit())));
+    stage.scrollTo((stage.scrollWidth - stage.clientWidth) / 2, (stage.scrollHeight - stage.clientHeight) / 2);
+    light.refresh();
+    info.textContent = `${cs.length} ${cs.length === 1 ? 'category' : 'categories'}, ${shown.functors.length} ${shown.functors.length === 1 ? 'functor' : 'functors'}. Drag to move around. Double-click one to open its page.`;
     pic.querySelectorAll('.cd-v').forEach((s) => { s.tabIndex = 0; s.setAttribute('role', 'link'); s.setAttribute('aria-label', `Category ${plainName(cs[s.dataset.v].name)}`); });
   }
+  /** Shows everything, if some of it was filtered out. */
+  const all = () => { if (select.value || !co.box.checked) { select.value = ''; co.box.checked = true; show(); } };
+  const light = highlighter({ stage, graph: () => shown, all, zoom: () => zoom });
+  let held = null, dragged = false;
+  stage.onpointerdown = (e) => { if (e.pointerType === 'mouse' && e.button === 0) { held = [e.clientX, e.clientY, stage.scrollLeft, stage.scrollTop]; dragged = false; } };
+  stage.onpointermove = (e) => { if (!held) return; const [x, y, l, t] = held; if (Math.hypot(e.clientX - x, e.clientY - y) > 4) dragged = true; if (dragged) { stage.classList.add('is-held'); stage.scrollTo(l - e.clientX + x, t - e.clientY + y); } };
+  stage.onpointerup = stage.onpointerleave = () => { held = null; stage.classList.remove('is-held'); };
   // One click names the thing and links to it; two clicks go there.
   const hit = (e) => { const t = e.target.closest('[data-v],[data-e]'); if (!t || !shown) return null; return t.dataset.v !== undefined ? { v: +t.dataset.v, href: `#/categories/${shown.cs[t.dataset.v].slug}` } : { e: +t.dataset.e, href: `#/functors/${shown.functors[t.dataset.e].slug}` }; };
   stage.onclick = (e) => {
+    if (dragged) { dragged = false; return; }
     const t = hit(e);
     stage.querySelectorAll('.is-on').forEach((x) => x.classList.remove('is-on'));
     if (!t) return;
     stage.querySelectorAll(t.v !== undefined ? `[data-v="${t.v}"]` : `[data-e="${t.e}"]`).forEach((x) => x.classList.add('is-on'));
-    if (t.v !== undefined) { const c = shown.cs[t.v]; info.replaceChildren(tex(c.name), ` ${kindOf(c)}. `, link(t.href, 'Open its page')); } else { const f = shown.functors[t.e]; info.replaceChildren(tex(display(f)), ` ${f.name}: `, arrow(f), ' ', link(t.href, 'Open its page')); }
+    if (t.v !== undefined) { const c = shown.cs[t.v]; info.replaceChildren(tex(c.name), ` ${kindOf(c)}. `, link(t.href, 'Open its page')); } else { const f = shown.functors[t.e]; info.replaceChildren(tex(display(f)), ` ${f.name}: `, arrow(f), ' ', link(t.href, 'Open its page'), ...adjunctionsOf(f.slug).flatMap((a) => [' ', h('button', { type: 'button', className: 'btn btn-link btn-sm p-0', textContent: `Show the adjunction “${a.name}”`, onclick: () => light.show(a.slug) })])); }
   };
   stage.ondblclick = (e) => { const t = hit(e); if (t) location.hash = t.href; };
   stage.onkeydown = (e) => { const t = e.key === 'Enter' && hit(e); if (t) location.hash = t.href; };
   select.onchange = show;
-  body.append(h('div', { className: 'graph-bar' }, h('label', { htmlFor: 'graph-show', textContent: 'Show' }), select, co.el, contra.el,
-    h('div', { className: 'btn-group ms-lg-auto' }, h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: '−', ariaLabel: 'Zoom out', onclick: () => scale(zoom / 1.2) }), h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: '+', ariaLabel: 'Zoom in', onclick: () => scale(zoom * 1.2) })),
-    button('Edit as a diagram', 'btn-primary', () => shown && openQuiver({ diagram: [0, shown.q[1], ...shown.q.slice(2).map((c, i) => (i < shown.q[1] ? [c[0] * 2, c[1] * 2, c[2]] : c))], meta: { commutes: false, category: GRAPH_CATEGORY } }))), h('div', { className: 'graph-where' }, badges({ commutes: false, category: GRAPH_CATEGORY }), h('p', { className: 'quiet' }, 'The graph is itself a diagram, in ', catLink(GRAPH_CATEGORY), '. That category is an object of the next one up, not of itself, so it is not a point here.')), stage, info);
+  body.append(h('div', { className: 'graph-bar' }, h('label', { htmlFor: 'graph-show', textContent: 'Show' }), select, co.el, contra.el, light.button,
+    h('div', { className: 'btn-group ms-lg-auto' }, h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: '−', ariaLabel: 'Zoom out', onclick: () => scale(zoom / 1.2) }), h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Fit', title: 'Show the whole graph', onclick: () => shown && scale(fit()) }), h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: '+', ariaLabel: 'Zoom in', onclick: () => scale(zoom * 1.2) })),
+    button('Edit as a diagram', 'btn-primary', () => shown && openQuiver({ diagram: shown.q, meta: { commutes: false, category: GRAPH_CATEGORY } }))), h('div', { className: 'graph-where' }, badges({ commutes: false, category: GRAPH_CATEGORY }), h('p', { className: 'quiet' }, 'The graph is itself a diagram, in ', catLink(GRAPH_CATEGORY), '. That category is an object of the next one up, not of itself, so it is not a point here.')), h('div', { className: 'graph-wrap' }, stage, light.card), info);
   show();
+  if (wanted) light.show(wanted);
 }
 
 /* ---- pages ---- */
@@ -119,7 +134,7 @@ export async function functorPage(main, slug) {
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/functors', 'Functors')), h('h1', { textContent: f.name }), credit(`fct_db/${slug}.json`)),
     h('div', { className: 'page-acts' }, commentButton({ path: `fct_db/${slug}.json`, name: f.name }), button('Edit', 'btn-outline-primary', () => edit(`fct_db/${slug}.json`, functorForm)), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${f.domain}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'fct-headline' }, tex(`${display(f)} \\colon`), arrow(f)),
-  h('div', { className: 'lead-text' }, typesLine(typesOf([f.notation], f.where)), ownRemark(`fct_db/${slug}.json`, f.description), remarkSlot(`fct_db/${slug}.json`, { name: f.name })),
+  h('div', { className: 'lead-text' }, typesLine(typesOf([f.notation], f.where)), ...adjunctionsOf(slug).map((a) => { const left = a.left === slug, other = functor(left ? a.right : a.left); return h('p', { className: 'types' }, `${left ? 'Left' : 'Right'} adjoint to `, link(`#/functors/${other.slug}`, tex(display(other))), ` (${other.name}). `, link(`#/adjunctions/${a.slug}`, `See the adjunction: ${a.name}`)); }), ownRemark(`fct_db/${slug}.json`, f.description), remarkSlot(`fct_db/${slug}.json`, { name: f.name })),
   h('dl', { className: 'fct-rule' }, h('dt', { textContent: 'Goes from' }), h('dd', {}, catLink(f.domain), ` ${kindOf(category(f.domain)).toLowerCase()}`), h('dt', { textContent: 'Goes to' }), h('dd', {}, catLink(f.codomain), ` ${kindOf(category(f.codomain)).toLowerCase()}`),
     h('dt', { textContent: 'On objects' }), h('dd', {}, tex(`X \\mapsto ${on('X')}`)), h('dt', { textContent: 'On arrows' }), h('dd', {}, tex(`(f \\colon X \\to Y) \\mapsto \\bigl(${on('f')} \\colon ${op ? `${on('Y')} \\to ${on('X')}` : `${on('X')} \\to ${on('Y')}`}\\bigr)`)),
     h('dt', { textContent: 'Variance' }), h('dd', { textContent: op ? 'Contravariant: it turns arrows round.' : 'Covariant: arrows keep their direction.' }),
@@ -130,8 +145,8 @@ export async function functorPage(main, slug) {
 }
 
 /* ---- forms ---- */
-const field = (id, label, input, hint) => h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: id, textContent: label }), input, hint ? h('div', { className: 'form-text', textContent: hint }) : null);
-const select = (id, options) => h('select', { id, className: 'form-select' }, ...options.map(([v, t]) => h('option', { value: v, textContent: t })));
+export const field = (id, label, input, hint) => h('div', { className: 'mb-3' }, h('label', { className: 'form-label', htmlFor: id, textContent: label }), input, hint ? h('div', { className: 'form-text', textContent: hint }) : null);
+export const select = (id, options) => h('select', { id, className: 'form-select' }, ...options.map(([v, t]) => h('option', { value: v, textContent: t })));
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const bare = (s) => s.trim().replace(/^\$+|\$+$/g, '');
 
@@ -148,7 +163,7 @@ const shape = (c) => validateCategory({ ...c, name: 'C', description: 'x' });
 export const addCategory = () => categoryForm();
 export const addFunctor = () => functorForm();
 /** The same form, filled in from the file as it is now. */
-async function edit(path, form) {
+export async function edit(path, form) {
   const r = await fetch(path, { cache: 'no-cache' });
   if (!r.ok) return;
   const text = (await r.text()).replace(/\r\n?/g, '\n');

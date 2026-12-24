@@ -618,3 +618,13 @@ a.cd-badge.is-commutes:hover, a.cd-badge.is-not:hover { filter: brightness(1.12)
 .graph-where { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-block: .25rem .75rem; } .graph-where p { margin: 0; }
 .types { font: .9375rem/1.6 var(--bs-body-font-family); color: var(--em-soft); margin: .5rem 0; } .types .katex { color: var(--em-ink); } .types-now .types { margin: .35rem 0 0; }
 .types a .katex { color: var(--em-link); }
+
+/* the graph with one adjunction lit up */
+.graph-wrap { position: relative; } .graph-stage { height: min(82vh, 58rem); cursor: grab; } .graph-stage.is-held { cursor: grabbing; user-select: none; } .graph-stage.is-held * { cursor: inherit; }
+.graph-stage.is-lit .cd-v, .graph-stage.is-lit .cd-e, .graph-stage.is-lit svg g { opacity: .16; } .graph-stage.is-lit .is-left, .graph-stage.is-lit .is-right, .graph-stage.is-lit .is-end { opacity: 1 !important; }
+.graph-stage g.is-left { color: #0B4FA0; stroke-width: 3.2; } .graph-stage g.is-right { color: #B04A00; stroke-width: 3.2; } .graph-stage .cd-e.is-left { color: #0B4FA0; font-size: 1.35em; z-index: 2; } .graph-stage .cd-e.is-right { color: #B04A00; font-size: 1.35em; z-index: 2; } .graph-stage .cd-v.is-end { border-color: #0B4FA0; border-width: 2.5px; z-index: 2; }
+.graph-card { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; margin-inline: auto; width: fit-content; max-width: calc(100% - 2rem); padding: .8rem 1rem; border: 1px solid var(--em-line); border-radius: 12px; background: var(--em-bg); box-shadow: 0 14px 34px -12px rgb(0 0 0 / .45); display: grid; gap: .6rem; z-index: 5; } .graph-card[hidden] { display: none; }
+.graph-card .row-1 { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; } .graph-card select { width: auto; max-width: min(24rem, 100%); flex: 1 1 12rem; } .graph-card p { margin: 0; } .adj-left { color: #0B4FA0; } .adj-right { color: #B04A00; } [data-bs-theme=dark] .adj-left { color: #7FBCFF; } [data-bs-theme=dark] .adj-right { color: #FFAE73; }
+.adj-pic { width: fit-content; max-width: 100%; margin-block: 1rem; } .adj-rule { margin-top: 1.5rem; } .adj-rule h3 { font-size: 1.15rem; }
+.graph-stage .cd-e { font-size: 1.2rem; }
+.graph-stage.is-lit { padding-bottom: 11rem; }

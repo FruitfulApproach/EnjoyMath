@@ -144,3 +144,22 @@ test('a variable without a type is an integer', async () => {
   for (const r of load('rule_db')) assert.deepEqual(typesOf(r.steps.flatMap((s) => s.diagram.slice(2).map((c) => (typeof c[2] === 'string' ? c[2] : ''))), r.where, variables(r.steps)).filter((x) => x.type === UNTYPED), [], r.slug);
   for (const x of [...cats, ...fs]) for (const t of typesOf([x.name && !x.notation ? x.name : x.notation], x.where)) if (t.type === UNTYPED) assert.equal(t.name, 'n', x.slug);
 });
+test('adjunctions: functors that go back and forth, and rules read with them', async () => {
+  const { instances, mismatch, rewrite } = await import('../assets/js/adjunctions.js'), { check, consequences, matches } = await import('../assets/js/chase.js');
+  const adjs = load('adj_db'), rules = load('rule_db'), at = (s) => C(s);
+  for (const a of adjs) assert.equal(mismatch(F(a.left), F(a.right)), null, a.slug);
+  assert.ok(mismatch(F('free-group'), F('points')) && mismatch(F('dual-space'), F('dual-space')));
+  assert.equal(rewrite('G(F(f)) \\circ \\mathrm{\\eta}_{F(X)}', F('free-group'), F('elements-of-a-group')), 'U({F({f})}) \\circ \\mathrm{\\eta}_{F({X})}');
+  const all = instances(rules, adjs, F), own = rules.filter((r) => r.adjunction);
+  assert.equal(all.length, adjs.length * own.length);
+  for (const r of all) validateRule({ title: 'x', steps: r.steps });
+  // A function on X, written by hand, gives a homomorphism out of the free group on X.
+  const r = all.find((x) => x.slug === 'transposing-back-across-an-adjunction@free-groups'), f = { diagram: [0, 2, [0, 0, 'S'], [1, 0, 'U(H)'], [0, 1, 'a']], commutes: true, category: 'set' };
+  const [m] = matches(r, [f], 0, at), [out] = consequences(r.slug, r, m.sub, 0, 'set');
+  assert.equal(out.category, 'grp'); assert.deepEqual([m.sub.get('X'), m.sub.get('Y'), m.sub.get('f')], ['S', 'H', 'a']);
+  const goal = { diagram: [0, 1, [0, 0, 'Z']], commutes: true, category: 'set' }, find = (s) => [...all, ...rules].find((x) => x.slug === s);
+  assert.deepEqual(check([{ ...f, by: { given: 0 } }, out], { steps: [f, goal] }, find, at).map((v) => v.is), ['given', 'rule']);
+  // The rule about F and G as such proves nothing about sets and groups.
+  const bare = { ...out, by: { ...out.by, rule: 'transposing-back-across-an-adjunction' } };
+  assert.equal(check([{ ...f, by: { given: 0 } }, bare], { steps: [f, goal] }, find, at)[1].is, 'hand');
+});
