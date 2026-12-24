@@ -352,3 +352,13 @@ test('build.json says what was published, and which proposal it came from', () =
   assert.equal(c.id, '0123456789ab'); assert.ok(c.title && c.route.startsWith('#/'));
   assert.deepEqual(about(new Map([['tag_db/a.json', '{"name":"a","title":"$a$"}']]), ['tag_db/a.json', 'config.js']), { title: '$a$', route: '#/tags/a' });
 });
+
+test('an answer to a proposal is only a comment: its first line is what was written, and it is no proposal', () => {
+  const { title, body } = buildIssue({ action: 'reply', issue: 7, id: '0123456789ab' }, {}, 'okay');
+  assert.equal(title, 'Comment on proposal #7'); assert.deepEqual(verdict(body), { yes: true, code: undefined });
+  assert.ok(body.includes('"id":"0123456789ab"')); assert.equal(parseIssue(body), null);
+});
+test('any page can be commented on', () => {
+  const p = trip({ action: 'comment', path: 'rules/', name: 'Diagram rules', page: '#/rules' }, {}, 'More, please');
+  assert.deepEqual(plan(root, p), []); assert.match(requestText('me', 'x', [], p, false), /comment on `rules\/`/);
+});

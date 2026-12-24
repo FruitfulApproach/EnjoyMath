@@ -27,6 +27,7 @@ import { tagsView, tagView } from './tagpages.js';
 import { tagRow } from './tagging.js';
 import { splitTags } from './tags.js';
 import { editorView } from './editor.js';
+import { comment as commentOnAll, commentable } from './comments.js';
 import { initUpdates } from './updates.js';
 import { finishSignIn } from './github.js';
 
@@ -88,17 +89,18 @@ async function readView(where) {
   let about = [];
   try { about = parseAbout(data.about); } catch { /* written by hand, and wrongly */ }
   const prose = h('div', { className: 'prose' });
-  const comment = h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Comment', ariaPressed: 'false', onclick: () => {
+  const comment = h('button', { type: 'button', className: 'btn btn-outline-primary is-comment', textContent: 'Comment', ariaPressed: 'false', onclick: () => {
     const on = prose.classList.toggle('commenting');
     comment.ariaPressed = String(on); comment.classList.toggle('active', on);
-    comment.textContent = on ? 'Done commenting' : 'Comment';
+    comment.textContent = on ? 'Done commenting' : 'Comment'; whole.hidden = !on;
   } });
+  const whole = h('p', { className: 'comment-hint', role: 'status', hidden: true }, 'Press Comment beside a passage, or ', h('button', { type: 'button', className: 'btn btn-link p-0 align-baseline', textContent: 'comment on the whole page', onclick: () => commentOnAll({ path, name: data.title ?? route }) }), '.');
   main.replaceChildren(h('div', { className: 'reader' },
     h('article', {},
       h('header', { className: 'page-head' },
         h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route }), credit(path), tagRow(data.tags ? splitTags(data.tags) : null, { path, name: data.title ?? route }), about.length ? aboutLine(about) : null),
         h('div', { className: 'page-acts' }, comment, h('a', { className: 'btn btn-outline-primary', href: `#/edit/${route}`, textContent: 'Edit' }))),
-      prose)));
+      whole, prose)));
   document.title = `${data.title} · HomeyMath`;
   renderInto(prose, body, { working: path, tagging: path, onComment: (raw) => commentOn(path, raw) });
   // Remarks on a statement stand under it. The others, and those whose statement has changed, come at the end.
@@ -161,6 +163,7 @@ async function route() {
     console.error(e);
     main.replaceChildren(h('div', { className: 'lede' }, h('h1', { textContent: 'That page isn’t here' }), h('p', {}, 'It may have been renamed or deleted. ', h('a', { href: '#/', textContent: 'See the contents' }))));
   }
+  commentable(main);
   window.scrollTo(0, 0);
   resumeQuiver();
 }

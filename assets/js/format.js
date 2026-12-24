@@ -53,6 +53,8 @@ function drawings(blocks) {
 
 /** meta: {action, path?, name?, base?}; blocks: {label: text}; note: free text */
 export function buildIssue(meta, blocks = {}, note = '') {
+  // An answer to a proposal is a comment on its issue. The mark tells whether it has arrived; the first line stays the writer's own.
+  if (meta.action === 'reply') return { title: `Comment on proposal #${meta.issue}`, body: `${note.trim()}\n\n<!-- "id":"${meta.id}" -->` };
   const headline = HEADLINES[meta.action](meta);
   const parts = [`**${headline}**`, fence('json homey', JSON.stringify(meta))];
   const links = drawings(blocks);
@@ -119,3 +121,5 @@ export function labelOf(files, path) {
 }
 /** Every proposal made on the site carries a number of its own, so the site can tell when it has been published. */
 export const PROPOSAL_ID = /^[0-9a-f]{12}$/;
+/** Comments change nothing on the site: one about a page, or an answer to a proposal. */
+export const isTalk = (meta) => meta.action === 'comment' || meta.action === 'reply';

@@ -8,7 +8,8 @@ import { validateRule } from './rule.js';
 import { validateChase } from './chase.js';
 import { plainName, validateCategory } from './categories.js';
 import { validateFunctor } from './functors.js';
-import { validateTag } from './tags.js';
+import { tagSlug, validateTag } from './tags.js';
+import { topics } from './badges.js';
 import { validateAdjunction } from './adjunctions.js';
 import { blobSha } from './blob.js';
 
@@ -36,6 +37,12 @@ export async function loadOwn(path) {
   const kind = KINDS[path.split('/')[0]];
   if (!kind || !PATH.test(path) || path.endsWith('/index.json')) throw new Error('404');
   const r = await siteFetch(path, { cache: 'no-cache' });
+  // A topic that is in use but has no file yet gets one when it is described.
+  const unnamed = !r.ok && path.startsWith('tag_db/') && topics().find((t) => `tag_db/${tagSlug(t.tag)}.json` === path);
+  if (unnamed) return { path, title: kind.title, text: '', base: null, name: unnamed.tag, build(text) {
+    let next; try { next = validateTag({ name: unnamed.tag, description: text.trim() }); } catch (e) { return e.message; }
+    return next.description ? { meta: { action: 'add-tag', name: next.name }, blocks: { tag: JSON.stringify(next, null, 1) } } : 'Nothing has changed yet.';
+  } };
   if (!r.ok) throw new Error('404');
   const source = (await r.text()).replace(/\r\n?/g, '\n'), old = kind.check(JSON.parse(source)), name = kind.name(old);
   return {

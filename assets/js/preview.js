@@ -18,6 +18,10 @@ import { citation, loadBib } from './citations.js';
 import { validateCitation } from './cite.js';
 import { validateTag } from './tags.js';
 import { person } from './credits.js';
+import { api } from './github.js';
+import { replyButton } from './comments.js';
+import { isPage } from './routes.js';
+import { CAT } from './icons.js';
 import { h, repoUrl } from './propose.js';
 
 const link = (href, text, extra = {}) => h('a', { href, textContent: text, ...extra });
@@ -58,8 +62,8 @@ async function content({ meta, blocks }) {
     case 'edit-block': return [part('Now reads', prose(blocks.original ?? '')), part('Proposed', prose(blocks.replacement ?? ''))];
     case 'comment': {
       if (blocks.passage) return [part('About this passage', prose(blocks.passage))];
-      const p = safe(RULE_PATH) ?? safe(CHASE_PATH) ?? safe(PAGE_PATH), other = String(meta.path ?? '').match(/^(cat|fct|adj)_db\/([a-z0-9-]+)\.json$/);
-      const to = p?.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : p?.startsWith('chase_db') ? `#/chases/${p.slice(9, -5)}` : p ? `#/read/${p.slice(8, -3)}` : other ? `#/${{ cat: 'categories', fct: 'functors', adj: 'adjunctions' }[other[1]]}/${other[2]}` : '#/diagrams';
+      const p = safe(RULE_PATH) ?? safe(CHASE_PATH) ?? safe(PAGE_PATH), other = String(meta.path ?? '').match(/^(cat|fct|adj|tag)_db\/([a-z0-9-]+)\.json$/);
+      const to = p?.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : p?.startsWith('chase_db') ? `#/chases/${p.slice(9, -5)}` : p ? `#/read/${p.slice(8, -3)}` : typeof meta.page === 'string' && (isPage(meta.page) || /^#\/(new|edit|new-rule|edit-rule|prove)(\/[a-z0-9/@._-]*)?$/.test(meta.page)) ? meta.page : other ? `#/${{ cat: 'categories', fct: 'functors', adj: 'adjunctions', tag: 'tags' }[other[1]]}/${other[2]}` : '#/diagrams';
       const q = blocks.diagram && validate(JSON.parse(blocks.diagram));
       return [h('p', {}, 'About ', link(to, String(meta.name ?? 'this')), meta.about ? `, ${String(meta.about).toLowerCase()}` : ''), q ? h('div', { className: 'proposal-pic' }, h('div', { className: 'match-pic' }, roomy(q, 900))) : ''];
     }
@@ -98,20 +102,26 @@ export async function proposalView(main, number) {
   const issueUrl = `${repoUrl}/issues/${number}`;
   const say = (title, text) => main.replaceChildren(h('div', { className: 'lede' }, h('h1', { textContent: title }), h('p', {}, `${text} `, link(issueUrl, 'Open it on GitHub'))));
   say(`Proposal #${number}`, 'Loading…');
-  const r = await fetch(`${repoUrl.replace('https://github.com/', 'https://api.github.com/repos/')}/issues/${number}`, { headers: { accept: 'application/vnd.github+json' } });
-  if (!r.ok) return say(`Proposal #${number}`, r.status === 403 || r.status === 429 ? 'GitHub is limiting requests from your network. Try again in a while.' : 'GitHub did not return this issue.');
-  const issue = await r.json(), proposal = !issue.pull_request && parseIssue(issue.body);
+  const at = `${repoUrl.replace('https://github.com', '/repos')}/issues/${number}`;
+  let issue; try { issue = await api('GET', at); } catch (e) { return say(`Proposal #${number}`, e.again ? 'GitHub is limiting requests from your network. Try again in a while.' : 'GitHub did not return this issue.'); }
+  const proposal = !issue.pull_request && parseIssue(issue.body);
   if (!proposal) return say(`Issue #${number}`, 'This issue holds no proposal.');
   let nodes;
   try { nodes = await content(proposal); } catch (e) { console.error(e); return say(`Proposal #${number}`, 'This proposal is not well formed, so it cannot be drawn.'); }
   const note = issue.body.replace(/\r\n?/g, '\n').split('\n\nNote:\n\n')[1];
   const published = issue.labels.some((l) => l.name === 'accepted');
   const state = published ? 'Accepted' : issue.state === 'open' ? 'Waiting for approval' : 'Closed without being published';
+  // What people have said about it. The workflow's own messages are left out.
+  const talk = h('section', { className: 'fct-part talk', hidden: true });
+  if (issue.comments) api('GET', `${at}/comments?per_page=100`).then((all) => {
+    const said = all.filter((c) => c.user && c.user.type !== 'Bot' && !/\[bot\]$/.test(c.user.login));
+    if (said.length) { talk.hidden = false; talk.append(h('h2', { textContent: 'Comments' }), ...said.map((c) => h('article', { className: 'talk-item' }, h('p', { className: 'quiet' }, person(c.user.login), ` · ${new Date(c.created_at).toLocaleDateString('en', { dateStyle: 'medium' })}`), prose(c.body.replace(/<!--[\s\S]*?-->/g, '').trim())))); }
+  }).catch(() => { /* GitHub is busy: the proposal can be read without them */ });
   main.replaceChildren(
     h('header', { className: 'page-head' }, h('div', {},
       h('p', { className: 'quiet' }, `Proposal #${number} by `, person(issue.user.login), ` · ${state}${published ? '' : ' · not part of the site'}`),
       h('h1', { textContent: issue.title })),
-    h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-outline-primary', href: issueUrl, textContent: 'Discuss on GitHub' }))),
-    ...nodes, ...(note ? [part('Note', h('p', { textContent: note }))] : []));
+    h('div', { className: 'page-acts' }, replyButton(number), h('a', { className: 'cat-link', href: issueUrl, target: '_blank', rel: 'noopener', title: 'See it on GitHub', ariaLabel: 'See it on GitHub', innerHTML: CAT }))),
+    ...nodes, ...(note ? [part('Note', h('p', { textContent: note }))] : []), talk);
   document.title = `Proposal #${number} · HomeyMath`;
 }

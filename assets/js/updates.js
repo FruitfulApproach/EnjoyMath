@@ -7,6 +7,7 @@ import { flush, isSending, issueOf, issuesFor, undo, unsent } from './outbox.js'
 import { CAT } from './icons.js';
 import { withMath } from './badges.js';
 import { here, reroute } from './nav.js';
+import { isTalk } from './format.js';
 
 const OFTEN = 20e3, SELDOM = 120e3, ISSUES = () => (account() ? 40e3 : 180e3); // GitHub answers 60 questions an hour without an account
 const mine = document.querySelector('meta[name="homey-build"]')?.content ?? '';
@@ -85,7 +86,7 @@ async function askGitHub(now = false) {
     const i = find(p);
     if (!i) continue;
     const no = i.state === 'closed' && i.state_reason !== 'completed', yes = i.state === 'closed' && !no;
-    if (p.meta.action === 'comment') { await takeBack(p.id, 'sent'); continue; }
+    if (isTalk(p.meta)) { await takeBack(p.id, 'sent'); continue; }
     update(p.id, { issue: { number: i.number, state: yes ? 'accepted' : 'open' }, problem: undefined });
     if (no) { await takeBack(p.id, 'declined'); toast({ key: p.id, title: 'Not accepted', stay: true, body: [line(p.title), h('p', { className: 'toast-line', textContent: 'The site is shown without it again.' })], acts: [cat(`${repoUrl}/issues/${i.number}`, 'See why on GitHub')] }); }
     else if (yes && Date.now() - Date.parse(i.closed_at) > 36e5) await takeBack(p.id, 'published'); // long since on the site, and perhaps changed again
@@ -96,10 +97,12 @@ async function askGitHub(now = false) {
 /* ---- the changes that wait ---- */
 /** GitHub is kept out of sight, except behind its mark. to: an address, or what to do. */
 const cat = (to, label) => (typeof to === 'string' ? h('a', { className: 'cat-link', href: to, target: '_blank', rel: 'noopener', title: label, ariaLabel: label, innerHTML: CAT }) : h('button', { type: 'button', className: 'cat-link', title: label, ariaLabel: label, innerHTML: CAT, onclick: to }));
-const byHand = (p) => { update(p.id, { tried: true }); sendByHand(issueOf(p)); };
+const byHand = (p) => {
+  if (p.meta.action === 'reply') { navigator.clipboard?.writeText(p.note).catch(() => {}); window.open(`${repoUrl}/issues/${p.meta.issue}#new_comment_field`, '_blank', 'noopener'); takeBack(p.id, 'sent').then(pill); return; }
+  update(p.id, { tried: true }); sendByHand(issueOf(p)); };
 const catOf = (p) => (p.issue ? cat(`${repoUrl}/issues/${p.issue.number}`, 'See it on GitHub') : account() || canSignIn ? null : cat(() => byHand(p), 'Send it on GitHub'));
 
-const many = (list) => { const talk = list.every((p) => p.meta.action === 'comment'); return `${list.length} ${talk ? 'comment' : 'change'}${list.length === 1 ? '' : 's'}`; };
+const many = (list) => { const talk = list.every((p) => isTalk(p.meta)); return `${list.length} ${talk ? 'comment' : 'change'}${list.length === 1 ? '' : 's'}`; };
 /** One line on how things stand, the most pressing first. */
 function status(list) {
   const left = list.filter(unsent), bad = list.filter((p) => p.problem || whyNot(p.id));
@@ -119,7 +122,7 @@ function pill() {
   if (said.dataset.text !== text) { said.dataset.text = text; said.replaceChildren(/…$/.test(text) ? h('span', { className: 'spinner-border spinner-border-sm', ariaHidden: 'true' }) : '', text); }
   waiting.replaceChildren(said, (out.length > 1 ? cat(`${repoUrl}/issues?${new URLSearchParams({ q: 'is:issue author:@me sort:created-desc' })}`, 'See them on GitHub') : catOf(out[0] ?? list[0])) ?? '');
 }
-const post = () => flush(pill, (p) => toast({ key: p.id, title: 'Comment sent', body: [line(p.title)] }));
+const post = () => flush(pill, (p) => { toast({ key: p.id, title: 'Comment sent', body: [line(p.title)] }); if (here() === `#/proposal/${p.meta.issue}`) reroute(); });
 
 const stateOf = (p) => whyNot(p.id) ? `No longer fits the site, so it isn’t shown: ${whyNot(p.id)}` : p.problem ? `Not sent. ${p.problem}` : p.issue?.state === 'accepted' ? 'Approved. The site is being published.' : p.issue ? 'Waiting for the owner’s approval.' : account() ? 'Being sent.' : canSignIn ? 'Will be sent when you have signed in.' : 'Not sent yet.';
 async function takeAway(id) {
@@ -166,7 +169,7 @@ export async function initUpdates(load) {
     if (kind === 'added') {
       post(); // meanwhile
       await closed();
-      if (change.meta.action === 'comment') { if (!account()) toast(unsentNote(change)); return; }
+      if (isTalk(change.meta)) { if (!account()) toast(unsentNote(change)); return; }
       await load();
       const { action } = change.meta, go = change.route && (FORMS.test(here()) || action === 'add-diagram');
       const gone = !change.route && (FORMS.test(here()) || action.startsWith('delete-') && here().replace(/@.*/, '') === change.meta.path?.replace(/^content\//, '#/read/').replace(/^rule_db\//, '#/rules/').replace(/^chase_db\//, '#/chases/').replace(/\.\w+$/, ''));

@@ -5,6 +5,7 @@ import './nav.js'; // sets the address that files are read from
 import { blobSha } from './blob.js';
 import { sha256 } from './sha256.js';
 import { PER_PAGE } from './pager.js';
+import { isTalk } from './format.js';
 
 const KEY = 'homey.pending';
 const stored = () => { try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) ? l : []; } catch { return []; } };
@@ -106,7 +107,7 @@ export async function prepare({ meta, blocks }) {
   const fit = list.filter((p) => !wrong.has(p.id)), mine = { meta, blocks };
   // Sent all the same, but not shown: a comment changes nothing, and without a connection there is nothing to work it out from.
   const unseen = { commit: (more) => add({ meta, blocks, route: '', marks: [], ...more }) };
-  if (meta.action === 'comment') return unseen;
+  if (isTalk(meta)) return unseen;
   let w;
   try { w = await work([...fit, mine]); } catch (e) {
     if (/^(Failed to fetch|Load failed|NetworkError|source\.json|chase_db\/index\.json)/.test(e.message)) { console.warn('The change can’t be shown before it is published.', e); return unseen; } // not the fault of the change

@@ -8,6 +8,7 @@ import { tagSlug } from './tags.js';
 import { addTag, tagHeading } from './tagging.js';
 import { amount } from './cloud.js';
 import { ownRemark } from './own.js';
+import { commentButton } from './comments.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const button = () => h('button', { type: 'button', className: 'btn btn-secondary', textContent: 'Ask for a new tag', onclick: addTag });
@@ -23,7 +24,8 @@ export async function tagView(main, arg, pages, toRoute) {
   const mine = (rules ?? []).filter(has), read = pages.filter(has), said = pages.flatMap((p) => (p.statements ?? []).filter(has).map((s) => ({ p, s }))), drawn = (shapes ?? []).flatMap((s) => s.files.filter(has).map((f) => ({ key: s.key, f })));
   const near = Object.entries(t.near).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k]) => topicBadge(k));
   const part = (title, ...body) => h('section', { className: 'tag-part' }, h('h2', { textContent: title }), ...body), cards = h('div', { className: 'shape-cards' });
-  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/tags', textContent: 'Topics' })), tagHeading(tag), h('p', { className: 'quiet', textContent: amount(t) }))),
+  main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/tags', textContent: 'Topics' })), tagHeading(tag), h('p', { className: 'quiet', textContent: amount(t) })),
+    h('div', { className: 'page-acts' }, commentButton({ path: `tag_db/${tagSlug(tag)}.json`, name: topicName(tag) }), h('a', { className: 'btn btn-outline-primary', href: `#/edit/remark/tag_db/${tagSlug(tag)}.json`, textContent: t.description ? 'Edit' : 'Describe it' }))),
     ownRemark(`tag_db/${tagSlug(tag)}.json`, t.description) ?? '',
     near.length ? h('div', { className: 'cd-badges topics-row' }, h('span', { className: 'quiet', textContent: 'See also' }), ...near) : '',
     t.count ? '' : h('p', { textContent: 'Nothing has this tag yet. Open a rule, a proof, a diagram or a page and use “+ Tag”.' }),

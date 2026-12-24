@@ -138,7 +138,9 @@ Every publish writes `build.json` (the build number and what was published latel
 
 ## Sending changes without leaving the site
 
-`assets/js/outbox.js` posts every change as an issue in the background. A badge at the bottom left says how it is going, and the GitHub mark on it is the only way to GitHub. *Undo* closes the issue too. GitHub has to know who is posting, so each person connects once per browser.
+Every page has a **Comment** button. A page that brings none of its own gets one from `commentable()` in `assets/js/comments.js`, so new pages have it too. A comment on a proposal's page goes under its issue; when you, the owner, write *okay* or *no* there, that decides it.
+
+`assets/js/outbox.js` posts every change and comment in the background, as an issue. A badge at the bottom left says how it is going, and the GitHub mark on it is the only way to GitHub. *Undo* closes the issue too. GitHub has to know who is posting, so each person connects once per browser.
 
 **You, as the owner,** can connect right away: make a change, press the badge, open *Site owner? Connect with a token*, and follow the link. The token needs “Issues: Read and write” on this repository and nothing else. It is kept in this browser's storage.
 

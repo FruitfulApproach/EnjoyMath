@@ -1,5 +1,5 @@
 // Posts the changes made in this browser as GitHub issues, one at a time, oldest first, and takes them back again.
-import { buildIssue } from './format.js';
+import { buildIssue, isTalk } from './format.js';
 import { repoUrl } from './propose.js';
 import { account, api, GitHubError } from './github.js';
 import { pending, reread, takeBack, update, whyNot } from './source.js';
@@ -13,6 +13,14 @@ export async function issuesFor(list) {
   const since = new Date(Math.min(...list.map((p) => p.at)) - 6e4).toISOString();
   const issues = (await api('GET', `${place()}/issues?state=all&per_page=100&since=${since}`)).filter((i) => !i.pull_request);
   return (p) => issues.find((i) => i.body?.includes(`"id":"${p.id}"`));
+}
+
+/** Answers a proposal, unless the answer is there already. */
+async function reply(p) {
+  const at = `${place()}/issues/${p.meta.issue}/comments`;
+  if (p.tried !== false && (await api('GET', `${at}?per_page=100&since=${new Date(p.at - 6e4).toISOString()}`)).some((c) => c.body?.includes(`"id":"${p.id}"`))) return;
+  update(p.id, { tried: true });
+  await api('POST', at, { body: issueOf(p).body });
 }
 
 let sending = 0;
@@ -30,12 +38,13 @@ export async function flush(changed = () => {}, sent = () => {}) {
       if (!todo.length) return;
       changed();
       // One that was tried before may have arrived although no answer came back.
-      const doubtful = todo.filter((p) => p.tried !== false), known = doubtful.length ? await issuesFor(doubtful) : () => null;
+      const doubtful = todo.filter((p) => p.tried !== false && p.meta.action !== 'reply'), known = doubtful.length ? await issuesFor(doubtful) : () => null;
       for (const p of todo) {
         try {
+          if (p.meta.action === 'reply') { await reply(p); await takeBack(p.id, 'sent'); sent(p); changed(); continue; }
           let i = known(p);
           if (!i) { update(p.id, { tried: true }); i = await api('POST', `${place()}/issues`, issueOf(p)); }
-          if (p.meta.action === 'comment') { await takeBack(p.id, 'sent'); sent(p); } else update(p.id, { issue: { number: i.number, state: i.state === 'closed' && i.state_reason === 'completed' ? 'accepted' : 'open' } });
+          if (isTalk(p.meta)) { await takeBack(p.id, 'sent'); sent(p); } else update(p.id, { issue: { number: i.number, state: i.state === 'closed' && i.state_reason === 'completed' ? 'accepted' : 'open' } });
         } catch (e) {
           if (!(e instanceof GitHubError)) throw e;
           if (e.status === 401 || e.again) throw e; // later, or after signing in again
@@ -53,7 +62,7 @@ export const undo = (id) => alone(async () => {
   let p = pending().find((x) => x.id === id);
   if (!p) return;
   // It may have arrived although no answer came back.
-  if (!p.issue && p.tried !== false && account()) { const i = (await issuesFor([p]))(p); if (i) p = { ...p, issue: { number: i.number, state: 'open' } }; }
+  if (!p.issue && p.tried !== false && account() && p.meta.action !== 'reply') { const i = (await issuesFor([p]))(p); if (i) p = { ...p, issue: { number: i.number, state: 'open' } }; }
   if (p.issue) {
     const at = `${place()}/issues/${p.issue.number}`, now = await api('GET', at);
     if (now.state === 'closed' && now.state_reason === 'completed') { update(id, { issue: { ...p.issue, state: 'accepted' } }); throw new GitHubError('It has been accepted already. To change it back, edit it again.'); }

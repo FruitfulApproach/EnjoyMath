@@ -670,3 +670,8 @@ a.cd-badge.is-commutes:hover, a.cd-badge.is-not:hover { filter: brightness(1.12)
 @media (pointer: coarse) { .waiting-pill { min-height: 44px; } .cat-link { min-width: 44px; min-height: 44px; } }
 .waiting-list { list-style: none; margin: 0; padding: 0; } .waiting-list li { padding: .9rem 0; border-top: 1px solid var(--homey-rule); } .waiting-list p { margin: 0; }
 .card-slot.is-found { outline: 3px solid var(--homey-secondary); outline-offset: 6px; border-radius: 6px; }
+
+/* comments on any page */
+.page-comment { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .9rem; margin: 2.5rem 0 1rem; padding-top: 1.25rem; border-top: 1px solid var(--homey-rule); color: var(--homey-soft); }
+.comment-hint { margin: 0 0 1rem; padding: .6rem .9rem; border-radius: 6px; background: var(--homey-wash); } .comment-hint[hidden] { display: none; }
+.talk-item { padding: .9rem 0; border-top: 1px solid var(--homey-rule); } .talk-item > p { margin: 0 0 .25rem; }
