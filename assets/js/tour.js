@@ -138,7 +138,7 @@ function chooser(note = '') {
     h('b', { textContent: t.title }), h('span', { textContent: t.about }), h('small', { textContent: `${t.steps.length} steps${t.practice ? ' · hands-on' : ''}` }), done.includes(t.id) ? h('span', { className: 'cd-badge is-checked', textContent: 'Done' }) : null);
   const now = TOURS.filter((t) => t.page?.test(here)), rest = TOURS.filter((t) => !now.includes(t));
   const el = h('div', { className: 'modal', id: 'tour-modal', tabIndex: -1 }, h('div', { className: 'modal-dialog modal-lg modal-dialog-scrollable' }, h('div', { className: 'modal-content' },
-    h('div', { className: 'modal-header' }, h('h2', { className: 'modal-title', id: 'tour-modal-title', textContent: 'Tutorials' }), h('button', { type: 'button', className: 'btn-close', ariaLabel: 'Close', onclick: () => modal.hide() })),
+    h('div', { className: 'modal-header' }, h('h2', { className: 'modal-title', id: 'tour-modal-title', textContent: 'Help' }), h('button', { type: 'button', className: 'btn-close', ariaLabel: 'Close', onclick: () => modal.hide() })),
     h('div', { className: 'modal-body' }, note ? h('p', { className: 'tour-note', role: 'status', textContent: note }) : null, h('p', { textContent: 'Each one takes you to the right page and points at what to use. Nothing is sent or published. Press Esc to stop.' }),
       ...(now.length ? [h('h3', { textContent: 'For this page' }), h('div', { className: 'tour-list' }, ...now.map(item)), h('h3', { textContent: 'Everything else' })] : []), h('div', { className: 'tour-list' }, ...rest.map(item))))));
   el.setAttribute('aria-labelledby', 'tour-modal-title');
