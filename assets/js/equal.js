@@ -100,7 +100,7 @@ export function showPaths(q, wrap, back) {
     if (bar) {
       me.undo = light(wrap, q, lines[i]);
       now.replaceChildren(h('div', { className: 'path-line' }, tex(lines[i].tex)));
-      strip.replaceChildren(now, h('div', { className: 'path-moves' }, tool('before', 'Previous line', () => mark((i + lines.length - 1) % lines.length), { disabled: lines.length < 2 }), h('span', { className: 'quiet', textContent: `${i + 1} of ${lines.length}` }), tool('after', 'Next line', () => mark((i + 1) % lines.length), { disabled: lines.length < 2 }), h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary', textContent: 'All lines', onclick: () => mark(-1) })));
+      strip.replaceChildren(now, h('div', { className: 'path-moves' }, tool('before', 'Previous line', () => mark((i + lines.length - 1) % lines.length), { disabled: lines.length < 2 }), h('span', { className: 'quiet', textContent: `${i + 1} of ${lines.length}` }), tool('after', 'Next line', () => mark((i + 1) % lines.length), { disabled: lines.length < 2 }), h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary', textContent: 'Back', title: 'Back to the list', onclick: () => mark(-1) })));
       const r = wrap.getBoundingClientRect();
       if (r.bottom < 80 || r.top > innerHeight - 80) wrap.scrollIntoView({ block: 'center' });
     }
