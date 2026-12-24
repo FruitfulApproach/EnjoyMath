@@ -145,7 +145,7 @@ export function openQuiver({ diagram = null, meta: m = null, valid: cats = [], i
   only = !!removeOnly;
   el('quiver-modal').classList.toggle('is-remove-only', only);
   commutes.el.querySelector('input').disabled = el('category-button').disabled = only;
-  document.querySelector('[data-act="insert-diagram"]').textContent = only ? 'Keep what is left' : 'Insert diagram';
+  document.querySelector('[data-act="insert-diagram"]').textContent = only ? 'Done' : 'Insert diagram';
   document.querySelector('[data-act="save-diagram"]').hidden = !edit;
   document.querySelector('[data-act="add-diagram"]').textContent = edit ? 'Add as a new diagram…' : 'Add to database…';
   document.querySelector('[data-act="delete-diagram"]').hidden = !edit?.remove;
@@ -156,7 +156,7 @@ export function openQuiver({ diagram = null, meta: m = null, valid: cats = [], i
   el('quiver-title').textContent = edit ? `Edit ${edit.where}` : only ? removeOnly : insert ? 'Insert a diagram' : 'Search by diagram';
   document.querySelector('[data-act="insert-diagram"]').hidden = !insert;
   document.querySelector('[data-act="run-search"]').className = `btn btn-${insert || edit ? 'outline-primary' : 'primary'}`;
-  say(only ? 'Click an arrow, then press Delete.' : 'Drag to draw an arrow. Double-click for an object.');
+  say(only ? 'Drag objects, arrows or labels to move them. Click one and press Delete to remove it.' : 'Drag to draw an arrow. Double-click for an object.');
   showRecent();
   if (diagram || insert || was || !el('quiver-frame').getAttribute('src')) load(diagram, m, cats);
   bootstrap.Modal.getOrCreateInstance(el('quiver-modal')).show();

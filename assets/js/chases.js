@@ -270,7 +270,7 @@ export async function stepHome(rule, slug, at, seen) {
   if (vs[i].is === 'need') throw new Error('This step is a goal that comes from a rule. Open the proof in the prover to change it.');
   const free = ['given', 'premise'].includes(vs[i].is);
   const unchecked = (list) => list.filter((v) => ['hand', 'need'].includes(v.is)).length;
-  return { text, path: `chase_db/${rule}/${slug}.json`, title: chase.title, i, s, removeOnly: free ? null : `Remove arrows from step ${i + 1}`, apply(q, m) {
+  return { text, path: `chase_db/${rule}/${slug}.json`, title: chase.title, i, s, removeOnly: free ? null : `Step ${i + 1}: move or remove`, apply(q, m) {
     const { exact: _, name: __, ...rest } = s, exact = carryExact(s, q), claims = exact ? { exact } : {};
     let step = { ...named(m), ...rest, diagram: q, ...claims };
     if (free) {
@@ -405,11 +405,10 @@ export async function prover(main, what, slug = null) {
   /** Everything else can only lose parts, so it still holds for the same reason. */
   function trim(i) {
     const s = now.steps[i];
-    openQuiver({ diagram: s.diagram, meta: s, removeOnly: `Remove arrows from step ${i + 1}`, insert: (q) => {
+    openQuiver({ diagram: s.diagram, meta: s, removeOnly: `Step ${i + 1}: move or remove`, insert: (q) => {
       const { exact: _, ...rest } = s, next = { ...rest, diagram: q, ...claimed(q, s) };
       if (!partOf(next, s)) say('That would add something, so nothing was changed.');
-      else if (partOf(s, next)) say('Nothing was removed.');
-      else change(i, 1, [next], `Removed parts of step ${i + 1}.`);
+      else if (JSON.stringify(q) !== JSON.stringify(s.diagram)) change(i, 1, [next], partOf(s, next) ? `Rearranged step ${i + 1}.` : `Removed parts of step ${i + 1}.`);
     } });
   }
 
@@ -432,7 +431,7 @@ export async function prover(main, what, slug = null) {
       act('Draw the next step from this one', () => draw(i + 1, s), '', 'plus'),
       ['hand', 'chase', 'part', 'premise'].includes(v.is) && !s.by?.rule && places(s.diagram).length ? act('Exact at…', () => editExact(s, (exact) => { const { exact: _, ...rest } = s; change(i, 1, [{ ...rest, ...(exact && { exact }) }], `Step ${i + 1} changed.`); }), '', 'exact') : null,
       act('Copy', () => { copyDiagram(s.diagram, s); say(`Copied step ${i + 1}.`); }, '', 'copy'),
-      v.is === 'need' ? null : act(free ? 'Edit' : 'Remove arrows', () => (free ? edit(i) : trim(i)), '', 'edit'),
+      v.is === 'need' ? null : act(free ? 'Edit' : 'Move or remove', () => (free ? edit(i) : trim(i)), '', 'edit'),
       act('Delete', () => change(i, 1, [], `Deleted step ${i + 1}.`), '', 'trash'));
     const hint = v.is === 'hand' || s.by?.note ? h('input', { className: 'form-control form-control-sm', placeholder: 'Hint for the reader (optional)', ariaLabel: `Hint for step ${i + 1}`, value: s.by?.note ?? '', maxLength: 2000, oninput: (e) => { const { note, ...by } = now.steps[i].by ?? {}; now.steps[i] = { ...now.steps[i], by: { ...by, ...(e.target.value.trim() && { note: e.target.value }) } }; keep(); } }) : null;
     return h('figure', { className: `step is-${v.is}${i === selected ? ' is-picked' : ''}` },

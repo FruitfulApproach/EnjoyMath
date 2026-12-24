@@ -71,7 +71,7 @@ const homes = {
       const now = apply(next, meta);
       if (typeof now === 'string') return now;
       confirm({ title: `Save your changes to “${title}”`, was: { q: s.diagram, meta: s }, now: { q: next, meta: now.step }, extra: [now.warning ? h('p', { textContent: now.warning }) : null],
-        build: () => (same(now.step, s) ? 'Nothing has changed yet.' : { meta: { action: 'edit-chase', path, name: title, base }, blocks: { chase: JSON.stringify(now.chase, null, 1) }, note: noteValue() }) });
+        build: () => (same(now.step.diagram, s.diagram) && same(now.step, s) ? 'Nothing has changed yet.' : { meta: { action: 'edit-chase', path, name: title, base }, blocks: { chase: JSON.stringify(now.chase, null, 1) }, note: noteValue() }) });
       return null;
     } };
   },

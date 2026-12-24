@@ -81,6 +81,99 @@ edit('quiver/ui.mjs', [
             });
         };
         ui.switch_mode = (next) => { if (!(next instanceof UIMode.Connect)) mode(next); };
+
+        // Things can be rearranged by dragging: an object to another place, an arrow to bend it,
+        // a label along its arrow or across to the other side.
+        history.add = ((guarded) => (ui, actions, ...rest) => {
+            if (actions.every(({ kind }) => ["curve", "label_position", "label_alignment"].includes(kind))) add(ui, actions, ...rest);
+            else guarded(ui, actions, ...rest);
+        })(history.add);
+        const middle = (cell) => {
+            const box = (cell.is_vertex() ? cell.content_element.element : cell.arrow.label.element.element).getBoundingClientRect();
+            return [box.x + box.width / 2, box.y + box.height / 2];
+        };
+        const clamp_to = (x, low, high) => Math.max(low, Math.min(high, x));
+        let drag = null;
+        document.addEventListener("pointerdown", (event) => {
+            drag = null;
+            if (event.button !== 0 || !ui.in_mode(UIMode.Default)) return;
+            // Found by where they are, not by what is on top: the places of objects overlap the arrows.
+            const cells = ui.quiver.all_cells(), x = event.clientX, y = event.clientY;
+            const inside = (element) => { const r = element.element.getBoundingClientRect(); return x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3; };
+            const near = (cell) => { // within a few pixels of the arrow as it runs
+                if (cell.is_vertex() || cell.is_loop()) return false;
+                const [ax, ay] = middle(cell.source), [bx, by] = middle(cell.target), dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy) || 1;
+                const bulge = 2 * cell.options.curve * CONSTANTS.CURVE_HEIGHT * 2 ** ui.scale;
+                const cx = (ax + bx) / 2 - (dy / length) * bulge, cy = (ay + by) / 2 + (dx / length) * bulge;
+                for (let i = 3; i <= 17; ++i) {
+                    const t = i / 20, u = 1 - t;
+                    if (Math.hypot(u * u * ax + 2 * u * t * cx + t * t * bx - x, u * u * ay + 2 * u * t * cy + t * t * by - y) < 9) return true;
+                }
+                return false;
+            };
+            const vertex = cells.find((cell) => cell.is_vertex() && cell.content_element.element.contains(event.target));
+            const label = !vertex && cells.find((cell) => !cell.is_vertex() && inside(cell.arrow.label.element));
+            const cell = vertex || label || cells.find(near);
+            if (!cell) return;
+            // Quiver only hears an arrow by its own element; elsewhere the click is ours to handle.
+            const taken = !vertex && !cell.element.element.contains(event.target);
+            if (taken) event.stopPropagation();
+            drag = { cell, taken, label: !!label, x, y, origin: ui.position_from_event(event), from: null };
+        }, true);
+        document.addEventListener("pointermove", (event) => {
+            if (!drag) return;
+            const { cell } = drag;
+            if (!drag.from) {
+                if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+                if (cell.is_vertex()) {
+                    // Quiver's own move takes over from here, and records it.
+                    const start = drag;
+                    drag = null;
+                    if (ui.in_mode(UIMode.Default)) {
+                        const vertices = Array.from(ui.selection).filter((c) => c.is_vertex());
+                        ui.switch_mode(new UIMode.PointerMove(ui, start.origin, new Set(ui.selection.has(cell) ? vertices : [cell])));
+                    }
+                    return;
+                }
+                const { curve, label_position, label_alignment } = cell.options;
+                drag.from = { curve, label_position, label_alignment };
+            }
+            const [ax, ay] = middle(cell.source), [bx, by] = middle(cell.target);
+            const dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy) || 1, unit = CONSTANTS.CURVE_HEIGHT * 2 ** ui.scale;
+            const px = event.clientX - ax, py = event.clientY - ay;
+            const along = clamp_to((px * dx + py * dy) / length ** 2, 0, 1), right = (py * dx - px * dy) / length;
+            if (drag.label) {
+                const left = -(right - 4 * along * (1 - along) * cell.options.curve * unit);
+                cell.options.label_position = clamp_to(Math.round(along * 20) * 5, 10, 90);
+                cell.options.label_alignment = Math.abs(left) < 7 ? "centre" : left > 0 ? "left" : "right";
+            } else if (!cell.is_loop()) {
+                cell.options.curve = clamp_to(Math.round(right / unit), -5, 5);
+            }
+            for (const other of ui.quiver.transitive_dependencies([cell])) other.render(ui);
+        }, true);
+        const drop = () => {
+            const done = drag;
+            drag = null;
+            if (done?.taken && !done.from) {
+                // A click on an arrow that Quiver itself would not have heard.
+                // After Quiver's own handlers, which would clear the selection.
+                setTimeout(() => {
+                    ui.deselect();
+                    ui.select(done.cell);
+                    ui.toolbar.update(ui);
+                });
+            }
+            if (!done || !done.from) return;
+            const edge = done.cell, to = { ...edge.options }, actions = [];
+            Object.assign(edge.options, done.from);
+            if (to.curve !== done.from.curve) actions.push({ kind: "curve", curves: [{ edge, from: done.from.curve, to: to.curve }] });
+            if (to.label_position !== done.from.label_position) actions.push({ kind: "label_position", label_positions: [{ edge, from: done.from.label_position, to: to.label_position }] });
+            if (to.label_alignment !== done.from.label_alignment) actions.push({ kind: "label_alignment", alignments: [{ edge, from: done.from.label_alignment, to: to.label_alignment }] });
+            if (actions.length) history.add(ui, actions, true);
+            else for (const other of ui.quiver.transitive_dependencies([edge])) other.render(ui);
+        };
+        document.addEventListener("pointerup", drop, true);
+        document.addEventListener("pointercancel", drop, true);
     }
 
     const load_quiver_from_query_string = () => {`],
