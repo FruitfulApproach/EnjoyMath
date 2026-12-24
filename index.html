@@ -40,7 +40,7 @@
         <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 5h9M5 8v9" style="stroke:var(--cube-a)" stroke-width="2.2"/><path d="M8 21h9M21 8v9" stroke="currentColor" stroke-width="2.2"/><path d="M8 8l10 10" style="stroke:var(--cube-dot)" stroke-width="2.2" stroke-dasharray="3 2.4"/><g fill="currentColor"><circle cx="5" cy="5" r="2.8"/><circle cx="21" cy="5" r="2.8"/><circle cx="5" cy="21" r="2.8"/><circle cx="21" cy="21" r="2.8"/></g></svg>
         Enjoy<b>Math</b>
       </a>
-      <button class="btn btn-primary order-xl-3" type="button" data-act="search">Search<span class="btn-long">&nbsp;by diagram</span></button>
+      <button class="btn btn-secondary order-xl-3" type="button" data-act="search">Search<span class="btn-long">&nbsp;by diagram</span></button>
       <button class="theme-toggle" type="button" id="theme-toggle" role="switch" aria-label="Dark theme" aria-checked="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
       <div class="dropdown order-xl-3">
         <button class="settings-button" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9.31 5.00L9.84 1.83L14.16 1.83L14.69 5.00A7.5 7.5 0 0 1 16.72 6.17L19.73 5.04L21.89 8.79L19.41 10.83A7.5 7.5 0 0 1 19.41 13.17L21.89 15.21L19.73 18.96L16.72 17.83A7.5 7.5 0 0 1 14.69 19.00L14.16 22.17L9.84 22.17L9.31 19.00A7.5 7.5 0 0 1 7.28 17.83L4.27 18.96L2.11 15.21L4.59 13.17A7.5 7.5 0 0 1 4.59 10.83L2.11 8.79L4.27 5.04L7.28 6.17A7.5 7.5 0 0 1 9.31 5.00ZM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button>
@@ -96,7 +96,7 @@
             </div>
             <div class="quiver-actions">
               <button type="button" class="btn btn-primary" data-act="run-search">Search this shape</button>
-              <button type="button" class="btn btn-primary" data-act="insert-diagram" hidden>Insert diagram</button>
+              <button type="button" class="btn btn-success" data-act="insert-diagram" hidden>Insert diagram</button>
               <button type="button" class="btn btn-outline-primary" data-act="functor-image">Functorial image…</button>
               <button type="button" class="btn btn-outline-primary" data-act="add-diagram">Add to database…</button>
               <button type="button" class="btn btn-link" data-act="clear-sketch">Clear</button>
@@ -134,7 +134,7 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-primary" data-img="copy">Copy image</button>
           <button type="button" class="btn btn-outline-primary" data-img="open">Open image in editor</button>
-          <button type="button" class="btn btn-primary" data-img="both" hidden>Insert both, side by side</button>
+          <button type="button" class="btn btn-success" data-img="both" hidden>Insert both, side by side</button>
         </div>
       </div>
     </div>
@@ -163,7 +163,7 @@
         <div class="modal-body" id="propose-body"></div>
         <div class="modal-footer">
           <p class="quiet me-auto" id="propose-foot">This opens a public GitHub issue, filled in and ready to submit. Nothing changes until the site’s owner okays it there.</p>
-          <button type="submit" class="btn btn-primary">Continue on GitHub</button>
+          <button type="submit" class="btn btn-success" id="propose-go">Continue on GitHub</button>
         </div>
       </form>
     </div>

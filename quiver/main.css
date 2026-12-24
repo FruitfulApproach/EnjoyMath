@@ -1765,8 +1765,8 @@ label input[type="checkbox"]:checked::before {
 
 /* EnjoyMath: cycles in a diagram marked as commuting. */
 .em-cycle, .em-cycle > svg, .em-cycle .label {
-    color: hsl(0 85% 50%) !important;
-    fill: hsl(0 85% 50%);
+    color: hsl(10 70% 43%) !important;
+    fill: hsl(10 70% 43%);
 }
 
 .arrow {

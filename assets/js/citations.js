@@ -44,7 +44,7 @@ export async function addCitation(path, name) {
 export function citationList(start = [], onChange = () => {}) {
   let list = [...start];
   const items = h('ol', {}), el = h('div', { className: 'citations' });
-  const draw = () => items.replaceChildren(...list.map((c, i) => h('li', {}, citation(c), ' ', h('button', { type: 'button', className: 'btn btn-link btn-sm', textContent: 'Remove', ariaLabel: `Remove citation ${i + 1}`, onclick: () => { list.splice(i, 1); draw(); onChange(); } }))));
+  const draw = () => items.replaceChildren(...list.map((c, i) => h('li', {}, citation(c), ' ', h('button', { type: 'button', className: 'btn btn-link link-danger btn-sm', textContent: 'Remove', ariaLabel: `Remove citation ${i + 1}`, onclick: () => { list.splice(i, 1); draw(); onChange(); } }))));
   el.append(items, h('button', { type: 'button', className: 'btn btn-outline-primary btn-sm', textContent: 'Add a citation', onclick: () => pickCitation((c) => { list.push(c); draw(); onChange(); }) }));
   loadBib().then(draw);
   return { el, get: () => list };
@@ -55,7 +55,7 @@ export async function pickCitation(done) {
   const f = citationFields(), wrong = h('p', { className: 'text-danger-emphasis', role: 'alert' });
   document.getElementById('info-title').textContent = 'Add a citation';
   const m = bootstrap.Modal.getOrCreateInstance(document.getElementById('info-modal'));
-  document.getElementById('info-body').replaceChildren(f.el, wrong, h('button', { type: 'button', className: 'btn btn-primary', textContent: 'Add it', onclick: () => { try { const c = f.read(); m.hide(); done(c); } catch (e) { wrong.textContent = e.message; } } }));
+  document.getElementById('info-body').replaceChildren(f.el, wrong, h('button', { type: 'button', className: 'btn btn-success', textContent: 'Add it', onclick: () => { try { const c = f.read(); m.hide(); done(c); } catch (e) { wrong.textContent = e.message; } } }));
   m.show();
 }
 /** A citation as Markdown, for the text of a page. */

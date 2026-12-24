@@ -9,7 +9,7 @@ import { addTag } from './tagging.js';
 import { amount } from './cloud.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const button = () => h('button', { type: 'button', className: 'btn btn-primary', textContent: 'Ask for a new tag', onclick: addTag });
+const button = () => h('button', { type: 'button', className: 'btn btn-secondary', textContent: 'Ask for a new tag', onclick: addTag });
 export async function tagsView(main) {
   const tags = (await getJson('tags.json')) ?? [];
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('h1', { textContent: 'Topics' }), h('p', { textContent: 'Rules, proofs, diagrams, pages and single statements can all be tagged. Use “+ Tag” beside any of them.' })), h('div', { className: 'page-acts' }, button())),

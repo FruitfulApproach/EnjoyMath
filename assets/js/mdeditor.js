@@ -141,7 +141,7 @@ export function markdownEditor({ docs, onChange }) {
       if (by) {
         const f = functor(by);
         chip.append(h('span', { className: 'embed-image' }, 'and its image under ', f ? tex(nameIn(f, metaOf(m[0]).category, q)) : by,
-          h('button', { type: 'button', className: 'btn btn-sm btn-link', textContent: 'Remove image', onclick: () => { const place = at(); if (place) putDiagram({ ...place, doc: current.key }, q, metaOf(m[0])); } })));
+          h('button', { type: 'button', className: 'btn btn-sm btn-link link-danger', textContent: 'Remove image', onclick: () => { const place = at(); if (place) putDiagram({ ...place, doc: current.key }, q, metaOf(m[0])); } })));
       }
     }
   };

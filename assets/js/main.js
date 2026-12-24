@@ -43,7 +43,7 @@ function contents(section) {
 const GITHUB_ICON = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/icons/github.svg';
 const HERO = `<div><h1>Every proof here is <mark>yours</mark> to write.</h1>
   <p>A free reference for homological algebra and topos theory, and an app for diagram chasing that checks your steps. Theorems are stated in full. Where a proof would go, there is an exercise and room to work.</p>
-  <div class="hero-acts"><a class="btn btn-primary btn-lg" href="#/read/reference/commutative-diagrams">Start reading</a><a class="btn btn-outline-primary btn-lg" href="#/new">Write a page</a><button type="button" class="btn btn-link btn-lg hero-tour" data-tour>Take a tutorial</button></div></div>
+  <div class="hero-acts"><a class="btn btn-success btn-lg" href="#/read/reference/commutative-diagrams">Start reading</a><a class="btn btn-outline-primary btn-lg" href="#/new">Write a page</a><button type="button" class="btn btn-info btn-lg hero-tour" data-tour>Take a tutorial</button></div></div>
   <svg class="cube" viewBox="0 0 490 470" role="img" aria-label="A commutative cube. Two dots leave one corner by different routes and arrive at the opposite corner together.">
     <path class="c" d="M104 92H276M268 85l9 7-9 7M82 116V280M75 272l7 9 7-9M302 116V280M295 272l7 9 7-9M104 308H276M268 301l9 7-9 7"/>
     <path class="a" d="M101 106L168 157M158 156l11 2-4-10M321 106L388 157M378 156l11 2-4-10M101 322L168 373M158 372l11 2-4-10M321 322L388 373M378 372l11 2-4-10"/>

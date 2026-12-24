@@ -75,7 +75,7 @@ edit('quiver/main.css', [
 }
 
 /* Arrows */\n`],
-  ['/* Arrows */\n', '/* Arrows */\n\n/* EnjoyMath: cycles in a diagram marked as commuting. */\n.em-cycle, .em-cycle > svg, .em-cycle .label {\n    color: hsl(0 85% 50%) !important;\n    fill: hsl(0 85% 50%);\n}\n'],
+  ['/* Arrows */\n', '/* Arrows */\n\n/* EnjoyMath: cycles in a diagram marked as commuting. */\n.em-cycle, .em-cycle > svg, .em-cycle .label {\n    color: hsl(10 70% 43%) !important;\n    fill: hsl(10 70% 43%);\n}\n'],
 ]);
 let html = readFileSync('quiver/index.html', 'utf8');
 html = html.replace(/ *<!-- Web app manifest -->[\s\S]*?<\/script>\n(?=<\/head>)/, '');

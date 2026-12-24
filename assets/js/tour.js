@@ -74,7 +74,7 @@ async function show(k) {
   const { tour } = run, s = tour.steps[k], mine = run;
   run.at = k; run.ready = false; run.lost = 0;
   const last = k === tour.steps.length - 1, b = (text, cls, onclick) => h('button', { type: 'button', className: `btn btn-sm ${cls}`, textContent: text, onclick });
-  const next = b(last ? 'Finish' : 'Next', 'btn-primary', () => (last ? finish() : show(k + 1)));
+  const next = b(last ? 'Finish' : 'Next', 'btn-info', () => (last ? finish() : show(k + 1)));
   const demo = s.act ? b('Show me', 'btn-outline-primary', async () => { demo.disabled = true; try { await s.act(); } catch (e) { console.error(e); } if (s.need) await wait(300); else if (run === mine) show(k + 1); }) : null;
   if (s.need) { next.textContent = 'Skip this'; next.className = 'btn btn-sm btn-link'; }
   run.card.replaceChildren(

@@ -22,7 +22,7 @@ export function browseView(main, tab, around = '') {
   const tabs = h('nav', { className: 'nav nav-tabs', ariaLabel: 'Categories and functors' }, ...[['categories', 'Categories'], ['functors', 'Functors'], ['graph', 'Graph']].map(([t, name]) => h('a', { className: `nav-link${t === tab ? ' active' : ''}`, href: `#/${t}`, textContent: name, ...(t === tab && { ariaCurrent: 'page' }) })));
   const p = choosing(), body = h('div', { className: 'tab-body' });
   main.replaceChildren(h('header', { className: 'page-head is-tabbed' }, h('div', {}, h('h1', { textContent: 'Categories' }), h('p', { textContent: 'Where diagrams live, and the functors that carry them from one place to another.' })),
-    h('div', { className: 'page-acts' }, button('Add a category', tab === 'functors' ? 'btn-outline-primary' : 'btn-primary', addCategory), button('Add a functor', tab === 'functors' ? 'btn-primary' : 'btn-outline-primary', addFunctor))), tabs,
+    h('div', { className: 'page-acts' }, button('Add a category', tab === 'functors' ? 'btn-outline-primary' : 'btn-secondary', addCategory), button('Add a functor', tab === 'functors' ? 'btn-secondary' : 'btn-outline-primary', addFunctor))), tabs,
   p ? h('div', { className: 'choosing', role: 'status' }, p.q ? h('div', { className: 'match-pic' }, fitted(p.q, p.meta.commutes)) : null, h('div', {}, h('p', { textContent: 'Choosing a category for your diagram. It is currently' }), categoryBadge(p.meta.category, { link: false })),
     button('Back to the diagram', 'btn-outline-primary', () => choose(null))) : '', body);
   ({ categories: listCategories, functors: listFunctors, graph: showGraph })[tab](body, around);

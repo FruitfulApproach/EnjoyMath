@@ -40,7 +40,7 @@ let writingProof = false; // set when the editor is opened to write one
 
 /** The "?" button. */
 function readingButton(count) {
-  return h('button', { type: 'button', className: 'btn btn-outline-primary help', textContent: '?', ariaLabel: 'How to read this chain', title: 'How to read this chain', onclick: () => {
+  return h('button', { type: 'button', className: 'btn btn-info help', textContent: '?', ariaLabel: 'How to read this chain', title: 'How to read this chain', onclick: () => {
     const n = Math.max(count(), 1), body = h('div', { className: 'prose' });
     renderInto(body, n === 1 ? 'A single diagram simply asserts that diagram.\n'
       : `The arrows are **right-associative**: brackets collect on the right.\n\n$$\n${bracketed(n)}\n$$\n\n${n > 2 ? `So this says: given ${n === 3 ? '$J_1$ and then $J_2$' : `$J_1$, then $J_2$, and so on up to $J_{${n - 1}}$`}, conclude $J_{${n}}$. It does **not** say that $J_1 \\implies J_2$ is itself the hypothesis, as $(J_1 \\implies J_2) \\implies J_3$ would.` : 'With three or more diagrams, $J_1 \\implies J_2 \\implies J_3$ means $J_1 \\implies (J_2 \\implies J_3)$: given $J_1$ and then $J_2$, conclude $J_3$.'}\n`);
@@ -53,7 +53,7 @@ function readingButton(count) {
 export async function rulesView(main) {
   const rules = (await getJson('rule_db/index.json')) ?? [];
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('h1', { textContent: 'Diagram rules' }), h('p', { textContent: 'Propositions written as chains of diagrams, each implying the next.' })),
-    h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-primary', href: '#/new-rule', textContent: 'Write a rule' }))),
+    h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-secondary', href: '#/new-rule', textContent: 'Write a rule' }))),
   ruleList(rules));
 }
 /** Rules with a filter; the diagrams are drawn as they come into view. */
@@ -72,7 +72,7 @@ export async function ruleView(main, slug) {
   const { rule } = await load(slug), about = h('div', { className: 'prose' }), exercise = h('div', { className: 'prose' }), path = `rule_db/${slug}.json`, chases = await chaseSection(slug);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/rules', textContent: 'Diagram rules' })), h('h1', { textContent: rule.title }), credit(path)),
     h('div', { className: 'page-acts' }, readingButton(() => rule.steps.length), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
-      button('Delete…', 'btn-outline-primary', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
+      button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
   tagRow(rule.tags, { path, name: rule.title }), about, chain(rule.steps), exercise, chases, citationSection(rule.citations, path, rule.title));
   if (rule.description) renderInto(about, rule.description); else about.remove();
   const proof = h('div', { className: 'prose' });
@@ -133,7 +133,7 @@ export async function ruleEditor(main, slug = null) {
     area.replaceChildren(c);
   }
   main.replaceChildren(h('div', { className: 'editor-page rule-editor' },
-    h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'rule-title', textContent: slug ? 'Title' : 'Title of the new rule' }), title), readingButton(() => state.steps.length), button('Propose…', 'btn-primary btn-lg', send)),
+    h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'rule-title', textContent: slug ? 'Title' : 'Title of the new rule' }), title), readingButton(() => state.steps.length), button('Propose…', 'btn-success btn-lg', send)),
     area,
     h('div', { className: 'mt-4' }, text.el),
     h('div', { className: 'mt-4' }, h('label', { className: 'form-label', htmlFor: 'rule-tags', textContent: 'Tags, separated by commas' }), tags),

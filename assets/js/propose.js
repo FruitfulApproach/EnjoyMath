@@ -27,6 +27,7 @@ const modal = () => bootstrap.Modal.getOrCreateInstance(el('propose-modal'));
 export function propose({ title, body, build, onSent }) {
   current = { build, onSent };
   el('propose-title').textContent = title;
+  el('propose-go').className = `btn btn-${/^Delete\b/.test(title) ? 'danger' : 'success'}`;
   el('propose-body').replaceChildren(...body, h('div', { id: 'propose-error', className: 'text-danger-emphasis', role: 'alert' }));
   modal().show();
 }

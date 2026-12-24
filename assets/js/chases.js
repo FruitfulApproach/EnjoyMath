@@ -241,7 +241,7 @@ export async function chaseView(main, rule, slug) {
   const intro = h('div', { className: 'prose' }), vs = verdicts(chase.steps, theorem), extra = chase.steps.map((s, i) => ({ s, i })).filter(({ i }) => vs[i].is === 'premise');
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/chases', 'Diagram chases'), ' / ', link(`#/chases/${rule}`, theorem.title)), h('h1', { textContent: chase.title }), credit(path)),
     h('div', { className: 'page-acts' }, vote, h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
-      button('Delete…', 'btn-outline-primary', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
+      button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
   h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), chase.description ? intro : '', carousel(chase, theorem),
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),
     extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null),
@@ -489,7 +489,7 @@ export async function prover(main, rule, slug = null) {
       m.whole ? null : h('div', { className: 'match-pic' }, roomy(lit(step.diagram, m.cells), 330, false)),
       bound.length ? h('p', { className: 'bindings' }, ...bound.map(([v, x]) => h('span', {}, tex(`${v} := ${x}`)))) : null,
       out, names.length ? h('fieldset', { className: 'names' }, h('legend', { textContent: 'Name what is new' }), ...names) : null, error,
-      button('Apply', 'btn-primary', () => {
+      button('Apply', 'btn-success', () => {
         const add = consequences(r.slug, r, sub, at, step.category), sofar = lettersIn(now.steps);
         const verdict = check([...now.steps.slice(0, at + 1), ...add], theorem, ruleOf, category, functor).at(-1);
         if (verdict.is === 'hand') { const v = m.choose.find((x) => sofar.has(sub.get(x))); error.textContent = v ? `${sub.get(v)} is already in use. Try ${freshName(sub.get(v), sofar)}.` : 'That name is already in use. Pick another.'; return; }
@@ -500,7 +500,7 @@ export async function prover(main, rule, slug = null) {
   }
 
   main.replaceChildren(h('div', { className: 'editor-page prover' },
-    h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'chase-title', textContent: 'Name of this proof' }), title), button('Propose…', 'btn-primary btn-lg', send)),
+    h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'chase-title', textContent: 'Name of this proof' }), title), button('Propose…', 'btn-success btn-lg', send)),
     h('section', { className: 'prove-top' }, h('div', { className: 'prove-what' }, h('h1', {}, 'Prove: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem)), goal),
     h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Your proof' }), undo, turn, h('span', { className: 'quiet', textContent: 'Press a diagram, then Rules, to find rules that start from it.' })),
     area, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Introduction' })), text.el, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'References' })), cites.el,

@@ -63,7 +63,7 @@ export async function diagramsView(main, arg = '') {
   }
   main.replaceChildren(h('header', { className: 'page-head' },
     h('div', {}, h('h1', { textContent: 'Diagrams' }), h('p', { textContent: 'Every diagram drawn on the site, in rules, proofs, pages and the shared database, grouped by shape. Two diagrams share a group when their objects and arrows match up, whatever the labels, arrow styles or layout.' })),
-    h('div', { className: 'page-acts' }, h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Add a diagram', onclick: () => openQuiver() }))),
+    h('div', { className: 'page-acts' }, h('button', { type: 'button', className: 'btn btn-secondary', textContent: 'Add a diagram', onclick: () => openQuiver() }))),
   filterBar(filter),
   h('p', { className: 'quiet', role: 'status', textContent: all.length ? `${(at - 1) * PER_PAGE + 1}–${(at - 1) * PER_PAGE + shown.length} of ${all.length} ${all.length === 1 ? 'diagram' : 'diagrams'}${filter ? ` matching “${filter}”` : ''}` : filter ? `No diagram matches “${filter}”. Try fewer words, a label such as coker, or the name of a rule.` : 'No diagrams yet.' }),
   list, last > 1 ? pager(at, last, filter) : '');

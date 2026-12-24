@@ -42,7 +42,7 @@ export async function editorView(main, { path = null, section = 'reference', sou
   main.replaceChildren(h('div', { className: 'editor-page' },
     h('div', { className: 'editor-head' },
       h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'page-title', textContent: isNew ? `Title of the new ${section === 'journal' ? 'journal entry' : 'reference page'}` : 'Title' }), title),
-      h('button', { type: 'button', className: 'btn btn-primary btn-lg', textContent: 'Propose…', onclick: send })),
+      h('button', { type: 'button', className: 'btn btn-success btn-lg', textContent: 'Propose…', onclick: send })),
     // JOURNAL OFF: isNew ? h('p', { className: 'quiet' }, section === 'journal' ? 'Writing a reference page instead? ' : 'Writing a journal entry instead? ', h('a', { href: section === 'journal' ? '#/new' : '#/new/journal', textContent: 'Switch' })) : null,
     text.el,
     h('div', { className: 'editor-foot' }, status, discard,
