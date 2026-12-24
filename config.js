@@ -2,7 +2,7 @@
 // address, so owner only needs filling in for a custom domain or local preview.
 export default {
   owner: '',
-  repo: 'EnjoyMath',
+  repo: 'HomeyMath',
   // From Google Search Console, “HTML tag”: only the code inside content="…".
   googleVerification: '',
   // From Bing Webmaster Tools, “HTML Meta Tag”.

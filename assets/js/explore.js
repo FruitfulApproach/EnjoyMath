@@ -120,7 +120,7 @@ export function categoryPage(main, slug) {
   h('div', { className: 'lead-text' }, typesLine(typesOf([c.name], c.where)), c.product ? h('p', { className: 'types' }, c.product.of.length > 1 ? 'Factors: ' : 'Every factor: ', ...c.product.of.flatMap((s, i) => [i ? ' and ' : '', catLink(s)])) : null, c.concrete ? h('p', { className: 'types' }, link('#/read/remarks/concrete-categories', 'Concrete category'), c.concrete.length ? ': its elements come from ' : ': its objects are sets.', ...c.concrete.flatMap((s, i) => [i ? ', then ' : '', link(`#/functors/${s}`, functor(s)?.name ?? s)])) : null, ownRemark(`cat_db/${slug}.json`, c.description), remarkSlot(`cat_db/${slug}.json`, { name: plainName(c.name) })),
   ...[part(['Functors from ', tex(c.name)], out.length ? functorList(out, 'codomain') : null), part(['Functors to ', tex(c.name)], into.length ? functorList(into, 'domain') : null),
     part([`Also available, since this is ${/^[aeiou]/.test(c.structure) ? 'an' : 'a'} ${c.structure}`], generic.length ? functorList(generic, 'codomain', c) : null)].filter(Boolean));
-  document.title = `${plainName(c.name)} · EnjoyMath`;
+  document.title = `${plainName(c.name)} · HomeyMath`;
 }
 export async function functorPage(main, slug) {
   const f = functor(slug);
@@ -139,7 +139,7 @@ export async function functorPage(main, slug) {
     h('dt', { textContent: 'On objects' }), h('dd', {}, tex(`X \\mapsto ${on('X')}`)), h('dt', { textContent: 'On arrows' }), h('dd', {}, tex(`(f \\colon X \\to Y) \\mapsto \\bigl(${on('f')} \\colon ${op ? `${on('Y')} \\to ${on('X')}` : `${on('X')} \\to ${on('Y')}`}\\bigr)`)),
     h('dt', { textContent: 'Variance' }), h('dd', { textContent: op ? 'Contravariant: it turns arrows round.' : 'Covariant: arrows keep their direction.' }),
     ...(joined ? [h('dt', { textContent: op ? 'Sends' : 'Preserves' }), h('dd', { textContent: `${joined[0].toUpperCase()}${joined.slice(1)}` })] : [])), demo);
-  document.title = `${f.name} · EnjoyMath`;
+  document.title = `${f.name} · HomeyMath`;
   const q = [0, 4, [0, 0, 'W'], [1, 0, 'X'], [0, 1, 'Y'], [1, 1, 'Z'], [0, 1, 'f'], [0, 2, 'u', 2], [1, 3, 'v'], [2, 3, 'g', 2]];
   demo.append(pairView(q, { commutes: true, category: f.domain }, f));
 }

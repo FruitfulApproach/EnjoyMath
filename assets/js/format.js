@@ -54,7 +54,7 @@ function drawings(blocks) {
 /** meta: {action, path?, name?, base?}; blocks: {label: text}; note: free text */
 export function buildIssue(meta, blocks = {}, note = '') {
   const headline = HEADLINES[meta.action](meta);
-  const parts = [`**${headline}**`, fence('json enjoymath', JSON.stringify(meta))];
+  const parts = [`**${headline}**`, fence('json homey', JSON.stringify(meta))];
   const links = drawings(blocks);
   if (links) parts.splice(1, 0, links);
   for (const [label, text] of Object.entries(blocks)) {
@@ -77,7 +77,7 @@ export function parseIssue(body) {
     while (j < lines.length && !close.test(lines[j])) j++;
     const text = lines.slice(i + 1, j).join('\n');
     const label = open[2].trim().split(/\s+/)[1];
-    if (label === 'enjoymath' && !meta) {
+    if (label === 'homey' && !meta) {
       try { meta = JSON.parse(text); } catch { return null; }
     } else if (meta && label && !Object.hasOwn(blocks, label)) blocks[label] = text;
     i = j;

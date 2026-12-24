@@ -90,11 +90,11 @@ export async function ruleView(main, slug) {
   exercise.append(h('div', { className: 'proof-head' }, h('h2', { textContent: 'Proof' }), proofLabel({ ...rule, slug, chases: finishedFor(slug), elements: withElements(slug) }),
     rule.proof ? '' : h('button', { type: 'button', className: 'btn btn-outline-primary btn-sm', textContent: 'Write the proof', onclick: () => { writingProof = true; location.hash = `#/edit-rule/${slug}`; } })), proof);
   renderInto(proof, rule.proof ?? '::: exercise\nProve this rule.\n:::\n', { working: path });
-  document.title = `${rule.title} · EnjoyMath`;
+  document.title = `${rule.title} · HomeyMath`;
 }
 
 export async function ruleEditor(main, slug = null) {
-  const saved = slug ? await load(slug) : null, key = `enjoymath.rule:${slug ?? 'new'}`;
+  const saved = slug ? await load(slug) : null, key = `homey.rule:${slug ?? 'new'}`;
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(key)); } catch { /* none */ }
   const state = draft ?? { ...(saved?.rule ?? { title: '', description: '', steps: [] }), base: saved && await blobSha(saved.text) };

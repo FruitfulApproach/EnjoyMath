@@ -112,5 +112,5 @@ export async function proposalView(main, number) {
       h('h1', { textContent: issue.title })),
     h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-outline-primary', href: issueUrl, textContent: 'Discuss on GitHub' }))),
     ...nodes, ...(note ? [part('Note', h('p', { textContent: note }))] : []));
-  document.title = `Proposal #${number} · EnjoyMath`;
+  document.title = `Proposal #${number} · HomeyMath`;
 }

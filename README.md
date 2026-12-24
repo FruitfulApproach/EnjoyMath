@@ -1,6 +1,6 @@
-# EnjoyMath
+# HomeyMath
 
-**[fruitfulapproach.github.io/EnjoyMath](https://fruitfulapproach.github.io/EnjoyMath/)**: a free [diagram chasing app](https://fruitfulapproach.github.io/EnjoyMath/read/reference/diagram-chasing-software/) that checks your steps, and a reference for [homological algebra](https://fruitfulapproach.github.io/EnjoyMath/tags/homological-algebra/) and [topos theory](https://fruitfulapproach.github.io/EnjoyMath/tags/topos-theory/).
+**[fruitfulapproach.github.io/HomeyMath](https://fruitfulapproach.github.io/HomeyMath/)**: a free [diagram chasing app](https://fruitfulapproach.github.io/HomeyMath/read/reference/diagram-chasing-software/) that checks your steps, and a reference for [homological algebra](https://fruitfulapproach.github.io/HomeyMath/tags/homological-algebra/) and [topos theory](https://fruitfulapproach.github.io/HomeyMath/tags/topos-theory/).
 
 A mathematics reference in which every proof is an exercise. It is a static site on GitHub Pages: Markdown pages, KaTeX math, and commutative diagrams from [Quiver](https://q.uiver.app/).
 
@@ -54,7 +54,7 @@ Publishing runs `tools/prerender.mjs`, which writes a real page for every rule, 
 
 - A page can set `searchtitle:` and `description:` in its front matter: the title and text shown in search results. `search: no` keeps it out.
 - Old addresses with `#/` still work and turn into the new ones. Forms and editors keep theirs.
-- `config.js` has places for the codes from Google Search Console and Bing Webmaster Tools. After verifying `https://fruitfulapproach.github.io/EnjoyMath/`, submit `sitemap.xml` there.
+- `config.js` has places for the codes from Google Search Console and Bing Webmaster Tools. After verifying `https://fruitfulapproach.github.io/HomeyMath/`, submit `sitemap.xml` there.
 
 ## Folders
 
@@ -88,7 +88,7 @@ Browsers do not let one site read a frame belonging to another, so a search butt
 ## Work on it locally
 
 ```
-node tools/serve.mjs      # http://localhost:8000/EnjoyMath/
+node tools/serve.mjs      # http://localhost:8000/HomeyMath/
 npm test
 ```
 

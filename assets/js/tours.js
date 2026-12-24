@@ -9,7 +9,7 @@ const press = (find) => () => (typeof find === 'function' ? find() : $(find))?.c
 /** On a phone the menu is folded away. */
 const menu = () => { const t = $('.navbar-toggler'); if (shown(t) && !$('#nav').classList.contains('show')) t.click(); };
 const quiver = () => { if (!$('#quiver-modal').classList.contains('show')) $('.site-bar [data-act="search"]').click(); };
-const drawing = () => { try { return $('#quiver-frame').contentWindow.enjoymathDiagram().match(/q=([^&]+)/)?.[1] ?? ''; } catch { return ''; } };
+const drawing = () => { try { return $('#quiver-frame').contentWindow.homeyDiagram().match(/q=([^&]+)/)?.[1] ?? ''; } catch { return ''; } };
 const cells = () => { try { return JSON.parse(atob(decodeURIComponent(drawing()))); } catch { return [0, 0]; } };
 const SQUARE = [0, 4, [0, 0, 'A'], [1, 0, 'B'], [0, 1, 'C'], [1, 1, 'D'], [0, 1, 'f'], [0, 2, 'g', 2], [1, 3, 'h'], [2, 3, 'k', 2]];
 const dialog = (id, opener) => () => { if (!$(id).classList.contains('show')) (typeof opener === 'function' ? opener() : $(opener))?.click(); };
@@ -24,7 +24,7 @@ const type = (find, text) => () => { const i = typeof find === 'function' ? find
 
 export const TOURS = [
   { id: 'around', title: 'Find your way around', about: 'What is on the site and where to find it.', page: /^#\/$/, steps: [
-    { go: '#/', at: '.hero h1', title: 'Welcome to EnjoyMath', text: 'This is a mathematics reference in which every proof is left to you. Definitions and theorems are stated in full. Where a proof would go, there is an exercise.' },
+    { go: '#/', at: '.hero h1', title: 'Welcome to HomeyMath', text: 'This is a mathematics reference in which every proof is left to you. Definitions and theorems are stated in full. Where a proof would go, there is an exercise.' },
     { go: '#/', at: '.tile', title: 'The reference', text: 'Each cover is a page. Its picture is the first diagram on it.' },
     { open: menu, at: '[data-nav="rules"]', title: 'Rules and chases', text: 'Rules are theorems written in diagrams: this diagram implies that one. Chases are their proofs, one diagram at a time.' },
     { open: menu, at: '[data-nav="categories"]', title: 'Categories', text: 'Where diagrams live, and the functors between them.' },
@@ -55,7 +55,7 @@ export const TOURS = [
     { go: '#/chases/taking-a-kernel-row/restrict-f-to-the-kernels', at: '[aria-label="Next step"]', title: 'Go through it', text: 'Press the arrow to move on by one step. Earlier steps stay in view, and you can choose above how many.', need: () => all('.film').findIndex((f) => f.classList.contains('is-on')) > 0 || all('[aria-label="Next step"]')[0]?.disabled, act: press('[aria-label="Next step"]') },
     { go: '#/chases/taking-a-kernel-row/restrict-f-to-the-kernels', at: '.film-strip', title: 'Jump anywhere', text: 'A green edge means the step is checked, orange means it is left to you.' },
   ] },
-  { id: 'prove', title: 'Prove a rule by diagram chase', about: 'Find a complete proof yourself: apply a rule twice, then glue.', page: /^#\/(prove|chases|rules)/, practice: 'enjoymath.chase:kernel-row-of-a-rectangle/new', steps: [
+  { id: 'prove', title: 'Prove a rule by diagram chase', about: 'Find a complete proof yourself: apply a rule twice, then glue.', page: /^#\/(prove|chases|rules)/, practice: 'homey.chase:kernel-row-of-a-rectangle/new', steps: [
     { go: BOARD, at: '.goal', title: 'The goal', text: 'You have two squares side by side. Show that taking kernels gives a whole new row on top.\n\nThis is a practice proof. It is cleared away at the end, and any draft of your own comes back.' },
     { go: BOARD, at: '.sequence .step', title: 'Your proof so far', text: 'It starts with what is given. Everything you add has to follow from diagrams that are already here.' },
     { go: BOARD, at: () => cards()[0]?.querySelector('.is-rules'), title: 'Look for a rule', text: 'Press Rules on the first diagram. It lists every rule that starts from this diagram or from a part of it.', need: () => shown($('#rules-panel.show')), act: rulesFor(0) },

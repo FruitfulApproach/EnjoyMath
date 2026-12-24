@@ -1,4 +1,4 @@
-// Local preview: node tools/serve.mjs, then open http://localhost:8000/EnjoyMath/
+// Local preview: node tools/serve.mjs, then open http://localhost:8000/HomeyMath/
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, dirname, normalize, extname, sep } from 'node:path';
@@ -10,8 +10,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const port = Number(process.env.PORT ?? 8000);
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (!path.startsWith('/EnjoyMath/')) return res.writeHead(302, { location: '/EnjoyMath/' }).end();
-  const rel = normalize(path.slice('/EnjoyMath/'.length));
+  if (!path.startsWith('/HomeyMath/')) return res.writeHead(302, { location: '/HomeyMath/' }).end();
+  const rel = normalize(path.slice('/HomeyMath/'.length));
   const file = join(root, rel === '.' || rel.endsWith(sep) ? join(rel, 'index.html') : rel);
   if (!file.startsWith(root)) return res.writeHead(404).end();
   try {
@@ -21,7 +21,7 @@ createServer(async (req, res) => {
   catch {
     if (extname(file) && !file.endsWith('index.html')) return res.writeHead(404).end('Not found');
     // The app finds the page from the address. As on the published site, a base makes its files load from any depth.
-    const page = (await readFile(join(root, 'index.html'), 'utf8')).replace('<head>', '<head>\n  <base href="/EnjoyMath/">');
+    const page = (await readFile(join(root, 'index.html'), 'utf8')).replace('<head>', '<head>\n  <base href="/HomeyMath/">');
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
   }
-}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/EnjoyMath/`));
+}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/HomeyMath/`));

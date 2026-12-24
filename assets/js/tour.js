@@ -7,7 +7,7 @@ import { h } from './propose.js';
 import { TOURS } from './tours.js';
 import { closeExercises } from './exercises.js';
 
-const DONE = 'enjoymath.tours', KEPT = 'enjoymath.tour.kept';
+const DONE = 'homey.tours', KEPT = 'homey.tour.kept';
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* lasts for this visit */ } return null; };
 export const visible = (e) => { if (!e?.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -153,7 +153,7 @@ function chooser(note = '') {
 }
 
 /* ---- tutorial mode: the switch in the settings ---- */
-const MODE = 'enjoymath.tutorial';
+const MODE = 'homey.tutorial';
 let offer = null;
 /** While the mode is on, every page offers its own tutorial in the corner. */
 function setMode(on) {

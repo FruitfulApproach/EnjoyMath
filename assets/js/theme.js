@@ -18,11 +18,11 @@ export function initTheme() {
   sync();
   document.getElementById('theme-toggle').onclick = () => {
     const t = theme() === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('enjoymath.theme', t); } catch { /* lasts for this visit */ }
+    try { localStorage.setItem('homey.theme', t); } catch { /* lasts for this visit */ }
     set(t);
   };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    try { if (localStorage.getItem('enjoymath.theme')) return; } catch { /* follow the system */ }
+    try { if (localStorage.getItem('homey.theme')) return; } catch { /* follow the system */ }
     set(e.matches ? 'dark' : 'light');
   });
 }

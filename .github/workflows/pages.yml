@@ -30,9 +30,14 @@ jobs:
           mkdir _site
           cp -r index.html config.js credits.json bib_db.json tags.json diagrams.json remarks.json assets content cat_db cd_db fct_db adj_db rule_db chase_db quiver _site/
           node tools/prerender.mjs _site
+          node tools/indexnow.mjs key _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
+      # Tells search engines what changed. If they do not answer, the site is published all the same.
+      - run: node tools/indexnow.mjs send _site
+        continue-on-error: true
+        timeout-minutes: 2

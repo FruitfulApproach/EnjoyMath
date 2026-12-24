@@ -91,7 +91,7 @@ export function renderInto(el, src, opts = {}) {
   const slots = [...el.querySelectorAll('.working-slot')];
   if (!opts.working) { for (const slot of slots) slot.className = 'working working-blank'; return; }
   const seen = {}, sections = slots.map((slot) => slot.closest('.stmt'));
-  const keys = sections.map((s) => { const id = sha256(s.textContent).slice(0, 16); seen[id] = (seen[id] ?? 0) + 1; return `enjoymath.working:${opts.working}:${id}:${seen[id]}`; });
+  const keys = sections.map((s) => { const id = sha256(s.textContent).slice(0, 16); seen[id] = (seen[id] ?? 0) + 1; return `homey.working:${opts.working}:${id}:${seen[id]}`; });
   exercises(sections, keys, (view, source) => { view.innerHTML = purifier.sanitize(md.parse(source), PURIFY); typeset(view); });
 }
 

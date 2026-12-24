@@ -6,7 +6,7 @@ import { roomy } from './draw.js';
 import { appears } from './refs.js';
 import { BASE } from './nav.js';
 
-const KEY = 'enjoymath.references', FEW = 12;
+const KEY = 'homey.references', FEW = 12;
 const GROUPS = [['rule', 'Rules', /^#\/rules\//], ['proof', 'Proofs', /^#\/chases\//], ['page', 'Pages', /^#\/read\//], ['db', 'Diagram database', /./]];
 const options = () => { try { return { rename: true, parts: false, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { rename: true, parts: false }; } };
 const pause = () => new Promise((r) => setTimeout(r));

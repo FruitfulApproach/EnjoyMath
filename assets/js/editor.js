@@ -22,7 +22,7 @@ export async function editorView(main, { path = null, section = path?.startsWith
   const isNew = !path && !own, isRemark = section === 'remarks';
   let on = [];
   try { on = parseAbout(about); } catch { /* an address made by hand */ }
-  const draftKey = `enjoymath.draft:${own?.path ?? path ?? `new-${section}${on.length ? `:${about}` : ''}`}`;
+  const draftKey = `homey.draft:${own?.path ?? path ?? `new-${section}${on.length ? `:${about}` : ''}`}`;
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(draftKey)); } catch { /* none */ }

@@ -21,7 +21,7 @@ import { credit } from './credits.js';
 import { h, propose, noteField, noteValue } from './propose.js';
 
 const el = (id) => document.getElementById(id);
-const RECENT = 'enjoymath.sketches';
+const RECENT = 'homey.sketches';
 let onInsert = null;
 let withPair = false; // whether a diagram can go in together with its image
 let only = false; // remove-only: nothing can be added or changed
@@ -127,14 +127,14 @@ export function resumeQuiver(insertAt = null) {
 }
 
 function sketch() {
-  const read = el('quiver-frame').contentWindow?.enjoymathDiagram;
+  const read = el('quiver-frame').contentWindow?.homeyDiagram;
   if (!read) { say('The editor is still loading.'); return null; }
   const q = fromUrl(read());
   return q;
 }
 function drawn() {
   const q = sketch();
-  if (!q && el('quiver-frame').contentWindow?.enjoymathDiagram) say('Draw something first.');
+  if (!q && el('quiver-frame').contentWindow?.homeyDiagram) say('Draw something first.');
   return q;
 }
 
@@ -261,7 +261,7 @@ function finishInsert(q, m = null) {
 // In a concrete category objects have elements. With one object selected, take one; with one arrow, map them along it.
 let offered = '';
 function offerElements(w, q) {
-  const box = el('element-acts'), picked = w.enjoymathSelection?.() ?? [], one = picked.length === 1 && q ? picked[0] : -1, home = !!category(meta.category).concrete, on = one >= 0 && home && q[2 + one];
+  const box = el('element-acts'), picked = w.homeySelection?.() ?? [], one = picked.length === 1 && q ? picked[0] : -1, home = !!category(meta.category).concrete, on = one >= 0 && home && q[2 + one];
   const node = on && one < q[1], arrow = on && !node && on[0] < q[1] && on[1] < q[1], from = arrow ? splitElements(q[2 + on[0]][2]) : null, to = arrow ? splitElements(q[2 + on[1]][2]) : null;
   const key = node || (arrow && from.elements.length + to.elements.length) ? JSON.stringify([one, meta.category, q]) : home ? 'hint' : '';
   if (key === offered) return;
@@ -269,7 +269,7 @@ function offerElements(w, q) {
   if (!key) return box.replaceChildren();
   // The row stays, so the drawing does not jump when something is selected.
   if (key === 'hint') return box.replaceChildren(h('span', { className: 'quiet', textContent: 'Select one object to take an element of it, or an arrow to map elements along it.' }));
-  const act = (words, name, why, i, label) => { const b = h('button', { type: 'button', className: 'btn btn-secondary btn-sm', disabled: !!why || label === null, title: why || (label === null ? 'They are all there already.' : ''), onclick: () => { w.enjoymathRelabel(typeof label === 'object' ? label : { [i]: label }); offered = '-'; markCycles(); } }, words, name ? tex(name) : ''); return b; };
+  const act = (words, name, why, i, label) => { const b = h('button', { type: 'button', className: 'btn btn-secondary btn-sm', disabled: !!why || label === null, title: why || (label === null ? 'They are all there already.' : ''), onclick: () => { w.homeyRelabel(typeof label === 'object' ? label : { [i]: label }); offered = '-'; markCycles(); } }, words, name ? tex(name) : ''); return b; };
   if (node) box.replaceChildren(act('Take element @ ', splitElements(on[2] ?? '').object, blank(on[2]) ? 'Give the object a name first.' : '', one, blank(on[2]) ? null : take(q, one)));
   else {
     const why = blank(on[2]) ? 'Give the arrow a name first.' : '', named = (k, what) => why || (blank(q[2 + on[k]][2]) ? `Give the object it ${what} a name first.` : '');
@@ -281,21 +281,21 @@ function offerElements(w, q) {
 
 /** For lessons: what is in the editor now. */
 export function atWork() {
-  const frame = el('quiver-frame').contentWindow, ready = !!frame?.enjoymathDiagram && !!frame.enjoymathCell && frame.document.querySelector('.loading-screen')?.classList.contains('hidden') !== false && !el('quiver-modal').matches('.modal:not(.show)');
-  return { frame, ready, inserting: !!onInsert, meta: { ...meta }, q: ready ? fromUrl(frame.enjoymathDiagram()) : null, picked: ready ? frame.enjoymathSelection() : [] };
+  const frame = el('quiver-frame').contentWindow, ready = !!frame?.homeyDiagram && !!frame.homeyCell && frame.document.querySelector('.loading-screen')?.classList.contains('hidden') !== false && !el('quiver-modal').matches('.modal:not(.show)');
+  return { frame, ready, inserting: !!onInsert, meta: { ...meta }, q: ready ? fromUrl(frame.homeyDiagram()) : null, picked: ready ? frame.homeySelection() : [] };
 }
 
 // While the editor is open, watch the drawing and keep its cycles red.
 let watch, refused = 0, fade;
 function markCycles() {
   const w = el('quiver-frame').contentWindow;
-  if (!w?.enjoymathMark) return;
-  const q = fromUrl(w.enjoymathDiagram()), hit = q && meta.commutes ? onCycle(q) : new Set();
-  w.enjoymathMark(hit);
+  if (!w?.homeyMark) return;
+  const q = fromUrl(w.homeyDiagram()), hit = q && meta.commutes ? onCycle(q) : new Set();
+  w.homeyMark(hit);
   offerElements(w, q);
   el('cycle-note').hidden = !hit.size;
-  if (only && w.enjoymathRefused !== refused) {
-    refused = w.enjoymathRefused;
+  if (only && w.homeyRefused !== refused) {
+    refused = w.homeyRefused;
     if (refused) { const n = el('refused-note'); n.hidden = false; clearTimeout(fade); fade = setTimeout(() => { n.hidden = true; }, 5000); }
   }
 }
@@ -309,7 +309,7 @@ export function initQuiver() {
   window.addEventListener('blur', () => bootstrap.Dropdown.getInstance(el('category-button'))?.hide());
   onTheme(() => {
     const f = el('quiver-frame');
-    if (f.getAttribute('src')) load(fromUrl(f.contentWindow?.enjoymathDiagram?.() ?? ''), { ...meta }, valid);
+    if (f.getAttribute('src')) load(fromUrl(f.contentWindow?.homeyDiagram?.() ?? ''), { ...meta }, valid);
   });
   // Skip Quiver's own welcome screen; the line under the canvas covers it.
   try { if (!localStorage.getItem('version-previous-use')) localStorage.setItem('version-previous-use', '1.7.0'); } catch { /* fine */ }
