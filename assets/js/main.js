@@ -165,8 +165,6 @@ async function route() {
 }
 
 document.getElementById('skip').onclick = (e) => { e.preventDefault(); main.focus(); };
-const issues = document.getElementById('issues-link');
-if (repoUrl) issues.href = `${repoUrl}/issues`; else issues.parentElement.hidden = true;
 initTheme();
 initSettings();
 initTour();

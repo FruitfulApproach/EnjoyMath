@@ -28,7 +28,6 @@ export const TOURS = [
     { go: '#/', at: '.tile', title: 'The reference', text: 'Each yellow cover is a page. Its picture is the first diagram on it.' },
     { open: menu, at: '[data-nav="rules"]', title: 'Rules and chases', text: 'Rules are theorems written in diagrams: this diagram implies that one. Chases are their proofs, one diagram at a time.' },
     { open: menu, at: '[data-nav="categories"]', title: 'Categories', text: 'Where diagrams live, and the functors between them.' },
-    { open: menu, at: '#issues-link', title: 'Proposals', text: 'Anyone can suggest a change. Suggestions wait here, on GitHub, until the owner of the site says okay.' },
     { at: '.site-bar [data-act="search"]', title: 'Search by diagram', text: 'Draw a shape and find every diagram that has it. This works from any page.' },
     { at: '.settings-button', title: 'Settings', text: 'Turn tutorial mode on or off here, and the grid in the diagram editor. Next to it is the switch between the light and dark theme.' },
   ] },
