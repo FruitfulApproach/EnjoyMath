@@ -110,7 +110,7 @@ export function buildIndex(root) {
   }
   write(join(root, 'cd_db/index.json'), shapes);
   // Every diagram drawn anywhere, for the Diagrams page. Not kept in git: it is rebuilt before each publish.
-  lines(join(root, 'diagrams.json'), drawnDiagrams({ database, rules, chases: proofs, pages: pages.map((p) => ({ path: p.path, title: p.title, source: readFileSync(join(root, p.path), 'utf8') })) }));
+  lines(join(root, 'diagrams.json'), drawnDiagrams({ database, rules, chases: proofs, pages: pages.map((p) => ({ path: p.path, title: p.title, tags: p.tags, source: readFileSync(join(root, p.path), 'utf8') })) }));
   for (const s of shapes) for (const f of s.files) count(f.tags, 'diagrams');
 
   // tag_db/<slug>.json says how a tag is written. A tag in use without a file is simply shown as it is.

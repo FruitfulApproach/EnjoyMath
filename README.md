@@ -6,7 +6,7 @@ A mathematics reference in which every proof is an exercise. It is a static site
 
 ## The Diagrams page
 
-It shows every diagram drawn on the site (database, rules, proofs and pages), each distinct one once, with links to what uses it, 24 to a page. `npm run index` collects them into `diagrams.json`, which is not kept in git: the publish workflow and the local preview rebuild it.
+It shows every diagram drawn on the site (database, rules, proofs and pages), each distinct one once, with links to what uses it, 24 to a page. “Filter by” matches labels, categories, shapes (“4 objects”), topics, and the names of rules, proofs and pages; it is kept in the address as `?filter=`. `npm run index` collects them into `diagrams.json`, which is not kept in git: the publish workflow and the local preview rebuild it.
 
 ## Reading a diagram chase
 
