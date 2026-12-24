@@ -9,16 +9,17 @@ import { closeExercises } from './exercises.js';
 
 const DONE = 'enjoymath.tours', KEPT = 'enjoymath.tour.kept';
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* lasts for this visit */ } return null; };
-const visible = (e) => { if (!e?.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+export const visible = (e) => { if (!e?.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let run = null; // { tour, at, timer, layer, ring, card, lost }
 
 /* A practice draft is put aside first and brought back afterwards, even if the tab is closed half way. */
-function setAside(key) { store(KEPT, { key, value: localStorage.getItem(key) }); localStorage.removeItem(key); }
-function bringBack() {
+export function setAside(key) { store(KEPT, { key, value: localStorage.getItem(key) }); localStorage.removeItem(key); }
+export function bringBack(drop = false) {
   const kept = store(KEPT);
   if (!kept) return;
+  if (drop) { store(KEPT, null); return; } // the practice draft replaces it
   if (kept.value === null) localStorage.removeItem(kept.key); else localStorage.setItem(kept.key, kept.value);
   store(KEPT, null);
 }

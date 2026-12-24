@@ -1,0 +1,26 @@
+{
+ "title": "Arrows into a kernel are unique",
+ "description": "If $\\mathrm{i}_a \\circ u = t$ and $\\mathrm{i}_a \\circ v = t$, then $u = v$. This is the uniqueness half of the [universal property of the kernel](#/rules/universal-property-of-the-kernel): an arrow into $\\ker a$ is known as soon as you know what it does in $A$.",
+ "proof": "::: exercise\nWhy is $\\mathrm{i}_a$ a monomorphism? Then [cancel it](#/rules/cancelling-a-monomorphism).\n:::",
+ "tags": [
+  "abelian categories",
+  "kernels and cokernels",
+  "universal properties"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"T"],[1,0,"\\ker a"],[1,1,"A"],[2,1,"A'"],[0,1,"u",0],[1,2,"\\mathrm{i}_a",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",2],[2,3,"a",2]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,4,[0,0,"T"],[1,0,"\\ker a"],[1,1,"A"],[2,1,"A'"],[0,1,"v",0],[1,2,"\\mathrm{i}_a",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",2],[2,3,"a",2]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,2,[0,0,"T"],[1,0,"\\ker a"],[0,1,"u",0,{"curve":-1}],[0,1,"v",2,{"curve":1}]],"commutes":true,"category":"abelian"}
+ ]
+}

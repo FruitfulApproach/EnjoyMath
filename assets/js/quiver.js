@@ -83,14 +83,18 @@ function load(q, m = null, cats = []) {
   // A fresh address each time, so Quiver starts clean instead of merging histories.
   f.src = `quiver/index.html?t=${Date.now()}#theme=${theme()}${only ? '&only=remove' : ''}${q ? `&q=${encode(q)}` : ''}`;
 }
+/** Categories of the proof at hand: the menu offers them too. */
+let around = [];
+export const offerCategories = (slugs) => { around = [...new Set([...around, ...slugs])]; };
+window.addEventListener('routechange', () => { around = []; });
 function setMeta(m) {
   Object.assign(meta, { commutes: m.commutes, category: m.category, name: m.name ?? meta.name ?? '' });
   showName();
   if (commutes) commutes.value = meta.commutes;
   const c = category(meta.category);
   el('category-button').replaceChildren(categoryBadge(meta.category, { link: false }));
-  const item = (x) => h('li', {}, h('button', { type: 'button', className: `dropdown-item${x.slug === c.slug ? ' active' : ''}`, onclick: () => setMeta({ ...meta, category: x.slug }) }, tex(x.name), h('span', { textContent: x.structure })));
-  const popular = categories().filter((x) => x.popular && !valid.includes(x.slug));
+  const item = (x) => h('li', {}, h('button', { type: 'button', 'data-category': x.slug, className: `dropdown-item${x.slug === c.slug ? ' active' : ''}`, onclick: () => setMeta({ ...meta, category: x.slug }) }, tex(x.name), h('span', { textContent: x.structure })));
+  const popular = categories().filter((x) => (x.popular || around.includes(x.slug)) && !valid.includes(x.slug));
   if (!valid.includes(c.slug) && !popular.includes(c)) popular.unshift(c);
   el('category-menu').replaceChildren(
     ...(valid.length ? [h('li', {}, h('h6', { className: 'dropdown-header', textContent: 'Listed as valid for this diagram' })), ...valid.map((s) => item(category(s))), h('li', {}, h('hr', { className: 'dropdown-divider' }))] : []),
@@ -273,6 +277,12 @@ function offerElements(w, q) {
     if (map) map.dataset.do = 'map'; if (lift) lift.dataset.do = 'lift';
     box.replaceChildren(...[map, lift].filter(Boolean), h('span', { className: 'quiet' }, ...[from, to].filter((x) => x.elements.length).flatMap((x, k) => [k ? ', ' : '', tex(joinElements(x.elements, x.object))])));
   }
+}
+
+/** For lessons: what is in the editor now. */
+export function atWork() {
+  const frame = el('quiver-frame').contentWindow, ready = !!frame?.enjoymathDiagram && !!frame.enjoymathCell && frame.document.querySelector('.loading-screen')?.classList.contains('hidden') !== false && !el('quiver-modal').matches('.modal:not(.show)');
+  return { frame, ready, inserting: !!onInsert, meta: { ...meta }, q: ready ? fromUrl(frame.enjoymathDiagram()) : null, picked: ready ? frame.enjoymathSelection() : [] };
 }
 
 // While the editor is open, watch the drawing and keep its cycles red.

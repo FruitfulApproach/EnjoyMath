@@ -5,7 +5,7 @@ import { icon } from './icons.js';
 import { badges, category, functor, tex } from './badges.js';
 import { roomy } from './draw.js';
 import { actions, copyDiagram, functorsFor, lookAtClipboard, nameIn, usedUp } from './actions.js';
-import { openQuiver, resumeQuiver, getJson, thumb } from './quiver.js';
+import { offerCategories, openQuiver, resumeQuiver, getJson, thumb } from './quiver.js';
 import { renderInto } from './render.js';
 import { markdownEditor } from './mdeditor.js';
 import { slugify } from './format.js';
@@ -103,7 +103,7 @@ function chaseList(all, { theorem = true } = {}) {
     h('div', { className: 'chase-about' }, h('h3', {}, link(`#/chases/${c.rule}/${c.slug}`, c.title)),
       theorem ? h('p', {}, 'Proves ', link(`#/rules/${c.rule}`, ruleOf(c.rule)?.title ?? c.rule)) : null,
       credit(pathOf(c)), h('p', { className: 'quiet', textContent: [many(c.length, 'step'), many(c.rules.length, 'rule') + ' used', origin(c)?.date && new Date(`${origin(c).date}T12:00`).toLocaleDateString('en', { dateStyle: 'medium' })].filter(Boolean).join(' · ') }),
-      tagRow(c.tags), h('div', { className: 'chase-foot' }, state(c), where(c), voteLink(c)))).childNodes];
+      tagRow(c.tags), h('div', { className: 'chase-foot' }, state(c), where(c), voteLink(c), teachButton(async () => (await load(c.rule, c.slug)).chase, 'btn-sm btn-outline-primary')))).childNodes];
   const draw = () => {
     const list = all.filter((c) => !finishedOnly || (c.finished && !c.premises)).sort((a, b) => SORTS[sorting][1](a, b) || newest(a, b) || a.title.localeCompare(b.title));
     box.replaceChildren(...(list.length ? list.map(row) : [h('p', { textContent: 'No finished proofs yet.' })]));
@@ -290,7 +290,7 @@ export async function chaseView(main, rule, slug) {
   const { chase } = await load(rule, slug), theorem = aimOf(chase), path = `chase_db/${rule}/${slug}.json`, vote = h('span');
   const vs = verdicts(chase.steps, theorem), extra = chase.steps.map((s, i) => ({ s, i })).filter(({ i }) => vs[i].is === 'premise');
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/chases', 'Diagram chases'), ' / ', link(`#/chases/${rule}`, theorem.title)), h('h1', { textContent: chase.title }), credit(path)),
-    h('div', { className: 'page-acts' }, vote, commentButton({ path, name: chase.title }, () => chase.steps.map((s, i) => ({ label: `Step ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
+    h('div', { className: 'page-acts' }, teachButton(() => chase), vote, commentButton({ path, name: chase.title }, () => chase.steps.map((s, i) => ({ label: `Step ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
   h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor)), where(chase)), chase.in ? h('p', { className: 'quiet' }, 'This proves the rule in ', h('a', { href: `#/categories/${chase.in}` }, tex(category(chase.in).name)), ' only, by ', link('#/read/remarks/concrete-categories', 'chasing elements'), '.') : '', ruleTypes(theorem) ?? '', ownRemark(path, chase.description, { working: path }) ?? '', carousel(chase, theorem, slug),
   remarkSlot(path, { name: chase.title, loose: true, placed: chase.steps.map((_, i) => String(i + 1)), part: 'step' }),
@@ -319,6 +319,16 @@ function elementsSwitch(rule, chosen) {
   const t = theoremOf(rule), into = placed(t, 'r-mod', category), able = t.steps.every((s) => s.category !== 'r-mod') && into.steps.every((s) => s.category === 'r-mod');
   return !able || t.adjunction ? null : h('p', { className: 'quiet' }, ...(chosen ? ['You are proving it in ', tex(category(chosen).name), ', where you can take elements. ', link(`#/prove/${rule}`, 'Prove it in general instead')] : ['Would you rather chase elements? ', h('a', { href: `#/prove/${rule}@r-mod` }, 'Prove it for left ', tex('R'), '-modules')]));
 }
+/** The prover that is open, for lessons (teach.js). */
+let boardNow = null;
+export const board = () => boardNow;
+export { same };
+export const pictureOf = (s, width) => roomy(s.diagram, width, s.commutes);
+/** Why step k of a proof holds, in words. */
+export function reasonFor(steps, k, aim) { const v = verdicts(steps, aim)[k]; return h('div', {}, v.is === 'part' && v.says ? null : reason(steps[k], v, steps), v.takes ? h('p', { className: 'takes' }, 'Let ', ...v.takes.flatMap((x, i) => [i ? ', ' : '', tex(x)]), '.') : null, saying(v, steps[k])); }
+/** The button that starts a lesson. */
+const teachButton = (get, cls = 'btn-info') => button('Teach me this proof', cls, async () => { const [{ teach }, chase] = await Promise.all([import('./teach.js'), get()]); teach(chase, aimOf(chase)); });
+
 /** #/prove/rule, #/prove/rule@category for a proof in one category, #/prove/rule/slug for a proof there is. */
 export async function prover(main, what, slug = null) {
   await loadRules();
@@ -403,6 +413,14 @@ export async function prover(main, what, slug = null) {
     } });
   }
 
+  boardNow = {
+    steps: () => now.steps, rule: ruleOf, panelAt: () => panelAt,
+    add: (s) => change(now.steps.length, 0, [s], `Added step ${now.steps.length + 1}.`),
+    redraw: (list) => { for (const [i, diagram] of list) now.steps = now.steps.map((s, k) => (k === i ? { ...s, diagram } : s)); keep(); show(); },
+    last: (i) => { while (i < now.steps.length - 1) { now.steps = swapped(now.steps, i); i++; } selected = now.steps.length - 1; keep(); show(); },
+  };
+  window.addEventListener('routechange', () => { boardNow = null; }, { once: true });
+
   function avatar(s, i, v, vs) {
     const act = (label, onclick, cls = '', name = '') => h('button', { type: 'button', className: cls, ...(name ? { innerHTML: icon(name), title: label } : { textContent: label }), ariaLabel: `${label}, step ${i + 1}`, onclick: (e) => { e.stopPropagation(); onclick(); } });
     const free = ['given', 'premise'].includes(v.is); // hypotheses may be changed; what is derived may only lose parts
@@ -410,6 +428,7 @@ export async function prover(main, what, slug = null) {
     const bar = h('div', { className: 'step-tools prove-tools', role: 'toolbar', ariaLabel: `Step ${i + 1}` },
       act('Rules', () => { pick(); openRules(i); }, 'is-rules'),
       functorButton(s, i, act, pick),
+      glueButton(i, act, pick),
       act('Draw the next step from this one', () => draw(i + 1, s), '', 'plus'),
       ['hand', 'chase', 'part', 'premise'].includes(v.is) && !s.by?.rule && places(s.diagram).length ? act('Exact at…', () => editExact(s, (exact) => { const { exact: _, ...rest } = s; change(i, 1, [{ ...rest, ...(exact && { exact }) }], `Step ${i + 1} changed.`); }), '', 'exact') : null,
       act('Copy', () => { copyDiagram(s.diagram, s); say(`Copied step ${i + 1}.`); }, '', 'copy'),
@@ -427,10 +446,25 @@ export async function prover(main, what, slug = null) {
     const b = act('Take the image under a functor', () => {
       if (b.ariaExpanded === 'true') return closeMenu();
       pick();
-      const item = (f) => h('li', {}, h('button', { type: 'button', className: 'dropdown-item', onclick: () => { closeMenu(); change(now.steps.length, 0, [{ ...functorImage(s, f, category), by: { functor: f.slug, from: i } }], `Added the image of step ${i + 1} under “${f.name}”.`); } }, tex(nameIn(f, s.category, s.diagram)), h('span', { textContent: f.name })));
+      const item = (f) => h('li', {}, h('button', { type: 'button', 'data-functor': f.slug, className: 'dropdown-item', onclick: () => { closeMenu(); change(now.steps.length, 0, [{ ...functorImage(s, f, category), by: { functor: f.slug, from: i } }], `Added the image of step ${i + 1} under “${f.name}”.`); } }, tex(nameIn(f, s.category, s.diagram)), h('span', { textContent: f.name })));
       openMenu(b, h('ul', { className: 'dropdown-menu tex-menu show functor-pick', ariaLabel: `Functors for step ${i + 1}` }, ...list.map(item)));
     }, 'is-functor');
     b.replaceChildren(tex('F(\\cdot)')); b.title = 'Take the image under a functor'; b.ariaExpanded = 'false';
+    return b;
+  }
+  /** "Glue": any two steps with a common side, whether or not they are neighbours. */
+  function glueButton(i, act, pick) {
+    const list = now.steps.flatMap((_, j) => (j === i ? [] : [[i, j], [j, i]].flatMap(([a, b]) => ['right', 'bottom'].map((side) => ({ a, b, side, j })))))
+      .map((x) => ({ ...x, at: now.steps.some((s) => s.by?.glue?.[0] === x.a && s.by.glue[1] === x.b && s.by.side === x.side) ? null : seam(now.steps[x.a], now.steps[x.b], x.side) })).filter((x) => x.at);
+    if (!list.length) return null;
+    const words = ({ a, side }) => (a === i ? { right: 'on its right', bottom: 'below it' } : { right: 'on its left', bottom: 'above it' })[side];
+    const b = act('Glue to another step', () => {
+      if (b.ariaExpanded === 'true') return closeMenu();
+      pick();
+      const item = (x) => h('li', {}, h('button', { type: 'button', 'data-glue': `${x.a} ${x.b} ${x.side}`, className: 'dropdown-item', onclick: () => { closeMenu(); change(now.steps.length, 0, [{ ...glue(now.steps[x.a], now.steps[x.b], x.side), by: { glue: [x.a, x.b], side: x.side } }], `Glued steps ${x.a + 1} and ${x.b + 1}.`); } }, h('span', { textContent: `Step ${x.j + 1} ${words(x)}, along` }), tex(pathTex(now.steps[x.a].diagram, x.at.a))));
+      openMenu(b, h('ul', { className: 'dropdown-menu tex-menu show glue-pick', ariaLabel: `Steps that share a side with step ${i + 1}` }, ...list.map(item)));
+    }, 'is-glue', 'glue');
+    b.ariaExpanded = 'false';
     return b;
   }
   // The menu lives on the page itself, so the scrolling row of diagrams can't cut it off.
@@ -482,6 +516,7 @@ export async function prover(main, what, slug = null) {
 
   function show() {
     closeMenu();
+    offerCategories([...theorem.steps, ...now.steps].map((s) => s.category));
     const scrolled = area.scrollLeft;
     area.className = `sequence is-${flow}`;
     turn.innerHTML = `${icon(flow === 'row' ? 'swapv' : 'swap')} <span>${flow === 'row' ? 'Stack top to bottom' : 'Lay out left to right'}</span>`;
@@ -491,7 +526,7 @@ export async function prover(main, what, slug = null) {
       h('div', { className: 'link' }, end ? h('div', { className: 'between' }, implies()) : null, h('div', { className: 'step-add' },
         button(end ? 'Draw the next step' : 'Draw the first step', 'btn-primary', () => draw(end)),
         button('Paste', 'btn-outline-primary', async () => { const w = await lookAtClipboard(true); if (w) { usedUp(); put({ at: end, replace: false }, w.q, w.meta); } else say('There is no diagram on the clipboard.'); }),
-        ...missing.map((k) => { const b = button('', 'btn-outline-primary', () => change(0, 0, [given(k)], 'Added a given diagram.')); b.append('Add given ', tex(`J_{${k + 1}}`)); return b; })))));
+        ...missing.map((k) => { const b = button('', 'btn-outline-primary', () => change(0, 0, [given(k)], 'Added a given diagram.')); b.dataset.given = k; b.append('Add given ', tex(`J_{${k + 1}}`)); return b; })))));
     area.scrollLeft = scrolled;
     const early = now.steps.findIndex((s, i) => vs[i].is !== 'given' && same(s, theorem.steps[last]));
     const line = !end ? 'Nothing here yet.' : sum.finished ? (sum.premises ? `Reached, assuming ${many(sum.premises, 'extra premise')}.` : sum.hand ? `Reached. ${many(sum.hand, 'step')} left to the reader as ${sum.hand === 1 ? 'an exercise' : 'exercises'}.` : 'Reached, and every step is checked.') : sum.reached ? `Reached, but ${many(sum.needs, 'diagram')} still to prove or assume.` : early > 0 ? `Step ${early + 1} is the goal, but a proof has to end with it. Swap it to the end, or delete what follows.` : 'Not reached yet.';
@@ -538,7 +573,7 @@ export async function prover(main, what, slug = null) {
       const have = k < all.length - 1 && now.steps.slice(0, at + 1).some((e) => check([e, s], theorem, ruleOf, category, functor)[1].is === 'part');
       return [h('div', { className: 'result-arrow', ariaHidden: 'true' }, tex('\\Downarrow')), pic(s, 330), k < all.length - 1 ? h('p', { className: 'quiet', textContent: have ? 'Hypothesis, already in your sequence' : 'Hypothesis, still to show' }) : badges(s, { link: false, q: s.diagram })];
     }));
-    const names = m.choose.map((v) => h('label', { className: 'name-field' }, tex(`${v} :=`), h('input', { className: 'form-control form-control-sm', value: sub.get(v), maxLength: 60, ariaLabel: `Name for ${v}`, spellcheck: false, oninput: (e) => { if (e.target.value.trim()) { sub.set(v, e.target.value.trim()); preview(); } } })));
+    const names = m.choose.map((v) => h('label', { className: 'name-field' }, tex(`${v} :=`), h('input', { className: 'form-control form-control-sm', value: sub.get(v), 'data-name': v, maxLength: 60, ariaLabel: `Name for ${v}`, spellcheck: false, oninput: (e) => { if (e.target.value.trim()) { sub.set(v, e.target.value.trim()); preview(); } } })));
     const bound = [...m.sub].filter(([v, x]) => !m.choose.includes(v) && v !== x);
     preview();
     const box = h('article', { className: 'result' }, h('h3', {}, h('a', { href: ruleHref(r.slug), target: '_blank', rel: 'noopener', textContent: r.title })),
@@ -552,7 +587,7 @@ export async function prover(main, what, slug = null) {
         if (verdict.is === 'hand') { const v = m.choose.find((x) => sofar.has(sub.get(x))); error.textContent = v ? `${sub.get(v)} is already in use. Try ${freshName(sub.get(v), sofar)}.` : 'That name is already in use. Pick another.'; return; }
         change(at + 1, 0, add, `Applied “${r.title}”.`);
       }));
-    box.dataset.rule = r.slug; box.dataset.sub = JSON.stringify(Object.fromEntries(m.sub));
+    box.dataset.rule = r.slug; box.dataset.choose = JSON.stringify(m.choose); box.dataset.sub = JSON.stringify(Object.fromEntries(m.sub));
     return box;
   }
 

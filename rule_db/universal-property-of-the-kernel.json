@@ -1,0 +1,25 @@
+{
+ "title": "Universal property of the kernel",
+ "description": "Let $a \\colon A \\to A'$ be an arrow, and let $t \\colon T \\to A$ be any arrow with $a \\circ t = 0$. Then there is **exactly one** arrow $u \\colon T \\to \\ker a$ with $\\mathrm{i}_a \\circ u = t$.\n\nThe first diagram says $a \\circ t = 0$: going round by the zero object is the zero arrow. The second one shows everything at once: the kernel, the zero composite $a \\circ \\mathrm{i}_a$, and the new arrow $u$. So the kernel is the best way of being sent to zero by $a$: every other way passes through it.\n\nThat there is no second such arrow is [Arrows into a kernel are unique](#/rules/arrows-into-a-kernel-are-unique).\n\nFor modules, $\\ker a = \\{x \\in A : a(x) = 0\\}$, and $u$ is just $t$ with a smaller target: $u(x) = t(x)$.",
+ "proof": "::: exercise\nWhich axiom gives you $\\ker a$ and $\\mathrm{i}_a$? Draw them next to $t$.\n:::\n\n::: exercise\nFind the arrow $u$, and check every path in the second diagram.\n:::\n\n::: exercise\nUse the property twice to show that two kernels of the same arrow are isomorphic, by exactly one isomorphism that respects the arrows into $A$.\n:::",
+ "tags": [
+  "abelian categories",
+  "kernels and cokernels",
+  "universal properties"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"T"],[1,0,"A"],[0,1,"0"],[1,1,"A'"],[0,1,"t",0],[0,2],[2,3],[1,3,"a",0]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,5,[0,0,"T"],[1,1,"\\ker a"],[2,1,"A"],[1,2,"0"],[2,2,"A'"],[0,1,"u",2,{"style":{"body":{"name":"dashed"}}}],[1,2,"\\mathrm{i}_a",2,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",0,{"curve":-2}],[2,4,"a",0],[1,3],[3,4]],"commutes":true,"category":"abelian"}
+ ]
+}

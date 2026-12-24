@@ -1,0 +1,26 @@
+{
+ "rule": "universal-property-of-the-kernel",
+ "title": "Take the kernel, then factor",
+ "description": "The kernel of $a$ is an axiom, and so is the arrow $u$. Put the two diagrams side by side and every path agrees.",
+ "tags": [
+  "diagram chasing"
+ ],
+ "citations": [
+  {
+   "source": "stacks",
+   "where": "Definition 12.5.1",
+   "url": "https://stacks.math.columbia.edu/tag/0109"
+  },
+  {
+   "source": "maclane",
+   "where": "Chapter VIII, §1"
+  }
+ ],
+ "steps": [
+  {"diagram":[0,4,[0,0,"T"],[1,0,"A"],[0,1,"0"],[1,1,"A'"],[0,1,"t",0],[0,2],[2,3],[1,3,"a",0]],"commutes":true,"category":"abelian","by":{"given":0}},
+  {"diagram":[0,2,[0,0,"A"],[1,0,"A'"],[0,1,"a",0]],"commutes":true,"category":"abelian","by":{"from":0}},
+  {"diagram":[0,4,[0,0,"\\ker a"],[1,0,"A"],[0,1,"0"],[1,1,"A'"],[0,1,"\\mathrm{i}_a",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"0",2],[2,3,"0",2],[1,3,"a",0]],"commutes":true,"category":"abelian","by":{"rule":"kernel-of-an-arrow","from":1,"at":1,"with":{"A":"A","A'":"A'","a":"a"}}},
+  {"diagram":[0,3,[0,0,"T"],[1,0,"\\ker a"],[1,1,"A"],[0,1,"u",0,{"style":{"body":{"name":"dashed"}}}],[1,2,"\\mathrm{i}_a",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",2]],"commutes":true,"category":"abelian","by":{"rule":"factoring-through-a-kernel","from":0,"at":1,"with":{"T":"T","A":"A","A'":"A'","t":"t","a":"a","u":"u"}}},
+  {"diagram":[0,5,[0,0,"T"],[1,1,"\\ker a"],[2,1,"A"],[1,2,"0"],[2,2,"A'"],[0,1,"u",2,{"style":{"body":{"name":"dashed"}}}],[1,2,"\\mathrm{i}_a",2,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",0,{"curve":-2}],[2,4,"a",0],[1,3],[3,4]],"commutes":true,"category":"abelian","by":{"from":2}}
+ ]
+}

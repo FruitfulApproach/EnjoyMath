@@ -8614,6 +8614,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // For the page around: which cells are selected, and new labels {cell: label}, which can be undone in one go.
     window.enjoymathSelection = () => ui.quiver.cells.flatMap((level) => [...level]).flatMap((cell, i) => (ui.selection.has(cell) ? [i] : []));
+    const cell_at = (i) => ui.quiver.cells.flatMap((level) => [...level])[i];
+    window.enjoymathCell = (i) => cell_at(i)?.element.element;
+    // Where a place of the grid is on the screen: (dx, dy) away from object i, or from the middle of the drawing.
+    window.enjoymathPlace = (i, dx, dy) => {
+        const from = cell_at(i)?.position ?? ui.position_from_offset(ui.view), scale = 2 ** ui.scale;
+        const at = ui.centre_offset_from_position(new Position(from.x + dx, from.y + dy)).sub(ui.view).mul(scale);
+        return [at.x + document.body.offsetWidth / 2, at.y + document.body.offsetHeight / 2];
+    };
     let relabelling = false;
     window.enjoymathRelabel = (labels) => {
         const cells = ui.quiver.cells.flatMap((level) => [...level]);

@@ -58,6 +58,8 @@ export function lifted(q, e) {
 /* ---- checking ---- */
 const nodes = (s) => s.diagram.slice(2, 2 + s.diagram[1]).map((c) => c[2]).filter((l) => !blank(l)).map((l) => ({ raw: splitElements(l), object: normal(l) })).filter((x) => x.raw.elements.length);
 export const mentions = (s) => nodes(s).length > 0;
+/** Does step b say everything about elements that a says? Longer chains of equalities will do. */
+export const covers = (a, b) => { const said = nodes(b).map((x) => [x.object, x.raw.elements.map((e) => chain(e).map(normal))]); return nodes(a).every((x) => x.raw.elements.every((e) => { const c = chain(e).map(normal); return said.some(([o, l]) => o === x.object && l.some((y) => c.every((z) => y.includes(z)))); })); };
 /** Does step b have every element that a writes down? */
 export function includes(a, b) {
   const have = new Set(nodes(b).flatMap((x) => x.raw.elements.map((e) => `${normal(e)}|${x.object}`)));
