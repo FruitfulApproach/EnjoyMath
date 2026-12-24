@@ -19,7 +19,7 @@
   }
  ],
  "steps": [
-  {"diagram":[0,4,[0,0,"T"],[1,0,"\\ker a"],[1,1,"A"],[2,1,"A'"],[0,1,"u",0],[1,2,"\\mathrm{i}_a",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",2],[2,3,"a",2]],"commutes":true,"category":"abelian"},
+  {"diagram":[0,4,[0,0,"T"],[2,0,"\\ker a"],[2,2,"A"],[3,3,"A'"],[0,1,"u"],[1,2,"\\mathrm{i}_a",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",2],[2,3,"a",2]],"commutes":true,"category":"abelian"},
   {"diagram":[0,4,[0,0,"T"],[1,0,"\\ker a"],[1,1,"A"],[2,1,"A'"],[0,1,"v",0],[1,2,"\\mathrm{i}_a",0,{"style":{"tail":{"name":"mono"}}}],[0,2,"t",2],[2,3,"a",2]],"commutes":true,"category":"abelian"},
   {"diagram":[0,2,[0,0,"T"],[1,0,"\\ker a"],[0,1,"u",0,{"curve":-1}],[0,1,"v",2,{"curve":1}]],"commutes":true,"category":"abelian"}
  ]

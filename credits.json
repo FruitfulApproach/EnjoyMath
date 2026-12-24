@@ -263,7 +263,7 @@
  "rule_db/arrow-into-a-finite-product.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/arrow-into-a-product-of-two-objects.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/arrow-into-a-product-over-an-index-set.json": [{"author":"claude","date":"2026-12-23"}],
- "rule_db/arrows-into-a-kernel-are-unique.json": [{"author":"claude","date":"2026-12-24"}],
+ "rule_db/arrows-into-a-kernel-are-unique.json": [{"author":"claude","date":"2026-12-24"},{"login":"FruitfulApproach","issue":8,"date":"2026-12-24","edit":true}],
  "rule_db/arrows-into-a-right-adjoint-are-equal-if-their-transposes-ar.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/arrows-out-of-a-left-adjoint-are-equal-if-their-transposes-a.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/before-a-monomorphism-in-an-exact-sequence.json": [{"author":"claude","date":"2026-12-23"}],
