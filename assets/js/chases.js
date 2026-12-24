@@ -15,6 +15,7 @@ import { citationList, citationSection, loadBib } from './citations.js';
 import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
+import { commentButton } from './comments.js';
 import { MOST, setStepsShown, stepsShown } from './settings.js';
 import { blobSha } from './editor.js';
 import { credit, creditsOf, nameOf } from './credits.js';
@@ -267,7 +268,7 @@ export async function chaseView(main, rule, slug) {
   const { chase } = await load(rule, slug), theorem = theoremOf(rule), path = `chase_db/${rule}/${slug}.json`, vote = h('span');
   const intro = h('div', { className: 'prose' }), vs = verdicts(chase.steps, theorem), extra = chase.steps.map((s, i) => ({ s, i })).filter(({ i }) => vs[i].is === 'premise');
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/chases', 'Diagram chases'), ' / ', link(`#/chases/${rule}`, theorem.title)), h('h1', { textContent: chase.title }), credit(path)),
-    h('div', { className: 'page-acts' }, vote, h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
+    h('div', { className: 'page-acts' }, vote, commentButton({ path, name: chase.title }, () => chase.steps.map((s, i) => ({ label: `Step ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/prove/${rule}/${slug}`, textContent: 'Open in prover' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${chase.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-chase', path, name: chase.title }, note: noteValue() }) })))),
   h('div', { className: 'chase-foot mb-3' }, state(summary(chase, theorem, ruleOf, category, functor))), chase.description ? intro : '', carousel(chase, theorem, slug),
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),

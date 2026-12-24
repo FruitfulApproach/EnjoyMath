@@ -16,6 +16,7 @@ import { citationList, citationSection, loadBib } from './citations.js';
 import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
+import { commentButton } from './comments.js';
 import { splitTags } from './tags.js';
 import { tagRow } from './tagging.js';
 import { slugify } from './format.js';
@@ -72,7 +73,7 @@ export async function ruleView(main, slug) {
   await loadBib();
   const { rule } = await load(slug), about = h('div', { className: 'prose' }), exercise = h('div', { className: 'prose' }), path = `rule_db/${slug}.json`, chases = await chaseSection(slug);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, h('a', { href: '#/rules', textContent: 'Diagram rules' })), h('h1', { textContent: rule.title }), credit(path)),
-    h('div', { className: 'page-acts' }, readingButton(() => rule.steps.length), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
+    h('div', { className: 'page-acts' }, readingButton(() => rule.steps.length), commentButton({ path, name: rule.title }, () => rule.steps.map((s, i) => ({ label: `Diagram ${i + 1}`, q: s.diagram, meta: s }))), h('a', { className: 'btn btn-outline-primary', href: `#/edit-rule/${slug}`, textContent: 'Edit' }),
       button('Delete…', 'btn-outline-danger', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })))),
   tagRow(rule.tags, { path, name: rule.title }), about, chain(rule.steps, null, slug), exercise, chases, citationSection(rule.citations, path, rule.title));
   if (rule.description) renderInto(about, rule.description); else about.remove();

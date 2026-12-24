@@ -9,6 +9,7 @@ import { functorGraph } from './graph.js';
 import { choose, choosing, getJson, openQuiver } from './quiver.js';
 import { draw, fitted } from './draw.js';
 import { pairView } from './actions.js';
+import { commentButton } from './comments.js';
 import { renderInto } from './render.js';
 
 const button = (text, cls, onclick) => h('button', { type: 'button', className: `btn ${cls}`, textContent: text, onclick });
@@ -96,7 +97,7 @@ export function categoryPage(main, slug) {
   const out = functors().filter((f) => f.domain === slug), into = functors().filter((f) => f.codomain === slug), generic = functors().filter((f) => f.domain !== slug && applies(f, c));
   const part = (title, list) => (list ? h('section', { className: 'fct-part' }, h('h2', {}, ...title), list) : null);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/categories', 'Categories')), h('h1', { className: 'math-title' }, tex(c.name)), h('p', { textContent: kindOf(c) }), credit(`cat_db/${slug}.json`)),
-    h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }))),
+    h('div', { className: 'page-acts' }, commentButton({ path: `cat_db/${slug}.json`, name: plainName(c.name) }), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'lead-text' }, prose(c.description)),
   ...[part(['Functors from ', tex(c.name)], out.length ? functorList(out, 'codomain') : null), part(['Functors to ', tex(c.name)], into.length ? functorList(into, 'domain') : null),
     part([`Also available, since this is ${/^[aeiou]/.test(c.structure) ? 'an' : 'a'} ${c.structure}`], generic.length ? functorList(generic, 'codomain') : null)].filter(Boolean));
@@ -112,7 +113,7 @@ export async function functorPage(main, slug) {
   const joined = says.length > 1 ? `${says.slice(0, -1).join(', ')} and ${says.at(-1)}` : says[0];
   const demo = h('section', { className: 'fct-part' }, h('h2', { textContent: 'What it does to a square' }));
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/functors', 'Functors')), h('h1', { textContent: f.name }), credit(`fct_db/${slug}.json`)),
-    h('div', { className: 'page-acts' }, h('a', { className: 'btn btn-outline-primary', href: `#/graph/${f.domain}`, textContent: 'Show in the graph' }))),
+    h('div', { className: 'page-acts' }, commentButton({ path: `fct_db/${slug}.json`, name: f.name }), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${f.domain}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'fct-headline' }, tex(`${display(f)} \\colon`), arrow(f)),
   h('div', { className: 'lead-text' }, prose(f.description)),
   h('dl', { className: 'fct-rule' }, h('dt', { textContent: 'Goes from' }), h('dd', {}, catLink(f.domain), ` ${kindOf(category(f.domain)).toLowerCase()}`), h('dt', { textContent: 'Goes to' }), h('dd', {}, catLink(f.codomain), ` ${kindOf(category(f.codomain)).toLowerCase()}`),

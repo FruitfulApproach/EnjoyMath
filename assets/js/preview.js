@@ -53,7 +53,13 @@ async function content({ meta, blocks }) {
     }
     case 'new-page': case 'edit-page': return page(blocks.page ?? '');
     case 'edit-block': return [part('Now reads', prose(blocks.original ?? '')), part('Proposed', prose(blocks.replacement ?? ''))];
-    case 'comment': return [part('About this passage', prose(blocks.passage ?? ''))];
+    case 'comment': {
+      if (blocks.passage) return [part('About this passage', prose(blocks.passage))];
+      const p = safe(RULE_PATH) ?? safe(CHASE_PATH) ?? safe(PAGE_PATH), other = String(meta.path ?? '').match(/^(cat|fct)_db\/([a-z0-9-]+)\.json$/);
+      const to = p?.startsWith('rule_db') ? `#/rules/${p.slice(8, -5)}` : p?.startsWith('chase_db') ? `#/chases/${p.slice(9, -5)}` : p ? `#/read/${p.slice(8, -3)}` : other ? `#/${other[1] === 'cat' ? 'categories' : 'functors'}/${other[2]}` : '#/diagrams';
+      const q = blocks.diagram && validate(JSON.parse(blocks.diagram));
+      return [h('p', {}, 'About ', link(to, String(meta.name ?? 'this')), meta.about ? `, ${String(meta.about).toLowerCase()}` : ''), q ? h('div', { className: 'proposal-pic' }, h('div', { className: 'match-pic' }, roomy(q, 900))) : ''];
+    }
     case 'delete-page': { const p = safe(PAGE_PATH), t = p && await file(p); return t ? page(t) : [gone()]; }
     case 'add-category': {
       const c = validateCategory(JSON.parse(blocks.category));

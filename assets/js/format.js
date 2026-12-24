@@ -14,7 +14,7 @@ const fence = (info, text) => {
 };
 
 const HEADLINES = {
-  comment: (m) => `Comment on \`${m.path}\``,
+  comment: (m) => (m.name ? `Comment on “${m.name}”${m.about ? `: ${m.about.toLowerCase()}` : ''}` : `Comment on \`${m.path}\``),
   'edit-block': (m) => `Edit a passage in \`${m.path}\``,
   'edit-page': (m) => `Edit \`${m.path}\``,
   'new-page': (m) => `New page \`${m.path}\``,

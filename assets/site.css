@@ -600,3 +600,4 @@ body.has-exercises main { padding-bottom: calc(50vh + 6rem); } body.has-exercise
 /* dialogs and long forms keep their distance too */
 #propose-modal :is(.modal-header, .modal-footer), #propose-modal .modal-body { padding-inline: var(--em-side); } #propose-modal .modal-body { padding-block: 1.5rem; } #propose-body > * + * { margin-top: 1.25rem; }
 .md-editor + .proof-head, .prover .md-editor { margin-block: 1rem 1.5rem; }
+.comment-pic { width: fit-content; min-width: min(18rem, 100%); max-width: 100%; margin-bottom: 1.25rem; } .comment-about { max-width: 22rem; margin-bottom: 1rem; }

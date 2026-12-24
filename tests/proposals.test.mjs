@@ -265,3 +265,9 @@ test('badges and tags of a diagram change in one proposal', () => {
   assert.throws(() => ask({ action: 'edit-diagram', path: add[0].path, commutes: true, categories: ['any'], tags: 'x' }), Refusal);
   apply(root, ask({ action: 'delete-diagram', path: add[0].path }));
 });
+test('a comment can be about a proof or a step of it, and changes nothing', () => {
+  const p = parseIssue(buildIssue({ action: 'comment', path: 'chase_db/r/p.json', name: 'My proof', about: 'Step 3' }, { diagram: JSON.stringify(square) }, 'Why?').body);
+  assert.deepEqual(plan(root, p), []);
+  assert.equal(buildIssue(p.meta, {}, 'x').title, 'Comment on “My proof”: step 3');
+  assert.match(requestText('me', 'x', [], p, false), /comment on `chase_db/);
+});
