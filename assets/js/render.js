@@ -97,6 +97,7 @@ function fitLabels(f, q) {
   if (![...cols.values()].some((w) => w > 150)) return;
   const span = (i) => Math.max(...vs.map((v) => v[i])) - Math.min(...vs.map((v) => v[i])) + 1;
   const W = [...cols.values()].reduce((a, b) => a + b, 0) + (span(0) - cols.size) * 128 + 40 + 30 * Math.max(0, ...q.slice(2 + q[1]).map((e) => (typeof e[2] === 'string' ? labelWidth(e[2]) : 0))), H = span(1) * 128 + 60;
+  f.width = Math.max(Number(f.width) || 0, Math.ceil(W)); // as wide as its labels need, where there is room
   const src = f.src;
   f.dataset.src = src;
   f.removeAttribute('src');

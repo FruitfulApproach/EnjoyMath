@@ -186,7 +186,7 @@ main > .page-head { padding-top: 2.5rem; }
 .quoted .blk { margin: 0; } .quoted .working-blank { display: none; } .quoted .stmt { display: block; padding: 0; }
 
 /* diagrams */
-.cd-box { background: var(--em-paper); border: 1px solid var(--em-rule); border-radius: 8px; position: relative; padding: 0; margin: .5rem 0 .9rem; text-align: center; }
+.cd-box { background: var(--em-paper); border: 1px solid var(--em-rule); border-radius: 8px; position: relative; padding: 0; margin: .5rem 0 .9rem; text-align: center; width: fit-content; min-width: min(17rem, 100%); max-width: 100%; }
 .quiver-embed { display: block; margin: 0 auto; max-width: 100%; border: 0; mix-blend-mode: multiply; }
 /* Matching the embed’s own colour scheme keeps its background see-through. */
 .quiver-embed { color-scheme: light; }
@@ -266,7 +266,7 @@ legend.form-label { font-size: 1rem; }
 /* a diagram and its image */
 .cd-roomy { margin: auto; } .cd-roomy .cd { margin: 0; }
 .pair { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; }
-.pair > .pair-side, .pair > .cd-box { flex: 1 1 11rem; min-width: 0; } .pair > .cd-box { margin: 0; }
+.pair > .pair-side, .pair > .cd-box { flex: 1 1 11rem; min-width: 0; } .pair > .cd-box { flex: 0 1 auto; margin: 0; } .prose .pair { justify-content: flex-start; margin: .5rem 0 .9rem; }
 .pair-arrow { flex: none; color: var(--em-ink); text-decoration: none; font-size: 1rem; } a.pair-arrow:hover { color: var(--em-link-hover); }
 .pair-side .quiet { margin-bottom: .4rem; } #functor-modal .pair-side { flex-basis: 20rem; }
 
