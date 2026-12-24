@@ -179,6 +179,7 @@ main > .page-head { padding-top: 2.5rem; }
 .cd svg { position: absolute; inset: 0; overflow: visible; }
 .cd-v, .cd-e { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; line-height: 1; font-size: 1rem; }
 .cd-e { font-size: .78rem; } .cd-over { background: var(--em-sheet); padding: 2px; }
+.card-slot { min-width: 0; } @media (min-width: 768px) { .card-slot.is-wide { grid-column: span 2; } } .used-in { list-style: none; margin: .35rem 0 0; padding: 0; font-size: .875rem; } .used-more { font-size: .875rem; } .used-more .used-in { margin-top: .1rem; } .pages-nav { margin-top: 2.5rem; }
 .shape h2 { font: 500 1rem/1.5 var(--bs-body-font-family); color: var(--em-soft); letter-spacing: 0; margin: 0 0 .75rem; }
 .match h4 { font-size: 1rem; margin: .7rem 0 .1rem; }
 .match-pic { background: var(--em-paper); border: 1px solid var(--em-rule); border-radius: 8px; display: flex; overflow-x: auto; padding: .5rem; min-height: 168px; align-items: center; }

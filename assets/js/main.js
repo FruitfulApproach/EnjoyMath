@@ -2,12 +2,11 @@ import { BASE, here, initNav, cleanLinks } from './nav.js';
 import { renderInto } from './render.js';
 import { frontMatter } from './format.js';
 import { initPropose, propose, noteField, noteValue, h, repoUrl } from './propose.js';
-import { initQuiver, openQuiver, resumeQuiver, getJson, card } from './quiver.js';
+import { initQuiver, resumeQuiver, getJson } from './quiver.js';
 import { initTheme } from './theme.js';
 import { initTour } from './tour.js';
 import { initSettings } from './settings.js';
 import { split } from './split.js';
-import { describeKey } from './canon.js';
 import { badges, setTopics, setCategories, setFunctors } from './badges.js';
 import { initActions } from './actions.js';
 import { browseView, categoryPage, functorPage } from './explore.js';
@@ -17,6 +16,7 @@ import { credit, setCredits } from './credits.js';
 import { fitted } from './draw.js';
 import { proposalView } from './preview.js';
 import { cloud } from './cloud.js';
+import { diagramsView } from './gallery.js';
 import { tagsView, tagView } from './tagpages.js';
 import { tagRow } from './tagging.js';
 import { splitTags } from './tags.js';
@@ -116,19 +116,6 @@ function commentOn(path, raw) {
   });
 }
 
-async function diagramsView() {
-  const shapes = (await getJson('cd_db/index.json')) ?? [];
-  const list = h('div', { className: 'shapes' });
-  main.replaceChildren(h('header', { className: 'page-head' },
-    h('div', {}, h('h1', { textContent: 'Diagrams' }), h('p', { textContent: 'Grouped by shape. Two diagrams share a group when their objects and arrows match up, whatever the labels, arrow styles or layout.' })),
-    h('div', { className: 'page-acts' }, h('button', { type: 'button', className: 'btn btn-outline-primary', textContent: 'Add a diagram', onclick: () => openQuiver() }))), list);
-  for (const s of shapes) {
-    const cards = h('div', { className: 'shape-cards' });
-    list.append(h('section', { className: 'shape', style: `--n:${s.files.length}` }, h('h2', { textContent: describeKey(s.key) }), cards));
-    Promise.all(s.files.map((f) => card(s.key, f, { inPage: true }))).then((c) => cards.append(...c));
-  }
-}
-
 async function route() {
   const [, view = '', ...rest] = here().split('/');
   const arg = rest.join('/');
@@ -139,7 +126,7 @@ async function route() {
   try {
     if (view === '' || view === 'journal') listView(view || 'reference');
     else if (view === 'read') await readView(arg);
-    else if (view === 'diagrams') { document.title = 'Diagrams · EnjoyMath'; await diagramsView(); }
+    else if (view === 'diagrams') { document.title = 'Diagrams · EnjoyMath'; await diagramsView(main, arg); }
     else if (view === 'categories' && arg) categoryPage(main, arg);
     else if (view === 'functors' && arg) await functorPage(main, arg);
     else if (['categories', 'functors', 'graph'].includes(view)) { document.title = `${view[0].toUpperCase()}${view.slice(1)} · EnjoyMath`; browseView(main, view, arg); }

@@ -12,6 +12,7 @@ import { validateChase, summary, CHASE_PATH } from '../assets/js/chase.js';
 import { hasCycle } from '../assets/js/cycles.js';
 import { canonicalKey } from '../assets/js/canon.js';
 import { validate, fromUrl } from '../assets/js/qjson.js';
+import { drawnDiagrams } from './drawn.mjs';
 
 // The first diagram on a page illustrates it in the contents.
 const pick = (body) => { const tag = body.match(/<iframe class="quiver-embed"[^>]*>/)?.[0] ?? '', diagram = fromUrl(tag); return diagram ? { diagram, ...metaOf(tag) } : {}; };
@@ -60,7 +61,7 @@ export function buildIndex(root) {
 
   // Diagram chases: chase_db/<rule>/<name>.json. The list carries what sorting and avatars need.
   const ruleOf = (slug) => rules.find((r) => r.slug === slug), catOf = (slug) => cats.find((c) => c.slug === slug) ?? { slug };
-  const chaseDir = join(root, 'chase_db'), chases = [];
+  const chaseDir = join(root, 'chase_db'), chases = [], proofs = [];
   mkdirSync(chaseDir, { recursive: true });
   for (const d of readdirSync(chaseDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) for (const f of readdirSync(join(chaseDir, d)).sort()) {
     const path = `chase_db/${d}/${f}`;
@@ -70,6 +71,7 @@ export function buildIndex(root) {
       if (c.rule !== d) throw new Error(`it proves “${c.rule}”, so it belongs in chase_db/${c.rule}/`);
       if (!rule) throw new Error(`there is no rule “${d}”`);
       c.steps.forEach((s) => must(s.category)); cited(c.citations);
+      proofs.push({ ...c, slug: f.slice(0, -5) });
       const pic = ({ diagram, commutes, category, exact }) => ({ diagram, commutes, category, ...(exact && { exact }) });
       chases.push({ rule: d, slug: f.slice(0, -5), title: c.title, ...(c.tags && { tags: c.tags }), ...summary(c, rule, ruleOf, catOf, (slug) => functors.find((x) => x.slug === slug)), first: pic(c.steps[0]), last: pic(c.steps.at(-1)) });
     } catch (e) { throw new Error(`${path}: ${e.message}`); }
@@ -86,7 +88,7 @@ export function buildIndex(root) {
   for (const p of pages) for (const s of p.statements ?? []) count(s.tags.filter((t) => !p.tags?.includes(t)), 'pages');
   for (const p of pages) if (p.tags) count(p.tags, 'pages', Math.max(1, (readFileSync(join(root, p.path), 'utf8').match(/^:{3,} *(definition|theorem|lemma|proposition|corollary|example)\b/gm) ?? []).length));
 
-  const shapes = [];
+  const shapes = [], database = [];
   for (const e of readdirSync(join(root, 'cd_db'), { withFileTypes: true }).filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))) {
     const dir = join(root, 'cd_db', e.name);
     const files = readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('.meta.json') && f !== 'index.json').sort();
@@ -99,12 +101,15 @@ export function buildIndex(root) {
       const valid = m.categories ?? [DEFAULT.category], lost = valid.filter((c) => !known.has(c));
       if (m.commutes !== false && hasCycle(q)) throw new Error(`cd_db/${e.name}/${f} is marked as commuting but contains a cycle`);
       if (lost.length) throw new Error(`cd_db/${e.name}/${f} names a category that does not exist: ${lost.join(', ')}`);
+      database.push({ key, file: f, diagram: q, commutes: m.commutes !== false, categories: valid, ...(m.tags && { tags: validateTags(m.tags) }) });
       return { file: f, commutes: m.commutes !== false, categories: valid, ...(m.tags && { tags: validateTags(m.tags) }) };
     });
     write(join(dir, 'index.json'), listed);
     shapes.push({ key: e.name, files: listed });
   }
   write(join(root, 'cd_db/index.json'), shapes);
+  // Every diagram drawn anywhere, for the Diagrams page. Not kept in git: it is rebuilt before each publish.
+  lines(join(root, 'diagrams.json'), drawnDiagrams({ database, rules, chases: proofs, pages: pages.map((p) => ({ path: p.path, title: p.title, source: readFileSync(join(root, p.path), 'utf8') })) }));
   for (const s of shapes) for (const f of s.files) count(f.tags, 'diagrams');
 
   // tag_db/<slug>.json says how a tag is written. A tag in use without a file is simply shown as it is.

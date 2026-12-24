@@ -4,6 +4,10 @@
 
 A mathematics reference and journal in which every proof is an exercise. It is a static site on GitHub Pages: Markdown pages, KaTeX math, and commutative diagrams from [Quiver](https://q.uiver.app/).
 
+## The Diagrams page
+
+It shows every diagram drawn on the site (database, rules, proofs and pages), each distinct one once, with links to what uses it, 24 to a page. `npm run index` collects them into `diagrams.json`, which is not kept in git: the publish workflow and the local preview rebuild it.
+
 ## Reading a diagram chase
 
 Several consecutive steps are on screen at once, so earlier ones don't have to be remembered. "Steps shown at once" above the proof sets how many, from 1 to 8 (3 unless changed), and the browser remembers it. The arrows, the left and right keys and swiping move on by one step.

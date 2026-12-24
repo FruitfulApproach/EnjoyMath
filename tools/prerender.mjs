@@ -1,7 +1,7 @@
 // Writes a real page for everything a reader can link to: node tools/prerender.mjs _site
 // Each has its own address, title, description and text, so search engines (and people without scripts) can read it.
 // The app then starts on top of the same content. Also writes sitemap.xml and 404.html.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Marked } from 'marked';
@@ -14,6 +14,7 @@ import { tagSlug, splitTags, splitLabel } from '../assets/js/tags.js';
 import { fromUrl } from '../assets/js/qjson.js';
 import { exactPhrase } from '../assets/js/exact.js';
 import { phrase, kindOf, plainName } from '../assets/js/categories.js';
+import { PER_PAGE } from '../assets/js/pager.js';
 import { siteUrl } from './proposals.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -111,6 +112,10 @@ export function render(site) {
   add('#/functors', { title: 'Functors: Hom, tensor, Ext, homology and more | EnjoyMath', description: 'A list of functors with their domain, codomain, variance and what they preserve.', main: head('Functors') + list(fcts.map((f) => a(`#/functors/${f.slug}`, esc(f.name)))) });
   add('#/graph', { title: 'A graph of categories and functors | EnjoyMath', description: 'Categories as points and functors as arrows, in one picture.', main: head('Categories') + '<p>A graph of categories and the functors between them.</p>', quiet: true });
   add('#/diagrams', { title: 'Commutative diagram database: search by shape | EnjoyMath', description: 'A database of commutative diagrams you can search by drawing a shape. Pullbacks, spans, equalizers, short exact sequences and more.', main: head('Diagrams', '', '<p>Grouped by shape. Two diagrams share a group when their objects and arrows match up, whatever the labels, arrow styles or layout.</p>') + list(shapes.flatMap((s) => s.files.map((f) => { const n = f.file.replace(/\.json$/, '').replaceAll('-', ' '); return `<h2>${esc(n[0].toUpperCase() + n.slice(1))}</h2>${diagram({ diagram: json(`cd_db/${s.key}/${f.file}`), commutes: f.commutes, category: f.categories[0] })}`; }))) });
+
+  // Further pages of the gallery: real addresses for people, nothing new for search engines.
+  const drawn = existsSync(join(root, 'diagrams.json')) ? json('diagrams.json').length : 0;
+  for (let n = 2; n <= Math.ceil(drawn / PER_PAGE); n++) add(`#/diagrams/${n}`, { title: `Diagrams, page ${n} | EnjoyMath`, description: 'Commutative diagrams drawn on EnjoyMath.', quiet: true, main: head('Diagrams') + `<p>${a('#/diagrams', 'First page')}</p>` });
 
   /* ---- front page ---- */
   const groups = new Map(); for (const p of pages.filter((x) => x.path.startsWith('content/reference/'))) groups.set(p.topic ?? 'General', [...(groups.get(p.topic ?? 'General') ?? []), p]);
