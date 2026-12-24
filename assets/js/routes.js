@@ -1,7 +1,7 @@
 // The address of everything. Inside the app a route is written "#/rules/snake-lemma". What a reader can link to
 // has a page of its own at rules/snake-lemma/, because search engines see one page where addresses differ only after "#".
 // Forms and editors keep their "#". Shared with tools/prerender.mjs.
-const PAGES = new Set(['read', 'journal', 'rules', 'chases', 'tags', 'categories', 'functors', 'graph', 'diagrams']);
+const PAGES = new Set(['read', /* JOURNAL OFF: 'journal', */ 'rules', 'chases', 'tags', 'categories', 'functors', 'graph', 'diagrams']);
 
 /** "#/rules/x" -> "rules/x/", "#/" -> "", and null for a route without a page. */
 export function toPath(route) {

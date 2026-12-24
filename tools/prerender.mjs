@@ -69,7 +69,7 @@ export function render(site) {
       main: head(esc(p.title), esc(data.date ?? data.topic ?? ''), badges(data.tags ? splitTags(data.tags) : [])) + prose(body) });
   }
   const linkPage = (p) => `${a(reading(p), esc(p.title))}${p.summary ? `<p>${esc(p.summary)}</p>` : ''}`;
-  add('#/journal', { title: 'Mathematics journal | EnjoyMath', description: 'Entries in the EnjoyMath journal.', quiet: pages.filter((p) => p.path.startsWith('content/journal/')).length < 2, main: head('Journal') + list(pages.filter((p) => p.path.startsWith('content/journal/')).map(linkPage)) });
+  // JOURNAL OFF: add('#/journal', { title: 'Mathematics journal | EnjoyMath', description: 'Entries in the EnjoyMath journal.', quiet: pages.filter((p) => p.path.startsWith('content/journal/')).length < 2, main: head('Journal') + list(pages.filter((p) => p.path.startsWith('content/journal/')).map(linkPage)) });
 
   /* ---- rules and their proofs ---- */
   const linkRule = (r) => a(`#/rules/${r.slug}`, esc(r.title));

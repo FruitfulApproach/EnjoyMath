@@ -65,9 +65,11 @@ function listView(section) {
         h('img', { src: GITHUB_ICON, width: 28, height: 28, alt: '' }))) : '');
     return;
   }
+  /* JOURNAL OFF: the list of entries.
   const list = contents(section)[0][1];
   main.replaceChildren(h('header', { className: 'page-head' }, h('h1', { textContent: 'Journal' }), h('a', { className: 'btn btn-outline-primary', href: '#/new/journal', textContent: 'Write an entry' })),
     h('div', { className: 'toc' }, list.length ? h('ul', {}, ...list.map((p) => h('li', {}, h('a', { href: `#/read/${pageOf(p.path)}`, textContent: p.title }), p.date ? h('span', { className: 'quiet', textContent: fmtDate(p.date) }) : null, p.summary ? h('p', { textContent: p.summary }) : null))) : h('p', { textContent: 'Nothing here yet.' })));
+  */
 }
 
 async function load(path) {
@@ -124,7 +126,9 @@ async function route() {
   bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide();
   document.title = 'EnjoyMath';
   try {
-    if (view === '' || view === 'journal') listView(view || 'reference');
+    // JOURNAL OFF: if (view === '' || view === 'journal') listView(view || 'reference');
+    if (view === '') listView('reference');
+    else if (rest[0] === 'journal' && ['read', 'edit'].includes(view)) throw new Error('404'); // JOURNAL OFF: delete this line
     else if (view === 'read') await readView(arg);
     else if (view === 'diagrams') { document.title = 'Diagrams · EnjoyMath'; await diagramsView(main, arg); }
     else if (view === 'categories' && arg) categoryPage(main, arg);
@@ -140,7 +144,8 @@ async function route() {
     else if (view === 'proposal') await proposalView(main, arg);
     else if (view === 'new-rule') await ruleEditor(main);
     else if (view === 'edit-rule') await ruleEditor(main, arg);
-    else if (view === 'new') await editorView(main, { section: rest[0] === 'journal' ? 'journal' : 'reference' });
+    // JOURNAL OFF: else if (view === 'new') await editorView(main, { section: rest[0] === 'journal' ? 'journal' : 'reference' });
+    else if (view === 'new') await editorView(main, { section: 'reference' });
     else if (view === 'edit') await editorView(main, { path: `content/${arg}.md`, source: await load(`content/${arg}.md`) });
     else throw new Error('404');
   } catch (e) {

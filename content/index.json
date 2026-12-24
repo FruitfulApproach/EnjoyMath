@@ -1,11 +1,5 @@
 [
  {
-  "path": "content/journal/2026-12-22-first-entry.md",
-  "title": "First entry",
-  "date": "2026-12-22",
-  "summary": "A placeholder to write over."
- },
- {
   "path": "content/reference/arrow-theoretic-mathematics.md",
   "title": "Arrow-theoretic mathematics",
   "summary": "Saying things with arrows instead of elements, and why it is worth the trouble.",

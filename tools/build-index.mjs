@@ -26,7 +26,8 @@ const marked = (body) => { const list = statements(body).filter((s) => s.tags).m
 export function buildIndex(root) {
   const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.md') ? [`${dir}/${e.name}`] : []);
-  const pages = walk('content').sort().map((path) => {
+  // JOURNAL OFF: const pages = walk('content').sort().map(
+  const pages = walk('content').filter((path) => !path.startsWith('content/journal/')).sort().map((path) => {
     const { data, body } = frontMatter(readFileSync(join(root, path), 'utf8'));
     return { path, title: data.title ?? path.split('/').pop().replace(/\.md$/, ''), ...(data.date && { date: data.date }), ...(data.summary && { summary: data.summary }), ...(data.topic && { topic: data.topic }), ...(data.tags && { tags: validateTags(splitTags(data.tags)) }), ...marked(body), ...pick(body) };
   });

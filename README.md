@@ -2,7 +2,7 @@
 
 **[fruitfulapproach.github.io/EnjoyMath](https://fruitfulapproach.github.io/EnjoyMath/)**: a free [diagram chasing app](https://fruitfulapproach.github.io/EnjoyMath/read/reference/diagram-chasing-software/) that checks your steps, and a reference for [homological algebra](https://fruitfulapproach.github.io/EnjoyMath/tags/homological-algebra/) and [topos theory](https://fruitfulapproach.github.io/EnjoyMath/tags/topos-theory/).
 
-A mathematics reference and journal in which every proof is an exercise. It is a static site on GitHub Pages: Markdown pages, KaTeX math, and commutative diagrams from [Quiver](https://q.uiver.app/).
+A mathematics reference in which every proof is an exercise. It is a static site on GitHub Pages: Markdown pages, KaTeX math, and commutative diagrams from [Quiver](https://q.uiver.app/).
 
 ## The Diagrams page
 
@@ -46,7 +46,8 @@ Publishing runs `tools/prerender.mjs`, which writes a real page for every rule, 
 
 | Path | What it holds |
 | --- | --- |
-| `content/reference/`, `content/journal/` | Pages. The site's own “Writing pages” explains the format. |
+| `content/reference/` | Pages. The site's own “Writing pages” explains the format. |
+| `content/journal/` | Journal entries. The journal is switched off: its code is commented out at every `JOURNAL OFF`. |
 | `cd_db/<shape>/<name>.json` | Diagrams in Quiver's JSON format, filed by canonical shape |
 | `cd_db/<shape>/<name>.meta.json` | That diagram's badges: `commutes`, and the `categories` it is valid in |
 | `cat_db/<name>.json` | Categories: name in LaTeX, type, size, description. `popular` orders the editor's menu |

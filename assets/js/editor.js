@@ -43,7 +43,7 @@ export async function editorView(main, { path = null, section = 'reference', sou
     h('div', { className: 'editor-head' },
       h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'page-title', textContent: isNew ? `Title of the new ${section === 'journal' ? 'journal entry' : 'reference page'}` : 'Title' }), title),
       h('button', { type: 'button', className: 'btn btn-primary btn-lg', textContent: 'Propose…', onclick: send })),
-    isNew ? h('p', { className: 'quiet' }, section === 'journal' ? 'Writing a reference page instead? ' : 'Writing a journal entry instead? ', h('a', { href: section === 'journal' ? '#/new' : '#/new/journal', textContent: 'Switch' })) : null,
+    // JOURNAL OFF: isNew ? h('p', { className: 'quiet' }, section === 'journal' ? 'Writing a reference page instead? ' : 'Writing a journal entry instead? ', h('a', { href: section === 'journal' ? '#/new' : '#/new/journal', textContent: 'Switch' })) : null,
     text.el,
     h('div', { className: 'editor-foot' }, status, discard,
       isNew ? null : h('button', { type: 'button', className: 'btn btn-link link-danger ms-auto', textContent: 'Propose deleting this page…', onclick: () => propose({ title: `Delete “${data.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-page', path }, note: noteValue() }) }) }))));
