@@ -271,3 +271,14 @@ test('a comment can be about a proof or a step of it, and changes nothing', () =
   assert.equal(buildIssue(p.meta, {}, 'x').title, 'Comment on “My proof”: step 3');
   assert.match(requestText('me', 'x', [], p, false), /comment on `chase_db/);
 });
+test('categories and functors can be edited where they are', () => {
+  const blob = (p) => git('hash-object', p).trim(), C = { name: 'D', size: '', structure: 'category', description: 'Things.' }, path = 'cat_db/edited.json';
+  writeFileSync(join(root, path), JSON.stringify({ ...C, builtin: true, popular: 3 }, null, 1) + '\n');
+  const ask = (meta, blocks) => plan(root, trip(meta, blocks)), next = { ...C, description: 'Better.' };
+  const [c] = ask({ action: 'edit-category', path, name: 'D', base: blob(path) }, { category: JSON.stringify(next) });
+  assert.deepEqual(JSON.parse(c.after), { ...next, builtin: true, popular: 3 });
+  assert.equal(liveRoute([c]), '#/categories/edited');
+  assert.throws(() => ask({ action: 'edit-category', path, base: 'x' }, { category: JSON.stringify(next) }), Refusal);
+  assert.throws(() => ask({ action: 'edit-category', path: 'cat_db/index.json' }, { category: JSON.stringify(next) }), Refusal);
+  assert.throws(() => ask({ action: 'edit-functor', path, base: blob(path) }, { functor: '{}' }), Refusal);
+});

@@ -10,6 +10,7 @@ import { choose, choosing, getJson, openQuiver } from './quiver.js';
 import { draw, fitted } from './draw.js';
 import { pairView } from './actions.js';
 import { commentButton } from './comments.js';
+import { blobSha } from './editor.js';
 import { renderInto } from './render.js';
 
 const button = (text, cls, onclick) => h('button', { type: 'button', className: `btn ${cls}`, textContent: text, onclick });
@@ -97,7 +98,7 @@ export function categoryPage(main, slug) {
   const out = functors().filter((f) => f.domain === slug), into = functors().filter((f) => f.codomain === slug), generic = functors().filter((f) => f.domain !== slug && applies(f, c));
   const part = (title, list) => (list ? h('section', { className: 'fct-part' }, h('h2', {}, ...title), list) : null);
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/categories', 'Categories')), h('h1', { className: 'math-title' }, tex(c.name)), h('p', { textContent: kindOf(c) }), credit(`cat_db/${slug}.json`)),
-    h('div', { className: 'page-acts' }, commentButton({ path: `cat_db/${slug}.json`, name: plainName(c.name) }), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }))),
+    h('div', { className: 'page-acts' }, commentButton({ path: `cat_db/${slug}.json`, name: plainName(c.name) }), button('Edit', 'btn-outline-primary', () => edit(`cat_db/${slug}.json`, categoryForm)), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${slug}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'lead-text' }, prose(c.description)),
   ...[part(['Functors from ', tex(c.name)], out.length ? functorList(out, 'codomain') : null), part(['Functors to ', tex(c.name)], into.length ? functorList(into, 'domain') : null),
     part([`Also available, since this is ${/^[aeiou]/.test(c.structure) ? 'an' : 'a'} ${c.structure}`], generic.length ? functorList(generic, 'codomain') : null)].filter(Boolean));
@@ -113,7 +114,7 @@ export async function functorPage(main, slug) {
   const joined = says.length > 1 ? `${says.slice(0, -1).join(', ')} and ${says.at(-1)}` : says[0];
   const demo = h('section', { className: 'fct-part' }, h('h2', { textContent: 'What it does to a square' }));
   main.replaceChildren(h('header', { className: 'page-head' }, h('div', {}, h('p', { className: 'quiet' }, link('#/functors', 'Functors')), h('h1', { textContent: f.name }), credit(`fct_db/${slug}.json`)),
-    h('div', { className: 'page-acts' }, commentButton({ path: `fct_db/${slug}.json`, name: f.name }), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${f.domain}`, textContent: 'Show in the graph' }))),
+    h('div', { className: 'page-acts' }, commentButton({ path: `fct_db/${slug}.json`, name: f.name }), button('Edit', 'btn-outline-primary', () => edit(`fct_db/${slug}.json`, functorForm)), h('a', { className: 'btn btn-outline-primary', href: `#/graph/${f.domain}`, textContent: 'Show in the graph' }))),
   h('div', { className: 'fct-headline' }, tex(`${display(f)} \\colon`), arrow(f)),
   h('div', { className: 'lead-text' }, prose(f.description)),
   h('dl', { className: 'fct-rule' }, h('dt', { textContent: 'Goes from' }), h('dd', {}, catLink(f.domain), ` ${kindOf(category(f.domain)).toLowerCase()}`), h('dt', { textContent: 'Goes to' }), h('dd', {}, catLink(f.codomain), ` ${kindOf(category(f.codomain)).toLowerCase()}`),
@@ -134,7 +135,17 @@ const bare = (s) => s.trim().replace(/^\$+|\$+$/g, '');
 /** The badge as it will be once saved, even before the form is complete. */
 const shape = (c) => validateCategory({ ...c, name: 'C', description: 'x' });
 
-export function addCategory() {
+export const addCategory = () => categoryForm();
+export const addFunctor = () => functorForm();
+/** The same form, filled in from the file as it is now. */
+async function edit(path, form) {
+  const r = await fetch(path, { cache: 'no-cache' });
+  if (!r.ok) return;
+  const text = (await r.text()).replace(/\r\n?/g, '\n');
+  form({ path, base: await blobSha(text), now: JSON.parse(text) });
+}
+
+function categoryForm(old = null) {
   const name = h('input', { id: 'cat-name', className: 'form-control font-monospace', maxLength: 80, autocomplete: 'off', placeholder: '\\mathcal{A}' });
   const structure = select('cat-structure', STRUCTURES.map((s) => [s, cap(s)])), size = select('cat-size', Object.entries(SIZES));
   const about = h('textarea', { id: 'cat-about', className: 'form-control', rows: 5, maxLength: 2000 }), shown = h('div', { className: 'cat-preview' });
@@ -143,14 +154,15 @@ export function addCategory() {
   const show = () => shown.replaceChildren(h('span', { className: 'cd-badge is-category' }, `${phrase(shape(value()))} `, tex(bare(name.value) || '\\ldots')));
   name.oninput = size.onchange = abelian.onchange = show;
   let byHand = false;
+  if (old) { const c = old.now; name.value = c.name; structure.value = c.structure; size.value = c.size ?? ''; about.value = c.description; byHand = c.abelian === true; abelian.checked = byHand; }
   abelian.oninput = () => { byHand = abelian.checked; };
   structure.onchange = () => { // some types settle the question
     const is = structure.value === 'abelian category', can = canBeAbelian(structure.value);
     abelian.disabled = is || !can; abelian.checked = is || (can && byHand); show();
   };
-  show();
+  if (old) structure.onchange(); else show();
   propose({
-    title: 'Add a category',
+    title: old ? `Edit the category “${plainName(old.now.name)}”` : 'Add a category',
     body: [field('cat-name', 'Name, in LaTeX', name, 'For example \\textbf{Set} or \\mathcal{A}. No dollar signs needed.'),
       h('div', { className: 'row' }, h('div', { className: 'col-sm-7' }, field('cat-structure', 'Type', structure)), h('div', { className: 'col-sm-5' }, field('cat-size', 'Size', size))),
       h('div', { className: 'mb-3' }, h('div', { className: 'form-check form-switch' }, abelian, h('label', { className: 'form-check-label', htmlFor: 'cat-abelian', textContent: 'Is abelian' })), h('div', { className: 'form-text', textContent: 'Rules about kernels and cokernels can only be used in abelian categories.' })),
@@ -158,11 +170,12 @@ export function addCategory() {
     build: () => {
       let c;
       try { c = validateCategory(value()); } catch (e) { return e.message; }
-      return { meta: { action: 'add-category', name: c.name }, blocks: { category: JSON.stringify(c, null, 1) }, note: noteValue() };
+      if (old && JSON.stringify(c) === JSON.stringify(validateCategory(old.now))) return 'Nothing has changed yet.';
+      return { meta: old ? { action: 'edit-category', path: old.path, name: c.name, base: old.base } : { action: 'add-category', name: c.name }, blocks: { category: JSON.stringify(c, null, 1) }, note: noteValue() };
     },
   });
 }
-export function addFunctor() {
+function functorForm(old = null) {
   const name = h('input', { id: 'fct-name', className: 'form-control', maxLength: 80, autocomplete: 'off' });
   const notation = h('input', { id: 'fct-notation', className: 'form-control font-monospace', maxLength: 160, autocomplete: 'off', placeholder: '\\text{Hom}_{C}(A, .)' });
   const cats = categories().map((c) => [c.slug, `${plainName(c.name)} (${kindOf(c).toLowerCase()})`]);
@@ -180,8 +193,9 @@ export function addFunctor() {
     shown.replaceChildren(tex(`${side(domain.value)}${op ? '^{\\mathrm{op}}' : ''} \\to ${side(codomain.value)}, \\qquad X \\mapsto ${applyTo(n, 'X')}, \\qquad f \\mapsto ${applyTo(n, 'f')}`));
   };
   notation.oninput = domain.onchange = codomain.onchange = variance.onchange = show;
+  if (old) { const f = old.now; name.value = f.name; notation.value = f.notation; domain.value = f.domain; codomain.value = f.codomain; variance.value = f.variance; about.value = f.description ?? ''; keeps.forEach((x) => { x.box.checked = !!f.preserves?.includes(x.k); }); }
   propose({
-    title: 'Add a functor',
+    title: old ? `Edit the functor “${old.now.name}”` : 'Add a functor',
     body: [field('fct-name', 'Name', name, 'In words, such as “Hom out of an object”.'), field('fct-notation', 'Notation, in LaTeX', notation, 'Put a full stop where the object or arrow goes.'),
       h('div', { className: 'row' }, h('div', { className: 'col-sm-4' }, field('fct-domain', 'Domain', domain)), h('div', { className: 'col-sm-4' }, field('fct-codomain', 'Codomain', codomain)), h('div', { className: 'col-sm-4' }, field('fct-variance', 'Variance', variance))),
       h('div', { className: 'mb-3' }, h('p', { className: 'form-label', textContent: 'What it does' }), shown), field('fct-about', 'Description', split(about, renderInto), 'Markdown and $…$ work.'),
@@ -189,7 +203,8 @@ export function addFunctor() {
     build: () => {
       let f;
       try { f = validateFunctor(value()); } catch (e) { return e.message; }
-      return { meta: { action: 'add-functor', name: f.name }, blocks: { functor: JSON.stringify(f, null, 1) }, note: noteValue() };
+      if (old && JSON.stringify(f) === JSON.stringify(validateFunctor(old.now))) return 'Nothing has changed yet.';
+      return { meta: old ? { action: 'edit-functor', path: old.path, name: f.name, base: old.base } : { action: 'add-functor', name: f.name }, blocks: { functor: JSON.stringify(f, null, 1) }, note: noteValue() };
     },
   });
   show();

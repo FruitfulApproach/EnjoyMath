@@ -61,11 +61,11 @@ async function content({ meta, blocks }) {
       return [h('p', {}, 'About ', link(to, String(meta.name ?? 'this')), meta.about ? `, ${String(meta.about).toLowerCase()}` : ''), q ? h('div', { className: 'proposal-pic' }, h('div', { className: 'match-pic' }, roomy(q, 900))) : ''];
     }
     case 'delete-page': { const p = safe(PAGE_PATH), t = p && await file(p); return t ? page(t) : [gone()]; }
-    case 'add-category': {
+    case 'add-category': case 'edit-category': {
       const c = validateCategory(JSON.parse(blocks.category));
       return [h('h3', {}, tex(c.name)), h('p', { textContent: `${c.size} ${c.structure}`.trim() }), prose(c.description)];
     }
-    case 'add-functor': {
+    case 'add-functor': case 'edit-functor': {
       const f = validateFunctor(JSON.parse(blocks.functor));
       return [h('h3', {}, tex(f.notation.replaceAll('.', '{\\cdot}'))), h('p', { textContent: `${f.variance}, from “${f.domain}” to “${f.codomain}”` }), prose(f.description)];
     }

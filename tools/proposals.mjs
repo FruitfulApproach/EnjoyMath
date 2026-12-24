@@ -114,6 +114,17 @@ export function plan(root, { meta, blocks }) {
       if (slug === 'index' || existsSync(join(root, `fct_db/${slug}.json`))) refuse(`There is already a functor called “${slug}”. Pick another name.`);
       return [{ path: `fct_db/${slug}.json`, before: null, after: JSON.stringify(f, null, 1) + '\n' }];
     }
+    case 'edit-category': case 'edit-functor': {
+      const isCat = meta.action === 'edit-category', slug = String(meta.path ?? '').match(isCat ? /^cat_db\/([a-z0-9-]+)\.json$/ : /^fct_db\/([a-z0-9-]+)\.json$/)?.[1];
+      if (!slug || slug === 'index') refuse(isCat ? 'That is not a category in cat_db/.' : 'That is not a functor in fct_db/.');
+      const before = read(meta.path);
+      if (meta.base !== gitBlob(before)) refuse('It has changed since this was written. Please propose it again from the current version.');
+      let next;
+      try { next = (isCat ? validateCategory : validateFunctor)(JSON.parse(need(isCat ? 'category' : 'functor'))); } catch (e) { refuse(e.message); }
+      if (!isCat) for (const c of [next.domain, next.codomain]) if (!existsSync(join(root, `cat_db/${c}.json`))) refuse(`There is no category “${c}” yet. Add it first.`);
+      const { builtin, popular } = JSON.parse(before); // the site's own marks stay
+      return [{ path: meta.path, before, after: JSON.stringify({ ...next, ...(builtin && { builtin }), ...(popular && { popular }) }, null, 1) + '\n' }];
+    }
     case 'add-rule': case 'edit-rule': case 'delete-rule': {
       const old = meta.action !== 'add-rule';
       if (old && (!RULE_PATH.test(meta.path ?? '') || meta.path === 'rule_db/index.json')) refuse('That is not a rule in rule_db/.');
