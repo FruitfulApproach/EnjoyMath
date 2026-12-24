@@ -21,7 +21,7 @@ export function onCycle(q) {
 }
 export const hasCycle = (q) => onCycle(q).size > 0;
 
-export const RED = [0, 85, 50, 1];
+export const RED = [0, 85, 58, 1];
 /** A copy for display only, with every cycle coloured red using Quiver's own colours. */
 export function withRed(q, commutes) {
   const hit = commutes ? onCycle(q) : new Set();

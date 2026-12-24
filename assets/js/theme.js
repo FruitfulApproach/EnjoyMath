@@ -3,19 +3,13 @@ export const theme = () => document.documentElement.dataset.bsTheme;
 const listeners = [];
 export const onTheme = (fn) => listeners.push(fn);
 
-/** Quiver embeds carry their theme in the address. */
-export const themed = (src) => src.replace(/&theme=\w+/, '') + (theme() === 'dark' ? '&theme=dark' : '');
+/** Quiver embeds are always drawn light; on the board, site.css turns them into chalk. */
+export const themed = (src) => src.replace(/&theme=\w+/, '');
 
 function set(t) {
   if (t === theme()) return;
   document.documentElement.dataset.bsTheme = t;
   sync();
-  for (const f of document.querySelectorAll('iframe.quiver-embed')) {
-    if (!f.src) continue;
-    const next = f.cloneNode(); // changing only the part after # would not reload it
-    next.src = themed(f.src);
-    f.replaceWith(next);
-  }
   listeners.forEach((fn) => fn(t));
 }
 const sync = () => document.getElementById('theme-toggle').setAttribute('aria-checked', String(theme() === 'dark'));

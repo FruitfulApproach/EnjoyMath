@@ -25,14 +25,14 @@ const type = (find, text) => () => { const i = typeof find === 'function' ? find
 export const TOURS = [
   { id: 'around', title: 'Find your way around', about: 'What is on the site and where to find it.', page: /^#\/$/, steps: [
     { go: '#/', at: '.hero h1', title: 'Welcome to EnjoyMath', text: 'This is a mathematics reference in which every proof is left to you. Definitions and theorems are stated in full. Where a proof would go, there is an exercise.' },
-    { go: '#/', at: '.tile', title: 'The reference', text: 'Each yellow cover is a page. Its picture is the first diagram on it.' },
+    { go: '#/', at: '.tile', title: 'The reference', text: 'Each cover is a page. Its picture is the first diagram on it.' },
     { open: menu, at: '[data-nav="rules"]', title: 'Rules and chases', text: 'Rules are theorems written in diagrams: this diagram implies that one. Chases are their proofs, one diagram at a time.' },
     { open: menu, at: '[data-nav="categories"]', title: 'Categories', text: 'Where diagrams live, and the functors between them.' },
     { at: '.site-bar [data-act="search"]', title: 'Search by diagram', text: 'Draw a shape and find every diagram that has it. This works from any page.' },
     { at: '.settings-button', title: 'Settings', text: 'Turn tutorial mode on or off here, and the grid in the diagram editor. Next to it is the switch between the light and dark theme.' },
   ] },
   { id: 'read', title: 'Read a page and do an exercise', about: 'Statements, working space and comments.', page: /^#\/read\//, steps: [
-    { go: '#/read/reference/pullbacks', at: '.stmt-definition', title: 'A definition', text: 'The bar on the left tells you what you are looking at: gold for a definition, blue for a theorem, orange for something you do.' },
+    { go: '#/read/reference/pullbacks', at: '.stmt-definition', title: 'A definition', text: 'The bar on the left tells you what you are looking at: yellow for a definition, blue for a theorem, orange for something you do.' },
     { go: '#/read/reference/pullbacks', at: '.cd-box .cd-actions', title: 'Every diagram is live', text: 'Open this menu to list its equal paths and light them up, copy the diagram, change it in the editor, or take its image under a functor.' },
     { go: '#/read/reference/pullbacks', at: '.stmt-exercise .split', title: 'Your working space', text: 'Write your proof on the left and see it set on the right. Put mathematics between dollar signs, as in $f \\circ g$.\n\nIt is saved in this browser only. Nobody else sees it.' },
     { go: '#/read/reference/pullbacks', at: button('.page-acts', 'Comment'), title: 'Suggest an improvement', text: 'Press Comment, then pick a passage. You can leave a remark or offer new wording.' },

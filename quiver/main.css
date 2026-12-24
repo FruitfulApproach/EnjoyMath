@@ -32,10 +32,10 @@
 }
 
 .dark-theme {
-    --ui-canvas: #111411;
-    --ui-grid: #353D35;
+    --ui-canvas: #12342B;
+    --ui-grid: #2E5848;
 
-    --cell-colour: #F1F4F1;
+    --cell-colour: #F6F3E6;
     --cell-hover: hsl(250 30% 60% / 0.25);
     --cell-selected: hsl(250 30% 60% / 0.5);
     --cell-source: var(--cell-selected);
