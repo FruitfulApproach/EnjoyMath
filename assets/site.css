@@ -1,30 +1,30 @@
-/* EnjoyMath over Bootstrap: lime covers and forest green. Yellow highlights, and links in the dark theme.
-   Orange marks what is yours to do, green what is settled, blue only says that a diagram commutes. */
+/* EnjoyMath over Bootstrap: light dodger blue covers and yellow highlights. Light green is for the main buttons.
+   Orange marks what is yours to do, green what is settled. */
 :root {
-  --em-board: #12300F; --em-chalk: #FFE45C;
+  --em-board: #0C1F35; --em-chalk: #FFE45C;
   --em-orange: #FF9440; --em-lime: #4CC765; --em-commutes: #2F86D6;
 }
 :root, [data-bs-theme="light"] {
-  --em-cover: #C4EC3F; --em-cover-ink: #12300F; --em-cover-line: #A3C92A; --em-pale: #E8F9B8; --em-accent: #1D5B2A;
-  --em-act: #1D5B2A; --em-act-ink: #FFFFFF; --em-act-hover: #13431D; --em-act-down: #0C3214;
-  --em-bg: #FFFFFF; --em-surface: #FFFFFF; --em-wash: #F1F8E4;
-  --em-ink: #13240F; --em-soft: #4F6249; --em-rule: #D9E8C4; --em-line: #8DA67B;
-  --em-link: #1B6E2E; --em-link-hover: #11501F; --em-green: #1B7A35;
-  --em-math: #1B6E2E; --em-math-bg: #E8F6DA; --em-mark: #A34B00;
-  --em-select: #FFE9B0; --em-select-ink: #14231E;
-  --em-sheet: #FFFFFF; --em-work: #F8FCF0;
+  --em-cover: #74BDFF; --em-cover-ink: #06203F; --em-cover-line: #4DA3F0; --em-pale: #EEF9C8; --em-accent: #1E90FF;
+  --em-act: #C2EC40; --em-act-ink: #142B06; --em-act-hover: #AFDC28; --em-act-down: #9CC91B;
+  --em-bg: #FFFFFF; --em-surface: #FFFFFF; --em-wash: #EDF5FD;
+  --em-ink: #0E1C2C; --em-soft: #4F6072; --em-rule: #D2E1F0; --em-line: #8BA2B9;
+  --em-link: #0B62C4; --em-link-hover: #084A95; --em-green: #1B7A35;
+  --em-math: #0B5CB8; --em-math-bg: #E6F2FF; --em-mark: #A34B00;
+  --em-select: #FFE9B0; --em-select-ink: #0E1C2C;
+  --em-sheet: #FFFFFF; --em-work: #F4F9FE;
   --em-blue-tint: #DDEEFB; --em-blue-text: #0A4F80; --em-lime-tint: #DAF3DD; --em-lime-text: #14602A; --em-orange-tint: #FFE8D1; --em-orange-text: #8A3E00; --em-gray-tint: #E6EAE8; --em-gray-text: #3C4843;
 }
 [data-bs-theme="dark"] {
-  --em-cover: #1B3314; --em-cover-ink: #F0FCCB; --em-cover-line: #48692F; --em-pale: #3A4C1A; --em-accent: #C9F04D;
-  --em-act: #C9F04D; --em-act-ink: #182805; --em-act-hover: #DBF780; --em-act-down: #E8FBAA;
-  --em-bg: #10180F; --em-surface: #1A2518; --em-wash: #243322;
-  --em-ink: #F2F9E8; --em-soft: #AFC2A6; --em-rule: #33462F; --em-line: #728C69;
-  --em-link: #FFE45C; --em-link-hover: #FFF09C; --em-green: #8BE59A;
-  --em-math: #FFE98A; --em-math-bg: #2B3D1C; --em-mark: #FFB66E;
+  --em-cover: #175A9E; --em-cover-ink: #FFFFFF; --em-cover-line: #3B82C9; --em-pale: #33481B; --em-accent: #5CB3FF;
+  --em-act: #C9F04D; --em-act-ink: #142B06; --em-act-hover: #DBF780; --em-act-down: #E8FBAA;
+  --em-bg: #0B1828; --em-surface: #13253B; --em-wash: #1B314C;
+  --em-ink: #F1F7FD; --em-soft: #AABED3; --em-rule: #294563; --em-line: #6785A5;
+  --em-link: #86CAFF; --em-link-hover: #B8E0FF; --em-green: #8BE59A;
+  --em-math: #86CAFF; --em-math-bg: #183A5E; --em-mark: #FFB66E;
   --em-select: #5A5122; --em-select-ink: #FFF3C4;
-  --em-sheet: #F4F8EA; --em-work: #19241A;
-  --em-blue-tint: #1C4B70; --em-blue-text: #C4E4FF; --em-lime-tint: #22603A; --em-lime-text: #C4F5C6; --em-orange-tint: #5E3C1B; --em-orange-text: #FFD2A3; --em-gray-tint: #3E5A50; --em-gray-text: #E3EBE7;
+  --em-sheet: #F2F8FE; --em-work: #112136;
+  --em-blue-tint: #1C4B70; --em-blue-text: #C4E4FF; --em-lime-tint: #22603A; --em-lime-text: #C4F5C6; --em-orange-tint: #5E3C1B; --em-orange-text: #FFD2A3; --em-gray-tint: #3A4C60; --em-gray-text: #E2EAF2;
 }
 :root, [data-bs-theme] {
   --em-paper: var(--em-sheet);
@@ -62,8 +62,9 @@ main:focus { outline: none; }
 .site-bar .nav-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .45em; }
 .site-bar .nav-link.active { color: var(--em-cover-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--em-accent); text-decoration-thickness: 3px; text-underline-offset: .45em; }
 /* The cover: the bar at the top and the front page. It has colours of its own. */
-.site-bar, .hero { --em-act: #12300F; --em-act-ink: #E6FF8A; --em-act-hover: #1F4D1A; --em-act-down: #1F4D1A; --em-accent: #1D5B2A; --cube-a: #2B8A2F; --cube-b: #12300F; --cube-c: #85A52A; --cube-dot: #1D5B2A; --cube-bg: #D3F465; }
-[data-bs-theme="dark"] :is(.site-bar, .hero) { --em-act: #C9F04D; --em-act-ink: #182805; --em-act-hover: #DBF780; --em-act-down: #DBF780; --em-accent: #C9F04D; --cube-a: #FFE45C; --cube-b: #C9F04D; --cube-c: #5F8A4B; --cube-dot: #FFE45C; --cube-bg: #14280F; }
+.site-bar, .hero { --em-act: #C9F24A; --em-act-ink: #142B06; --em-act-hover: #DAF97A; --em-act-down: #DAF97A; --em-accent: #FFF06A; --cube-a: #0B62C4; --cube-b: #06203F; --cube-c: #C2A92A; --cube-dot: #1E90FF; --cube-bg: #FFF3A0; }
+[data-bs-theme="dark"] :is(.site-bar, .hero) { --em-act: #C9F04D; --em-act-ink: #142B06; --em-act-hover: #DBF780; --em-act-down: #DBF780; --em-accent: #FFE45C; --cube-a: #7CC8FF; --cube-b: #FFE45C; --cube-c: #5F8DBB; --cube-dot: #C9F04D; --cube-bg: #0F3B69; }
+[data-bs-theme="light"] :is(.site-bar, .hero) :focus-visible { outline-color: var(--em-cover-ink); }
 .navbar-toggler { border-color: currentColor; color: var(--em-cover-ink); }
 [data-bs-theme="dark"] .site-bar .navbar-toggler-icon { filter: brightness(2); }
 .theme-toggle { position: relative; width: 68px; height: 38px; flex: none; padding: 0; border: 1px solid var(--em-cover-ink); border-radius: 19px; background: transparent; }
@@ -106,7 +107,7 @@ main:focus { outline: none; }
 .tile:hover { border-color: var(--em-cover-line); transform: translateY(-3px); box-shadow: 0 8px 18px -10px rgb(0 0 0 / .45); }
 .tile h3 { font-size: 1.45rem; line-height: 1.2; margin: 0; padding: 1rem 1.25rem 1.1rem; min-height: 4.6rem; display: flex; align-items: flex-end; background: var(--em-cover); color: var(--em-cover-ink); }
 .tile-pic { height: 188px; display: grid; place-items: center; overflow: hidden; background: var(--em-paper); border-bottom: 1px solid var(--em-rule); }
-.tile-mark { font: 500 4.25rem/1 var(--bs-font-monospace); color: #1D5B2A; }
+.tile-mark { font: 500 4.25rem/1 var(--bs-font-monospace); color: #0B62C4; }
 .tile-text { padding: .9rem 1.25rem 1.25rem; }
 .tile p { font: 1.0625rem/1.45 var(--em-read); margin: .4rem 0 0; }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
@@ -284,7 +285,7 @@ legend.form-label { font-size: 1rem; }
 .graph-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.1rem; margin-bottom: 1rem; } .graph-bar select { width: auto; max-width: 100%; } .graph-bar .form-check { margin: 0; }
 .graph-stage { overflow: auto; height: min(74vh, 46rem); display: flex; background: var(--em-paper); border: 1px solid var(--em-rule); border-radius: 10px; padding: 12px; }
 .graph-stage .cd { margin: auto; } .graph-none { margin: auto; color: #000; }
-.graph-stage .cd-v { cursor: pointer; padding: .35rem .6rem; border-radius: 6px; background: #fff; border: 1.5px solid #8DA67B; font-size: 1.15rem; z-index: 1; }
+.graph-stage .cd-v { cursor: pointer; padding: .35rem .6rem; border-radius: 6px; background: #fff; border: 1.5px solid #8BA2B9; font-size: 1.15rem; z-index: 1; }
 .graph-stage .cd-v:hover, .graph-stage .cd-v.is-on { background: var(--em-chalk); border-color: var(--em-accent); color: var(--em-board); }
 .graph-stage .cd-e { cursor: pointer; background: var(--em-sheet); padding: 1px 3px; border-radius: 3px; } .graph-stage .cd-e:hover, .graph-stage .cd-e.is-on { background: var(--em-chalk); color: var(--em-board); z-index: 2; }
 .graph-stage [data-e] { cursor: pointer; } .graph-stage g.is-on, .graph-stage g:hover { stroke-width: 2.6; }
@@ -486,7 +487,7 @@ legend.form-label { font-size: 1rem; }
 body.has-panel .tour-offer, body:has(.tour-layer) .tour-offer { display: none; }
 
 /* equal paths */
-:root { --em-lit: #14A03A; } 
+:root { --em-lit: #14A03A; }
 .cd .is-lit, .cd g.is-lit { color: var(--em-lit) !important; } .cd g.is-lit { stroke-width: 2.8; } .cd span.is-lit { font-weight: 600; }
 .lit-area { opacity: .16; } .lit-area path { fill: var(--em-lit); stroke: none; }
 .stand-in { display: flex; align-items: center; justify-content: center; padding: .75rem; overflow-x: auto; }

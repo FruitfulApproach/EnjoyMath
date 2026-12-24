@@ -64,11 +64,11 @@ edit('quiver/ui.mjs', [
 
     const load_quiver_from_query_string = () => {`],
 ]);
-// Quiver's dark canvas in the dark green.
+// Quiver's dark canvas in the dark blue.
 edit('quiver/main.css', [
-  ['--ui-canvas: hsl(250 20% 10%);', '--ui-canvas: #151F13;'],
-  ['--ui-grid: hsl(250 20% 25%);', '--ui-grid: #33462F;'],
-  ['--cell-colour: hsl(250 20% 95%);', '--cell-colour: #F2F9E8;'],
+  ['--ui-canvas: hsl(250 20% 10%);', '--ui-canvas: #13253B;'],
+  ['--ui-grid: hsl(250 20% 25%);', '--ui-grid: #294563;'],
+  ['--cell-colour: hsl(250 20% 95%);', '--cell-colour: #F1F7FD;'],
   ['/* Arrows */\n', `/* EnjoyMath: remove-only editing hides what adds or changes things. */
 .em-remove-only .side.panel, .em-remove-only .focus-point, .em-remove-only .label-input-container, .em-remove-only .action:is([data-name="save"], [data-name="transform"], [data-name="export"], [data-name="Save"], [data-name="Transform"]), .em-remove-only .global.panel, .em-remove-only .port {
     display: none !important;
