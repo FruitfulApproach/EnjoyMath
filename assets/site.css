@@ -437,7 +437,8 @@ legend.form-label { font-size: 1rem; }
 .bindings { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .4rem 0 0; color: var(--em-soft); } .bindings .cat-name { color: var(--em-ink); }
 .film-strip { position: relative; display: flex; gap: .5rem; overflow-x: auto; padding: .9rem 4px 4px; } .film-strip::before, .film-strip::after { content: ""; margin: auto; }
 .film { flex: none; display: grid; justify-items: center; align-content: space-between; min-width: 92px; height: 104px; padding: 6px; color: #000; background: var(--em-paper); border: 1px solid var(--em-rule); border-bottom: 4px solid var(--em-lime); border-radius: 6px; font-size: .8rem; }
-.film.is-given { border-bottom-color: var(--em-line); } .film.is-hand, .film.is-need { border-bottom-color: var(--em-orange); } .film.is-on { outline: 3px solid var(--em-accent); }
+.film.is-given { border-bottom-color: var(--em-line); } .film.is-hand, .film.is-need { border-bottom-color: var(--em-orange); } .film.is-on { box-shadow: 0 0 0 3px var(--em-accent); } /* not an outline: that belongs to the focus */
+.film:focus-visible { outline: 3px solid var(--em-orange); outline-offset: -3px; }
 @media (max-width: 575.98px) { .stage-row { grid-template-columns: 1fr 1fr; } .stage-row .stage-track { grid-column: 1 / -1; order: -1; } .stage-nav { width: 100%; border-radius: 8px; } .stage-pic, .stage-track.is-many .stage-pic { padding: 2.5rem .75rem .75rem; min-height: 14rem; } }
 
 /* the prover */
