@@ -26,7 +26,7 @@ export const hasEdit = (path) => path in edits;
 /** Asks the site again: is this node published, saying this? */
 export async function isPublished(path, info) {
   disk.delete(path);
-  const node = await published(path);
+  const node = await published(path, true); // past the site's cache, which remembers for minutes that a file was not there
   return !!node && (info === undefined || same(info && Object.keys(info).length ? info : null, node.info));
 }
 
@@ -37,10 +37,10 @@ export function pathOf(pathname) {
   if (!rest.startsWith(`${BASE}db`)) return null;
   return rest.slice(BASE.length + 2).replace(/^\/+|\/+$/g, '').replace(/\/index\.html$/, '');
 }
-async function published(path) {
+async function published(path, fresh = false) {
   if (!disk.has(path)) {
     let node = null;
-    try { const r = await fetch(`${BASE}${ROOT}/${path ? `${path.split('/').map(encodeURIComponent).join('/')}/` : ''}node.json`, { cache: 'no-cache' }); if (r.ok) node = await r.json(); } catch { /* offline: what this browser has */ }
+    try { const r = await fetch(`${BASE}${ROOT}/${path ? `${path.split('/').map(encodeURIComponent).join('/')}/` : ''}node.json${fresh ? `?t=${Date.now()}` : ''}`, { cache: 'no-cache' }); if (r.ok) node = await r.json(); } catch { /* offline: what this browser has */ }
     disk.set(path, node);
     if (node && local[path]) { delete local[path]; keep(); } // it has been published
     if (node && path in edits && same(Object.keys(edits[path]).length ? edits[path] : null, node.info)) { delete edits[path]; keepEdits(); }

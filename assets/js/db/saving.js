@@ -6,7 +6,8 @@ import { api } from '../github.js';
 const MARK = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z';
 const cat = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('width', '20'); s.setAttribute('height', '20'); s.setAttribute('fill', 'currentColor'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', MARK); s.append(p); return s; };
 const repoApi = repoUrl.replace('https://github.com', '/repos');
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Waits, but no longer than until the reader comes back to this tab: they have just been on GitHub.
+const wait = (ms) => new Promise((r) => { const go = () => { clearTimeout(t); window.removeEventListener('focus', go); r(); }, t = setTimeout(go, ms); window.addEventListener('focus', go); });
 const watching = new Set();
 
 function toast(autohide) {
@@ -40,11 +41,11 @@ export async function watch({ key, issue, id, done, onDone }) {
   for (let i = 0; i < 120; i++) {
     await wait(i < 3 ? 4000 : 8000);
     if (await done().catch(() => false)) return end('Saved to DB! 😎', true);
-    if (i % 2) continue;
+    if (i % 2 && issue) continue;
     try {
       if (!issue && id) {
         const found = (await api('GET', `${repoApi}/issues?state=all&per_page=15&sort=created`)).find((x) => (x.body ?? '').includes(`"id":"${id}"`));
-        if (found) { issue = found.number; link(issue); }
+        if (found) { issue = found.number; link(issue); box.text.textContent = 'Saving: GitHub is checking it…'; }
       }
       if (!issue) continue;
       const it = await api('GET', `${repoApi}/issues/${issue}`), labels = it.labels.map((l) => l.name);
