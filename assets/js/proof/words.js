@@ -1,5 +1,6 @@
 // The proof tree in English. Math is between $ signs, for the page to typeset.
 import { show } from './mm0.js';
+import { arrowFor } from './styles.js';
 
 export function tex(e, latex, inner = false) {
   if (e.v !== undefined) return latex.get(e.v) ?? e.v;
@@ -26,6 +27,29 @@ export function sentence(e, latex) {
     case 'an': return `${sentence(e.a[0], latex)}, and ${sentence(e.a[1], latex)}`;
     default: return `$${tex(e, latex)}$`;
   }
+}
+const KIND = { mono: 'a monomorphism', epi: 'an epimorphism', incl: 'an inclusion' };
+/**
+ * The assumptions, with a morphism and what kind of morphism it is said together: "f : X ↠ Y is an epimorphism of C"
+ * for a morphism and its epi assumption. An assumed morphism is a variable, so this reads "for every epimorphism f".
+ */
+export function assumptions(hyps, latex) {
+  const key = (e) => show(e), kinds = new Map();
+  for (const e of hyps) if (KIND[e.t]) kinds.set(key(e.a[0]) + ' ' + key(e.a[1]), e);
+  const told = new Set();
+  const out = [];
+  for (const e of hyps) {
+    if (e.t === 'hom') {
+      const k = kinds.get(key(e.a[0]) + ' ' + key(e.a[3]));
+      if (k) {
+        told.add(k);
+        out.push(`$${tex(e.a[0], latex)} : ${tex(e.a[1], latex)} ${arrowFor(k.t)} ${tex(e.a[2], latex)}$ is ${KIND[k.t]} of $${tex(e.a[3], latex)}$`);
+        continue;
+      }
+    }
+    out.push(e);
+  }
+  return out.filter((e) => !told.has(e)).map((e) => (typeof e === 'string' ? e : sentence(e, latex)));
 }
 const WHY = {
   eq_refl: 'everything equals itself', eq_sym: 'equality is symmetric', eq_trans: 'equality is transitive',

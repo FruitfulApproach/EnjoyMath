@@ -37,6 +37,7 @@ const HEADLINES = {
   'add-tag': (m) => `Add the tag “${m.name}”`,
   'edit-tag': (m) => (m.title ? `Rename the topic “${m.name}” to “${m.title}”` : `Edit the remark on the topic “${m.name}”`),
   'edit-tags': (m) => `Tag “${m.name}”`,
+  'add-proof': (m) => `Add the proof “${m.name}”`,
   'delete-diagram': (m) => `Delete the diagram “${m.path.split('/').pop().replace(/\.json$/, '').replaceAll('-', ' ')}”`,
 };
 
@@ -55,12 +56,12 @@ function drawings(blocks) {
 export function buildIssue(meta, blocks = {}, note = '') {
   // An answer to a proposal is a comment on its issue. The mark tells whether it has arrived; the first line stays the writer's own.
   if (meta.action === 'reply') return { title: `Comment on proposal #${meta.issue}`, body: `${note.trim()}\n\n<!-- "id":"${meta.id}" -->` };
-  const headline = HEADLINES[meta.action](meta);
+  const headline = (HEADLINES[meta.action] ?? ((m) => `${m.action}${m.name ? ` “${m.name}”` : ''}`))(meta);
   const parts = [`**${headline}**`, fence('json quiverdc', JSON.stringify(meta))];
   const links = drawings(blocks);
   if (links) parts.splice(1, 0, links);
   for (const [label, text] of Object.entries(blocks)) {
-    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule', 'chase', 'citation', 'tag'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
+    parts.push(`${label[0].toUpperCase()}${label.slice(1)}:`, fence(`${['diagram', 'category', 'functor', 'rule', 'chase', 'citation', 'tag', 'proof'].includes(label) ? 'json' : 'markdown'} ${label}`, text));
   }
   if (note.trim()) parts.push('Note:', note.trim());
   return { title: headline.replaceAll('`', ''), body: parts.join('\n\n') };

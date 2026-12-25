@@ -77,7 +77,13 @@
    "cat": "C",
    "x": 0,
    "y": 0,
-   "dashed": false
+   "dashed": false,
+   "options": [
+    0,
+    {
+     "curve": 3
+    }
+   ]
   },
   "8": {
    "id": 8,
@@ -173,7 +179,13 @@
    "tgt": 10,
    "x": 0,
    "y": 0,
-   "dashed": false
+   "dashed": false,
+   "options": [
+    0,
+    {
+     "curve": 3
+    }
+   ]
   }
  },
  "next": 14,

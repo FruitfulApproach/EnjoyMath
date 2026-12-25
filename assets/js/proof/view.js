@@ -9,19 +9,26 @@ import { newModel, sync, derive, names, assumeCommutes, applyFunctor, assumeProp
 import { validateModel, proofFiles } from './saved.js';
 import { specification, mmb, mm1 } from './mm0.js';
 import { check } from './verify.js';
-import { sentence, steps, story } from './words.js';
+import { sentence, steps, story, assumptions } from './words.js';
+import { lesson, upTo, reached } from './lesson.js';
 
 const KEPT = 'quiverdc.proving';
 let current = null; // the workspace on screen
 onTheme(() => current?.reload());
 
-export async function proofsView(main, slug) {
+export async function proofsView(main, slug, mode) {
   current?.stop();
   current = null;
   if (!slug) return list(main);
   let model = null;
   if (slug !== 'new') model = validateModel(await getJson(`proof_db/${slug}.json`) ?? {});
   else { try { model = validateModel(JSON.parse(localStorage.getItem(KEPT))); } catch { model = null; } }
+  if (mode === 'teach' && model) {
+    // The saved proof is the answer; the reader starts from its hypotheses.
+    const plan = lesson(model);
+    current = workspace(main, upTo(model, plan[0]?.at ?? model.log.length), slug, { answer: model, plan });
+    return;
+  }
   current = workspace(main, model ?? newModel(), slug);
 }
 
@@ -32,15 +39,39 @@ async function list(main) {
     h('h1', { textContent: 'Proofs' }),
     h('p', { textContent: 'Draw a diagram. Each thing you draw is an assumption or a construction, and what follows is proved in Metamath Zero and checked by its verifier.' }),
     h('p', {}, h('a', { className: 'btn btn-success btn-lg', href: '#/proofs/new', textContent: 'Draw a proof' })),
-    h('ul', { className: 'proof-list' }, ...all.map((p) => h('li', {}, h('a', { href: `#/proofs/${p.slug}`, textContent: p.title || p.slug }))))));
+    h('ul', { className: 'proof-list' }, ...all.map((p) => h('li', {}, h('a', { href: `#/proofs/${p.slug}`, textContent: p.title || p.slug }), ' ', h('a', { className: 'quiet', href: `#/proofs/${p.slug}/teach`, textContent: 'Teach me this proof' }))))));
 }
 
-function workspace(main, model, slug) {
+function workspace(main, model, slug, teach = null) {
   document.title = `${model.title || 'Draw a proof'} · QuiverDC`;
   const frame = h('iframe', { title: 'Quiver diagram editor', className: 'proof-frame' });
   const status = h('p', { className: 'proof-status', role: 'status' });
   const words = h('div', { className: 'proof-words' }), code = h('div', { className: 'proof-code', hidden: true });
   const said = h('p', { className: 'quiet', role: 'status' });
+  // ---- teaching ----
+  let lessonAt = 0;
+  const card = teach && h('div', { className: 'teach-step', role: 'status' });
+  /** Draws the answer as it stands before step k, and says what to do. */
+  function lessonShow() {
+    const { plan, answer } = teach, s = plan[lessonAt];
+    if (!s) {
+      card.replaceChildren(h('b', { textContent: plan.length ? 'Done. ' : 'Nothing to construct. ' }), withMath(plan.length ? 'You have rebuilt the proof.' : 'Everything follows once the hypotheses are drawn.'), ' ', h('a', { className: 'btn btn-sm btn-outline-primary', href: `#/proofs/${slug}`, textContent: 'See the saved proof' }));
+      return;
+    }
+    card.replaceChildren(h('b', { textContent: `Step ${lessonAt + 1} of ${plan.length}. ` }), withMath(s.hint), ' ',
+      h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary', textContent: 'Show me', onclick: () => lessonNext(true) }));
+  }
+  function lessonNext(shown = false) {
+    const { plan, answer } = teach;
+    lessonAt++;
+    const next = upTo(answer, plan[lessonAt]?.at ?? answer.log.length);
+    for (const k of Object.keys(model)) delete model[k];
+    Object.assign(model, next);
+    say(shown ? 'This is how it is done.' : 'Right.');
+    lessonShow(); reload(); update();
+  }
+  /** After every change: has the reader done the step? */
+  const lessonCheck = () => { if (teach && teach.plan[lessonAt] && reached(model, teach.answer, teach.plan[lessonAt].at)) lessonNext(); };
   const say = (text) => said.replaceChildren(withMath(text));
   const button = (text, act, kind = 'outline-primary') => h('button', { type: 'button', className: `btn btn-sm btn-${kind}`, textContent: text, onclick: act });
 
@@ -76,7 +107,7 @@ function workspace(main, model, slug) {
     const changed = sync(model, drawnNow()), named = nameUnnamed();
     if (changed || named || !shown) update();
   }
-  const stop = () => clearInterval(timer);
+  const stop = () => { clearInterval(timer); document.body.classList.remove('is-proving'); document.removeEventListener('keydown', onKey); };
   /** Whatever has no name and is no longer selected gets the one the proof calls it by, so the two agree. */
   function nameUnnamed() {
     const picked = new Set(win().quiverdcSelection()), cells = win().quiverdcCells(), byKey = new Map(Object.values(model.cells).map((c) => [c.key, c])), n = names(model), labels = {};
@@ -89,12 +120,13 @@ function workspace(main, model, slug) {
   // ---- what it says ----
   function keep() { if (slug === 'new') { try { localStorage.setItem(KEPT, JSON.stringify(model)); } catch { /* full or blocked */ } } }
   async function update() {
+    setTimeout(lessonCheck);
     keep();
     const d = derive(model), mine = ++run;
     shown = 'yes';
     const line = (text) => h('li', {}, withMath(text));
     const th = d.theorem;
-    const assumed = d.hyps.map((x) => line(`${sentence(x, d.latex)}.`));
+    const assumed = assumptions(d.hyps, d.latex).map((x) => line(`${x}.`));
     words.replaceChildren(
       ...d.problems.map((p) => h('p', { className: 'alert alert-warning' }, withMath(p))),
       ...(th ? [
@@ -193,6 +225,15 @@ function workspace(main, model, slug) {
     const b = h('button', { type: 'button', className: `nav-link${on ? ' active' : ''}`, textContent: text, onclick: () => { panel.hidden = false; other.hidden = true; b.parentNode.parentNode.querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b)); } });
     return h('li', { className: 'nav-item' }, b);
   };
+  // The editor has the whole window: the site's bar is folded to its menu button, and the proof is a panel over the drawing.
+  const panel = h('aside', { className: 'proving-proof', hidden: true, ariaLabel: 'The proof' });
+  const opener = button('Proof', () => show(panel.hidden), 'primary');
+  opener.ariaExpanded = 'false';
+  const show = (yes) => { panel.hidden = !yes; opener.ariaExpanded = String(yes); opener.classList.toggle('active', yes); if (yes) panel.querySelector('button').focus(); else opener.focus(); };
+  const onKey = (e) => { if (e.key === 'Escape' && !panel.hidden) show(false); };
+  document.addEventListener('keydown', onKey);
+  document.body.classList.add('is-proving');
+  window.addEventListener('routechange', () => { if (!frame.isConnected) stop(); }, { once: true });
   main.replaceChildren(h('div', { className: 'proving' },
     h('div', { className: 'proving-draw' },
       h('div', { className: 'proving-bar' }, title, h('label', {}, 'New objects in ', category), button('Start again', clear, 'link')),
@@ -201,12 +242,22 @@ function workspace(main, model, slug) {
         h('span', { className: 'proving-functor' }, button('Apply functor', functor), fName, ' to ', fTo)),
       h('div', { className: 'proving-bar' }, h('span', { textContent: 'Suppose the selected arrow is' }),
         button('monic', suppose('mono', 'monic')), button('epic', suppose('epi', 'epic')), button('an initial algebra', suppose('initial', 'an initial algebra')),
-        button('Fold into the selected algebra', fold)),
+        button('Fold into the selected algebra', fold),
+        slug !== 'new' && !teach ? h('a', { className: 'btn btn-sm btn-outline-primary', href: `#/proofs/${slug}/teach`, textContent: 'Teach me this proof' }) : '',
+        h('span', { className: 'proving-right' }, status, opener)),
+      card || '',
       said, frame),
-    h('div', { className: 'proving-proof' },
-      h('div', { className: 'proving-top' }, status, button('Save to the database…', save, 'success')),
+    Object.assign(panel, {}),
+  ));
+  panel.append(
+      h('div', { className: 'proving-top' }, button('Close', () => show(false)), button('Save to the database…', save, 'success')),
       h('ul', { className: 'nav nav-tabs' }, tab('In words', words, code, true), tab('MM0', code, words, false)),
-      words, code)));
+      words, code);
+  // One strip of tools, as few rows as the window allows.
+  const draw = main.querySelector('.proving-draw'), tools = h('div', { className: 'proving-tools' });
+  draw.prepend(tools);
+  tools.append(...draw.querySelectorAll(':scope > .proving-bar'));
+  if (teach) { document.title = `Learn: ${teach.answer.title} · QuiverDC`; lessonShow(); }
   reload();
   timer = setInterval(poll, 300);
   return { stop, reload: () => { if (ready() && !expecting) sync(model, drawnNow()); reload(); } };

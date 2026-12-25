@@ -725,3 +725,38 @@ a.cd-badge.is-commutes:hover, a.cd-badge.is-not:hover { filter: brightness(1.12)
 @media (max-width: 62rem) { .proving { grid-template-columns: minmax(0, 1fr); } .proof-frame { height: 26rem; } }
 .proving-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .75rem; }
 .proving-top p { margin: 0; }
+/* Drawing a proof: the editor has the whole window. The site's bar is folded to its menu button at every width, and
+   the proof is a panel that opens over the drawing. */
+body.is-proving { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+body.is-proving .site-bar { padding-block: .15rem; position: relative; }
+body.is-proving .site-bar .navbar-toggler { display: block; }
+body.is-proving .site-bar .navbar-collapse { flex-basis: 100%; flex-grow: 1; }
+body.is-proving .site-bar .navbar-collapse:not(.show):not(.collapsing) { display: none !important; }
+body.is-proving .site-bar .navbar-nav { flex-direction: column; }
+body.is-proving #main { flex: 1; min-height: 0; padding: 0; max-width: none; display: flex; }
+body.is-proving #main ~ * { display: none; }
+body.is-proving .proving { flex: 1; min-width: 0; display: flex; padding: 0; gap: 0; position: relative; }
+body.is-proving .proving-draw { flex: 1; min-height: 0; gap: .25rem; }
+body.is-proving .proving-bar { padding-inline: .5rem; gap: .35rem .5rem; } body.is-proving .proving-bar:first-child { padding-top: .35rem; }
+body.is-proving .proving-draw > p { padding-inline: .5rem; min-height: 0; }
+body.is-proving .proof-frame { flex: 1; min-height: 0; height: auto; border: 0; border-top: 1px solid var(--quiverdc-rule); border-radius: 0; }
+.proving-right { margin-left: auto; display: inline-flex; align-items: center; gap: .6rem; } .proving-right .proof-status { min-height: 0; margin: 0; }
+body.is-proving .proving-proof { position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: min(34rem, 100%); overflow: auto; padding: .75rem 1rem 1.5rem; background: var(--bs-body-bg); border-left: 1px solid var(--quiverdc-rule); box-shadow: -.5rem 0 1.5rem rgba(0, 0, 0, .25); }
+body.is-proving .proving-proof[hidden] { display: none; }
+body.is-proving #main > :not(.proving) { display: none; }
+.proving-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; padding: .35rem .5rem 0; } .proving-tools .proving-bar { display: contents; }
+.proving-tools .proof-title { width: min(16rem, 100%); }
+/* Phones. A page's buttons wrap to a new row instead of running off the screen or squeezing their words onto
+   several lines. */
+.page-acts { flex-wrap: wrap; } .page-acts .btn { white-space: nowrap; }
+/* Drawing a proof on a phone: the tools are one row that scrolls sideways, so the editor keeps the screen. */
+@media (max-width: 575.98px) {
+  body.is-proving .proving-tools { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .35rem; scrollbar-width: thin; }
+  body.is-proving .proving-tools > *, body.is-proving .proving-tools .proving-bar > * { flex: none; }
+  body.is-proving .proving-tools .proof-title { width: 11rem; }
+  body.is-proving .proving-right { margin-left: 0; }
+  body.is-proving .proving-right .proof-status { white-space: nowrap; }
+}
+/* Teach me this proof, for proofs made by drawing. */
+.teach-step { margin: 0 .5rem .25rem; padding: .45rem .75rem; border-radius: .5rem; background: var(--quiverdc-sheet, rgba(127,127,127,.12)); border: 1px solid var(--quiverdc-rule); }
+.teach-step .btn { margin-left: .35rem; }

@@ -170,3 +170,58 @@ test('a hook-tailed arrow is an inclusion in a concrete category: cancelled on t
   assert.ok(said.includes(JSON.stringify(t('eq', { v: 'i' }, { v: 'j' }))));
   assert.ok(d.hyps.some((h) => h.t === 'conc') && d.hyps.some((h) => h.t === 'incl'));
 });
+
+test('every kind of proposal can be written as an issue, a proof too', async () => {
+  const { buildIssue } = await import('../assets/js/format.js');
+  const plan = readFileSync(new URL('../assets/js/plan.js', import.meta.url), 'utf8');
+  const actions = [...new Set([...plan.matchAll(/case '([a-z-]+)':/g)].map((x) => x[1]))];
+  assert.ok(actions.includes('add-proof'));
+  for (const action of actions) assert.doesNotThrow(() => buildIssue({ action, id: 'x', name: 'N', path: 'rule_db/n.json', issue: 1, tag: 't', tags: [], part: 'p' }, {}, ''), action);
+  const made = buildIssue({ action: 'add-proof', id: 'x', name: 'My test proof' }, { proof: '{}' }, 'Please');
+  assert.match(made.title, /My test proof/);
+  assert.match(made.body, /```json proof/);
+});
+
+test('Teach me this proof: every saved proof can be walked, and each step is noticed only once it is done', async () => {
+  const { readdirSync } = await import('node:fs');
+  const { lesson, upTo, reached } = await import('../assets/js/proof/lesson.js');
+  const { validateModel } = await import('../assets/js/proof/saved.js');
+  const dir = new URL('../proof_db/', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json') && x !== 'index.json')) {
+    const m = validateModel(JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
+    assert.deepEqual(derive(upTo(m, m.log.length)).goals, derive(m).goals, `${f}: replaying the log gives back the proof`);
+    for (const s of lesson(m)) {
+      assert.ok(!reached(upTo(m, s.at), m, s.at), `${f}: step ${s.at} is not done before it is done`);
+      assert.ok(reached(upTo(m, s.at + 1), m, s.at), `${f}: step ${s.at} is noticed once done`);
+      assert.ok(s.hint.length > 10);
+    }
+  }
+});
+
+test('each look of an arrow has its meaning: epi only for every epimorphism, corners and adjunctions are not morphisms', async () => {
+  const { meanings, STYLES } = await import('../assets/js/proof/styles.js');
+  const { assumptions } = await import('../assets/js/proof/words.js');
+  const look = (style, level) => ({ kind: 'arrow', options: [{ style: { name: 'arrow', ...style }, ...(level ? { level } : {}) }] });
+  assert.deepEqual(meanings(look({ head: { name: 'epi' } })).map((s) => s.property), ['epi']);
+  assert.deepEqual(meanings(look({ tail: { name: 'mono' } })).map((s) => s.property), ['mono']);
+  assert.ok(meanings({ kind: 'arrow', options: [{ style: { name: 'corner' } }] })[0].notArrow);
+  assert.ok(meanings({ kind: 'arrow', options: [{ style: { name: 'adjunction' } }] })[0].notArrow);
+  assert.ok(meanings(look({}, 2))[0].notArrow, 'a 2-cell');
+  assert.ok(meanings(look({ body: { name: 'dotted' } }))[0].plain);
+  assert.equal(meanings(look({})).length, 0, 'a plain arrow means nothing more');
+  assert.ok(STYLES.length >= 19);
+  // In words, a morphism and its kind are said together.
+  const m = newModel();
+  sync(m, [O(1, 'X'), O(2, 'Y'), { key: 3, level: 1, source: 1, target: 2, label: 'f', options: [{ style: { name: 'arrow', head: { name: 'epi' } } }] }]);
+  const d = derive(m);
+  const said = assumptions(d.hyps, d.latex).join(' | ');
+  assert.match(said, /\\twoheadrightarrow/);
+  assert.match(said, /an epimorphism/);
+  assert.doesNotMatch(said, /is epic/);
+  // A pullback corner drawn between two arrows is left out, with a note, instead of becoming a morphism.
+  const k = newModel();
+  sync(k, [O(1, 'X'), O(2, 'Y'), { key: 3, level: 1, source: 1, target: 2, label: '', options: [{ style: { name: 'corner' } }] }]);
+  const e = derive(k);
+  assert.ok(e.problems.some((p) => /pullback/.test(p)));
+  assert.ok(!e.hyps.some((h) => h.t === 'hom'));
+});

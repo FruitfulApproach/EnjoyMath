@@ -150,7 +150,7 @@ async function route() {
     else if (view === 'chases' && rest.length > 1) await chaseView(main, rest[0], rest[1]);
     else if (view === 'chases') { document.title = 'Diagram chases · QuiverDC'; await chasesView(main, arg); }
     else if (view === 'prove') await prover(main, rest[0], rest[1]);
-    else if (view === 'proofs') await proofsView(main, rest[0]);
+    else if (view === 'proofs') await proofsView(main, rest[0], rest[1]);
     else if (view === 'tags' && arg) await tagView(main, arg, pages, pageOf);
     else if (view === 'tags') { document.title = 'Topics · QuiverDC'; await tagsView(main); }
     else if (view === 'proposal') await proposalView(main, arg);

@@ -66,9 +66,13 @@ export function initPropose() {
   el('propose-modal').addEventListener('shown.bs.modal', () => el('propose-body').querySelector('input,textarea')?.focus());
   el('propose-form').onsubmit = async (e) => {
     e.preventDefault();
-    const fail = (...m) => el('propose-error').replaceChildren(...m), p = current.build();
-    if (typeof p === 'string') return fail(p);
-    if (await send(p, fail, current.draft)) { current.onSent?.(); modal().hide(); }
+    const fail = (...m) => el('propose-error').replaceChildren(...m);
+    // Whatever goes wrong is said in the dialog: a button that does nothing tells the reader nothing.
+    try {
+      const p = current.build();
+      if (typeof p === 'string') return fail(p);
+      if (await send(p, fail, current.draft)) { current.onSent?.(); modal().hide(); }
+    } catch (e) { console.error(e); fail(`This could not be saved: ${e.message}. Please report it.`); }
     return null;
   };
 }

@@ -1,6 +1,7 @@
 // What has been drawn, and what follows from it. The model only records cells and choices; derive() reads it as
 // assumptions, constructions and a theorem with a proof by the axioms in mm0.js. No DOM in here.
 import { v, t, by, same } from './mm0.js';
+import { meanings } from './styles.js';
 
 export const newModel = () => ({ version: 1, title: '', categories: ['C'], current: 'C', cells: {}, next: 1, equations: [], functors: [], log: [] });
 const note = (m, text) => { m.log.push(text); };
@@ -95,20 +96,23 @@ export function derive(m) {
 
   // Properties said with “for every”: {id, kind: mono | epi | initial, of: arrow, F: functor of an initial algebra}.
   const props = new Map((m.properties ?? []).map((P) => [P.id, P]));
-  // An arrow drawn with a vee tail is monic, and one with two heads is epic, when it is a variable: an arrow that is
-  // assumed, not a composite, an identity or an image.
-  const drawnAs = (c, end, name) => (c.options ?? []).some((o) => o?.style?.[end]?.name === name);
+  // The look of an arrow says what it is (styles.js): a vee tail is monic, two heads epic, a hook an inclusion. This
+  // holds for a variable, an arrow that is assumed: “for every f : X ↠ Y” ranges over epimorphisms only. A composite,
+  // an identity or an image drawn the same way is not supposed to be one: that would have to be proved.
+  const notArrow = new Set();
   for (const c of Object.values(m.cells)) {
-    if (c.kind !== 'arrow' || c.gone || c.image || c.fold) continue;
-    if (drawnAs(c, 'tail', 'mono') && !m.properties?.some((P) => P.kind === 'mono' && P.of === c.id)) props.set(`tail ${c.id}`, { id: `tail ${c.id}`, kind: 'mono', of: c.id, drawn: true });
-    if (drawnAs(c, 'tail', 'hook')) props.set(`hook ${c.id}`, { id: `hook ${c.id}`, kind: 'incl', of: c.id, drawn: true });
-    if (drawnAs(c, 'head', 'epi') && !m.properties?.some((P) => P.kind === 'epi' && P.of === c.id)) props.set(`head ${c.id}`, { id: `head ${c.id}`, kind: 'epi', of: c.id, drawn: true });
+    if (c.kind !== 'arrow' || c.gone) continue;
+    for (const s of meanings(c)) {
+      if (s.notArrow) { notArrow.add(c.id); problems.push(`$${name.get(c.id) || '\\cdot'}$ is drawn as ${s.say}. It is left out of the proof.`); }
+      else if (s.property && !c.image && !c.fold && !m.properties?.some((P) => P.kind === s.property && P.of === c.id)) props.set(`${s.property} ${c.id}`, { id: `${s.property} ${c.id}`, kind: s.property, of: c.id, drawn: true });
+      else if (s.plain && !c.image) problems.push(`$${name.get(c.id)}$ is ${s.say}.`);
+    }
   }
   const propHyp = (P) => { const C = catVar(m.cells[P.of].cat), a = cell(P.of).term; return assume(P.kind === 'initial' ? t('init', a, funHyp(functors.get(P.F)).says.a[0], C) : t(P.kind, a, C), 5); };
   const algebra = (x, Fv) => { const [, from, to] = x.typing.says.a; if (!same(from, t('fob', Fv, to))) throw new Error('An algebra is an arrow $F(A) \\to A$.'); return to; };
 
   const info = new Map(); // id -> {term, typing}
-  const arrows = Object.values(m.cells).filter((c) => c.kind === 'arrow');
+  const arrows = Object.values(m.cells).filter((c) => c.kind === 'arrow' && !notArrow.has(c.id));
   const visiting = new Set();
   function cell(id) {
     if (info.has(id)) return info.get(id);
@@ -149,17 +153,21 @@ export function derive(m) {
   }
 
   const usable = (c) => {
-    if (c.kind === 'other') return false;
+    if (c.kind === 'other' || notArrow.has(c.id)) return false;
     if (c.kind === 'object') return true;
     const a = m.cells[c.src], b = m.cells[c.tgt];
     return a?.kind === 'object' && b?.kind === 'object' && a.cat === b.cat;
   };
   const all = Object.values(m.cells), drawn = new Set();
   for (const c of all) {
+    if (notArrow.has(c.id)) continue;
     if (!usable(c)) { if (!c.gone) problems.push(c.kind === 'other' ? 'Arrows between arrows are not part of the logic yet.' : `The arrow $${name.get(c.id)}$ joins two categories, which only a functor can do.`); continue; }
     try { cell(c.id); drawn.add(c.id); } catch (e) { problems.push(e.message); }
-    if (c.dashed && !c.gone && !c.image) problems.push(`$${name.get(c.id)}$ is dashed. “There is” is not part of the logic yet, so it is read as given.`);
   }
+
+  // What an arrow is supposed to be is part of the statement, whether or not a step uses it: a two-headed f means
+  // “for every epimorphism f”, not “for every morphism f”.
+  for (const P of props.values()) if (drawn.has(P.of) && (!P.drawn || cell(P.of).made === 'assumed')) { try { propHyp(P); } catch (e) { problems.push(e.message); } }
 
   // Terms of paths: [a1, a2, …] in the order applied is (… ∘ a2) ∘ a1.
   const term = (path, C) => path.map((id) => cell(id).term).reduceRight((acc, f) => (acc ? t('comp', C, acc, f) : f), null);
