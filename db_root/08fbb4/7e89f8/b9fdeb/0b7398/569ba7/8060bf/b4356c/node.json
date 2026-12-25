@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "key": "b4356cc7b34a90252f9bca14",
+ "dir": "b4356c",
+ "slug": "commutes",
+ "vars": {
+  "cats": [
+   0
+  ],
+  "ids": {
+   "1": 1,
+   "2": 2,
+   "3": 4,
+   "4": 3,
+   "5": 5,
+   "6": 6,
+   "7": 7
+  }
+ },
+ "n": 8,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [
+   "C"
+  ],
+  "current": "C",
+  "cells": {
+   "1": {
+    "id": 1,
+    "key": null,
+    "kind": "object",
+    "label": "Z",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 1
+   },
+   "2": {
+    "id": 2,
+    "key": null,
+    "kind": "object",
+    "label": "Y",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 1,
+    "y": 0
+   },
+   "3": {
+    "id": 3,
+    "key": null,
+    "kind": "object",
+    "label": "W",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 2,
+    "y": 1
+   },
+   "4": {
+    "id": 4,
+    "key": null,
+    "kind": "arrow",
+    "label": "f",
+    "cat": "C",
+    "src": 1,
+    "tgt": 2,
+    "x": 0,
+    "y": 0
+   },
+   "5": {
+    "id": 5,
+    "key": null,
+    "kind": "arrow",
+    "label": "g",
+    "cat": "C",
+    "src": 2,
+    "tgt": 3,
+    "x": 0,
+    "y": 0
+   },
+   "6": {
+    "id": 6,
+    "key": null,
+    "kind": "arrow",
+    "label": "h",
+    "cat": "C",
+    "src": 1,
+    "tgt": 3,
+    "x": 0,
+    "y": 0,
+    "options": [
+     2
+    ]
+   },
+   "7": {
+    "id": 7,
+    "key": null,
+    "kind": "arrow",
+    "label": "g \\circ f",
+    "cat": "C",
+    "src": 1,
+    "tgt": 3,
+    "x": 0,
+    "y": 0,
+    "options": [
+     2,
+     {
+      "curve": 3
+     }
+    ]
+   }
+  },
+  "next": 8,
+  "equations": [
+   {
+    "l": [
+     4,
+     5
+    ],
+    "r": [
+     6
+    ]
+   },
+   {
+    "l": [
+     4,
+     5
+    ],
+    "r": [
+     7
+    ]
+   }
+  ],
+  "functors": [],
+  "log": [],
+  "reads": "statement"
+ },
+ "step": {
+  "mm0": "-- nothing is stated",
+  "english": [
+   {
+    "head": "It says",
+    "items": [
+     "Nothing yet: a statement needs a dotted or a dashed arrow."
+    ]
+   }
+  ]
+ },
+ "theorem": null,
+ "children": [
+  {
+   "dir": "c8a935",
+   "slug": "delete_(9)",
+   "key": "c8a935246a3401f2fa2a8abe"
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "v": 1,
+ "key": "acf5b0fa9e473b18b648bc42",
+ "dir": "acf5b0",
+ "slug": "change_(7)",
+ "vars": {
+  "cats": [
+   0
+  ],
+  "ids": {
+   "1": 1,
+   "2": 2,
+   "3": 4,
+   "4": 3,
+   "5": 5,
+   "6": 7
+  }
+ },
+ "n": 8,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [
+   "C"
+  ],
+  "current": "C",
+  "cells": {
+   "1": {
+    "id": 1,
+    "key": null,
+    "kind": "object",
+    "label": "Z",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 1,
+    "y": 0
+   },
+   "2": {
+    "id": 2,
+    "key": null,
+    "kind": "object",
+    "label": "Y",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 1,
+    "y": 1
+   },
+   "3": {
+    "id": 3,
+    "key": null,
+    "kind": "object",
+    "label": "W",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 2,
+    "y": 1
+   },
+   "4": {
+    "id": 4,
+    "key": null,
+    "kind": "arrow",
+    "label": "f",
+    "cat": "C",
+    "src": 1,
+    "tgt": 2,
+    "x": 0,
+    "y": 0,
+    "options": [
+     2
+    ]
+   },
+   "5": {
+    "id": 5,
+    "key": null,
+    "kind": "arrow",
+    "label": "g",
+    "cat": "C",
+    "src": 2,
+    "tgt": 3,
+    "x": 0,
+    "y": 0,
+    "options": [
+     2
+    ]
+   },
+   "6": {
+    "id": 6,
+    "key": null,
+    "kind": "arrow",
+    "label": "g \\circ f",
+    "cat": "C",
+    "src": 1,
+    "tgt": 3,
+    "x": 0,
+    "y": 0,
+    "dashed": true,
+    "options": [
+     0,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "next": 7,
+  "equations": [
+   {
+    "l": [
+     4,
+     5
+    ],
+    "r": [
+     6
+    ]
+   }
+  ],
+  "functors": [],
+  "log": [],
+  "reads": "statement"
+ },
+ "step": {
+  "mm0": "def says (C Z Y W f g: set) {.g_circ_f: set}: wff =\n$ im (an (cat C) (an (obj Z C) (an (obj Y C) (an (obj W C) (an (hom f Z Y C) (hom g Y W C)))))) (ex g_circ_f (an (hom g_circ_f Z W C) (eq (comp C g f) g_circ_f))) $;",
+  "english": [
+   {
+    "head": "Given",
+    "items": [
+     "$\\mathcal{C}$ is a category.",
+     "$Z$ is an object of $\\mathcal{C}$.",
+     "$Y$ is an object of $\\mathcal{C}$.",
+     "$W$ is an object of $\\mathcal{C}$.",
+     "$f : Z \\to Y$ is a morphism of $\\mathcal{C}$.",
+     "$g : Y \\to W$ is a morphism of $\\mathcal{C}$."
+    ]
+   },
+   {
+    "head": "It says",
+    "items": [
+     {
+      "text": "there is $g \\circ f$ such that",
+      "items": [
+       "$g \\circ f : Z \\to W$ is a morphism of $\\mathcal{C}$.",
+       "$g \\circ f = g \\circ f$."
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "theorem": null,
+ "children": [],
+ "info": {
+  "title": "Compatible arrows compose",
+  "category": "Any category",
+  "tags": [
+   "axiom"
+  ]
+ }
+}
