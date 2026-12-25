@@ -17,7 +17,10 @@ export const TERMS = [
   ['mono', [1, 1], 0], ['epi', [1, 1], 0], ['init', [1, 1, 1], 0], ['fold', [1, 1, 1], 1],
   // conc C: the objects of C are sets with structure and its arrows are maps. incl f C: f is the inclusion of a subset.
   ['conc', [1], 0], ['incl', [1, 1], 0],
+  // “There is”: im p q is p implies q; ex x p binds x, and p may mention it.
+  ['im', [0, 0], 0], ['ex', [{ s: 1, bound: true }, { s: 0, deps: [0] }], 0], ['al', [{ s: 1, bound: true }, { s: 0, deps: [0] }], 0],
 ];
+const argSort = (a) => (typeof a === 'number' ? a : a.s);
 
 const [C, D, F, f, g, h, f2, g2, X, Y, Z, W] = ['C', 'D', 'F', 'f', 'g', 'h', 'f2', 'g2', 'X', 'Y', 'Z', 'W'].map(v);
 const cat = (c) => t('cat', c), obj = (x, c) => t('obj', x, c), hom = (m, x, y, c) => t('hom', m, x, y, c), eq = (a, b) => t('eq', a, b);
@@ -57,8 +60,38 @@ export const AXIOMS = [
   ['incl_cancel', ['C', 'f', 'x', 'y', 'W', 'X', 'Y'], [cat(C), t('conc', C), t('incl', f, C), hom(f, X, Y, C), hom(x, W, X, C), hom(y, W, X, C), eq(comp(C, f, x), comp(C, f, y))], eq(x, y)],
   ['incl_unique', ['C', 'f', 'g', 'X', 'Y'], [t('conc', C), t('incl', f, C), t('incl', g, C), hom(f, X, Y, C), hom(g, X, Y, C)], eq(f, g)],
   ['fold_unique', ['C', 'F', 'a', 'b', 'A', 'B', 'h'], [...algebras, hom(h, A, B, C), eq(comp(C, h, a), comp(C, b, fmap(F, h)))], eq(h, fold(F, a, b))],
+  ['hom_cong', ['f', 'g', 'X', 'Y', 'C'], [eq(f, g), hom(g, X, Y, C)], hom(f, X, Y, C)],
 ];
-const isWff = (name) => name === 'p' || name === 'q';
+// Reasoning under a supposition (“given u = w”, “given p(v) and p(v')”, “given there is such a d”): implication, with
+// the two axioms of propositional logic, modus ponens, and each axiom above also written as one implication (name_c).
+// From these any proof can be carried out under a supposition (deduce.js).
+const E = v('e'), R = v('r'), im = (p, q) => t('im', p, q);
+AXIOMS.push(
+  ['and_l', ['p', 'q'], [t('an', P, Q)], P],
+  ['and_r', ['p', 'q'], [t('an', P, Q)], Q],
+  ['ax_mp', ['p', 'q'], [P, im(P, Q)], Q],
+  ['ax_1', ['p', 'q'], [], im(P, im(Q, P))],
+  ['ax_2', ['p', 'q', 'r'], [], im(im(P, im(Q, R)), im(im(P, Q), im(P, R)))],
+  ['im_id', ['p'], [], im(P, P)],
+  ['imp_curry', ['p', 'q', 'r'], [im(t('an', P, Q), R)], im(P, im(Q, R))],
+);
+for (const [name, vars, hyps, concl] of [...AXIOMS]) if (hyps.length) AXIOMS.push([`${name}_c`, vars, [], hyps.reduceRight((acc, h) => im(h, acc), concl)]);
+// “There is” and “for every”. x is bound: the other variables cannot mention it unless they say so (p: wff x).
+const bx = { n: 'x', s: 1, bound: true }, px = { n: 'p', s: 0, deps: ['x'] };
+AXIOMS.push(
+  // Here is one (a), so there is one: if every x equal to a has p, then some x has p.
+  ['ex_intro', [bx, 'a', px], [im(eq(x, a), P)], t('ex', x, P)],
+  ['ctx_ex_intro', [bx, 'e', 'a', px], [im(E, im(eq(x, a), P))], im(E, t('ex', x, P))],
+  // What holds of an x nothing else is said of holds of every x.
+  ['al_gen', [bx, px], [P], t('al', x, P)],
+  ['ctx_al_gen', [bx, 'e', px], [im(E, P)], im(E, t('al', x, P))],
+  // If some x has p, and q follows from p for any x, then q (which cannot mention x).
+  ['ex_elim', [bx, px, 'q'], [t('ex', x, P), im(P, Q)], Q],
+);
+const isWff = (name) => ['p', 'q', 'r', 'e'].includes(name);
+/** A variable: {n: name, s: 0 wff | 1 set, bound, deps: [names of bound variables it may mention]}. */
+const spec = (x) => (typeof x === 'string' ? { n: x, s: isWff(x) ? 0 : 1, bound: false, deps: [] } : { bound: false, deps: [], ...x });
+const names = (vars) => vars.map((x) => spec(x).n);
 const axiomIndex = new Map(AXIOMS.map((x, i) => [x[0], i])), termIndex = new Map(TERMS.map((x, i) => [x[0], i]));
 
 /** e with the variables replaced. */
@@ -66,6 +99,7 @@ export const subst = (e, by) => (e.v !== undefined ? (by[e.v] ?? (() => { throw 
 
 /** A step by an axiom: checks that the proofs given are exactly what it asks for. */
 export function by(axiom, withWhat, of = []) {
+  if (!axiomIndex.has(axiom)) throw new Error(`no axiom ${axiom}`);
   const [, , hyps, concl] = AXIOMS[axiomIndex.get(axiom)];
   hyps.forEach((hp, i) => { const want = subst(hp, withWhat); if (!of[i] || !same(of[i].says, want)) throw new Error(`${axiom}: needs ${show(want)}`); });
   if (of.length !== hyps.length) throw new Error(`${axiom}: wrong number of premises`);
@@ -73,24 +107,36 @@ export function by(axiom, withWhat, of = []) {
 }
 
 const math = (e) => `$ ${show(e)} $`;
-const binders = (vars) => [...new Set(vars.map(([, s]) => s))].map((s) => ` (${vars.filter((x) => x[1] === s).map(([n]) => n).join(' ')}: ${s})`).join('');
+const SORT = ['wff', 'set'];
+/** Variables as MM0 writes them: {z: set} for a bound one, (e: wff z) for one that may mention it, (C X: set) for the rest. */
+const binders = (vars) => {
+  const vs = vars.map(spec), sig = (x) => `${x.bound ? '{' : '('}${SORT[x.s]}${x.deps.length ? ' ' + x.deps.join(' ') : ''}`;
+  if (vs.every((x) => !x.bound && !x.deps.length)) return [...new Set(vs.map((x) => x.s))].map((s) => ` (${vs.filter((x) => x.s === s).map((x) => x.n).join(' ')}: ${SORT[s]})`).join('');
+  const groups = [];
+  for (const x of vs) { const last = groups.at(-1); if (last && sig(last[0]) === sig(x)) last.push(x); else groups.push([x]); }
+  return groups.map((g) => { const x = g[0], [o, c] = x.bound ? ['{', '}'] : ['(', ')']; return ` ${o}${g.map((y) => y.n).join(' ')}: ${SORT[x.s]}${x.deps.length ? ' ' + x.deps.join(' ') : ''}${c}`; }).join('');
+};
 const statement = (kind, name, vars, hyps, concl) => `${kind} ${name}${binders(vars)}:\n  ${[...hyps, concl].map(math).join(' >\n  ')};`;
+const termDecl = ([name, args, ret]) => (args.every((a) => typeof a === 'number')
+  ? `term ${name}: ${[...args, ret].map((s) => SORT[s]).join(' > ')};`
+  : `term ${name}${binders(args.map((a, i) => ({ n: `v${i}`, s: a.s, bound: !!a.bound, deps: (a.deps ?? []).map((j) => `v${j}`) })))}: ${SORT[ret]};`);
+/** The theorem's variables: its bound ones (one for each “there is”) first. */
+const thmVars = (thm) => [...(thm.bound ?? []).map((n) => ({ n, s: 1, bound: true })), ...thm.vars];
 
 export function foundations() {
   const sorts = 'delimiter $ ( ) $;\nprovable sort wff;\nsort set;\n';
-  const sortName = (s) => SORTS[s][0];
-  const terms = TERMS.map(([name, args, ret]) => `term ${name}: ${[...args, ret].map(sortName).join(' > ')};`).join('\n');
-  const axioms = AXIOMS.map(([name, vars, hyps, concl]) => statement('axiom', name, vars.map((n) => [n, isWff(n) ? 'wff' : 'set']), hyps, concl)).join('\n');
+  const terms = TERMS.map(termDecl).join('\n');
+  const axioms = AXIOMS.map(([name, vars, hyps, concl]) => statement('axiom', name, vars, hyps, concl)).join('\n');
   return `${sorts}\n${terms}\n\n${axioms}\n`;
 }
 
 /** theorem = {name, vars: [names, all sets], hyps: [expressions], concl, proof}. */
-export const specification = (thm) => `${foundations()}\n${statement('theorem', thm.name, thm.vars.map((n) => [n, 'set']), thm.hyps, thm.concl)}\n`;
+export const specification = (thm) => `${foundations()}\n${statement('theorem', thm.name, thmVars(thm), thm.hyps, thm.concl)}\n`;
 
 /** The same theorem with its proof, written as MM1 (the authoring language of MM0). */
 export function mm1(thm) {
   const term = (p) => (p.hyp !== undefined ? `h${p.hyp + 1}` : p.of.length ? `(${p.ax} ${p.of.map(term).join(' ')})` : p.ax);
-  return `pub theorem ${thm.name}${binders(thm.vars.map((n) => [n, 'set']))}\n${thm.hyps.map((x, i) => `  (h${i + 1}: ${math(x)})`).join('\n')}:\n  ${math(thm.concl)} =\n'${term(thm.proof)};\n`;
+  return `pub theorem ${thm.name}${binders(thmVars(thm))}\n${thm.hyps.map((x, i) => `  (h${i + 1}: ${math(x)})`).join('\n')}:\n  ${math(thm.concl)} =\n'${term(thm.proof)};\n`;
 }
 
 // ---- the binary proof file (mm0-c/mmb.md) ----
@@ -103,12 +149,15 @@ class Bytes {
   cmd(op, data = 0) { if (!data) this.u8(op); else if (data < 256) { this.u8(op | 0x40); this.u8(data); } else if (data < 65536) { this.u8(op | 0x80); this.le(data, 2); } else { this.u8(op | 0xc0); this.le(data, 4); } }
   align() { while (this.b.length % 8) this.u8(0); }
   set(at, x, n) { for (let i = 0; i < n; i++) { this.b[at + i] = x % 256; x = Math.floor(x / 256); } }
-  type(sort) { this.le(0, 7); this.u8(sort); } // a regular variable that depends on nothing
+  /** A variable's type: the bound variables it depends on (bit i for the i-th), its sort, and whether it is bound. */
+  type(sort, deps = 0, bound = false) { this.le(deps, 7); this.u8(sort | (bound ? 0x80 : 0)); }
 }
 
 export function mmb(thm) {
-  const rules = [...AXIOMS.map(([name, vars, hyps, concl]) => ({ name, vars: vars.map((n) => [n, isWff(n) ? 0 : 1]), hyps, concl, stmt: STMT.axiom })),
-    { name: thm.name, vars: thm.vars.map((n) => [n, 1]), hyps: thm.hyps, concl: thm.concl, proof: thm.proof, stmt: STMT.thm }];
+  const rules = [...AXIOMS.map(([name, vars, hyps, concl]) => ({ name, vars: vars.map(spec), hyps, concl, stmt: STMT.axiom })),
+    { name: thm.name, vars: thmVars(thm).map(spec), hyps: thm.hyps, concl: thm.concl, proof: thm.proof, stmt: STMT.thm }];
+  /** [sort, deps bits, bound] for each variable, with bound variables numbered in order. */
+  const types = (vars) => { const bv = vars.filter((x) => x.bound).map((x) => x.n); return vars.map((x) => [x.s, x.bound ? 1 << bv.indexOf(x.n) : x.deps.reduce((m, d) => m | (1 << bv.indexOf(d)), 0), x.bound]); };
   const out = new Bytes();
   out.le(0x42304d4d, 4); out.u8(1); out.u8(SORTS.length); out.le(0, 2); out.le(TERMS.length, 4); out.le(rules.length, 4);
   const at = out.length; out.le(0, 24); // p_terms, p_thms, p_proof, reserved, p_index
@@ -119,15 +168,17 @@ export function mmb(thm) {
   TERMS.forEach(([, args, ret], i) => {
     out.align();
     out.set(termTable + i * 8, args.length, 2); out.set(termTable + i * 8 + 2, ret, 1); out.set(termTable + i * 8 + 4, out.length, 4);
-    for (const s of [...args, ret]) out.type(s);
+    const bv = args.filter((a) => a.bound).length;
+    args.forEach((a, k) => { if (typeof a === 'number') out.type(a); else if (a.bound) out.type(a.s, 1 << args.slice(0, k).filter((y) => y.bound).length, true); else out.type(a.s, (a.deps ?? []).reduce((m, j) => m | (1 << args.slice(0, j).filter((y) => y.bound).length), 0)); });
+    out.type(ret); void bv;
   });
-  const index = (rule) => new Map(rule.vars.map(([n], i) => [n, i]));
+  const index = (rule) => new Map(rule.vars.map((x, i) => [x.n, i]));
   const variable = (slot, name) => { if (!slot.has(name)) throw new Error(`${name} is not a variable of the theorem`); return slot.get(name); };
   rules.forEach((rule, i) => {
     const slot = index(rule);
     out.align();
     out.set(thmTable + i * 8, rule.vars.length, 2); out.set(thmTable + i * 8 + 4, out.length, 4);
-    for (const [, s] of rule.vars) out.type(s);
+    for (const [s, deps, bound] of types(rule.vars)) out.type(s, deps, bound);
     const unify = (e) => { if (e.v !== undefined) out.cmd(UNIFY.ref, variable(slot, e.v)); else { out.cmd(UNIFY.term, termIndex.get(e.t)); e.a.forEach(unify); } };
     unify(rule.concl);
     for (const hp of [...rule.hyps].reverse()) { out.cmd(UNIFY.hyp); unify(hp); }
@@ -157,7 +208,7 @@ export function mmb(thm) {
         if (p.hyp !== undefined) return body.cmd(PROOF.ref, hypAt[p.hyp]);
         const [, vars] = AXIOMS[axiomIndex.get(p.ax)];
         p.of.forEach(prove);
-        vars.forEach((n) => build(p.with[n]));
+        names(vars).forEach((n) => build(p.with[n]));
         build(p.says);
         body.cmd(PROOF.thm, axiomIndex.get(p.ax));
       };

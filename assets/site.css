@@ -758,5 +758,6 @@ body.is-proving #main > :not(.proving) { display: none; }
   body.is-proving .proving-right .proof-status { white-space: nowrap; }
 }
 /* Teach me this proof, for proofs made by drawing. */
-.teach-step { margin: 0 .5rem .25rem; padding: .45rem .75rem; border-radius: .5rem; background: var(--quiverdc-sheet, rgba(127,127,127,.12)); border: 1px solid var(--quiverdc-rule); }
+.teach-step { margin: 0 .5rem .25rem; padding: .45rem .75rem; border-radius: .5rem; background: var(--quiverdc-wash); color: var(--quiverdc-ink); border: 1px solid var(--quiverdc-rule); }
+.teach-step .katex { color: inherit; }
 .teach-step .btn { margin-left: .35rem; }

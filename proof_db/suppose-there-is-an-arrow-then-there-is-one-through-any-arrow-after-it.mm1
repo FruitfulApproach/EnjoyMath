@@ -1,0 +1,6 @@
+pub theorem suppose_there_is_an_arrow_then_there_is_one_through_any_arrow_after_it {d u: set} (X C Y Z g: set)
+  (h1: $ cat C $)
+  (h2: $ hom g Y Z C $)
+  (h3: $ ex d (hom d X Y C) $):
+  $ ex u (hom u X Z C) $ =
+'(ex_elim h3 (ctx_ex_intro (ax_mp (ax_mp (ax_mp (ax_mp im_id (ax_mp (ax_mp hom_cong_c ax_1) ax_2)) ax_2) ax_1) (ax_mp (ax_mp (ax_mp (ax_mp ax_1 ax_1) (ax_mp (ax_mp (ax_mp (ax_mp h2 ax_1) (ax_mp (ax_mp im_id (ax_mp (ax_mp (ax_mp h1 ax_1) (ax_mp (ax_mp comp_hom_c ax_1) ax_2)) ax_2)) ax_2)) (ax_mp (ax_mp ax_mp_c ax_1) ax_2)) ax_2)) (ax_mp (ax_mp ax_mp_c ax_1) ax_2)) ax_2))));

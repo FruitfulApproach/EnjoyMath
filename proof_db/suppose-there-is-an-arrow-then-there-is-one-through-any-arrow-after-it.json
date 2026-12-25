@@ -1,0 +1,149 @@
+{
+ "version": 1,
+ "title": "Suppose there is an arrow; then there is one through any arrow after it",
+ "categories": [
+  "C"
+ ],
+ "current": "C",
+ "cells": {
+  "1": {
+   "id": 1,
+   "key": null,
+   "kind": "object",
+   "label": "X",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "2": {
+   "id": 2,
+   "key": null,
+   "kind": "object",
+   "label": "Y",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 1,
+   "y": 0,
+   "dashed": false
+  },
+  "3": {
+   "id": 3,
+   "key": null,
+   "kind": "object",
+   "label": "Z",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 2,
+   "y": 0,
+   "dashed": false
+  },
+  "4": {
+   "id": 4,
+   "key": null,
+   "kind": "arrow",
+   "label": "d",
+   "src": 1,
+   "tgt": 2,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false,
+   "options": [
+    0,
+    {
+     "style": {
+      "name": "arrow",
+      "body": {
+       "name": "dotted"
+      }
+     }
+    }
+   ]
+  },
+  "5": {
+   "id": 5,
+   "key": null,
+   "kind": "arrow",
+   "label": "g",
+   "src": 2,
+   "tgt": 3,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "6": {
+   "id": 6,
+   "key": null,
+   "kind": "arrow",
+   "label": "g \\circ d",
+   "src": 1,
+   "tgt": 3,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false,
+   "options": [
+    0,
+    {
+     "curve": 2
+    }
+   ]
+  },
+  "7": {
+   "id": 7,
+   "key": null,
+   "kind": "arrow",
+   "label": "u",
+   "src": 1,
+   "tgt": 3,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": true,
+   "options": [
+    0,
+    {
+     "style": {
+      "name": "arrow",
+      "body": {
+       "name": "dashed"
+      }
+     },
+     "curve": -2
+    }
+   ]
+  }
+ },
+ "next": 8,
+ "equations": [],
+ "functors": [],
+ "log": [
+  {
+   "add": 1
+  },
+  {
+   "add": 2
+  },
+  {
+   "add": 3
+  },
+  {
+   "add": 4
+  },
+  {
+   "add": 5
+  },
+  {
+   "add": 6
+  },
+  {
+   "add": 7
+  }
+ ]
+}

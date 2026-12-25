@@ -18,6 +18,9 @@ term init: set > set > set > wff;
 term fold: set > set > set > set;
 term conc: set > wff;
 term incl: set > set > wff;
+term im: wff > wff > wff;
+term ex {v0: set} (v1: wff v0): wff;
+term al {v0: set} (v1: wff v0): wff;
 
 axiom and_intro (p q: wff):
   $ p $ >
@@ -131,6 +134,97 @@ axiom fold_unique (C F a b A B h: set):
   $ hom h A B C $ >
   $ eq (comp C h a) (comp C b (fmap F h)) $ >
   $ eq h (fold F a b) $;
+axiom hom_cong (f g X Y C: set):
+  $ eq f g $ >
+  $ hom g X Y C $ >
+  $ hom f X Y C $;
+axiom and_l (p q: wff):
+  $ an p q $ >
+  $ p $;
+axiom and_r (p q: wff):
+  $ an p q $ >
+  $ q $;
+axiom ax_mp (p q: wff):
+  $ p $ >
+  $ im p q $ >
+  $ q $;
+axiom ax_1 (p q: wff):
+  $ im p (im q p) $;
+axiom ax_2 (p q r: wff):
+  $ im (im p (im q r)) (im (im p q) (im p r)) $;
+axiom im_id (p: wff):
+  $ im p p $;
+axiom imp_curry (p q r: wff):
+  $ im (an p q) r $ >
+  $ im p (im q r) $;
+axiom and_intro_c (p q: wff):
+  $ im p (im q (an p q)) $;
+axiom eq_sym_c (f g: set):
+  $ im (eq f g) (eq g f) $;
+axiom eq_trans_c (f g h: set):
+  $ im (eq f g) (im (eq g h) (eq f h)) $;
+axiom id_hom_c (C X: set):
+  $ im (cat C) (im (obj X C) (hom (idm C X) X X C)) $;
+axiom comp_hom_c (C f g X Y Z: set):
+  $ im (cat C) (im (hom f X Y C) (im (hom g Y Z C) (hom (comp C g f) X Z C))) $;
+axiom comp_cong_c (C f g f2 g2: set):
+  $ im (eq g g2) (im (eq f f2) (eq (comp C g f) (comp C g2 f2))) $;
+axiom comp_assoc_c (C f g h W X Y Z: set):
+  $ im (cat C) (im (hom f W X C) (im (hom g X Y C) (im (hom h Y Z C) (eq (comp C (comp C h g) f) (comp C h (comp C g f)))))) $;
+axiom id_left_c (C f X Y: set):
+  $ im (cat C) (im (hom f X Y C) (eq (comp C (idm C Y) f) f)) $;
+axiom id_right_c (C f X Y: set):
+  $ im (cat C) (im (hom f X Y C) (eq (comp C f (idm C X)) f)) $;
+axiom fun_obj_c (F C D X: set):
+  $ im (fun F C D) (im (obj X C) (obj (fob F X) D)) $;
+axiom fun_hom_c (F C D f X Y: set):
+  $ im (fun F C D) (im (hom f X Y C) (hom (fmap F f) (fob F X) (fob F Y) D)) $;
+axiom fun_comp_c (F C D f g X Y Z: set):
+  $ im (fun F C D) (im (hom f X Y C) (im (hom g Y Z C) (eq (fmap F (comp C g f)) (comp D (fmap F g) (fmap F f))))) $;
+axiom fun_id_c (F C D X: set):
+  $ im (fun F C D) (im (obj X C) (eq (fmap F (idm C X)) (idm D (fob F X)))) $;
+axiom fun_cong_c (F f g: set):
+  $ im (eq f g) (eq (fmap F f) (fmap F g)) $;
+axiom mono_cancel_c (C f x y W X Y: set):
+  $ im (cat C) (im (mono f C) (im (hom f X Y C) (im (hom x W X C) (im (hom y W X C) (im (eq (comp C f x) (comp C f y)) (eq x y)))))) $;
+axiom epi_cancel_c (C f x y X Y Z: set):
+  $ im (cat C) (im (epi f C) (im (hom f X Y C) (im (hom x Y Z C) (im (hom y Y Z C) (im (eq (comp C x f) (comp C y f)) (eq x y)))))) $;
+axiom fold_hom_c (C F a b A B: set):
+  $ im (init a F C) (im (fun F C C) (im (hom a (fob F A) A C) (im (hom b (fob F B) B C) (hom (fold F a b) A B C)))) $;
+axiom fold_square_c (C F a b A B: set):
+  $ im (init a F C) (im (fun F C C) (im (hom a (fob F A) A C) (im (hom b (fob F B) B C) (eq (comp C (fold F a b) a) (comp C b (fmap F (fold F a b))))))) $;
+axiom incl_cancel_c (C f x y W X Y: set):
+  $ im (cat C) (im (conc C) (im (incl f C) (im (hom f X Y C) (im (hom x W X C) (im (hom y W X C) (im (eq (comp C f x) (comp C f y)) (eq x y))))))) $;
+axiom incl_unique_c (C f g X Y: set):
+  $ im (conc C) (im (incl f C) (im (incl g C) (im (hom f X Y C) (im (hom g X Y C) (eq f g))))) $;
+axiom fold_unique_c (C F a b A B h: set):
+  $ im (init a F C) (im (fun F C C) (im (hom a (fob F A) A C) (im (hom b (fob F B) B C) (im (hom h A B C) (im (eq (comp C h a) (comp C b (fmap F h))) (eq h (fold F a b))))))) $;
+axiom hom_cong_c (f g X Y C: set):
+  $ im (eq f g) (im (hom g X Y C) (hom f X Y C)) $;
+axiom and_l_c (p q: wff):
+  $ im (an p q) p $;
+axiom and_r_c (p q: wff):
+  $ im (an p q) q $;
+axiom ax_mp_c (p q: wff):
+  $ im p (im (im p q) q) $;
+axiom imp_curry_c (p q r: wff):
+  $ im (im (an p q) r) (im p (im q r)) $;
+axiom ex_intro {x: set} (a: set) (p: wff x):
+  $ im (eq x a) p $ >
+  $ ex x p $;
+axiom ctx_ex_intro {x: set} (e: wff) (a: set) (p: wff x):
+  $ im e (im (eq x a) p) $ >
+  $ im e (ex x p) $;
+axiom al_gen {x: set} (p: wff x):
+  $ p $ >
+  $ al x p $;
+axiom ctx_al_gen {x: set} (e: wff) (p: wff x):
+  $ im e p $ >
+  $ im e (al x p) $;
+axiom ex_elim {x: set} (p: wff x) (q: wff):
+  $ ex x p $ >
+  $ im p q $ >
+  $ q $;
 
 theorem the_image_of_a_homomorphism_of_algebras_is_a_homomorphism (A C B h F a b: set):
   $ fun F C C $ >

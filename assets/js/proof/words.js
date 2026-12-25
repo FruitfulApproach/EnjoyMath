@@ -24,7 +24,11 @@ export function sentence(e, latex) {
     case 'init': return `$${x(0)}$ is an initial algebra of $${x(1)}$`;
     case 'conc': return `$${x(0)}$ is concrete: its objects are sets with structure, and its morphisms are maps`;
     case 'incl': return `$${x(0)}$ is the inclusion of a subset`;
-    case 'an': return `${sentence(e.a[0], latex)}, and ${sentence(e.a[1], latex)}`;
+    case 'ex': return `there is $${x(0)}$ such that ${sentence(e.a[1], latex)}`;
+    case 'im': return `if ${sentence(e.a[0], latex)}, then ${sentence(e.a[1], latex)}`;
+    case 'al': return `for every $${x(0)}$, ${sentence(e.a[1], latex)}`;
+    case 'an': if (e.a[0].t === 'ex' && e.a[1].t === 'al') return `there is exactly one $${tex(e.a[0].a[0], latex)}$ such that ${sentence(e.a[0].a[1], latex)}`;
+      return `${sentence(e.a[0], latex)}, and ${sentence(e.a[1], latex)}`;
     default: return `$${tex(e, latex)}$`;
   }
 }
@@ -59,6 +63,11 @@ const WHY = {
   mono_cancel: 'a monic can be cancelled on the left', epi_cancel: 'an epic can be cancelled on the right',
   incl_cancel: 'an inclusion is injective, so it can be cancelled on the left', incl_unique: 'two objects have at most one inclusion between them',
   fold_hom: 'an initial algebra has an arrow to every algebra', fold_square: 'that arrow is a homomorphism', fold_unique: 'it is the only homomorphism',
+  hom_cong: 'equal morphisms have the same ends', ex_intro: 'here is one, so there is one', al_gen: 'this holds whatever it is',
+  ex_elim: 'there is such an arrow, and this follows whichever it is',
+  ctx_id: 'suppose this', ctx_k: 'this holds anyway', ctx_and_intro: 'both hold', ctx_eq_refl: 'everything equals itself',
+  ctx_eq_sym: 'equality is symmetric', ctx_eq_trans: 'equality is transitive', ctx_comp_cong: 'composing equals gives equals',
+  ctx_fun_cong: 'applying a functor to equals gives equals', ctx_hom_cong: 'equal morphisms have the same ends',
   fun_comp: 'a functor preserves composition', fun_id: 'a functor preserves identities', fun_cong: 'applying a functor to equals gives equals',
 };
 /** The lines of the proof, each said once: [{n, text, why, from: [numbers]}]. */
@@ -70,9 +79,11 @@ export function steps(theorem, latex) {
     if (number.has(show(p.says))) return number.get(show(p.says));
     const from = p.of.map(walk);
     if (p.ax === 'and_intro') return from.at(-1);
+    // The bookkeeping of reasoning under a supposition is not a step a reader would write.
+    if (/^(ax_|im_id|imp_curry|and_l|and_r|ctx_)|_c$/.test(p.ax)) return from.filter(Boolean).at(-1) ?? null;
     const n = lines.length + 1;
     number.set(show(p.says), n);
-    lines.push({ n, text: sentence(p.says, latex), why: WHY[p.ax] ?? p.ax, from });
+    lines.push({ n, text: sentence(p.says, latex), why: WHY[p.ax] ?? p.ax, from: [...new Set(from.filter(Boolean))] });
     return n;
   };
   walk(theorem.proof);

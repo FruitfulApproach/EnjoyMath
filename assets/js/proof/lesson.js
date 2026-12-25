@@ -6,13 +6,14 @@ import { show } from './mm0.js';
 
 const copy = (x) => JSON.parse(JSON.stringify(x));
 
-/** The proof as it stood after the first k entries of its log. */
-export function upTo(model, k) {
+/** The proof as it stood after the first k entries of its log, with also those later entries that also(entry, i) picks. */
+export function upTo(model, k, also = () => false) {
   const m = { version: 1, title: model.title, categories: [...model.categories], current: model.current, cells: {}, next: model.next, equations: [], functors: copy(model.functors), log: [] };
   const used = new Set(), properties = [];
   let eq = 0;
   const put = (c) => { m.cells[c.id] = { ...copy(c), key: null }; delete m.cells[c.id].gone; used.add(c.id); };
-  for (const e of model.log.slice(0, k)) {
+  for (const [i, e] of model.log.entries()) {
+    if (i >= k && !also(e, i)) continue;
     if (e.add !== undefined && model.cells[e.add]) put(model.cells[e.add]);
     else if (e.fold !== undefined && model.cells[e.fold]) put(model.cells[e.fold]);
     else if (e.functor !== undefined) {
@@ -39,13 +40,20 @@ function given(model, e, info) {
   if (e.commute !== undefined || e.property !== undefined || e.moved !== undefined) return true;
   if (e.add === undefined) return false;
   const c = model.cells[e.add];
-  return !c || c.kind === 'object' || info.get(c.id)?.made === 'assumed';
+  // A dashed arrow (“there is”) is part of what is to be shown, so it is drawn for the reader too.
+  return !c || c.kind === 'object' || ['assumed', 'exists'].includes(info.get(c.id)?.made);
 }
 
 /**
  * The steps of the lesson: [{at, hint}], where at is the entry of the log the reader is to do. Everything before it is
  * drawn for them; the step is done when their drawing proves what upTo(model, at + 1) proves.
  */
+/** The answer as the reader sees it before step k: what they have done so far, and everything that is given. */
+export function stage(model, k) {
+  const { info } = derive(model);
+  return upTo(model, k, (e) => given(model, e, info));
+}
+
 export function lesson(model) {
   const name = names(model), cell = (id) => model.cells[id], { info } = derive(model);
   const $ = (id) => '$' + name.get(id) + '$';
@@ -67,6 +75,8 @@ export function lesson(model) {
     else if (e.remove !== undefined) hint = `Delete ${$(e.remove)}.`;
     else if (e.back !== undefined) hint = `Draw ${$(e.back)} again.`;
     else return;
+    // A step that proves nothing new (such as the image of a dashed arrow) is drawn for the reader.
+    if (reached(stage(model, at), model, at)) return;
     out.push({ at, hint });
   });
   return out;
@@ -76,6 +86,6 @@ export function lesson(model) {
 const facts = (m) => { const d = derive(m); return new Set([...d.goals, ...d.hyps].map((x) => show(x))); };
 /** True once the reader's drawing proves everything that step `at` of the lesson proves. */
 export function reached(learner, model, at) {
-  const want = facts(upTo(model, at + 1)), have = facts(learner);
+  const want = facts(stage(model, at + 1)), have = facts(learner);
   return [...want].every((x) => have.has(x));
 }

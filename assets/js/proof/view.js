@@ -10,7 +10,7 @@ import { validateModel, proofFiles } from './saved.js';
 import { specification, mmb, mm1 } from './mm0.js';
 import { check } from './verify.js';
 import { sentence, steps, story, assumptions } from './words.js';
-import { lesson, upTo, reached } from './lesson.js';
+import { lesson, stage, reached } from './lesson.js';
 
 const KEPT = 'quiverdc.proving';
 let current = null; // the workspace on screen
@@ -26,7 +26,7 @@ export async function proofsView(main, slug, mode) {
   if (mode === 'teach' && model) {
     // The saved proof is the answer; the reader starts from its hypotheses.
     const plan = lesson(model);
-    current = workspace(main, upTo(model, plan[0]?.at ?? model.log.length), slug, { answer: model, plan });
+    current = workspace(main, stage(model, plan[0]?.at ?? model.log.length), slug, { answer: model, plan });
     return;
   }
   current = workspace(main, model ?? newModel(), slug);
@@ -38,7 +38,7 @@ async function list(main) {
   main.replaceChildren(h('div', { className: 'lede' },
     h('h1', { textContent: 'Proofs' }),
     h('p', { textContent: 'Draw a diagram. Each thing you draw is an assumption or a construction, and what follows is proved in Metamath Zero and checked by its verifier.' }),
-    h('p', {}, h('a', { className: 'btn btn-success btn-lg', href: '#/proofs/new', textContent: 'Draw a proof' })),
+    h('p', {}, h('a', { className: 'btn btn-success btn-lg', href: '#/proofs/new', textContent: 'Draw a proof', onclick: () => { try { localStorage.removeItem(KEPT); } catch { /* blocked */ } } })),
     h('ul', { className: 'proof-list' }, ...all.map((p) => h('li', {}, h('a', { href: `#/proofs/${p.slug}`, textContent: p.title || p.slug }), ' ', h('a', { className: 'quiet', href: `#/proofs/${p.slug}/teach`, textContent: 'Teach me this proof' }))))));
 }
 
@@ -64,7 +64,7 @@ function workspace(main, model, slug, teach = null) {
   function lessonNext(shown = false) {
     const { plan, answer } = teach;
     lessonAt++;
-    const next = upTo(answer, plan[lessonAt]?.at ?? answer.log.length);
+    const next = stage(answer, plan[lessonAt]?.at ?? answer.log.length);
     for (const k of Object.keys(model)) delete model[k];
     Object.assign(model, next);
     say(shown ? 'This is how it is done.' : 'Right.');

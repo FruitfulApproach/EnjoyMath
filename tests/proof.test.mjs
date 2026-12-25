@@ -184,15 +184,15 @@ test('every kind of proposal can be written as an issue, a proof too', async () 
 
 test('Teach me this proof: every saved proof can be walked, and each step is noticed only once it is done', async () => {
   const { readdirSync } = await import('node:fs');
-  const { lesson, upTo, reached } = await import('../assets/js/proof/lesson.js');
+  const { lesson, upTo, stage, reached } = await import('../assets/js/proof/lesson.js');
   const { validateModel } = await import('../assets/js/proof/saved.js');
   const dir = new URL('../proof_db/', import.meta.url);
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.json') && x !== 'index.json')) {
     const m = validateModel(JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
     assert.deepEqual(derive(upTo(m, m.log.length)).goals, derive(m).goals, `${f}: replaying the log gives back the proof`);
     for (const s of lesson(m)) {
-      assert.ok(!reached(upTo(m, s.at), m, s.at), `${f}: step ${s.at} is not done before it is done`);
-      assert.ok(reached(upTo(m, s.at + 1), m, s.at), `${f}: step ${s.at} is noticed once done`);
+      assert.ok(!reached(stage(m, s.at), m, s.at), `${f}: step ${s.at} is not done before it is done`);
+      assert.ok(reached(stage(m, s.at + 1), m, s.at), `${f}: step ${s.at} is noticed once done`);
       assert.ok(s.hint.length > 10);
     }
   }
@@ -207,7 +207,8 @@ test('each look of an arrow has its meaning: epi only for every epimorphism, cor
   assert.ok(meanings({ kind: 'arrow', options: [{ style: { name: 'corner' } }] })[0].notArrow);
   assert.ok(meanings({ kind: 'arrow', options: [{ style: { name: 'adjunction' } }] })[0].notArrow);
   assert.ok(meanings(look({}, 2))[0].notArrow, 'a 2-cell');
-  assert.ok(meanings(look({ body: { name: 'dotted' } }))[0].plain);
+  assert.ok(meanings(look({ body: { name: 'dotted' } }))[0].hypExists, 'dotted is suppose there is');
+  assert.ok(meanings(look({ body: { name: 'squiggly' } }))[0].plain);
   assert.equal(meanings(look({})).length, 0, 'a plain arrow means nothing more');
   assert.ok(STYLES.length >= 19);
   // In words, a morphism and its kind are said together.
@@ -224,4 +225,59 @@ test('each look of an arrow has its meaning: epi only for every epimorphism, cor
   const e = derive(k);
   assert.ok(e.problems.some((p) => /pullback/.test(p)));
   assert.ok(!e.hyps.some((h) => h.t === 'hom'));
+});
+
+test('a dashed arrow is “there is”, proved by a solid arrow beside it, and the verifier accepts it', async () => {
+  const { check } = await import('../assets/js/proof/verify.js');
+  const { specification, mmb } = await import('../assets/js/proof/mm0.js');
+  const wasm = readFileSync(new URL('../assets/wasm/mm0-c.wasm', import.meta.url));
+  const dashed = (key, label, source, target) => ({ key, level: 1, label, source, target, dashed: true, options: [{ style: { name: 'arrow', body: { name: 'dashed' } } }] });
+  const m = newModel(); m.title = 'exists';
+  sync(m, [O(1, 'X'), O(2, 'Y', 1), A(3, 'f', 1, 2), dashed(4, 'u', 1, 2)]);
+  const d = derive(m);
+  assert.deepEqual(d.theorem.bound, ['u']);
+  assert.ok(d.goals.some((g) => g.t === 'ex'));
+  assert.ok(!d.hyps.some((h) => h.t === 'hom' && h.a[0].v === 'u'), 'u is not assumed');
+  assert.ok(await check(specification(d.theorem), mmb(d.theorem), wasm));
+  // Without a solid arrow there is nothing to show it.
+  const n = newModel();
+  sync(n, [O(1, 'X'), O(2, 'Y', 1), dashed(4, 'u', 1, 2)]);
+  const e = derive(n);
+  assert.equal(e.theorem, null);
+  assert.ok(e.problems.some((p) => /There is/.test(p)));
+});
+
+test('dotted is “suppose there is”, and a dashed arrow labelled ! is “there is exactly one”; the verifier accepts both', async () => {
+  const { check } = await import('../assets/js/proof/verify.js');
+  const { specification, mmb } = await import('../assets/js/proof/mm0.js');
+  const wasm = readFileSync(new URL('../assets/wasm/mm0-c.wasm', import.meta.url));
+  const styled = (body) => (key, label, source, target) => ({ key, level: 1, label, source, target, dashed: body === 'dashed', options: [{ style: { name: 'arrow', body: { name: body } } }] });
+  const dashed = styled('dashed'), dotted = styled('dotted');
+  // there is d; for every g; there is u
+  const m = newModel(); m.title = 'efe';
+  sync(m, [O(1, 'X'), O(2, 'Y', 1), O(3, 'Z', 2), dotted(4, 'd', 1, 2), A(5, 'g', 2, 3), A(6, 'g \\circ d', 1, 3), dashed(7, 'u', 1, 3)]);
+  const d = derive(m);
+  assert.deepEqual(d.theorem.bound.sort(), ['d', 'u']);
+  assert.ok(d.hyps.some((h) => h.t === 'ex'), 'there is d is assumed');
+  assert.ok(!d.goals.some((g) => JSON.stringify(g).includes('"d"')), 'nothing about d itself is concluded');
+  assert.ok(await check(specification(d.theorem), mmb(d.theorem), wasm));
+  // exactly one
+  const n = newModel(); n.title = 'one';
+  sync(n, [O(1, 'X'), O(2, 'Y', 1), A(3, 'f', 1, 2), dashed(4, '!u', 1, 2)]);
+  assumeCommutes(n);
+  const e = derive(n);
+  assert.equal(e.theorem.bound.length, 3);
+  assert.ok(e.goals.some((g) => g.t === 'an' && g.a[0].t === 'ex' && g.a[1].t === 'al'));
+  assert.ok(await check(specification(e.theorem), mmb(e.theorem), wasm));
+});
+
+test('something deleted is not an assumption any more', () => {
+  const m = newModel();
+  sync(m, [O(1, 'X'), O(2, 'Y', 1), A(3, 'f', 1, 2)]);
+  sync(m, [O(4, 'Z', 2)]);
+  const d = derive(m);
+  assert.equal(d.theorem, null);
+  const said = JSON.stringify(d.hyps);
+  assert.ok(said.includes('"Z"'));
+  assert.ok(!said.includes('"X"') && !said.includes('"f"'), said);
 });

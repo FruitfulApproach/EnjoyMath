@@ -1,7 +1,8 @@
 // What has been drawn, and what follows from it. The model only records cells and choices; derive() reads it as
 // assumptions, constructions and a theorem with a proof by the axioms in mm0.js. No DOM in here.
-import { v, t, by, same } from './mm0.js';
+import { v, t, by, same, show } from './mm0.js';
 import { meanings } from './styles.js';
+import { CTX, lift, conj, parts, swap, rename, renameProof, mentions } from './deduce.js';
 
 export const newModel = () => ({ version: 1, title: '', categories: ['C'], current: 'C', cells: {}, next: 1, equations: [], functors: [], log: [] });
 const note = (m, text) => { m.log.push(text); };
@@ -42,7 +43,8 @@ const DEFAULTS = { object: ['X', 'Y', 'Z', 'W', 'A', 'B', 'U', 'V'], arrow: ['f'
 export function names(m) {
   const taken = new Set(Object.values(m.cells).map((c) => c.label).filter(Boolean)), out = new Map();
   for (const c of Object.values(m.cells)) {
-    if (c.label) { out.set(c.id, c.label); continue; }
+    const own = (c.label ?? '').replace(/\\exists|!/g, '').trim();
+    if (own) { out.set(c.id, own); continue; }
     const pool = DEFAULTS[c.kind] ?? DEFAULTS.arrow;
     let n = pool.find((x) => !taken.has(x)), k = 1;
     while (!n) { const next = pool.find((x) => !taken.has(`${x}_{${k}}`)); n = next && `${next}_{${k}}`; k++; }
@@ -50,7 +52,7 @@ export function names(m) {
   }
   return out;
 }
-const RESERVED = new Set(['conc', 'incl', 'mono', 'epi', 'init', 'fold', 'an', 'cat', 'obj', 'hom', 'eq', 'fun', 'comp', 'idm', 'fob', 'fmap', 'sort', 'term', 'axiom', 'theorem', 'def', 'pure', 'strict', 'provable', 'free', 'delimiter', 'prefix', 'infixl', 'infixr', 'notation', 'coercion', 'input', 'output', 'wff', 'set', 'max', 'prec']);
+const RESERVED = new Set(['al', 'and_l', 'and_r', 'im', 'ex', 'conc', 'incl', 'mono', 'epi', 'init', 'fold', 'an', 'cat', 'obj', 'hom', 'eq', 'fun', 'comp', 'idm', 'fob', 'fmap', 'sort', 'term', 'axiom', 'theorem', 'def', 'pure', 'strict', 'provable', 'free', 'delimiter', 'prefix', 'infixl', 'infixr', 'notation', 'coercion', 'input', 'output', 'wff', 'set', 'max', 'prec']);
 export const identifier = (latex, fallback = 'x') => {
   let s = latex.replace(/\\(?:mathcal|mathrm|mathbb|mathbf|text|operatorname|mathsf)\b/g, '').replace(/'/g, '_prime').replace(/\\/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   if (!s) s = fallback;
@@ -76,7 +78,7 @@ const isIdentity = (label, c, name) => {
 };
 
 // ---- derive ----
-export function derive(m) {
+export function derive(m, opts = {}) {
   const name = names(m), vars = new Map(), used = new Set(), problems = [];
   const variable = (key, latex, fallback) => {
     if (!vars.has(key)) {
@@ -99,10 +101,12 @@ export function derive(m) {
   // The look of an arrow says what it is (styles.js): a vee tail is monic, two heads epic, a hook an inclusion. This
   // holds for a variable, an arrow that is assumed: “for every f : X ↠ Y” ranges over epimorphisms only. A composite,
   // an identity or an image drawn the same way is not supposed to be one: that would have to be proved.
-  const notArrow = new Set();
+  const notArrow = new Set(), exists = new Set(), dotted = new Set();
   for (const c of Object.values(m.cells)) {
     if (c.kind !== 'arrow' || c.gone) continue;
     for (const s of meanings(c)) {
+      if (s.exists && !c.image && !c.fold) { exists.add(c.id); continue; }
+      if (s.hypExists && !c.image && !c.fold) { dotted.add(c.id); continue; }
       if (s.notArrow) { notArrow.add(c.id); problems.push(`$${name.get(c.id) || '\\cdot'}$ is drawn as ${s.say}. It is left out of the proof.`); }
       else if (s.property && !c.image && !c.fold && !m.properties?.some((P) => P.kind === s.property && P.of === c.id)) props.set(`${s.property} ${c.id}`, { id: `${s.property} ${c.id}`, kind: s.property, of: c.id, drawn: true });
       else if (s.plain && !c.image) problems.push(`$${name.get(c.id)}$ is ${s.say}.`);
@@ -121,7 +125,12 @@ export function derive(m) {
     visiting.add(id);
     let out;
     const C = () => catVar(c.cat);
-    if (c.image && functors.has(c.image.F)) {
+    if (exists.has(id)) {
+      out = { term: variable(id, name.get(id), 'u'), typing: null, made: 'exists' };
+    } else if (c.image && functors.has(c.image.F) && cell(c.image.of).made === 'exists') {
+      exists.add(id);
+      out = { term: t('fmap', funHyp(functors.get(c.image.F)).says.a[0], cell(c.image.of).term), typing: null, made: 'exists' };
+    } else if (c.image && functors.has(c.image.F)) {
       const F = functors.get(c.image.F), fp = funHyp(F), o = cell(c.image.of);
       if (c.kind === 'object') out = { term: t('fob', fp.says.a[0], o.term), typing: by('fun_obj', { F: fp.says.a[0], C: fp.says.a[1], D: fp.says.a[2], X: o.term }, [fp, o.typing]), made: 'image' };
       else {
@@ -162,7 +171,7 @@ export function derive(m) {
   for (const c of all) {
     if (notArrow.has(c.id)) continue;
     if (!usable(c)) { if (!c.gone) problems.push(c.kind === 'other' ? 'Arrows between arrows are not part of the logic yet.' : `The arrow $${name.get(c.id)}$ joins two categories, which only a functor can do.`); continue; }
-    try { cell(c.id); drawn.add(c.id); } catch (e) { problems.push(e.message); }
+    try { if (cell(c.id).made !== 'exists') drawn.add(c.id); } catch (e) { problems.push(e.message); }
   }
 
   // What an arrow is supposed to be is part of the statement, whether or not a step uses it: a two-headed f means
@@ -282,6 +291,80 @@ export function derive(m) {
 
   properties();
 
+  // “There is”: a dashed u, with the equations it is in, is proved by a solid w beside it for which those equations
+  // hold. Given u = w, each of them follows from its w version; so some such u exists. A dashed u labelled with “!” is
+  // “there is exactly one”: also, any two such are equal, which is proved by drawing u solid and finding u = w.
+  const bound = [], found = [];
+  const provenEq = (a, b) => {
+    if (same(a, b)) return by('eq_refl', { f: a });
+    for (const q of equations) {
+      const [l, r] = q.proof.says.a;
+      if (same(l, a) && same(r, b)) return q.proof;
+      if (same(l, b) && same(r, a)) return by('eq_sym', { f: l, g: r }, [q.proof]);
+    }
+    return null;
+  };
+  const replace = (e, u, w) => (same(e, u) ? w : e.v !== undefined ? e : t(e.t, ...e.a.map((x) => replace(x, u, w))));
+  const has = (e, u) => same(e, u) || (e.v === undefined && e.a.some((x) => has(x, u)));
+  const trans = (a, b) => by('eq_trans', { f: a.says.a[0], g: a.says.a[1], h: b.says.a[1] }, [a, b]);
+  const sym = (a) => by('eq_sym', { f: a.says.a[0], g: a.says.a[1] }, [a]);
+  const andAll = (list) => list.reduceRight((acc, p) => (acc ? by('and_intro', { p: p.says, q: acc.says }, [p, acc]) : p), null);
+  for (const id of exists) {
+    const c = m.cells[id];
+    if (c.image || c.gone) continue;
+    const cat = c.cat, C = catVar(cat), u = cell(id).term, X = cell(c.src).term, Y = cell(c.tgt).term;
+    const own = m.equations.filter((q) => [...q.l, ...q.r].some((k) => k === id || m.cells[m.cells[k]?.image?.of]?.id === id) && [...q.l, ...q.r].every((k) => drawn.has(k) || exists.has(k)));
+    const said = own.map((q) => t('eq', term(q.l, C), term(q.r, C))).filter((q) => !same(q.a[0], q.a[1]));
+    const witness = fits.find((w) => w.cat === cat && w.src === c.src && w.tgt === c.tgt && !w.gone && said.every((q) => provenEq(replace(q.a[0], u, cell(w.id).term), replace(q.a[1], u, cell(w.id).term))));
+    if (!witness) { problems.push(`There is $${name.get(id)}$: draw a solid arrow from $${name.get(c.src)}$ to $${name.get(c.tgt)}$ for which ${said.length ? 'the same equations hold' : 'this holds'}, to show that one exists.`); continue; }
+    const w = cell(witness.id).term, given = CTX(t('eq', u, w));
+    // From L(u) to L(w), given u = w.
+    const cong = (L) => {
+      if (same(L, u)) return given;
+      if (!has(L, u)) return by('eq_refl', { f: L });
+      if (L.t === 'comp') { const [Cc, g, f] = L.a, cg = cong(g), cf = cong(f); return by('comp_cong', { C: Cc, f, g, f2: cf.says.a[1], g2: cg.says.a[1] }, [cg, cf]); }
+      if (L.t === 'fmap') { const [Fv, f] = L.a, cf = cong(f); return by('fun_cong', { F: Fv, f, g: cf.says.a[1] }, [cf]); }
+      throw new Error(`$${name.get(id)}$ is used in a way that “there is” cannot follow yet.`);
+    };
+    try {
+      const pieces = [by('hom_cong', { f: u, g: w, X, Y, C }, [given, cell(witness.id).typing])];
+      for (const q of said) {
+        const [L, Rr] = q.a, Lw = replace(L, u, w), Rw = replace(Rr, u, w);
+        pieces.push(trans(trans(cong(L), provenEq(Lw, Rw)), sym(cong(Rr))));
+      }
+      const body = andAll(pieces), facts = pieces.map((p) => p.says);
+      let goal = by('ex_intro', { x: u, a: w, p: body.says }, [lift(body, given.says)]);
+      bound.push(u.v);
+      if (/!/.test(c.label ?? '') && !opts.inner) {
+        // Any two such arrows are equal: draw u solid, find u = w, and do it for v and v' given p(v) and p(v').
+        const solid = JSON.parse(JSON.stringify(m));
+        for (const k of Object.values(solid.cells)) if (k.id === id || k.image?.of === id) { k.dashed = false; k.options = (k.options ?? []).map((o) => (o && typeof o === 'object' && o.style?.body?.name === 'dashed' ? { ...o, style: { ...o.style, body: { name: 'cell' } } } : o)); }
+        const inner = derive(solid, { inner: true });
+        let pi = null;
+        for (const q of inner.equations) {
+          const [l, r] = q.proof.says.a;
+          if (same(l, u) && same(r, w)) pi = q.proof; else if (same(l, w) && same(r, u)) pi = sym(q.proof);
+          if (pi) break;
+        }
+        if (!pi) problems.push(`$${name.get(id)}$ is said to be the only one, but nothing drawn shows that every such arrow equals $${name.get(witness.id)}$ yet.`);
+        else {
+          const v1 = variable(`only ${id} 1`, `${name.get(id)}'`, 'v'), v2 = variable(`only ${id} 2`, `${name.get(id)}''`, 'v');
+          const pv1 = facts.map((x) => rename(x, u.v, v1.v)), pv2 = facts.map((x) => rename(x, u.v, v2.v));
+          const both = t('an', conj(pv1), conj(pv2)), local = new Map();
+          parts(pv1, by('and_l', { p: conj(pv1), q: conj(pv2) }, [CTX(both)]), local);
+          parts(pv2, by('and_r', { p: conj(pv1), q: conj(pv2) }, [CTX(both)]), local);
+          const outer = (leaf) => local.get(show(leaf.says)) ?? (has(leaf.says, v1) || has(leaf.says, v2) ? (() => { throw new Error(`$${name.get(id)}$: the proof that it is the only one uses something not drawn with it.`); })() : assume(leaf.says, leaf.order));
+          const for1 = swap(renameProof(pi, u.v, v1.v), outer), for2 = swap(renameProof(pi, u.v, v2.v), outer);
+          const equal = lift(trans(for1, sym(for2)), both);
+          const all2 = by('al_gen', { x: v2, p: equal.says }, [equal]), all1 = by('al_gen', { x: v1, p: all2.says }, [all2]);
+          goal = by('and_intro', { p: goal.says, q: all1.says }, [goal, all1]);
+          bound.push(v1.v, v2.v);
+        }
+      }
+      found.push(goal);
+    } catch (e) { problems.push(e.message); }
+  }
+
   // What has been proven: everything constructed that is still drawn. Once something has been deleted, also
   // that what is left of the diagram still commutes.
   const alive = (q) => [...q.l, ...q.r].every((id) => !m.cells[id].gone);
@@ -289,14 +372,44 @@ export function derive(m) {
   const goals = [];
   for (const c of all) if (!c.gone && drawn.has(c.id) && info.get(c.id).made !== 'assumed') goals.push(info.get(c.id).typing);
   for (const q of equations) if (alive(q) && (q.made !== 'assumed' || deleted)) goals.push(q.proof);
+  goals.push(...found);
 
+  // A dotted d is “suppose there is”: d is used like any arrow, then what was proved (except what mentions d) is shown
+  // to follow from “there is such a d” by ex_elim. The facts drawn about d (its ends, its equations) say what “such” is.
+  const dots = [...dotted].filter((id) => drawn.has(id) && !m.cells[id].gone).map((id) => ({ id, d: cell(id).term }));
+  const local = (says) => dots.filter(({ d }) => mentions(says, d.v));
+  if (dots.some(({ d }) => hyps.some((h) => local(h.says).length > 1))) problems.push('An equation between two dotted arrows is not part of the logic yet.');
+  const outside = goals.filter((g) => !local(g.says).length);
   let proof = null;
-  for (const g of [...goals].reverse()) proof = proof ? by('and_intro', { p: g.says, q: proof.says }, [g, proof]) : g;
+  for (const g of [...outside].reverse()) proof = proof ? by('and_intro', { p: g.says, q: proof.says }, [g, proof]) : g;
+  const usesLeaf = (p, f) => (p.hyp !== undefined ? f(p) : p.of.some((q) => usesLeaf(q, f)));
+  const usedDots = proof ? dots.filter(({ d }) => usesLeaf(proof, (leaf) => leaf.hyp !== 'ctx' && mentions(leaf.says, d.v))) : [];
+  if (usedDots.length && !problems.some((p) => /two dotted/.test(p))) {
+    try {
+      const facts = usedDots.map(({ d }) => hyps.filter((h) => mentions(h.says, d.v)).sort((a, b) => a.order - b.order || a.hyp - b.hyp).map((h) => h.says));
+      const each = facts.map(conj), whole = conj(each), map = new Map();
+      if (each.length === 1) parts(facts[0], CTX(whole), map);
+      else { const at = parts(each, CTX(whole)); each.forEach((x, i) => parts(facts[i], at.get(show(x)), map)); }
+      const inside = swap(proof, (leaf) => map.get(show(leaf.says)));
+      let step = lift(inside, whole);
+      usedDots.forEach(({ d }, i) => {
+        const rest = each.slice(i + 1), q = rest.length ? t('im', conj(rest), proof.says) : proof.says;
+        const imp = rest.length ? by('imp_curry', { p: each[i], q: conj(rest), r: proof.says }, [step]) : step;
+        step = by('ex_elim', { x: d, p: each[i], q }, [assume(t('ex', d, each[i]), 4), imp]);
+        bound.push(d.v);
+      });
+      proof = step;
+    } catch (e) { problems.push(e.message); proof = null; }
+  }
 
   // Only the assumptions the proof uses are kept (all of them if there is nothing to prove yet).
   const wanted = new Set();
-  const walk = (p) => (p.hyp !== undefined ? wanted.add(p) : p.of.forEach(walk));
-  if (proof) walk(proof); else hyps.forEach((x) => wanted.add(x));
+  const walkSeen = new Set();
+  const walk = (p) => { if (walkSeen.has(p)) return; walkSeen.add(p); if (p.hyp !== undefined) wanted.add(p); else p.of.forEach(walk); };
+  // With nothing proved, the assumptions are what is drawn now: something deleted is no longer assumed.
+  const goneVars = new Set(all.filter((c) => c.gone && vars.has(c.id)).map((c) => vars.get(c.id).name));
+  if (proof) walk(proof); else hyps.forEach((x) => { if (![...goneVars].some((n) => mentions(x.says, n))) wanted.add(x); });
+  wanted.forEach((x) => { if (x.hyp === 'ctx') wanted.delete(x); });
   const kept = [...wanted].sort((a, b) => a.order - b.order || a.hyp - b.hyp);
   kept.forEach((x, i) => { x.hyp = i; });
 
@@ -305,8 +418,8 @@ export function derive(m) {
   kept.forEach((x) => collect(x.says)); if (proof) collect(proof.says);
   const declared = [...vars.values()].filter((x) => inTheorem.has(x.name));
   const latex = new Map(declared.map((x) => [x.name, x.latex]));
-  const theorem = proof && { name: identifier(m.title, 'result').toLowerCase(), vars: declared.map((x) => x.name), hyps: kept.map((x) => x.says), concl: proof.says, proof };
-  return { theorem, hyps: kept.map((x) => x.says), goals: goals.map((g) => g.says), latex, problems: [...new Set(problems)], name, equations: equations.filter(alive), info };
+  const theorem = proof && { name: identifier(m.title, 'result').toLowerCase(), bound: declared.filter((x) => bound.includes(x.name)).map((x) => x.name), vars: declared.filter((x) => !bound.includes(x.name)).map((x) => x.name), hyps: kept.map((x) => x.says), concl: proof.says, proof };
+  return { theorem, hyps: kept.map((x) => x.says), goals: outside.map((g) => g.says), latex, problems: [...new Set(problems)], name, equations: equations.filter(alive), info };
 }
 
 // ---- choices made with buttons ----
