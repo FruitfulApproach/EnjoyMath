@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { newModel, sync, derive, assumeCommutes, assumeNothingCommutes, commuting, applyFunctor } from '../assets/js/proof/session.js';
+import { newModel, sync, derive, assumeCommutes, assumeNothingCommutes, commuting, addIdentity, applyFunctor } from '../assets/js/proof/session.js';
 import { specification, mmb, mm1, t } from '../assets/js/proof/mm0.js';
 import { check, verify } from '../assets/js/proof/verify.js';
 import { steps, story } from '../assets/js/proof/words.js';
@@ -293,4 +293,19 @@ test('whether a diagram commutes: what is supposed, and what follows', () => {
   assumeCommutes(e); e.equations = e.equations.filter((q) => [...q.l, ...q.r].some((id) => e.cells[id].label === 'w'));
   assert.ok(e.equations.length);
   assert.equal(commuting(e), false);
+});
+test('a theorem is proved with the buttons alone', async () => {
+  const m = newModel(); m.reads = 'statement';
+  sync(m, [...triangle(), { ...A(6, 'h', 1, 3), dashed: true }]); assumeCommutes(m);
+  delete m.reads;
+  assert.ok(derive(m).problems.some((p) => /still needed/.test(p)));
+  const [f, g] = ['f', 'g'].map((x) => Object.values(m.cells).find((c) => c.label === x)), id = m.next++;
+  m.cells[id] = { id, key: null, kind: 'arrow', cat: 'C', src: f.src, tgt: g.tgt, label: 'g \\circ f' };
+  const d = await accepted(m);
+  assert.ok(d.goals.some((x) => x.t === 'ex'));
+  // There is an arrow from X to itself: its identity.
+  const e = newModel(); sync(e, [O(1, 'X'), { ...A(2, 'u', 1, 1), dashed: true }]);
+  const x = Object.values(e.cells).find((c) => c.kind === 'object').id;
+  assert.ok(addIdentity(e, x)); assert.equal(addIdentity(e, x), null);
+  assert.ok((await accepted(e)).goals.some((y) => y.t === 'ex'));
 });

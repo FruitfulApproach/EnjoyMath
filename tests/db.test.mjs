@@ -245,10 +245,11 @@ test('how a drawing was built is told step by step, also when it is read as a th
   const nodes = [rootNode()], told = [];
   drawings.forEach((m, i) => { const up = nodes.at(-1); nodes.push(makeNode(up, m, i ? varsIn(up, drawings[i - 1]) : { ids: {}, cats: {}, n: 0 }, 'step')); told.push(changeText(up, nodes.at(-1))); });
   assert.deepEqual(told[0], ['$f : X \\to Y$ in $\\mathcal{C}$.', '$g : Y \\to Z$ in $\\mathcal{C}$.']);
-  assert.deepEqual(told[1], ['Read as a theorem.']);
+  assert.deepEqual(told[1], [], 'another reading is no step in building it');
   assert.deepEqual(told[2], ['$h : X \\to Z$ in $\\mathcal{C}$.']);
   assert.match(told[3].join(), /^\$(h = g \\circ f|g \\circ f = h)\$\.$/);
   assert.ok(told[4].includes('$h : X \\to Z$ is dashed.'));
+  assert.ok(!told[4].some((x) => /\$h : X/.test(x) && /No longer/.test(x)));
   assert.deepEqual(told[5], ['The diagram need not commute.']);
 });
 

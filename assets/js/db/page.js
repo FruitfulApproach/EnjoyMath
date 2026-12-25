@@ -5,10 +5,11 @@ import { h, withMath, debug } from '../base.js';
 import { account } from '../github.js';
 import { theme, onTheme } from '../theme.js';
 import { encode, fromUrl } from '../qjson.js';
-import { sync, derive, names, assumeCommutes, assumeNothingCommutes, commuting, applyFunctor, assumeProperty, addFold } from '../proof/session.js';
+import { sync, derive, names, assumeCommutes, assumeNothingCommutes, commuting, applyFunctor, assumeProperty, addFold, addIdentity } from '../proof/session.js';
 import { specification, mmb, mm1 } from '../proof/mm0.js';
 import { check } from '../proof/verify.js';
 import { statement } from '../proof/statement.js';
+import { meanings } from '../proof/styles.js';
 import { catTex } from '../proof/words.js';
 import { canonical, live } from './state.js';
 import { makeNode, stepSlug, stepText, changeText, varsIn, dirFor, tidyInfo } from './node.js';
@@ -36,6 +37,12 @@ export function openDatabase(main) {
   let path = '', chain = [], model = null, settled = null; // chain: [{path, node, local}] from the root to here; settled: the drawing as it was when it last counted
   let expecting = false, order = [], changedAt = 0, busy = false, run = 0;
   const here = () => chain.at(-1);
+  // A diagram is a theorem, a definition or a proof of a theorem, and stays what it is. A theorem or a definition is
+  // chosen before anything is drawn (mode), and is in the model from the first thing drawn. A proof goes on from a
+  // theorem, and in it nothing is drawn by hand. Older paths began without a choice: there it can still be made.
+  let mode = 'statement', locked = false;
+  const proofs = new Set(); // where a proof was begun at a step that was there before its theorem
+  const decided = () => chain.some((x) => x.node.model.reads), proving = () => !model.reads && (decided() || chain.some((x) => proofs.has(x.path)));
 
   /** The nodes from the root down to a path, or null if one is missing. */
   async function chainTo(to) {
@@ -76,6 +83,8 @@ export function openDatabase(main) {
       redraw();
     }
     settle();
+    mode = model.reads ?? mode;
+    if (locked !== proving()) redraw();
     busy = false;
     render();
     // Steps that were sent before this page was opened are still watched.
@@ -102,6 +111,8 @@ export function openDatabase(main) {
   // ---- the drawing ----
   const win = () => frame.contentWindow;
   const ready = () => !!win()?.quiverdcCells && !win().quiverdcLeaving && !!win().quiverdcDiagram && win().document.querySelector('.loading-screen')?.classList.contains('hidden') !== false;
+  let refused = 0;
+  const BY_HAND = 'In a proof nothing is drawn by hand. Use the buttons below the drawing.';
   function redraw() {
     const cells = Object.values(model.cells).filter((c) => !c.gone && c.kind !== 'other');
     const objects = cells.filter((c) => c.kind === 'object'), arrows = cells.filter((c) => c.kind === 'arrow');
@@ -110,10 +121,10 @@ export function openDatabase(main) {
     const q = objects.length ? [0, objects.length, ...objects.map((c) => [c.x - x0, c.y - y0, c.label, ...(c.options ?? [])]), ...arrows.map((c) => [at.get(c.src), at.get(c.tgt), c.label, ...(c.options ?? [])])] : null;
     order = [...objects, ...arrows].map((c) => c.id);
     for (const c of Object.values(model.cells)) c.key = null;
-    expecting = true;
+    expecting = true; refused = 0; locked = proving();
     // Until the new drawing has loaded, the old one is still in the frame, and must not be taken for it.
     if (win()) win().quiverdcLeaving = true;
-    frame.src = `quiver/index.html?t=${Date.now()}#theme=${theme()}${q ? `&q=${encode(q)}` : ''}`;
+    frame.src = `quiver/index.html?t=${Date.now()}#theme=${theme()}${locked ? '&only=remove' : ''}${q ? `&q=${encode(q)}` : ''}`;
   }
   onTheme(() => { if (model) redraw(); });
   function drawnNow() {
@@ -143,6 +154,16 @@ export function openDatabase(main) {
     const look = () => JSON.stringify(Object.values(model.cells).map((c) => [c.id, c.dashed, c.options]));
     const was = look();
     if (sync(model, drawnNow()) || look() !== was) changedAt = Date.now();
+    if (locked) {
+      if ((win().quiverdcRefused ?? 0) > refused) { refused = win().quiverdcRefused; say(BY_HAND); }
+      // What the theorem is about stays; only what the proof made can go again.
+      const d = derive(model), gone = Object.values(model.cells).filter((c) => c.gone);
+      if (gone.some((c) => ['assumed', 'exists', undefined].includes(d.info.get(c.id)?.made))) {
+        for (const c of gone) delete c.gone;
+        changedAt = 0; say('That is part of the theorem, so it stays. In a proof you can delete only what the proof has made.');
+        return redraw();
+      }
+    }
     nameUnnamed();
     if (changedAt && Date.now() - changedAt >= SETTLE) { changedAt = 0; await moved(); }
   }
@@ -152,12 +173,17 @@ export function openDatabase(main) {
    * The drawing changed. Still the same state: nothing happens. A state this path has been in: back to it.
    * A step someone took before: on to it. Otherwise a new step, kept in this browser until it is saved.
    */
+  let beginning = false; // a proof is being begun
   async function moved() {
-    const c = canonical(model), node = here().node;
+    let c = canonical(model);
+    const node = here().node;
     if (c.key === node.key) { kept.set(VIEW + path, model); settled = copy(live(model)); return render(); }
+    if (!Object.values(model.cells).some((x) => !x.gone)) delete model.reads; else if (!model.reads && !proving()) model.reads = mode;
+    c = canonical(model);
     busy = true;
     try {
       const back = chain.find((x) => x.node.key === c.key);
+      if (back && beginning) { proofs.add(back.path); return await go(back.path, { keep: true }); }
       if (back) { say('That is a state this path was in before, so you are back at it.'); return await go(back.path, { keep: true }); }
       const next = childrenOf(path, node), there = next.find((x) => x.key === c.key);
       if (there) { say(''); return await go(path ? `${path}/${there.dir}` : there.dir, { keep: true }); }
@@ -176,36 +202,45 @@ export function openDatabase(main) {
 
   // ---- what it says ----
   function render() {
+    // shown: the node in the reader's own names, where they drew it otherwise.
     const { node } = here(), depth = chain.length - 1, mine = ++run;
-    document.title = `${depth ? `Step ${depth}${debug() ? `: ${node.slug}` : ''}` : 'The empty diagram'} · QuiverDB`;
-    // In the reader's own names where they drew it otherwise.
     let shown = node;
     try { if (depth) shown = makeNode(chain.at(-2).node, model, varsIn(node, model), node.slug); } catch { shown = node; }
-    const d = derive(model), next = childrenOf(path, node), forward = kept.get(FORWARD)?.[path] ?? (next.length === 1 ? (path ? `${path}/${next[0].dir}` : next[0].dir) : null);
+    // What each step did. One that only changed how the drawing is read is not counted.
+    const did = chain.slice(1).map((x, i) => changeText(chain[i].node, i + 1 === depth ? shown : x.node)), count = did.filter((x) => x.length).length;
+    fillActions();
+    document.title = `${depth ? `Step ${count}${debug() ? `: ${node.slug}` : ''}` : 'The empty diagram'} · QuiverDB`;
+    const d = derive(model), proof = proving(), next = childrenOf(path, node).filter((c) => !(decided() && /^read_as_(statement|definition)$/.test(c.slug))), forward = kept.get(FORWARD)?.[path] ?? (next.length === 1 ? (path ? `${path}/${next[0].dir}` : next[0].dir) : null);
     const link = (to, text, cls = '') => h('a', { href: urlOf(to), className: cls, textContent: text, onclick: (e) => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(to); } });
     const inShort = (said) => said.slice(0, 3).join(' ') + (said.length > 3 ? ' …' : '');
     // The steps that built the drawing, each by what it did.
     const built = () => h('div', { className: 'db-built' }, h('h2', { textContent: 'How it was built' }), h('ol', {}, ...chain.slice(1).map((x, i) => {
-      const text = withMath(inShort(changeText(chain[i].node, i + 1 === depth ? shown : x.node)));
+      if (!did[i].length) return '';
+      const text = withMath(inShort(did[i]));
       if (i + 1 === depth) return h('li', { className: 'is-here', ariaCurrent: 'step' }, text);
       const a = link(x.path, ''); a.replaceChildren(text); return h('li', {}, a);
     })));
     // A step on from here is called by what it says. Its internal name is for debug mode.
     const nextLink = (c) => {
       const to = path ? `${path}/${c.dir}` : c.dir, a = link(to, debug() ? c.slug : 'A step');
-      if (!debug()) getNode(to).then((got) => { if (got && mine === run) a.replaceChildren(withMath(inShort(changeText(node, got.node)))); });
+      if (!debug()) getNode(to).then((got) => { if (got && mine === run) { const x = changeText(node, got.node), as = got.node.model.reads, other = as !== node.model.reads ? (as ? KINDS[as].toLowerCase() : 'proof') : ''; a.replaceChildren(withMath(x.length ? `${inShort(x)}${other ? ` (${other})` : ''}` : as ? `As a ${other}` : 'Its proof')); } });
       return a;
     };
     const words = h('div', {}), code = h('div', { hidden: true }), status = h('p', { className: 'db-status', role: 'status' });
     const bullets = (list) => h('ul', {}, ...list.map((x) => (typeof x === 'string' ? h('li', {}, withMath(x)) : h('li', {}, withMath(`${x.text}:`), bullets(x.items)))));
     const stated = model.reads === 'statement' || model.reads === 'definition';
     const english = (stated && statement(model, { define: model.reads === 'definition' })?.brief) || (stated ? [{ head: 'It says', items: [`Nothing yet: a ${KINDS[model.reads].toLowerCase()} needs a dotted or a dashed arrow.`] }] : depth ? stepText(chain.at(-2).node, shown).brief : []);
-    words.append(...(english.length ? english.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]) : [h('p', { textContent: depth ? 'This step changes nothing that the logic reads.' : 'Nothing is drawn yet. Double-click the grid to add an object; drag from one object to another to draw an arrow.' })]),
+    const claim = proof ? chain.findLast((x) => x.node.model.reads)?.node : null, claimed = claim && statement(claim.model, { define: claim.model.reads === 'definition' })?.brief;
+    const proved = h('p', { className: 'db-status', role: 'status' });
+    if (claimed) words.append(h('h2', { textContent: 'To prove' }), ...claimed.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]), h('h2', { textContent: 'This step' }));
+    words.append(...(english.length ? english.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]) : [h('p', { textContent: proof ? 'Nothing is done yet. Use the buttons below the drawing: what they make follows from what is given.' : depth ? 'This step changes nothing that the logic reads.' : 'Nothing is drawn yet. Double-click the grid to add an object; drag from one object to another to draw an arrow.' })]),
       ...(stated ? [] : d.problems).map((p) => h('p', { className: 'alert alert-warning py-2' }, withMath(p))),
-      // Read as a proof, a dotted arrow is only supposed to be there. "There is" is the other reading: offer it.
-      ...(!stated && Object.values(model.cells).some((c) => !c.gone && c.kind === 'arrow' && JSON.stringify(c.options ?? '').includes('"dotted"'))
-        ? [h('p', { className: 'alert alert-info py-2' }, 'Read as a proof, a dotted arrow is one you suppose is there, like a solid one. To have it say “there is”, read the drawing as a theorem. ',
-          h('button', { type: 'button', className: 'btn btn-sm btn-primary', textContent: 'Read as a theorem', onclick: () => readAs('statement') }))] : []));
+      ...(proof ? [proved] : []),
+      ...(model.reads === 'statement' ? [proveBox()] : []),
+      // Before a mode is chosen, a dotted arrow is only supposed to be there. "There is" is what it says in a theorem.
+      ...(!stated && !proof && Object.values(model.cells).some((c) => !c.gone && c.kind === 'arrow' && JSON.stringify(c.options ?? '').includes('"dotted"'))
+        ? [h('p', { className: 'alert alert-info py-2' }, 'Here a dotted arrow is one you suppose is there, like a solid one. In a theorem it says “there is”. ',
+          h('button', { type: 'button', className: 'btn btn-sm btn-primary', textContent: 'Make it a theorem', onclick: () => readAs('statement') }))] : []));
     code.append(h('h3', { textContent: stated ? `The ${KINDS[model.reads].toLowerCase()}` : 'This step' }), h('pre', { textContent: shown.step.mm0 || '-- nothing' }),
       ...(stated ? [h('p', { className: 'quiet', textContent: `Read as a ${KINDS[model.reads].toLowerCase()}: nothing is proved, and the MM0 verifier is not asked.` })] : d.theorem ? [h('h3', { textContent: 'What the diagram proves (MM1)' }), h('pre', { textContent: mm1(d.theorem) }), status] : [h('p', { className: 'quiet', textContent: 'Nothing is proven yet: everything drawn is an assumption.' })]));
     const tab = (text, on, off, active) => { const b = h('button', { type: 'button', className: `nav-link${active ? ' active' : ''}`, textContent: text, onclick: () => { on.hidden = false; off.hidden = true; b.closest('ul').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b)); } }); return h('li', { className: 'nav-item' }, b); };
@@ -214,17 +249,17 @@ export function openDatabase(main) {
     backB.disabled = !depth; fwdB.disabled = !forward;
     // What the step says scrolls; under it stay the tabs, and Back and Forward in the corners with the next steps between them.
     panel.replaceChildren(h('div', { className: 'db-page' },
-      h('div', { className: 'db-count', textContent: depth ? `Step ${depth}` : 'Start' }),
+      h('div', { className: 'db-count', textContent: depth ? (count ? `Step ${count}` : 'Nothing drawn yet') : 'Start' }),
       aboutBox(depth > 0),
       debug() ? h('ol', { className: 'db-path', ariaLabel: 'The path to this step' }, ...chain.map((x, i) => h('li', { style: `--d:${i}`, className: `${i === depth ? 'is-here' : ''}${isLocal(x.path) ? ' is-local' : ''}` }, i === depth ? (x.node.slug || 'db_root') : link(x.path, x.node.slug || 'db_root')))) : '',
-      words, code, depth ? built() : '', unsaved.length ? saveBox(unsaved) : ''),
+      words, code, count ? built() : '', unsaved.length ? saveBox(unsaved) : ''),
     h('ul', { className: 'nav nav-tabs db-tabs' }, tab('Words', words, code, true), tab('MetaMathZero', code, words, false)),
     h('div', { className: 'db-nav' }, backB,
       h('div', { className: 'db-steps' }, ...(next.length ? [h('h2', { textContent: 'Steps taken from here' }), h('ul', { className: 'db-next' }, ...next.map((c) => h('li', {}, nextLink(c), c.local ? h('span', { className: 'quiet', textContent: ' (not saved)' }) : '')))] : [])),
       fwdB));
     if (d.theorem && !stated) {
       status.textContent = 'Checking…';
-      check(specification(d.theorem), mmb(d.theorem)).then((ok) => { if (mine !== run) return; status.textContent = ok ? '✓ Checked by the MM0 verifier' : '✗ The MM0 verifier does not accept this. Please report it.'; status.className = `db-status ${ok ? 'is-ok' : 'is-bad'}`; }, () => { if (mine === run) status.textContent = 'The verifier could not be loaded.'; });
+      check(specification(d.theorem), mmb(d.theorem)).then((ok) => { if (mine !== run) return; status.textContent = ok ? '✓ Checked by the MM0 verifier' : '✗ The MM0 verifier does not accept this. Please report it.'; status.className = `db-status ${ok ? 'is-ok' : 'is-bad'}`; if (ok && !d.problems.length) { proved.textContent = '✓ Proved, and checked by the MM0 verifier'; proved.className = 'db-status is-ok'; } }, () => { if (mine === run) status.textContent = 'The verifier could not be loaded.'; });
     }
   }
   // ---- saving ----
@@ -276,13 +311,24 @@ export function openDatabase(main) {
       h('li', {}, h('h6', { className: 'dropdown-header', textContent: 'New objects go into' })), ...drawn.map((c) => choice(inMath(c), c === now, () => into(c))), h('li', { className: 'px-3 py-1' }, other),
       ...(set ? [h('li', {}, h('h6', { className: 'dropdown-header', textContent: 'The diagram is in' })), h('li', { className: 'px-3 py-1' }, kind)] : []));
   }
-  const readsPill = () => { const now = model.reads ?? 'proof'; return pill(KINDS[now], 'How the drawing is read', ...Object.entries(KINDS).map(([k, text]) => choice(text, k === now, () => readAs(k)))); };
+  /** What the diagram is. Chosen before drawing; after that it only shows. */
+  function readsPill() {
+    if (model.reads || proving()) return h('span', { className: 'badge rounded-pill db-pill', title: 'What this diagram is. It is chosen at the start and stays', textContent: KINDS[model.reads ?? 'proof'] });
+    const pick = (k) => { mode = k; if (Object.values(model.cells).some((c) => !c.gone)) readAs(k); else render(); };
+    return pill(KINDS[mode], 'What you are going to draw. It stays that once you have begun', ...['statement', 'definition'].map((k) => choice(KINDS[k], k === mode, () => pick(k))));
+  }
+  /** Under a theorem: the way to its proof, or why there is none. */
+  function proveBox() {
+    const looks = Object.values(model.cells).filter((c) => !c.gone && c.kind === 'arrow').flatMap(meanings);
+    if (looks.some((s) => s.hypExists)) return h('p', { className: 'quiet', textContent: 'A theorem with a dotted arrow cannot be proved here yet.' });
+    return looks.some((s) => s.exists) ? button('Prove it', async () => { beginning = true; try { await readAs('proof'); } finally { beginning = false; } }, 'primary') : '';
+  }
   /** Does it commute? A theorem or a definition can say so or not; in a proof it has to follow, so there it only shows. */
   function commutesPill() {
     const yes = commuting(model);
     if (yes === null) return '';
     const text = yes ? 'Commutes' : 'Non-commutative', look = `badge rounded-pill db-pill${yes ? ' is-on' : ''}`;
-    if (!model.reads) return h('span', { className: look, title: yes ? 'All paths with the same ends are equal, by what is supposed and what follows' : 'Not all paths with the same ends are known to be equal. In a proof that has to follow from something', textContent: text });
+    if (proving()) return h('span', { className: look, title: yes ? 'All paths with the same ends are equal, by what is supposed and what follows' : 'Not all paths with the same ends are known to be equal. In a proof that has to follow from something', textContent: text });
     const fixed = yes && !model.equations.length;
     return h('button', { type: 'button', className: look, ariaPressed: String(yes), disabled: fixed, title: fixed ? 'This follows from what is drawn' : yes ? 'Click if it need not commute' : 'Click to say that all paths with the same ends are equal', textContent: text, onclick: act(() => { if (yes) assumeNothingCommutes(model); else assumeCommutes(model); }, { again: false }) });
   }
@@ -353,12 +399,24 @@ export function openDatabase(main) {
   const suppose = (kind) => act(() => { const f = oneArrow(); if (!f) { say('Select one arrow.'); return false; } label(); assumeProperty(model, kind, f.id); });
   const fold = act(() => { const f = oneArrow(); if (!f) { say('Select one arrow: the algebra to fold into.'); return false; } label(); if (!addFold(model, f.id)) { say('That arrow is drawn already.'); return false; } });
 
+  const identity = act(() => { const [x, ...more] = chosen(); if (!x || more.length || x.kind !== 'object') { say('Select one object.'); return false; } label(); if (addIdentity(model, x.id) === null) { say('Its identity is drawn already.'); return false; } });
+
+  // In a proof there are only the buttons that make what follows from what is there; supposing more is for the theorem.
+  const actions = h('div', { className: 'db-actions' });
+  let shownActions = '';
+  function fillActions() {
+    const proof = proving(), initial = (model.properties ?? []).some((P) => P.kind === 'initial'), which = `${proof} ${initial}`;
+    if (which === shownActions) return;
+    shownActions = which;
+    actions.replaceChildren(button('Take functor', functor, 'primary'), button('Compose', compose), ...(proof
+      ? [button('Identity', identity), ...(initial ? [button('Fold into it', fold)] : [])]
+      : [h('div', { className: 'dropup' }, h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary dropdown-toggle', textContent: 'Suppose', 'aria-expanded': 'false', 'data-bs-toggle': 'dropdown' }),
+        h('ul', { className: 'dropdown-menu' }, choice('it is monic', false, suppose('mono')), choice('it is epic', false, suppose('epi')), choice('it is an initial algebra', false, suppose('initial')), choice('fold into it', false, fold)))]));
+  }
   main.replaceChildren(h('div', { className: 'db' },
     h('div', { className: 'db-draw' },
       said, frame,
-      h('div', { className: 'db-actions' }, button('Take functor', functor, 'primary'), button('Compose', compose),
-        h('div', { className: 'dropup' }, h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary dropdown-toggle', textContent: 'Suppose', 'aria-expanded': 'false', 'data-bs-toggle': 'dropdown' }),
-          h('ul', { className: 'dropdown-menu' }, choice('it is monic', false, suppose('mono')), choice('it is epic', false, suppose('epi')), choice('it is an initial algebra', false, suppose('initial')), choice('fold into it', false, fold))))),
+      actions),
     panel));
   show(pathOf(location.pathname) ?? '');
 }

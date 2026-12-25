@@ -97,10 +97,10 @@ export function stepText(parent, child) {
     theorem: after.theorem,
   };
 }
-const READ_AS = { statement: 'theorem', definition: 'definition' };
 /**
  * What a step did to the drawing, as short sentences, however the drawing is read. A drawing read as a theorem says
- * the whole theorem at every step, which does not tell how it was built.
+ * the whole theorem at every step, which does not tell how it was built. Nothing when only the reading changed: that
+ * is another view of the same drawing, not a step in building it.
  */
 export function changeText(parent, child) {
   const plain = (node) => { const n = copy(node); delete n.model.reads; return n; };
@@ -111,13 +111,15 @@ export function changeText(parent, child) {
   for (const c of Object.values(cells)) {
     if (c.kind !== 'arrow') continue;
     const was = before.get(child.vars.ids[c.id]), now = kind(c);
-    if (was ? kind(was) !== now : now !== 'solid') out.push(`$${c.label} : ${cells[c.src]?.label} \\to ${cells[c.tgt]?.label}$ is ${now}.`);
+    if (was ? kind(was) === now : now === 'solid') continue;
+    // The arrow is there as before, or it is new and dashed: its look says all of it.
+    const typed = `$${c.label} : ${cells[c.src]?.label} \\to ${cells[c.tgt]?.label}$`, told = out.findIndex((x) => x.includes(`${typed} in $`));
+    if (told >= 0) out.splice(told, 1);
+    out.push(`${typed} is ${now}.`);
   }
   const n = (parent?.model.equations.length ?? 0), k = child.model.equations.length;
   if (!out.length && k !== n) out.push(k > n ? 'The diagram commutes.' : 'The diagram need not commute.');
-  const reads = child.model.reads;
-  if ((parent?.model.reads ?? '') !== (reads ?? '')) out.push(`Read as a ${READ_AS[reads] ?? 'proof'}.`);
-  return out.length ? out : ['The drawing changes.'];
+  return out.length || (parent?.model.reads ?? '') !== (child.model.reads ?? '') ? out : ['The drawing changes.'];
 }
 /** p ∧ q ∧ … as a list, so that conditions joined by "and" are read as bullets. "Exactly one" stays one sentence. */
 const clauses = (e) => (e.t === 'an' && !(e.a[0].t === 'ex' && e.a[1].t === 'al') ? [...clauses(e.a[0]), ...clauses(e.a[1])] : [e]);

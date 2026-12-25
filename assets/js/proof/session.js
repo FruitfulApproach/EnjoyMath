@@ -355,7 +355,7 @@ export function derive(m, opts = {}) {
     const own = m.equations.filter((q) => [...q.l, ...q.r].some((k) => k === id || m.cells[m.cells[k]?.image?.of]?.id === id) && [...q.l, ...q.r].every((k) => drawn.has(k) || exists.has(k)));
     const said = own.map((q) => t('eq', term(q.l, C), term(q.r, C))).filter((q) => !same(q.a[0], q.a[1]));
     const witness = fits.find((w) => w.cat === cat && w.src === c.src && w.tgt === c.tgt && !w.gone && said.every((q) => provenEq(replace(q.a[0], u, cell(w.id).term), replace(q.a[1], u, cell(w.id).term))));
-    if (!witness) { problems.push(`There is $${name.get(id)}$: draw a solid arrow from $${name.get(c.src)}$ to $${name.get(c.tgt)}$ for which ${said.length ? 'the same equations hold' : 'this holds'}, to show that one exists.`); continue; }
+    if (!witness) { problems.push(`There is $${name.get(id)}$: still needed is a solid arrow from $${name.get(c.src)}$ to $${name.get(c.tgt)}$${said.length ? ' for which the same equations hold' : ''}, to show that one exists.`); continue; }
     const w = cell(witness.id).term, given = CTX(t('eq', u, w));
     // From L(u) to L(w), given u = w.
     const cong = (L) => {
@@ -518,6 +518,23 @@ export function assumeCommutes(m) {
   return added;
 }
 
+/** Draws the identity of an object. Returns its id, or null when it is drawn already. */
+export function addIdentity(m, id) {
+  const x = m.cells[id], name = names(m), label = `1_{${name.get(id)}}`;
+  if (live(m).some((c) => c.kind === 'arrow' && c.src === id && c.tgt === id && isIdentity(c.label ?? '', c, name))) return null;
+  const made = m.next++;
+  // On the side farthest from the other arrows there. Quiver counts degrees clockwise from the top.
+  const taken = live(m).filter((c) => c.kind === 'arrow' && (c.src === id || c.tgt === id)).map((c) => {
+    if (c.src === c.tgt) return c.options?.[1]?.angle ?? 0;
+    const o = m.cells[c.src === id ? c.tgt : c.src];
+    return Math.atan2(o.x - x.x, x.y - o.y) * 180 / Math.PI;
+  });
+  const room = (a) => Math.min(180, ...taken.map((b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); }));
+  const angle = [0, 90, 180, -90, 45, 135, -135, -45].reduce((best, a) => (room(a) > room(best) + 1 ? a : best));
+  m.cells[made] = { id: made, key: null, kind: 'arrow', cat: x.cat, src: id, tgt: id, label, ...(angle && { options: [0, { angle }] }) };
+  note(m, { add: made });
+  return made;
+}
 /**
  * Supposes that an arrow is monic, epic or an initial algebra; asked again, it is no longer supposed.
  * Returns the property, or null when it was taken away.
