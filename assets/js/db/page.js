@@ -118,10 +118,12 @@ export function openDatabase(main) {
     const q = fromUrl(win().quiverdcDiagram());
     return win().quiverdcCells().map((c, i) => ({ ...c, options: q?.[2 + i]?.slice(3).length ? q[2 + i].slice(3) : undefined }));
   }
-  /** Whatever has no name and is no longer selected gets the one the logic calls it by. */
+  /** Whatever has no name gets the one the logic calls it by: at once when it is new, but a name the reader wiped out only when they have moved on. */
+  const named = new Set();
   function nameUnnamed() {
+    if (win().quiverdcBusy()) return;
     const picked = new Set(win().quiverdcSelection()), cells = win().quiverdcCells(), byKey = new Map(Object.values(model.cells).map((c) => [c.key, c])), n = names(model), labels = {};
-    cells.forEach((d, i) => { const c = byKey.get(d.key); if (c && !c.label && c.kind !== 'other' && !picked.has(i)) { c.label = n.get(c.id); labels[i] = c.label; } });
+    cells.forEach((d, i) => { const c = byKey.get(d.key); if (c && !c.label && c.kind !== 'other' && !(picked.has(i) && named.has(d.key))) { c.label = n.get(c.id); labels[i] = c.label; } if (c?.label) named.add(d.key); });
     if (Object.keys(labels).length) win().quiverdcRelabel(labels);
   }
   async function poll() {

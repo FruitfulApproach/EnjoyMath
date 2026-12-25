@@ -55,15 +55,27 @@ edit('quiver/ui.mjs', [
         const at = ui.centre_offset_from_position(new Position(from.x + dx, from.y + dy)).sub(ui.view).mul(scale);
         return [at.x + document.body.offsetWidth / 2, at.y + document.body.offsetHeight / 2];
     };
+    // Is something being dragged or open, so that this is no time to change labels?
+    window.quiverdcBusy = () => !ui.in_mode(UIMode.Default);
     let relabelling = false;
     window.quiverdcRelabel = (labels) => {
         const cells = ui.quiver.cells.flatMap((level) => [...level]);
         const change = Object.entries(labels).map(([i, to]) => ({ cell: cells[i], from: cells[i]?.label, to })).filter(({ cell, from, to }) => cell && from !== to);
         if (!change.length) return;
-        relabelling = true;
-        ui.history.add(ui, [{ kind: "label", labels: change }], true);
-        relabelling = false;
+        const label = { kind: "label", labels: change }, history = ui.history;
+        const last = history.present === history.actions.length ? history.actions[history.present - 1]?.actions : null;
+        if (last && change.every(({ cell }) => last.some(({ kind, cells }) => kind === "create" && cells.has(cell)))) {
+            // The name of something just drawn is part of drawing it, and is undone with it.
+            last.push(label);
+            history.effect(ui, [label], false);
+        } else {
+            relabelling = true;
+            history.add(ui, [label], true);
+            relabelling = false;
+        }
         ui.panel.update(ui);
+        // Someone about to type a name of their own types over this one.
+        if (document.activeElement === ui.panel.label_input.element) ui.panel.focus_label_input();
     };\n`],
   ['\n    const load_quiver_from_query_string = () => {', `
     // Remove-only editing (#only=remove): everything Quiver does passes through its history, so any
