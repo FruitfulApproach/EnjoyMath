@@ -1,8 +1,8 @@
 {
  "v": 1,
- "key": "04e5e9a91f52cb4314acaa27",
- "dir": "04e5e9",
- "slug": "commutes",
+ "key": "e6563b2306c53f7611721c12",
+ "dir": "e6563b",
+ "slug": "read_as_definition",
  "vars": {
   "cats": [
    0
@@ -130,43 +130,36 @@
   ],
   "functors": [],
   "log": [],
-  "reads": "statement"
+  "reads": "definition"
  },
  "step": {
-  "mm0": "def says (C X: set) {.X_2 .f_1_X .Y .f .f_2: set}: wff =\n$ im (an (cat C) (an (obj X C) (obj X_2 C))) (ex f_1_X (an (hom f_1_X X_2 X C) (al Y (al f (im (an (obj Y C) (hom f X Y C)) (ex f_2 (an (hom f_2 X_2 Y C) (eq f_2 (comp C f f_1_X))))))))) $;",
+  "mm0": "def defined (C X f_1_X: set) {.Y .f: set}: wff =\n$ an (cat C) (an (obj X C) (an (hom f_1_X X X C) (al Y (al f (im (an (obj Y C) (hom f X Y C)) (eq f (comp C f f_1_X))))))) $;",
   "english": [
    {
     "head": "Given",
     "items": [
      "$\\mathcal{C}$ is a category.",
      "$X$ is an object of $\\mathcal{C}$.",
-     "$X$ is an object of $\\mathcal{C}$."
+     "$1_X : X \\to X$ is a morphism of $\\mathcal{C}$."
     ]
    },
    {
-    "head": "It says",
+    "head": "This is defined to mean",
     "items": [
      {
-      "text": "there is $1_X$ such that",
+      "text": "for every $Y$, $f$",
       "items": [
-       "$1_X : X \\to X$ is a morphism of $\\mathcal{C}$.",
        {
-        "text": "for every $Y$, $f$",
+        "text": "if",
         "items": [
-         {
-          "text": "if",
-          "items": [
-           "$Y$ is an object of $\\mathcal{C}$.",
-           "$f : X \\to Y$ is a morphism of $\\mathcal{C}$."
-          ]
-         },
-         {
-          "text": "then there is $f$ such that",
-          "items": [
-           "$f : X \\to Y$ is a morphism of $\\mathcal{C}$.",
-           "$f = f \\circ 1_X$."
-          ]
-         }
+         "$Y$ is an object of $\\mathcal{C}$.",
+         "$f : X \\to Y$ is a morphism of $\\mathcal{C}$."
+        ]
+       },
+       {
+        "text": "then",
+        "items": [
+         "$f = f \\circ 1_X$."
         ]
        }
       ]
@@ -176,15 +169,13 @@
   ]
  },
  "theorem": null,
- "children": [
-  {
-   "dir": "2d6237",
-   "slug": "read_as_definition",
-   "key": "2d623755fe614d1a355db78a"
-  }
- ],
+ "children": [],
  "info": {
-  "title": "Right identity $1_X$ exists for any object $X$",
-  "category": "Any category"
+  "title": "Right identity $1_X$ exists for any object $X$.",
+  "category": "Any category",
+  "tags": [
+   "axiom",
+   "category"
+  ]
  }
 }

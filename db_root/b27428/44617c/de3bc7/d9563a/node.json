@@ -1,8 +1,8 @@
 {
  "v": 1,
- "key": "47e7e656828504f0f33ea13a",
- "dir": "47e7e6",
- "slug": "arrow_(6)_from_(4)_to_(2)",
+ "key": "d9563a6f60700ce1e223187e",
+ "dir": "d9563a",
+ "slug": "arrow_(5)_from_(4)_to_(1)",
  "vars": {
   "cats": [
    0
@@ -12,11 +12,10 @@
    "2": 1,
    "3": 2,
    "4": 5,
-   "5": 6,
-   "6": 3
+   "5": 3
   }
  },
- "n": 7,
+ "n": 6,
  "model": {
   "version": 1,
   "title": "",
@@ -62,29 +61,15 @@
     "id": 4,
     "key": null,
     "kind": "arrow",
-    "label": "1_X",
+    "label": "g",
     "cat": "C",
     "src": 1,
     "tgt": 2,
     "x": 0,
-    "y": 0,
-    "options": [
-     2
-    ]
+    "y": 0
    },
    "5": {
     "id": 5,
-    "key": null,
-    "kind": "arrow",
-    "label": "g",
-    "cat": "C",
-    "src": 1,
-    "tgt": 3,
-    "x": 0,
-    "y": 0
-   },
-   "6": {
-    "id": 6,
     "key": null,
     "kind": "arrow",
     "label": "f",
@@ -95,18 +80,18 @@
     "y": 0
    }
   },
-  "next": 7,
+  "next": 6,
   "equations": [],
   "functors": [],
   "log": []
  },
  "step": {
-  "mm0": "-- assumed\n(h: $ hom g X Y C $)",
+  "mm0": "-- assumed\n(h: $ hom g X X C $)",
   "english": [
    {
     "head": "Suppose",
     "items": [
-     "$g : X \\to Y$ is a morphism of $\\mathcal{C}$."
+     "$g : X \\to X$ is a morphism of $\\mathcal{C}$."
     ]
    }
   ]
@@ -114,9 +99,9 @@
  "theorem": null,
  "children": [
   {
-   "dir": "05ae25",
-   "slug": "change_(5)",
-   "key": "05ae25d2f3bf7c1c1cec826b"
+   "dir": "f3d1a7",
+   "slug": "arrow_(6)_from_(4)_to_(2)",
+   "key": "f3d1a796a904d994096bbfb7"
   }
  ]
 }

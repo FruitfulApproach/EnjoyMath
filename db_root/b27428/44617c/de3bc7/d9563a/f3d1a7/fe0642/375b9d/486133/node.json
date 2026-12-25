@@ -1,7 +1,7 @@
 {
  "v": 1,
- "key": "476ed197b3bc47111b262219",
- "dir": "476ed1",
+ "key": "4861337a60c30445c1307417",
+ "dir": "486133",
  "slug": "change_(6)",
  "vars": {
   "cats": [
@@ -123,13 +123,12 @@
   "reads": "statement"
  },
  "step": {
-  "mm0": "def says (C X: set) {.X_2 .f_1_X .Y .f .f_2: set}: wff =\n$ im (an (cat C) (an (obj X C) (obj X_2 C))) (ex f_1_X (an (hom f_1_X X_2 X C) (al Y (al f (im (an (obj Y C) (hom f X Y C)) (ex f_2 (hom f_2 X_2 Y C))))))) $;",
+  "mm0": "def says (C X: set) {.f_1_X .Y .f: set}: wff =\n$ im (an (cat C) (obj X C)) (ex f_1_X (an (hom f_1_X X X C) (al Y (al f (im (obj Y C) (hom f X Y C)))))) $;",
   "english": [
    {
     "head": "Given",
     "items": [
      "$\\mathcal{C}$ is a category.",
-     "$X$ is an object of $\\mathcal{C}$.",
      "$X$ is an object of $\\mathcal{C}$."
     ]
    },
@@ -146,12 +145,11 @@
          {
           "text": "if",
           "items": [
-           "$Y$ is an object of $\\mathcal{C}$.",
-           "$f : X \\to Y$ is a morphism of $\\mathcal{C}$."
+           "$Y$ is an object of $\\mathcal{C}$."
           ]
          },
          {
-          "text": "then there is $f$ such that",
+          "text": "then",
           "items": [
            "$f : X \\to Y$ is a morphism of $\\mathcal{C}$."
           ]
@@ -167,9 +165,9 @@
  "theorem": null,
  "children": [
   {
-   "dir": "04e5e9",
+   "dir": "954e2a",
    "slug": "commutes",
-   "key": "04e5e9a91f52cb4314acaa27"
+   "key": "954e2a9ca4b3c3a469ca0c4e"
   }
  ]
 }
