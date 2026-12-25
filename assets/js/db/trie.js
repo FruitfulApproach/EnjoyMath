@@ -17,6 +17,7 @@ export const emptyTrie = () => new Map([[fileOf(''), textOf(rootNode())]]);
  * steps: [{at: path of the parent, slug, model, vars, n}], parents before children. A path is made of folder names;
  * a step that is new is taken to be in the folder dirFor(its key). Touches nothing.
  * A step whose state its parent already leads to adds nothing, and later steps go on from the node that is there.
+ * If such a step says something about the node (info: title, category, tags), that replaces what was said.
  */
 export function planSteps(files, steps) {
   if (!Array.isArray(steps) || !steps.length || steps.length > 200) refuse('A proposal holds between 1 and 200 steps.');
@@ -37,7 +38,11 @@ export function planSteps(files, steps) {
     const path = at ? `${at}/${dir}` : dir, asked = `${s.at ? `${s.at}/` : ''}${node.dir}`;
     if (path !== asked) moved.set(asked, path);
     placed.push(path);
-    if (there) continue;
+    if (there) {
+      const old = read(path);
+      if (old && s.info !== undefined && JSON.stringify(old.info ?? null) !== JSON.stringify(node.info ?? null)) { const { info: _, ...rest } = old; now.set(fileOf(path), { ...rest, ...(node.info && { info: node.info }) }); }
+      continue;
+    }
     if (fileOf(path).length > MAX_PATH) refuse(`${where}: the path is longer than ${MAX_PATH} characters, which Windows cannot hold.`);
     node.dir = dir;
     now.set(fileOf(path), node);

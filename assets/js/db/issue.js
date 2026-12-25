@@ -4,7 +4,7 @@ export const PROPOSAL_ID = /^[0-9a-f]{12}$/;
 
 /** steps: [{at, slug, model, vars, n}] */
 export function buildIssue(id, steps, note = '') {
-  const last = steps.at(-1), title = `Add ${steps.length} ${steps.length === 1 ? 'step' : 'steps'}, up to ${last.at ? `${last.at}/` : ''}${last.slug}`.slice(0, 200);
+  const last = steps.at(-1), title = `${last.info?.title ? `${last.info.title}: ` : ''}Add ${steps.length} ${steps.length === 1 ? 'step' : 'steps'}, up to ${last.at ? `${last.at}/` : ''}${last.slug}`.slice(0, 200);
   const body = [`**${title}**`, fence('json quiverdb', JSON.stringify({ action: 'add-steps', id })), 'Steps:', fence('json steps', JSON.stringify(steps)), ...(note.trim() ? ['Note:', note.trim()] : [])].join('\n\n');
   return { title: title.replaceAll('`', ''), body };
 }

@@ -9,7 +9,7 @@ A static site: a database of commutative diagrams as a trie of folders (`db_root
 
 ## Commands
 - `node tools/serve.mjs`: http://localhost:8000/QuiverDC/
-- `npm test` (27 passing), `node tools/db.mjs check`
+- `npm test` (28 passing), `node tools/db.mjs check`
 - Pushing to `main` tests, checks the database and publishes (`.github/workflows/pages.yml`).
 
 ## Working rules
@@ -26,6 +26,8 @@ A static site: a database of commutative diagrams as a trie of folders (`db_root
 - `assets/js/db/node.js`: a node, its step as MM0 and English, its folder name. `trie.js`: planning and checking the trie, on a Map of files.
 - `assets/js/db/page.js`: the page. `store.js`: nodes from disk and from this browser. `share.js`, `issue.js`: proposals.
 - `assets/js/proof/`: QuiverDC's logic, unchanged except that `derive` also returns `assumed` and `texOf`. `statement.js` is new: a drawing read as one formula (dotted: there is; solid: for every; dashed: there is), nothing proved. A model with `reads: 'statement'` is a different state from the same drawing read as a proof.
+- A node may carry `info` ({title, category, tags}); it is no part of the state or the address. `reads: 'definition'` is a third reading: dotted arrows are given.
+- `assets/js/db/saving.js`: the Bootstrap toast that watches a proposal until the site has it. `assets/js/account.js`: connecting GitHub in the settings menu. Background saving was never run against GitHub.
 - `tools/db.mjs`, `tools/proposals.mjs`, `tools/serve.mjs`; `tests/db.test.mjs`.
 
 ## Open items

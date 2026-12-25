@@ -7,6 +7,28 @@ let local = {};
 try { local = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { local = {}; }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(local)); } catch { /* lasts for this visit */ } };
 const disk = new Map(); // path -> node, or null where there is none
+// What this reader said about published nodes (title, category, tags) and has not been published yet.
+const SAID = 'quiverdb.info';
+let edits = {};
+try { edits = JSON.parse(localStorage.getItem(SAID)) ?? {}; } catch { edits = {}; }
+const keepEdits = () => { try { localStorage.setItem(SAID, JSON.stringify(edits)); } catch { /* lasts for this visit */ } };
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** What is said about a node, with this reader's own changes: {title?, category?, tags?}. */
+export const infoOf = (path, node) => (local[path] ? local[path].info : edits[path] ?? node?.info) ?? {};
+/** info: tidied, or null for nothing. */
+export function setInfo(path, info) {
+  if (local[path] && !disk.get(path)) { if (info) local[path].info = info; else delete local[path].info; keep(); return; }
+  if (same(info, disk.get(path)?.info)) delete edits[path]; else edits[path] = info ?? {};
+  keepEdits();
+}
+/** Has this reader said something about a published node that is not published? */
+export const hasEdit = (path) => path in edits;
+/** Asks the site again: is this node published, saying this? */
+export async function isPublished(path, info) {
+  disk.delete(path);
+  const node = await published(path);
+  return !!node && (info === undefined || same(info && Object.keys(info).length ? info : null, node.info));
+}
 
 export const urlOf = (path) => `${BASE}db/${path ? `${path.split('/').map(encodeURIComponent).join('/')}/` : ''}`;
 /** The path in an address, or null for an address that is no step. */
@@ -21,6 +43,7 @@ async function published(path) {
     try { const r = await fetch(`${BASE}${ROOT}/${path ? `${path.split('/').map(encodeURIComponent).join('/')}/` : ''}node.json`, { cache: 'no-cache' }); if (r.ok) node = await r.json(); } catch { /* offline: what this browser has */ }
     disk.set(path, node);
     if (node && local[path]) { delete local[path]; keep(); } // it has been published
+    if (node && path in edits && same(Object.keys(edits[path]).length ? edits[path] : null, node.info)) { delete edits[path]; keepEdits(); }
   }
   return disk.get(path);
 }

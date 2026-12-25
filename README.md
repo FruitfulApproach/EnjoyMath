@@ -94,3 +94,14 @@ MIT, see [LICENSE](LICENSE). The copy of Quiver in `quiver/` is MIT, by its own 
 ## Reading a drawing as a statement
 
 "Read as: a statement" above the editor makes the drawing say one formula, with nothing proved and no verifier asked. A dotted arrow is "there is", a solid one after it is "for every", and a dashed one after that is "there is" (with `!` in its label: exactly one). The objects that the dotted arrows run between are given. For example, dotted projections out of `A × B`, solid `f : X → A` and `g : X → B`, and a dashed `∃! u : X → A × B` with both triangles commuting, say that `A × B` is a product. The MM0 is a `def says … : wff`; the English is nested bullets. A drawing read this way is a different state from the same drawing read as a proof.
+
+Read as **a definition**, the dotted arrows are what is being defined: they are given, and the rest says what it means for them to be so.
+
+## Title, category, tags
+
+A step past the start can be given a title (hover it for the pencil), the category the diagram is in (the list is `categories` in `config.js`) and tags. These are `info` in `node.json`. They are no part of the state: the address and the canonical form do not change. New steps take them over from the step before.
+
+## Saving in the background
+
+Connected to GitHub (the gear menu), "Save to the database" posts the proposal out of sight. A message at the bottom of the page shows how it stands, with a link to the issue, and turns into "Saved to DB! 😎" once the published site has the change. Not connected, GitHub opens in a tab for you to press Create, and the same message waits for it.
+

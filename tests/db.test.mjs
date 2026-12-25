@@ -184,3 +184,37 @@ test('a drawing read as a statement: dotted is there is, solid is for every, das
   // Nothing dotted or dashed: nothing is stated.
   assert.equal(statement(drawn(square())), null);
 });
+
+test('a definition gives the dotted arrows; title, category and tags are no part of the state', async () => {
+  const { statement } = await import('../assets/js/proof/statement.js');
+  const { tidyInfo } = await import('../assets/js/db/node.js');
+  const S = (key, label, source, target, body) => ({ ...A(key, label, source, target, [0, { style: { body: { name: body } } }]), dashed: body === 'dashed' });
+  const cells = [O(1, 'A \\times B'), O(2, 'B', 1), O(3, 'A', 0, 1), O(4, 'X', -1, -1), S(5, '\\pi_B', 1, 2, 'dotted'), S(6, '\\pi_A', 1, 3, 'dotted'), A(7, 'f', 4, 3), A(8, 'g', 4, 2), S(9, '\\exists! u', 4, 1, 'dashed')];
+  const m = drawn(cells), id = (l) => Object.values(m.cells).find((c) => c.label === l).id;
+  m.equations.push({ l: [id('\\exists! u'), id('\\pi_A')], r: [id('f')] }, { l: [id('\\exists! u'), id('\\pi_B')], r: [id('g')] });
+  m.reads = 'statement'; const stated = canonical(m).key;
+  m.reads = 'definition';
+  assert.notEqual(canonical(m).key, stated);
+  const s = statement(m, { define: true });
+  assert.deepEqual(s.free, ['C', 'A_times_B', 'B', 'A', 'pi_B', 'pi_A']);
+  assert.match(s.mm0, /^def defined \(C A_times_B B A pi_B pi_A: set\)/);
+  assert.equal(s.english[0].items.length, 6);
+  assert.equal(s.english[1].head, 'This is defined to mean');
+  assert.equal(s.english[1].items[0].text, 'for every $X$, $f$, $g$');
+  // Saying something about a node that is there changes its file and nothing else.
+  const node = makeNode(rootNode(), m, { ids: {}, cats: {}, n: 0 }, 'product');
+  const step = { at: '', slug: 'product', model: node.model, vars: node.vars, n: node.n };
+  const files = emptyTrie();
+  for (const c of planSteps(files, [step]).changes) files.set(c.path, c.after);
+  const again = planSteps(files, [{ ...step, info: { title: 'Product', category: 'Set', tags: ['limits', 'ump'] } }]);
+  assert.equal(again.changes.length, 1);
+  const after = JSON.parse(again.changes[0].after);
+  assert.deepEqual(after.info, { title: 'Product', category: 'Set', tags: ['limits', 'ump'] });
+  assert.equal(after.key, node.key);
+  files.set(again.changes[0].path, again.changes[0].after);
+  assert.deepEqual((await check(files)).errors, []);
+  assert.match(requestText('x', again, files, false, 'https://x.github.io/Q/'), /title “Product”, category “Set”, tags limits, ump/);
+  assert.equal(planSteps(files, [step]).changes.length, 0, 'a step that says nothing leaves what was said');
+  assert.throws(() => tidyInfo({ tags: ['<b>'] })); assert.throws(() => tidyInfo({ title: 'x'.repeat(121) }));
+  assert.equal(tidyInfo({ title: '' }), null);
+});

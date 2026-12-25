@@ -126,3 +126,9 @@ body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; 
 .settings-menu .form-check-label { display: inline-flex; align-items: center; gap: .4rem; font-weight: 500; } .settings-menu .quiet { margin-top: .35rem; }
 .site-bar .theme-toggle { order: 1; margin-left: auto; } .site-bar .settings { order: 2; margin-left: .6rem; }
 .db-tools .form-select { width: auto; }
+.db-about { margin-bottom: .6rem; } .db-title { display: flex; align-items: center; gap: .4rem; font: 600 1.25rem/1.3 var(--bs-body-font-family); min-height: 2rem; }
+.db-pencil { border: 0; background: none; padding: 0 .25rem; color: var(--quiverdc-soft); opacity: 0; cursor: pointer; } .db-title:hover .db-pencil, .db-pencil:focus-visible { opacity: 1; }
+.db-about-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-top: .3rem; font-size: .875rem; } .db-about-row label { display: inline-flex; align-items: center; gap: .35rem; }
+.db-about-row .form-select { width: auto; } .db-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; } .db-tags .form-control { width: 6.5rem; }
+.db-tags .badge { display: inline-flex; align-items: center; gap: .2rem; font-weight: 500; } .db-tags .badge button { border: 0; background: none; color: inherit; padding: 0 .1rem; line-height: 1; cursor: pointer; }
+.settings-menu hr { margin: .6rem 0; }

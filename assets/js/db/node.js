@@ -11,6 +11,7 @@
 //             says the whole statement here
 //   theorem   what the state proves, as MM1, if it proves anything
 //   children  [{dir, slug, key}]
+//   info      optional, and no part of the state: {title, category, tags} as a reader set them
 import { derive } from '../proof/session.js';
 import { show, mm1 } from '../proof/mm0.js';
 import { sentence } from '../proof/words.js';
@@ -24,6 +25,17 @@ export const DIR = /^[0-9a-f]{6,24}$/;
 /** The folder for a state among the folders that are there: the shortest start of its key that none of them has. */
 export function dirFor(key, taken = []) { for (let n = 6; n < key.length; n++) if (!taken.includes(key.slice(0, n))) return key.slice(0, n); return key; }
 const copy = (x) => JSON.parse(JSON.stringify(x));
+export const TAG = /^[a-z0-9][a-z0-9 -]{0,30}$/;
+/** What a reader may say about a node, tidied: {title?, category?, tags?}, or null when it says nothing. Throws on anything else. */
+export function tidyInfo(raw) {
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw new Error('what is said about it is not readable');
+  const text = (x, max, what) => { if (x === undefined || x === '') return ''; if (typeof x !== 'string' || x.length > max || /[\u0000-\u001f<>]/.test(x)) throw new Error(`its ${what} is not plain text of at most ${max} letters`); return x.trim(); };
+  const title = text(raw.title, 120, 'title'), category = text(raw.category, 60, 'category'), tags = raw.tags ?? [];
+  if (!Array.isArray(tags) || tags.length > 12 || !tags.every((t) => typeof t === 'string' && TAG.test(t)) || new Set(tags).size !== tags.length) throw new Error('its tags are not up to 12 different short words');
+  const info = { ...(title && { title }), ...(category && { category }), ...(tags.length && { tags: [...tags].sort() }) };
+  return Object.keys(info).length ? info : null;
+}
 const fail = (why) => { throw new Error(why); };
 
 /** The empty diagram. */
@@ -60,10 +72,10 @@ function inNamesOf(parent, child) {
 /** What a step added and took away, as MM0 and in English. Both come from the same expressions. */
 export function stepText(parent, child) {
   // Read as a statement, a node says the whole of it, and proves nothing.
-  if (child.model.reads === 'statement') {
-    const said = statement(child.model);
+  if (child.model.reads === 'statement' || child.model.reads === 'definition') {
+    const said = statement(child.model, { define: child.model.reads === 'definition' });
     return said ? { mm0: said.mm0, english: said.english, problems: [], theorem: null }
-      : { mm0: '-- nothing is stated', english: [{ head: 'It says', items: ['Nothing yet: a statement needs a dotted or a dashed arrow.'] }], problems: [], theorem: null };
+      : { mm0: '-- nothing is stated', english: [{ head: 'It says', items: [`Nothing yet: a ${child.model.reads} needs a dotted or a dashed arrow.`] }], problems: [], theorem: null };
   }
   const after = derive(child.model), before = parent ? derive(inNamesOf(parent, child)) : { assumed: [], goals: [] };
   const diff = (now, was) => { const had = new Set(was.map((e) => show(e))); return now.filter((e) => !had.has(show(e))); };
@@ -102,12 +114,14 @@ export function makeNode(parent, drawing, prev, slug) {
 }
 
 /** A node from the least that says it: {slug, model, vars, n}. Everything else is worked out again. */
-export function completeNode(parent, { slug, model, vars, n }) {
+export function completeNode(parent, { slug, model, vars, n, info }) {
   const m = validateModel(model), key = canonical(m).key, node = { v: 1, key, dir: dirFor(key), slug, vars, n, model: m, step: null, theorem: null, children: [] };
   if (!Array.isArray(vars?.cats) || typeof vars.ids !== 'object') fail('its variables are missing');
   const text = stepText(parent, node);
   node.step = { mm0: text.mm0, english: text.english };
   node.theorem = text.theorem ? mm1(text.theorem) : null;
+  const said = tidyInfo(info);
+  if (said) node.info = said;
   checkNode(parent, node);
   return node;
 }
@@ -130,6 +144,7 @@ export function checkNode(parent, node) {
   if (skeleton(live(model)) !== c.enc) fail('its model is not numbered canonically');
   if (Object.keys(live(model).cells).length !== Object.keys(model.cells).length || model.log.length) fail('its model holds more than the state');
   if (node.key !== c.key) fail('its key is not the canonical form of its model');
+  if ('info' in node && JSON.stringify(tidyInfo(node.info)) !== JSON.stringify(node.info)) fail('what is said about it is not tidy');
   if (parent ? !SLUG.test(node.slug) : node.slug !== '') fail('its step has no proper name');
   if (parent ? !(DIR.test(node.dir) && node.key.startsWith(node.dir)) : node.dir !== '') fail('its folder is not named after its key');
   const vars = [...varsOf(node).values()], old = new Set(parent ? varsOf(parent).values() : []);

@@ -27,7 +27,7 @@ export function validateModel(raw) {
   const properties = list(raw.properties ?? [], 50).map((P) => ({ id: id(P.id), kind: ['mono', 'epi', 'initial'].includes(P.kind) ? P.kind : fail('unknown property'), of: has(id(P.of)), ...(P.F != null && { F: m.functors.some((F) => F.id === P.F) ? P.F : fail('unknown functor') }) }));
   if (properties.length) m.properties = properties;
   // Read as one statement, with nothing proved (statement.js), instead of as assumptions and a proof.
-  if (raw.reads === 'statement') m.reads = 'statement';
+  if (raw.reads === 'statement' || raw.reads === 'definition') m.reads = raw.reads;
   for (const c of Object.values(m.cells)) if (c.fold) { has(c.fold.to); if (!properties.some((P) => P.id === c.fold.prop)) fail('a fold without its initial algebra'); }
   const path = (p) => (list(p, 12).length ? p.map((i) => has(id(i))) : fail('empty path'));
   m.equations = list(raw.equations, 300).map((q) => ({ l: path(q.l), r: path(q.r) }));

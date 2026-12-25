@@ -5,6 +5,9 @@
 //   there are [dotted] such that [what is drawn of them], and
 //   for every [solid]: if [what is drawn of those], then there is [dashed] such that [what is drawn of those].
 //
+// Read as a definition, the dotted arrows are what is being defined: they are given, with what they run between,
+// and the rest is what it means for them to be so.
+//
 // Without dashed arrows, or without dotted ones, the solid things are given too. No DOM in here.
 import { derive } from './session.js';
 import { t, v, show } from './mm0.js';
@@ -15,15 +18,16 @@ import { conj, rename } from './deduce.js';
 const mentioned = (e, out = new Set()) => { if (e.v !== undefined) out.add(e.v); else e.a.forEach((x) => mentioned(x, out)); return out; };
 
 /** null when nothing is dotted or dashed; otherwise {expr, free, bound, mm0, english}. */
-export function statement(m) {
+export function statement(m, { define = false } = {}) {
   const d = derive(m), cells = Object.values(m.cells).filter((c) => !c.gone), term = (id) => d.info.get(id)?.term;
   const own = (c) => c.kind === 'arrow' && !c.image && !c.fold && term(c.id)?.v !== undefined;
   const dashed = cells.filter((c) => own(c) && meanings(c).some((s) => s.exists)), dotted = cells.filter((c) => own(c) && meanings(c).some((s) => s.hypExists));
   if (!dashed.length && !dotted.length) return null;
-  const three = dashed.length && dotted.length, level = new Map(), outer = new Set(dotted.flatMap((c) => [c.src, c.tgt]));
-  for (const c of dotted) level.set(term(c.id).v, 1);
+  const three = dashed.length && (dotted.length || define), level = new Map(), outer = new Set(dotted.flatMap((c) => [c.src, c.tgt]));
+  const given = new Set(define ? dotted.map((c) => c.id) : []);
+  if (!define) for (const c of dotted) level.set(term(c.id).v, 1);
   for (const c of dashed) level.set(term(c.id).v, 3);
-  if (three) for (const c of cells) { const x = term(c.id); if (x?.v !== undefined && !level.has(x.v) && d.info.get(c.id).made === 'assumed' && !(c.kind === 'object' && outer.has(c.id))) level.set(x.v, 2); }
+  if (three) for (const c of cells) { const x = term(c.id); if (x?.v !== undefined && !level.has(x.v) && !given.has(c.id) && d.info.get(c.id).made === 'assumed' && !(c.kind === 'object' && outer.has(c.id))) level.set(x.v, 2); }
   const of = (e) => Math.max(0, ...[...mentioned(e)].map((n) => level.get(n) ?? 0));
 
   // What is drawn: the assumptions the logic reads, and for the dashed arrows their ends and their equations.
@@ -55,12 +59,12 @@ export function statement(m) {
     }
   }
   const mid = core && wrap('al', names(2), L[2].length ? t('im', conj(L[2]), core) : core);
-  const said = dotted.length ? wrap('ex', names(1), conj([...L[1], ...(mid ? [mid] : [])])) : mid;
-  const expr = L[0].length ? t('im', conj(L[0]), said) : said;
+  const said = define ? mid : dotted.length ? wrap('ex', names(1), conj([...L[1], ...(mid ? [mid] : [])])) : mid;
+  const expr = define ? conj([...L[0], ...(said ? [said] : [])]) : L[0].length ? t('im', conj(L[0]), said) : said;
 
   const free = [...mentioned(expr)].filter((n) => !level.has(n) && !/_[12]$/.test(n) || (!level.has(n) && !tex.has(n)));
   const bound = [...mentioned(expr)].filter((n) => !free.includes(n));
-  const mm0 = `def says (${free.join(' ')}: set)${bound.length ? ` {${bound.map((n) => `.${n}`).join(' ')}: set}` : ''}: wff =\n$ ${show(expr)} $;`;
+  const mm0 = `def ${define ? 'defined' : 'says'} (${free.join(' ')}: set)${bound.length ? ` {${bound.map((n) => `.${n}`).join(' ')}: set}` : ''}: wff =\n$ ${show(expr)} $;`;
 
   const s = (e) => `${sentence(e, tex)}.`, list = (ns) => ns.map((n) => `$${tex.get(n) ?? n}$`).join(', ');
   let tree = [];
@@ -69,7 +73,7 @@ export function statement(m) {
     tree = L[2].length ? [{ text: 'if', items: L[2].map(s) }, { ...there, text: `then ${there.text}` }] : [there];
     if (names(2).length) tree = [{ text: `for every ${list(names(2))}`, items: tree }];
   }
-  if (dotted.length) tree = [{ text: `there ${names(1).length > 1 ? 'are' : 'is'} ${list(names(1))} such that`, items: [...L[1].map(s), ...tree] }];
-  const english = [...(L[0].length ? [{ head: 'Given', items: L[0].map(s) }] : []), { head: 'It says', items: tree }];
+  if (dotted.length && !define) tree = [{ text: `there ${names(1).length > 1 ? 'are' : 'is'} ${list(names(1))} such that`, items: [...L[1].map(s), ...tree] }];
+  const english = [...(L[0].length ? [{ head: 'Given', items: L[0].map(s) }] : []), { head: define ? 'This is defined to mean' : 'It says', items: tree.length ? tree : ['Nothing more.'] }];
   return { expr, free, bound, mm0, english };
 }

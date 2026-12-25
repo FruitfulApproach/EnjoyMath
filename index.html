@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/site.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   <script type="module" src="assets/js/main.js"></script>
 </head>
 <body>
@@ -42,10 +43,13 @@
             <span class="form-check-label"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="4.5" ry="6"/><path d="M9 8.5a3 3 0 0 1 6 0M12 9v11M7.5 12H4M7.6 16l-3 1.5M7.8 9.8 5 7.5M16.5 12H20M16.4 16l3 1.5M16.2 9.8 19 7.5M10 5 8.5 3M14 5l1.5-2"/></svg>Debug mode</span>
           </label>
           <p class="quiet">Shows the internal names of steps and folders.</p>
+          <hr>
+          <div id="set-account"></div>
         </div>
       </details>
     </div>
   </header>
+  <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" id="toasts"></div>
   <main id="main" tabindex="-1"><noscript>QuiverDB needs JavaScript.</noscript></main>
 </body>
 </html>

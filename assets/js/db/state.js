@@ -13,6 +13,8 @@ const pad = (n) => String(n).padStart(5, '0');
 const byId = (a, b) => a.id - b.id;
 
 /** What is drawn now, as a model of its own: nothing deleted, no history, every cell named. */
+/** The ways to read a drawing other than as a proof. */
+export const READS = ['statement', 'definition'];
 export function live(m) {
   const name = names(m), memo = new Map();
   const props = new Map((m.properties ?? []).map((P) => [P.id, P])), functors = new Map(m.functors.map((F) => [F.id, F]));
@@ -45,7 +47,7 @@ export function live(m) {
   }
   const used = new Set([...Object.values(cells).map((c) => c.cat), ...fs.flatMap((F) => [F.from, F.to])]);
   const categories = [...m.categories.filter((c) => used.has(c)), ...[...used].filter((c) => !m.categories.includes(c))];
-  return { version: 1, title: m.title ?? '', categories, current: m.current, cells, next: m.next, equations, functors: fs, ...(properties.length && { properties }), ...(m.reads === 'statement' && { reads: 'statement' }), log: [] };
+  return { version: 1, title: m.title ?? '', categories, current: m.current, cells, next: m.next, equations, functors: fs, ...(properties.length && { properties }), ...(READS.includes(m.reads) && { reads: m.reads }), log: [] };
 }
 
 /** The state as a graph: the vertices that carry a name (main), their edges, and the equations. m is live. */
@@ -81,7 +83,7 @@ function structure(m) {
   for (const F of m.functors) { edge(F.id, `cat ${F.from}`, 'dom'); edge(F.id, `cat ${F.to}`, 'cod'); }
   for (const P of m.properties ?? []) { edge(P.id, P.of, 'of'); if (P.F !== undefined) edge(P.id, P.F, 'F'); }
   const eqs = m.equations.map((q) => [q.l.map((id) => at.get(id)), q.r.map((id) => at.get(id))]);
-  return { main, edges, eqs, at, reads: m.reads === 'statement' ? 'statement' : 'proof' };
+  return { main, edges, eqs, at, reads: READS.includes(m.reads) ? m.reads : 'proof' };
 }
 
 const sideText = (side, place) => side.map((v) => pad(place[v])).join('.');
@@ -92,7 +94,7 @@ function encode({ main, edges, eqs, reads }, place) {
   main.forEach((x, v) => { colours[place[v]] = x.colour; });
   const es = edges.map(([s, t, l]) => `${pad(place[s])}>${pad(place[t])}:${l}`).sort();
   const qs = eqs.map(([l, r]) => [sideText(l, place), sideText(r, place)].sort().join('=')).sort();
-  return `${reads === 'statement' ? 'statement#' : ''}${colours.join(';')}#${es.join(';')}#${qs.join(';')}`;
+  return `${reads !== 'proof' ? `${reads}#` : ''}${colours.join(';')}#${es.join(';')}#${qs.join(';')}`;
 }
 export const keyOf = (enc) => sha256(enc).slice(0, 24);
 

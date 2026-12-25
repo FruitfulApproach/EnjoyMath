@@ -45,7 +45,11 @@ export function requestText(body, { changes, placed }, files, edited, site) {
   const code = codeOf(body), say = edited ? `okay ${code}` : 'okay', lines = [marker(code)];
   if (edited) lines.push('**This issue was edited after it was opened.** This is the change as it stands now.', '');
   const fresh = changes.filter((c) => c.before === null);
-  if (!fresh.length) lines.push('Every step of this proposal is in the database already. Reply **okay** to close it.');
+  // What is said about nodes that are there already: title, category, tags.
+  const said = changes.filter((c) => c.before !== null).map((c) => [c, JSON.parse(c.before), JSON.parse(c.after)]).filter(([, a, b]) => JSON.stringify(a.info ?? null) !== JSON.stringify(b.info ?? null));
+  if (said.length) lines.push('This would change what is said about:', '', ...said.map(([c, , b]) => `- \`${c.path.slice(ROOT.length + 1, -'/node.json'.length)}\`: ${['title', 'category'].map((k) => `${k} “${String(b.info?.[k] ?? '').replaceAll('@', '').replaceAll('`', '')}”`).join(', ')}, tags ${(b.info?.tags ?? []).join(', ') || 'none'}`), '');
+  if (!fresh.length && said.length) lines.push(`A collaborator can reply **${say}** to publish it, or **no** to close it.`);
+  else if (!fresh.length) lines.push('Every step of this proposal is in the database already. Reply **okay** to close it.');
   else {
     lines.push(`This would add ${fresh.length} ${fresh.length === 1 ? 'step' : 'steps'} to the database:`, '');
     for (const c of fresh) {

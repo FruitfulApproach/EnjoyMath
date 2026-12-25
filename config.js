@@ -8,6 +8,8 @@ export default {
     clientId: '', // of the GitHub App
     exchange: '', // the address of the worker, https://….workers.dev
   },
+  // The categories a diagram can be said to be in.
+  categories: ['Set', 'Grp', 'Ab', 'Ring', 'R-Mod', 'Vect', 'Top', 'Pos', 'Cat', 'Any category'],
   // KaTeX macros available on every page.
   macros: {
     '\\N': '\\mathbb{N}', '\\Z': '\\mathbb{Z}', '\\Q': '\\mathbb{Q}', '\\R': '\\mathbb{R}', '\\C': '\\mathbb{C}',
