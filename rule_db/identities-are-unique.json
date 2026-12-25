@@ -1,0 +1,21 @@
+{
+ "title": "Identities are unique",
+ "description": "If $i$ is a left identity on $X$ and $j$ is a right identity on $X$, then $i = j$. So an object has at most one identity arrow, which is why it can be called $1_X$.",
+ "proof": "::: exercise\nCompute $i \\circ j$ in two ways: once using that $i$ is a left identity, once using that $j$ is a right identity.\n:::",
+ "tags": [
+  "basic category theory"
+ ],
+ "blocks": [
+  {"from": 0, "to": 2, "rule": "left-identity", "with": {}},
+  {"from": 3, "to": 5, "rule": "right-identity", "with": {"f": "g", "i": "j"}}
+ ],
+ "steps": [
+  {"diagram":[0,2,[0,0,"X"],[1,0,"X"],[0,1,"i"]],"commutes":true,"category":"any"},
+  {"diagram":[0,2,[0,0,"A"],[1,0,"X"],[0,1,"f"]],"commutes":true,"category":"any"},
+  {"diagram":[0,3,[0,0,"A"],[1,0,"X"],[1,1,"X"],[0,1,"f"],[1,2,"i"],[0,2,"f",2]],"commutes":true,"category":"any"},
+  {"diagram":[0,2,[0,0,"X"],[1,0,"X"],[0,1,"j"]],"commutes":true,"category":"any"},
+  {"diagram":[0,2,[0,0,"X"],[1,0,"B"],[0,1,"g"]],"commutes":true,"category":"any"},
+  {"diagram":[0,3,[0,0,"X"],[1,0,"X"],[1,1,"B"],[0,1,"j"],[1,2,"g"],[0,2,"g",2]],"commutes":true,"category":"any"},
+  {"diagram":[0,2,[0,0,"X"],[1,0,"X"],[0,1,"i",0,{"curve":-1}],[0,1,"j",2,{"curve":1}]],"commutes":true,"category":"any"}
+ ]
+}

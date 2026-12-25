@@ -33,6 +33,7 @@ export function render(site) {
   const base = new URL(site).pathname, out = new Map();
   const href = (r) => esc(base + (toPath(r) ?? r)), a = (r, html) => `<a href="${href(r)}">${html}</a>`;
   const pages = json('content/index.json'), rules = json('rule_db/index.json'), chases = json('chase_db/index.json'), tags = json('tags.json'), cats = json('cat_db/index.json'), fcts = json('fct_db/index.json'), shapes = json('cd_db/index.json'), credits = json('credits.json'), bib = json('bib_db.json');
+  for (const r of rules) r.title = r.title.replace(/\$/g, ''); // a title may hold mathematics between dollar signs
   const cat = (slug) => cats.find((c) => c.slug === slug), ruleOf = (slug) => rules.find((r) => r.slug === slug);
 
   /* A diagram in words: its arrows, and what is said about it. */
@@ -84,7 +85,7 @@ export function render(site) {
         + (full.proof ? `<h2>Proof</h2>${prose(full.proof)}` : '') + (mine.length ? `<h2>Diagram chases</h2>${list(mine.map((c) => `${a(chaseUrl(c), esc(c.title))}, a proof in ${c.length} ${c.length === 1 ? 'step' : 'steps'}`))}` : '') + cites(full.citations) });
   }
   add('#/rules', { title: 'Diagram lemmas: snake lemma, five lemma, 3×3 lemma and more | HomeyMath', description: `${rules.length} lemmas on commutative diagrams, each written as diagrams that imply the next: exact sequences, kernels and cokernels, the snake, five and 3×3 lemmas.`, data: [trail(['HomeyMath', '#/'], ['Diagram rules', '#/rules'])],
-    main: head('Diagram rules', '', '<p>Propositions written as chains of diagrams, each implying the next.</p>') + list(rules.map((r) => { const d = json(`rule_db/${r.slug}.json`).description; return `${linkRule(r)}${d ? `<p>${esc(plain(d, 160))}</p>` : ''}`; })) });
+    main: head('Diagram rules', '', '<p>Propositions written with diagrams: the hypotheses, joined by “and”, then the conclusion.</p>') + list(rules.map((r) => { const d = json(`rule_db/${r.slug}.json`).description; return `${linkRule(r)}${d ? `<p>${esc(plain(d, 160))}</p>` : ''}`; })) });
   for (const c of chases) {
     const path = `chase_db/${c.rule}/${c.slug}.json`, full = json(path), rule = ruleOf(c.rule), route = chaseUrl(c), about = `A proof of “${rule.title}” ${c.in ? 'by chasing elements of modules' : 'by diagram chase'}, in ${c.length} ${c.length === 1 ? 'step' : 'steps'}. ${plain(full.description)}`;
     const why = (b, i) => (b.given !== undefined ? 'Given.' : b.rule ? `By ${linkRule(ruleOf(b.rule) ?? { slug: b.rule, title: b.rule })}, from step ${b.from + 1}.` : b.glue ? `Glue steps ${b.glue[0] + 1} and ${b.glue[1] + 1}.` : b.functor ? `Take the image of step ${b.from + 1} under a functor.` : b.as === 'premise' ? 'Assumed.' : i ? 'By chasing the diagrams above.' : 'Given.');

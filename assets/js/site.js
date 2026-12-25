@@ -15,6 +15,7 @@ import { concrete } from './elements.js';
 import { aboutText, parseAbout } from './about.js';
 import { instances, mismatch, validateAdjunction } from './adjunctions.js';
 import { drawnDiagrams } from './drawn.js';
+import { mismatch as blockMismatch } from './blocks.js';
 
 /** What a site is made of, besides its code. */
 export const SOURCES = /^(?:content\/.+\.md|(?:cat|cd|fct|adj|rule|chase|tag)_db\/(?!(?:.*\/)?index\.json$).+\.json|bib_db\.json)$/;
@@ -90,8 +91,9 @@ export function indexes(files, settled = () => null) {
   const rules = read('rule_db', (slug, raw) => {
     const r = validateRule(raw);
     r.steps.forEach((s) => must(s.category)); cited(r.citations);
-    return { slug, title: r.title, ...(r.adjunction && { adjunction: true }), ...(r.where && { where: r.where }), ...(r.proof && { proof: true }), ...(r.tags && { tags: r.tags }), steps: r.steps };
+    return { slug, title: r.title, ...(r.definition && { definition: true }), ...(r.blocks && { blocks: r.blocks }), ...(r.joins && { joins: r.joins }), ...(r.not && { not: r.not }), ...(r.adjunction && { adjunction: true }), ...(r.where && { where: r.where }), ...(r.proof && { proof: true }), ...(r.tags && { tags: r.tags }), steps: r.steps };
   });
+  for (const r of rules) { const wrong = blockMismatch(r, (s) => rules.find((x) => x.slug === s), r.slug); if (wrong) throw new Error(`rule_db/${r.slug}.json: ${wrong}`); }
 
   // Diagram chases: chase_db/<rule>/<name>.json. The list carries what sorting and avatars need.
   const special = instances(rules, adjs, (s) => functors.find((f) => f.slug === s)), ruleOf = (slug) => (slug.includes('@') ? special : rules).find((r) => r.slug === slug), catOf = (slug) => cats.find((c) => c.slug === slug) ?? { slug };

@@ -98,6 +98,18 @@ Set `owner` in `config.js` if you use a custom domain, or want proposals to work
 
 A rule may carry a `proof`: Markdown written by a person, made of `::: exercise` blocks, and approved like any other change. A rule without one is labelled “Proof omitted”.
 
+## Definitions, and rules inside rules
+
+A rule with `"definition": true` says what a name means, such as “$i$ is a left identity on $X$”. Its title may hold mathematics between dollar signs. It has no proof, and the checker never applies it to a step.
+
+A rule can include other rules or definitions as hypotheses: `"blocks": [{"from": 3, "to": 5, "rule": "right-identity", "with": {"i": "j"}}]` says that diagrams 4 to 6 are that rule with its $i$ written as $j$. `with` can replace a whole name such as `1_X`. The diagrams are stored in full, and the index builder and the tests refuse a block that is not the included rule in those letters (`assets/js/blocks.js`).
+
+A block is one hypothesis that is itself an implication: it holds for every arrow of its kind. A chain is otherwise read flat, which would say something else, so the checker does not apply a rule with blocks to a step.
+
+In a proof of such a rule, each block is a rule the proof may apply, as often as it likes: a step says `"block": 0` beside `"rule"`. What the block's first diagram names is fixed (this $i$, this $X$); its other letters may stand for anything. Only the first diagram of a block can be taken as given. The prover lists the blocks first under *Rules*, once for each arrow they can be used on, and puts what they give at the end of the proof.
+
+A rule's page shows its statement two ways, one at a time, chosen with buttons: **Diagrammatic** and **In words** (a proposition written from the same data, each line linked to its diagram or definition). The choice is remembered in the browser. The hypotheses are joined by ∧ and a single ⟹ stands before the conclusion, which says the same as a chain of arrows read from the right. A rule may say otherwise: `"joins": ["or", "implies"]` gives one connective per gap (`and`, `or`, `implies`), and `"not": [0]` lists the cards, counted from 0, that are negated and carry a ¬ badge. They are read as usual: "not" first, then "and", then "or", then "implies". The rule editor has a menu on each connective and a ¬ button on each card; elsewhere they are plain labels. The checker and the prover read only hypotheses followed by one conclusion, so a rule with "or" or "not" is never applied to a step and has no diagram chases. In the diagrammatic form a block is one card of the chain: its title on top, as **Prop.** in this rule's letters, and its last diagram, which stands for the whole of it. The card's button opens the included rule's page, written in the same letters, and **Done** there comes back. A long flat chain is never shown. The prover, proof pages and rule lists show statements the same way. In the rule editor, *Include a rule or definition…* adds one as a card after asking for its letters; a card is moved or taken out as a whole, and *This is a definition* marks the rule itself as one.
+
 ## Equal paths
 
 The “…” menu of a commuting diagram has “Equal paths”: for every two objects joined by more than one path, all of them, as one line of equalities. Within a line the longest compositions come first, and those of equal length are in alphabetical order. Lines with short compositions come first.

@@ -6,6 +6,7 @@ import { validateCitations } from './cite.js';
 import { validateExact } from './exact.js';
 import { hasCycle } from './cycles.js';
 import { validateWhere } from './types.js';
+import { links, validateBlocks, validateLogic } from './blocks.js';
 
 /** What a new proof starts from. */
 export const PROOF_STUB = `::: exercise
@@ -40,7 +41,10 @@ export function validateRule(r) {
     return { ...named(s), diagram: s.diagram, commutes: s.commutes, category: s.category, ...(exact && { exact }) };
   });
   const where = validateWhere(r.where), citations = validateCitations(r.citations), tags = validateTags(r.tags);
-  return { title, ...(description && { description }), ...(r.adjunction === true && { adjunction: true }), ...(where && { where }), ...(proof && { proof }), ...(tags && { tags }), ...(citations && { citations }), steps };
+  // A definition says what a name means, so it has nothing to prove. Blocks: see blocks.js.
+  const blocks = validateBlocks(r.blocks, steps.length), logic = validateLogic(r, links({ steps, blocks }).length);
+  ok(r.definition !== true || (!proof && r.adjunction !== true), 'A definition has no proof, and is not about an adjunction.');
+  return { title, ...(description && { description }), ...(r.definition === true && { definition: true }), ...(blocks && { blocks }), ...logic, ...(r.adjunction === true && { adjunction: true }), ...(where && { where }), ...(proof && { proof }), ...(tags && { tags }), ...(citations && { citations }), steps };
 }
 
 /** KaTeX for the reading with every bracket shown, e.g. J_1 => (J_2 => J_3). */

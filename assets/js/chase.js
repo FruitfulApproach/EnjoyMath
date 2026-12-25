@@ -16,6 +16,7 @@ import { validateCitations } from './cite.js';
 import { exactAt, validateExact } from './exact.js';
 import { derive, knowledge } from './derive.js';
 import { Elements, modular, weighStep } from './modules.js';
+import { horn, renameTitle } from './blocks.js';
 
 /* ---- labels ---- */
 /** The variable a label consists of, or null. */
@@ -145,7 +146,8 @@ export const same = (a, b) => a.category === b.category && a.commutes === b.comm
 /** strict: a rule about an adjunction holds in exactly the categories it names. */
 const fits = (ruleCategory, ours, cats, strict = false) => ruleCategory === ours || (!strict && applies({ domain: ruleCategory }, cats(ours)));
 /** Rules about F ⊣ G as such only help to prove other rules about it. Elsewhere they are used for a given adjunction. */
-export const usable = (r, theorem) => r.adjunction !== true || theorem.adjunction === true;
+/** Definitions and rules with blocks are never applied to a step: see flat() in blocks.js. */
+export const usable = (r, theorem) => r.definition !== true && !r.blocks?.length && horn(r) && (r.adjunction !== true || theorem.adjunction === true);
 
 function* matchStep(pattern, step, vars, sub, cats, strict) {
   if ((pattern.commutes && !step.commutes) || !fits(pattern.category, step.category, cats, strict)) return;
@@ -166,22 +168,46 @@ export function freshName(v, taken) { while (taken.has(v)) v = /_/.test(v) ? v.r
  */
 export function matches(rule, steps, at, cats, max = 12) {
   if (rule.steps.length < 2) return [];
-  const vars = variables(rule.steps), step = steps[at], found = new Map(), taken = lettersIn(steps);
-  for (const { map, state } of matchStep(rule.steps[0], step, vars, new Map(), cats, !!rule.adjunction)) {
-    let sub = state;
-    for (const hyp of rule.steps.slice(1, -1)) for (const s of steps.slice(0, at + 1)) {
-      const hit = matchStep(hyp, s, vars, sub, cats, !!rule.adjunction).next();
-      if (!hit.done) { sub = hit.value.state; break; }
+  const vars = variables(rule.steps), step = steps[at], found = new Map(), taken = lettersIn(steps), strict = !!rule.adjunction;
+  const start = new Map([...(rule.fixed ?? [])].map((v) => [v, v])), hyps = rule.steps.slice(1, -1), near = rule.fixed ? steps : steps.slice(0, at + 1); // what a hypothesis of the theorem gives is put at the end of the proof
+  // A rule takes the first step that shows each hypothesis. A hypothesis of the theorem (rule.fixed) holds for every arrow of its kind, so there each one counts.
+  function* ways(k, sub) {
+    if (k === hyps.length) { yield sub; return; }
+    const seen = new Set();
+    for (const s of near) for (const hit of matchStep(hyps[k], s, vars, sub, cats, strict)) {
+      const key = JSON.stringify([...hit.state]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      yield* ways(k + 1, hit.state);
+      if (!rule.fixed) return;
     }
+    if (!seen.size) yield* ways(k + 1, sub);
+  }
+  search: for (const { map, state } of matchStep(rule.steps[0], step, vars, start, cats, strict)) for (const sub of ways(0, state)) {
     const key = JSON.stringify([...sub].map(([k, v]) => [k, norm(v)]).sort());
     if (found.has(key)) continue;
     const full = new Map(sub), used = new Set(taken), choose = [];
     for (const v of vars) if (!full.has(v)) { const name = freshName(v, used); used.add(name); full.set(v, name); choose.push(v); }
     found.set(key, { sub: full, cells: new Set(map.values()), whole: map.size === step.diagram.length - 2, choose });
-    if (found.size >= max) break;
+    if (found.size >= max) break search;
   }
   return [...found.values()].sort((a, b) => b.whole - a.whole);
 }
+
+/** Diagrams of the theorem that belong to a hypothesis which is itself a rule, after its first: they speak of every arrow, not of one that is given. */
+const bound = (theorem, k) => (theorem.blocks ?? []).some((b) => k > b.from && k <= b.to);
+/**
+ * A hypothesis of the theorem that is a rule or definition, as a rule a proof may apply: its diagrams in the theorem's letters.
+ * What its first diagram names is fixed (this i, this X); its other letters may stand for anything.
+ */
+export function blockRule(theorem, k, rules) {
+  const b = theorem.blocks?.[k], inc = b && rules(b.rule);
+  if (!inc || inc.blocks?.length || inc.adjunction) return null;
+  const steps = theorem.steps.slice(b.from, b.to + 1);
+  return { slug: b.rule, block: k, title: renameTitle(inc.title, b.with), steps, fixed: variables([steps[0]]) };
+}
+/** May a proof take diagram k of the theorem as given? */
+export const givable = (theorem, k) => k < theorem.steps.length - 1 && !bound(theorem, k);
 
 /** The rule's k-th diagram in our variables. */
 export function instance(rule, k, sub, ours) {
@@ -189,7 +215,7 @@ export function instance(rule, k, sub, ours) {
   return { diagram: substituteAll(s.diagram, sub), commutes: s.commutes, ...(s.exact && { exact: s.exact }), category: s.category === rule.steps[0].category ? ours : s.category };
 }
 /** The rest of the rule's chain, ready to insert after steps[at]. */
-export const consequences = (slug, rule, sub, at, ours) => rule.steps.slice(1).map((_, k) => ({ ...instance(rule, k + 1, sub, ours), by: { rule: slug, from: at, at: k + 1, with: Object.fromEntries([...sub].sort(([a], [b]) => (a < b ? -1 : 1))) } }));
+export const consequences = (slug, rule, sub, at, ours) => rule.steps.slice(1).map((_, k) => ({ ...instance(rule, k + 1, sub, ours), by: { rule: slug, ...(rule.block !== undefined && { block: rule.block }), from: at, at: k + 1, with: Object.fromEntries([...sub].sort(([a], [b]) => (a < b ? -1 : 1))) } }));
 
 /* ---- checking ---- */
 /**
@@ -215,13 +241,13 @@ export function check(steps, theorem, rules, cats, functors = () => null, only =
     return { ...v, uses: [...new Set([...v.uses, ...(got.says.some((x) => !x.take) ? uses : [])])].sort((a, b) => a - b), ...(got.says.length && { says: got.says }) };
   };
   return weigh(steps.map((s, i) => {
-    const v = only && !only.includes(i) ? null : judge(s, i);
+    const told = only && !only.includes(i) ? null : judge(s, i), v = told?.rule && s.by?.block !== undefined ? { ...told, named: blockRule(theorem, s.by.block, rules)?.title } : told;
     return modular(cats(s.category)) ? lectured(i, v) : v;
   }), steps, theorem, cats, carried);
 
   function judge(s, i) {
     const by = s.by ?? {}, earlier = steps.slice(0, i), from = by.from < i ? steps[by.from] : null;
-    if (by.given !== undefined && by.given < theorem.steps.length - 1 && follows(s, theorem.steps[by.given])) return { is: 'given', uses: [], ...cut(s, theorem.steps[by.given]) };
+    if (by.given !== undefined && givable(theorem, by.given) && follows(s, theorem.steps[by.given])) return { is: 'given', uses: [], ...cut(s, theorem.steps[by.given]) };
     if (by.functor && from) {
       const made = functorImage(from, functors(by.functor), cats);
       if (made && s.commutes === made.commutes && follows(s, made)) return { ...cut(s, made), is: 'functor', functor: by.functor, step: by.from, uses: [by.from] };
@@ -231,11 +257,13 @@ export function check(steps, theorem, rules, cats, functors = () => null, only =
       if (made && follows(s, made)) return { ...cut(s, made), is: 'glue', steps: by.glue, uses: [...by.glue] };
     }
     const inside = earlier.findIndex((e) => e.category === s.category && within(s, e));
-    const named = by.rule && rules(by.rule), r = named && usable(named, theorem) ? named : null;
+    const local = by.block === undefined ? null : blockRule(theorem, by.block, rules);
+    const named = by.block === undefined ? by.rule && rules(by.rule) : local?.slug === by.rule ? local : null, r = named && (local || usable(named, theorem)) ? named : null;
     if (r && from && by.at < r.steps.length) {
       const sub = new Map(Object.entries(by.with ?? {})), last = r.steps.length - 1;
       const holds = (k, e) => fits(r.steps[k].category, e.category, cats, !!r.adjunction) && within(instance(r, k, sub, e.category), e, true);
-      if (holds(0, from) && (by.at < last ? same : follows)(s, instance(r, by.at, sub, from.category))) {
+      const kept = !r.fixed || [...r.fixed].every((v) => !sub.has(v) || norm(sub.get(v)) === norm(v)); // this i, not another
+      if (kept && holds(0, from) && (by.at < last ? same : follows)(s, instance(r, by.at, sub, from.category))) {
         if (by.at < last) {
           const open = { hyp: true, rule: by.rule, uses: [by.from] };
           if (inside >= 0) return { ...open, is: 'part', step: inside, uses: [inside, by.from] };
@@ -255,7 +283,7 @@ export function check(steps, theorem, rules, cats, functors = () => null, only =
     if (inside >= 0) return { is: 'part', step: inside, uses: [inside] };
     if (by.as === 'premise' && !by.rule) { // one the author added, not one a rule asked for
       const goal = theorem.steps.at(-1);
-      if (theorem.steps.slice(0, -1).some((t) => follows(s, t))) return { is: 'given', uses: [], trimmed: true };
+      if (theorem.steps.slice(0, -1).some((t, k) => givable(theorem, k) && follows(s, t))) return { is: 'given', uses: [], trimmed: true };
       return follows(goal, s) ? { is: 'need', uses: [], why: 'This contains what is to be proved, so it cannot be assumed.' } : { is: 'premise', uses: [] };
     }
     if (!by.rule && !by.functor && !by.glue) {
@@ -376,7 +404,8 @@ export function validateChase(c) {
       const w = Object.entries(b.with ?? {});
       ok(b.rule !== c.rule, `Step ${i + 1} uses the rule that is being proved.`);
       ok(RULE.test(b.rule) && b.from < i && small(b.at) && b.at > 0 && w.length <= 100 && w.every(([k, v]) => k.length <= 60 && typeof v === 'string' && v.length <= 400), `Step ${i + 1} has a malformed reason.`);
-      by = { rule: b.rule, from: b.from, at: b.at, with: Object.fromEntries(w), ...(['premise', 'goal'].includes(b.as) && { as: b.as }) };
+      ok(b.block === undefined || (small(b.block) && b.block < 15), `Step ${i + 1} has a malformed reason.`);
+      by = { rule: b.rule, ...(b.block !== undefined && { block: b.block }), from: b.from, at: b.at, with: Object.fromEntries(w), ...(['premise', 'goal'].includes(b.as) && { as: b.as }) };
     }
     else if (b.functor !== undefined) { ok(SLUG.test(b.functor) && small(b.from) && b.from < i, `Step ${i + 1} has a malformed reason.`); by = { functor: b.functor, from: b.from }; }
     else if (b.glue !== undefined) { ok(Array.isArray(b.glue) && b.glue.length === 2 && b.glue.every((k) => small(k) && k < i) && ['right', 'bottom'].includes(b.side), `Step ${i + 1} has a malformed reason.`); by = { glue: [...b.glue], side: b.side }; }

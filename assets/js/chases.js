@@ -3,7 +3,7 @@ import { reroute } from './nav.js';
 // Diagram chases: the listing, the carousel of proof steps, and the prover.
 import { h, propose, noteField, noteValue, repoUrl } from './propose.js';
 import { icon } from './icons.js';
-import { badges, category, functor, tex } from './badges.js';
+import { badges, category, functor, tex, withMath } from './badges.js';
 import { roomy } from './draw.js';
 import { actions, copyDiagram, functorsFor, lookAtClipboard, nameIn, usedUp } from './actions.js';
 import { offerCategories, openQuiver, resumeQuiver, getJson, thumb } from './quiver.js';
@@ -17,7 +17,8 @@ import { carryExact, places } from './exact.js';
 import { editExact } from './exactness.js';
 import { lazy } from './lazy.js';
 import { remarkSlot } from './remarks.js';
-import { ruleTypes } from './rules.js';
+import { folded, knowRules, ruleTypes } from './rules.js';
+import { horn, plainTitle } from './blocks.js';
 import { instances } from './adjunctions.js';
 import { ownRemark } from './own.js';
 import { commentButton } from './comments.js';
@@ -25,17 +26,17 @@ import { MOST, setStepsShown, stepsShown } from './settings.js';
 import { blobSha } from './blob.js';
 import { credit, creditsOf, nameOf } from './credits.js';
 import { glue, pathTex, seam } from './glue.js';
-import { canSwap, check, consequences, follows as partOf, placed, freshName, functorImage, lettersIn, matches, redirect, same, settle, summary, swapped, usable, validateChase } from './chase.js';
+import { blockRule, givable, canSwap, check, consequences, follows as partOf, placed, freshName, functorImage, lettersIn, matches, redirect, same, settle, summary, swapped, usable, validateChase } from './chase.js';
 
 const button = (text, cls, onclick) => h('button', { type: 'button', className: `btn ${cls}`, textContent: text, onclick });
-const link = (href, text) => h('a', { href, textContent: text });
+const link = (href, text) => h('a', { href }, String(text).includes('$') ? withMath(text) : String(text));
 const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 const inline = (md) => { const d = h('div', { className: 'prose hint-text' }); renderInto(d, md); return d; };
 const implies = () => h('div', { className: 'implies', role: 'img', ariaLabel: 'implies' }, h('span', { className: 'go-right' }, tex('\\Longrightarrow')), h('span', { className: 'go-down' }, tex('\\Big\\Downarrow')));
 const pic = (s, width) => h('div', { className: 'match-pic' }, roomy(s.diagram, width, s.commutes));
 
 let rules = [];
-const loadRules = async () => { const [own, adjs] = await Promise.all([getJson('rule_db/index.json'), getJson('adj_db/index.json')]); rules = [...(own ?? []), ...instances(own ?? [], adjs ?? [], functor)]; };
+const loadRules = async () => { const [own, adjs] = await Promise.all([knowRules(), getJson('adj_db/index.json')]); rules = [...(own ?? []), ...instances(own ?? [], adjs ?? [], functor)]; };
 const ruleHref = (slug) => (slug.includes('@') ? `#/adjunctions/${slug.split('@')[1]}` : `#/rules/${slug}`);
 const ruleOf = (slug) => rules.find((r) => r.slug === slug);
 /** What a proof is a proof of: the rule, or the rule in one category. */
@@ -125,7 +126,7 @@ export async function chasesView(main, slug = '') {
       theorem ? null : h('p', { textContent: 'Proofs of diagram rules, one diagram at a time. A rule can have as many as people care to write.' })),
     h('div', { className: 'page-acts' }, theorem ? h('a', { className: 'btn btn-primary', href: `#/prove/${slug}`, textContent: 'Prove it' }) : null)),
   all.length ? chaseList(all, { theorem: !theorem }) : h('p', { textContent: theorem ? 'Nobody has proved this by diagram chase yet.' : 'No diagram chases yet. Pick a rule below and start one.' }),
-  ...(theorem ? [] : [h('section', { className: 'fct-part' }, h('h2', { textContent: 'Prove a rule' }), h('ul', { className: 'prove-list' }, ...rules.map((r) => h('li', {}, link(`#/prove/${r.slug}`, r.title), h('span', { className: 'quiet', textContent: r.chases ? many(r.chases, 'finished proof') : 'no finished proof yet' })))))]));
+  ...(theorem ? [] : [h('section', { className: 'fct-part' }, h('h2', { textContent: 'Prove a rule' }), h('ul', { className: 'prove-list' }, ...rules.filter((r) => !r.definition && !r.blocks && horn(r)).map((r) => h('li', {}, link(`#/prove/${r.slug}`, r.title), h('span', { className: 'quiet', textContent: r.chases ? many(r.chases, 'finished proof') : 'no finished proof yet' })))))]));
 }
 
 /** How many finished chases a rule has, once the rules are loaded. */
@@ -149,17 +150,17 @@ export async function chasesTagged(tag) {
 }
 
 /* ---- why a step holds ---- */
-const ruleLink = (slug) => h('a', { href: ruleHref(slug), target: '_blank', rel: 'noopener', textContent: ruleOf(slug)?.title ?? slug });
+const ruleLink = (slug, named = null) => h('a', { href: ruleHref(slug), target: '_blank', rel: 'noopener' }, withMath(named ?? ruleOf(slug)?.title ?? slug));
 const stepName = (k) => `step ${k + 1}`;
 function reason(s, v, steps, long = false) {
   const rest = v.trimmed ? ' Parts are left out.' : '';
   const p = (...x) => h('p', { className: 'why' }, ...x), used = long && s.by?.with ? Object.entries(s.by.with).filter(([a, b]) => a !== b) : [];
   switch (v.is) {
     case 'given': return p(h('b', { textContent: v.trimmed ? 'Part of a given diagram.' : 'Given.' }));
-    case 'part': return v.hyp ? p(h('b', { textContent: 'Shown ' }), `by step ${v.step + 1}. Needed by `, ruleLink(v.rule), '.') : p(h('b', { textContent: `Part of step ${v.step + 1}.` }));
-    case 'rule': return h('div', {}, p(h('b', { textContent: 'By ' }), ruleLink(v.rule), `, from step ${v.step + 1}.${rest}`), used.length ? h('p', { className: 'bindings' }, 'With ', ...used.map(([a, b]) => h('span', {}, tex(`${a} := ${b}`)))) : null);
-    case 'premise': if (!v.rule) return p(h('b', { textContent: 'Extra premise. ' }), 'Assumed by the author.'); return p(h('b', { textContent: 'Extra premise. ' }), 'Assumed, because ', ruleLink(v.rule), ' needs it.');
-    case 'need': return p(h('b', { textContent: s.by?.as === 'goal' ? 'Goal. ' : 'Still to show. ' }), v.why ? inline(v.why) : '', v.why ? '' : ['Needed by ', ruleLink(v.rule), '.'].reduce((a, x) => (a.append(x), a), h('span')));
+    case 'part': return v.hyp ? p(h('b', { textContent: 'Shown ' }), `by step ${v.step + 1}. Needed by `, ruleLink(v.rule, v.named), '.') : p(h('b', { textContent: `Part of step ${v.step + 1}.` }));
+    case 'rule': return h('div', {}, p(h('b', { textContent: 'By ' }), ruleLink(v.rule, v.named), `, from step ${v.step + 1}.${rest}`), used.length ? h('p', { className: 'bindings' }, 'With ', ...used.map(([a, b]) => h('span', {}, tex(`${a} := ${b}`)))) : null);
+    case 'premise': if (!v.rule) return p(h('b', { textContent: 'Extra premise. ' }), 'Assumed by the author.'); return p(h('b', { textContent: 'Extra premise. ' }), 'Assumed, because ', ruleLink(v.rule, v.named), ' needs it.');
+    case 'need': return p(h('b', { textContent: s.by?.as === 'goal' ? 'Goal. ' : 'Still to show. ' }), v.why ? inline(v.why) : '', v.why ? '' : ['Needed by ', ruleLink(v.rule, v.named), '.'].reduce((a, x) => (a.append(x), a), h('span')));
     case 'chase': { const at = v.uses.map((k) => k + 1); return p(h('b', { textContent: 'By chasing ' }), at.length === 1 ? `step ${at[0]}.` : `steps ${at.slice(0, -1).join(', ')} and ${at.at(-1)}.`); }
     case 'functor': return p(h('b', { textContent: 'Image ' }), 'of ', stepName(v.step), ' under ', h('a', { href: `#/functors/${v.functor}`, target: '_blank', rel: 'noopener', textContent: functor(v.functor)?.name ?? v.functor }), `.${rest}`);
     case 'glue': { const [a, b] = v.steps.map((k) => steps[k]), at = seam(a, b, s.by.side); return p(h('b', { textContent: 'Glued ' }), `from steps ${v.steps[0] + 1} and ${v.steps[1] + 1} along `, tex(pathTex(a.diagram, at.a)), `.${rest}`); }
@@ -249,7 +250,10 @@ export function carousel(chase, theorem, slug = null) {
   new ResizeObserver(([entry]) => { const w = Math.round(entry.contentRect.width); if (w !== width) { width = w; show(start); } }).observe(box);
   return el;
 }
-const statement = (theorem) => h('div', { className: 'chain is-small' }, ...theorem.steps.map((s, i) => h('div', { className: 'link' }, i ? implies() : null, h('figure', { className: 'step' }, h('div', { className: 'pic-wrap' }, pic(s, 190), actions(s.diagram, s, { pathsOnly: true })), h('figcaption', {}, h('span', { className: 'step-name' }, tex(`J_{${i + 1}}`)), badges(s, { short: true, link: false, q: s.diagram }))))));
+/** A theorem with hypotheses that are rules shows each as one card. */
+const statement = (theorem) => (theorem.blocks || theorem.joins || theorem.not ? folded(theorem, null, true) : flatStatement(theorem));
+const and = () => h('div', { className: 'implies is-and', role: 'img', ariaLabel: 'and' }, tex('\\wedge'));
+const flatStatement = (theorem) => h('div', { className: 'chain is-small' }, ...theorem.steps.map((s, i) => h('div', { className: 'link' }, !i ? null : i === theorem.steps.length - 1 ? implies() : and(), h('figure', { className: 'step' }, h('div', { className: 'pic-wrap' }, pic(s, 190), actions(s.diagram, s, { pathsOnly: true })), h('figcaption', {}, h('span', { className: 'step-name' }, tex(`J_{${i + 1}}`)), badges(s, { short: true, link: false, q: s.diagram }))))));
 
 async function load(rule, slug) {
   if (!SLUG.test(rule) || !SLUG.test(slug)) throw new Error('404');
@@ -338,9 +342,10 @@ export async function prover(main, what, slug = null) {
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(key)); if (draft) validateDraft(draft); } catch { draft = null; }
   function validateDraft(d) { if (d.steps.length) validateChase({ rule, title: 'x', steps: d.steps }); }
-  const now = draft ?? { title: saved?.chase.title ?? `Proof of ${theorem.title}`, description: saved?.chase.description ?? '', steps: saved?.chase.steps ?? theorem.steps.slice(0, last).map((_, k) => given(k)), base: saved && await blobSha(saved.text) };
+  const now = draft ?? { title: saved?.chase.title ?? `Proof of ${theorem.title}`, description: saved?.chase.description ?? '', steps: saved?.chase.steps ?? theorem.steps.slice(0, last).map((_, k) => k).filter((k) => givable(theorem, k)).map(given), base: saved && await blobSha(saved.text) };
   const past = [];
   let selected = now.steps.length - 1, panelAt = null;
+  const stated = statement(theorem);
 
   const title = h('input', { id: 'chase-title', className: 'form-control form-control-lg', value: now.title, maxLength: 120, autocomplete: 'off', oninput: () => keep() });
   const text = markdownEditor({ docs: [{ key: 'about', label: 'Remark', text: now.description, note: 'Optional. Say what the idea of the proof is.' }], onChange: () => keep() });
@@ -519,7 +524,7 @@ export async function prover(main, what, slug = null) {
     const scrolled = area.scrollLeft;
     area.className = `sequence is-${flow}`;
     turn.innerHTML = `${icon(flow === 'row' ? 'swapv' : 'swap')} <span>${flow === 'row' ? 'Stack top to bottom' : 'Lay out left to right'}</span>`;
-    const vs = verdicts(now.steps, theorem), missing = theorem.steps.slice(0, last).map((_, k) => k).filter((k) => !now.steps.some((s, i) => s.by?.given === k && same(s, theorem.steps[k])));
+    const vs = verdicts(now.steps, theorem), missing = theorem.steps.slice(0, last).map((_, k) => k).filter((k) => givable(theorem, k) && !now.steps.some((s, i) => s.by?.given === k && same(s, theorem.steps[k])));
     const end = now.steps.length, sum = end ? summary({ steps: now.steps }, theorem, ruleOf, category, functor) : { needs: 0, hand: 0 };
     area.replaceChildren(h('div', { className: 'chain' }, ...now.steps.map((s, i) => h('div', { className: 'link' }, i ? between(i - 1) : null, avatar(s, i, vs[i], vs))),
       h('div', { className: 'link' }, end ? h('div', { className: 'between' }, implies()) : null, h('div', { className: 'step-add' },
@@ -560,31 +565,35 @@ export async function prover(main, what, slug = null) {
   function results() {
     const at = panelAt, step = now.steps[at], want = find.value.trim().toLowerCase();
     // A rule may not be used to prove itself.
-    const hits = rules.filter((r) => r.slug !== rule && usable(r, theorem) && r.title.toLowerCase().includes(want)).flatMap((r) => matches(r, now.steps, at, category).map((m) => ({ r, m }))).sort((a, b) => b.m.whole - a.m.whole);
+    // The theorem's own hypotheses that are rules come first: each holds for every arrow of its kind.
+    const own = (theorem.blocks ?? []).map((_, k) => blockRule(theorem, k, ruleOf)).filter((r) => r && plainTitle(r.title).toLowerCase().includes(want)).flatMap((r) => matches(r, now.steps, at, category).map((m) => ({ r, m })));
+    const hits = [...own, ...rules.filter((r) => r.slug !== rule && usable(r, theorem) && r.title.toLowerCase().includes(want)).flatMap((r) => matches(r, now.steps, at, category).map((m) => ({ r, m }))).sort((a, b) => b.m.whole - a.m.whole)];
     // Say so when a rule would fit but for the category.
     const barred = rules.filter((r) => { const c = r.steps[0].category; return r.slug !== rule && !r.adjunction && c !== step.category && r.title.toLowerCase().includes(want) && !hits.some((x) => x.r === r) && matches(r, now.steps.map((s, k) => (k === at ? { ...s, category: c } : s)), at, category).length; });
     const elsewhere = barred.length ? h('div', { className: 'result' }, h('h3', { textContent: 'Only in another category' }), h('ul', { className: 'barred' }, ...barred.map((r) => h('li', {}, ruleLink(r.slug), h('span', { className: 'quiet' }, ` ${phrase(category(r.steps[0].category))}`))))) : '';
     list.replaceChildren(...(hits.length ? hits.map(({ r, m }) => result(r, m, at, step)) : [h('p', { textContent: want ? 'No rule with that name starts from this diagram.' : 'No rule in the database starts from this diagram or a part of it.' }), h('p', {}, 'Draw the next step yourself, or ', h('a', { href: '#/new-rule', target: '_blank', rel: 'noopener', textContent: 'write the rule you need' }), '.')]), elsewhere);
   }
   function result(r, m, at, step) {
+    const upto = r.fixed ? now.steps.length : at + 1; // what a hypothesis of the theorem gives goes to the end: it may rest on any step
     const sub = new Map(m.sub), out = h('div', { className: 'result-chain' }), error = h('p', { className: 'text-danger-emphasis', role: 'alert' });
     const preview = () => out.replaceChildren(...consequences(r.slug, r, sub, at, step.category).flatMap((s, k, all) => {
-      const have = k < all.length - 1 && now.steps.slice(0, at + 1).some((e) => check([e, s], theorem, ruleOf, category, functor)[1].is === 'part');
+      const have = k < all.length - 1 && now.steps.slice(0, upto).some((e) => check([e, s], theorem, ruleOf, category, functor)[1].is === 'part');
       return [h('div', { className: 'result-arrow', ariaHidden: 'true' }, tex('\\Downarrow')), pic(s, 330), k < all.length - 1 ? h('p', { className: 'quiet', textContent: have ? 'Hypothesis, already in your sequence' : 'Hypothesis, still to show' }) : badges(s, { link: false, q: s.diagram })];
     }));
     const names = m.choose.map((v) => h('label', { className: 'name-field' }, tex(`${v} :=`), h('input', { className: 'form-control form-control-sm', value: sub.get(v), 'data-name': v, maxLength: 60, ariaLabel: `Name for ${v}`, spellcheck: false, oninput: (e) => { if (e.target.value.trim()) { sub.set(v, e.target.value.trim()); preview(); } } })));
     const bound = [...m.sub].filter(([v, x]) => !m.choose.includes(v) && v !== x);
     preview();
-    const box = h('article', { className: 'result' }, h('h3', {}, h('a', { href: ruleHref(r.slug), target: '_blank', rel: 'noopener', textContent: r.title })),
+    const box = h('article', { className: 'result' }, h('h3', {}, h('a', { href: ruleHref(r.slug), target: '_blank', rel: 'noopener' }, withMath(r.title))),
+      r.fixed ? h('p', {}, h('span', { className: 'cd-badge is-checked', textContent: 'Hypothesis of this theorem' }), ' It holds for every arrow of its kind, so you may use it as often as you like.') : null,
       h('p', { className: 'quiet', textContent: m.whole ? 'Matches the whole diagram' : 'Matches the green part' }),
       m.whole ? null : h('div', { className: 'match-pic' }, roomy(lit(step.diagram, m.cells), 330, false)),
       bound.length ? h('p', { className: 'bindings' }, ...bound.map(([v, x]) => h('span', {}, tex(`${v} := ${x}`)))) : null,
       out, names.length ? h('fieldset', { className: 'names' }, h('legend', { textContent: 'Name what is new' }), ...names) : null, error,
       button('Apply', 'btn-success', () => {
         const add = consequences(r.slug, r, sub, at, step.category), sofar = lettersIn(now.steps);
-        const verdict = check([...now.steps.slice(0, at + 1), ...add], theorem, ruleOf, category, functor).at(-1);
+        const verdict = check([...now.steps.slice(0, upto), ...add], theorem, ruleOf, category, functor).at(-1);
         if (verdict.is === 'hand') { const v = m.choose.find((x) => sofar.has(sub.get(x))); error.textContent = v ? `${sub.get(v)} is already in use. Try ${freshName(sub.get(v), sofar)}.` : 'That name is already in use. Pick another.'; return; }
-        change(at + 1, 0, add, `Applied “${r.title}”.`);
+        change(upto, 0, add, `Applied “${plainTitle(r.title)}”.`);
       }));
     box.dataset.rule = r.slug; box.dataset.choose = JSON.stringify(m.choose); box.dataset.sub = JSON.stringify(Object.fromEntries(m.sub));
     return box;
@@ -592,7 +601,7 @@ export async function prover(main, what, slug = null) {
 
   main.replaceChildren(h('div', { className: 'editor-page prover' },
     h('div', { className: 'editor-head' }, h('div', { className: 'flex-grow-1' }, h('label', { className: 'form-label', htmlFor: 'chase-title', textContent: 'Name of this proof' }), title), button('Propose…', 'btn-success btn-lg', send)),
-    h('section', { className: 'prove-top' }, h('div', { className: 'prove-what' }, h('h1', {}, 'Prove: ', link(`#/rules/${rule}`, theorem.title)), slug ? null : elementsSwitch(rule, chosen), statement(theorem)), goal),
+    h('section', { className: 'prove-top' }, h('div', { className: 'prove-what' }, h('h1', {}, 'Prove: ', link(`#/rules/${rule}`, theorem.title)), slug ? null : elementsSwitch(rule, chosen), stated), goal),
     h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Your proof' }), undo, turn, h('span', { className: 'quiet', textContent: 'Press a diagram, then Rules, to find rules that start from it.' })),
     area, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'Remark: the idea of the proof' })), text.el, h('div', { className: 'proof-head mt-4' }, h('h2', { textContent: 'References' })), cites.el,
     h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } reroute(); }))));
