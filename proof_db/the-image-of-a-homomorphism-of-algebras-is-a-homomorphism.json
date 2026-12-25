@@ -1,0 +1,247 @@
+{
+ "version": 1,
+ "title": "The image of a homomorphism of algebras is a homomorphism",
+ "categories": [
+  "C"
+ ],
+ "current": "C",
+ "cells": {
+  "1": {
+   "id": 1,
+   "key": null,
+   "kind": "object",
+   "label": "A",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 2,
+   "y": 0,
+   "dashed": false
+  },
+  "2": {
+   "id": 2,
+   "key": null,
+   "kind": "object",
+   "label": "B",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 2,
+   "y": 1,
+   "dashed": false
+  },
+  "3": {
+   "id": 3,
+   "key": null,
+   "kind": "arrow",
+   "label": "h",
+   "src": 1,
+   "tgt": 2,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "5": {
+   "id": 5,
+   "key": null,
+   "kind": "object",
+   "cat": "C",
+   "label": "F(A)",
+   "image": {
+    "F": 4,
+    "of": 1
+   },
+   "src": null,
+   "tgt": null,
+   "x": 1,
+   "y": 0,
+   "dashed": false
+  },
+  "6": {
+   "id": 6,
+   "key": null,
+   "kind": "object",
+   "cat": "C",
+   "label": "F(B)",
+   "image": {
+    "F": 4,
+    "of": 2
+   },
+   "src": null,
+   "tgt": null,
+   "x": 1,
+   "y": 1,
+   "dashed": false
+  },
+  "7": {
+   "id": 7,
+   "key": null,
+   "kind": "arrow",
+   "cat": "C",
+   "label": "F(h)",
+   "image": {
+    "F": 4,
+    "of": 3
+   },
+   "src": 5,
+   "tgt": 6,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "8": {
+   "id": 8,
+   "key": null,
+   "kind": "arrow",
+   "label": "a",
+   "src": 5,
+   "tgt": 1,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "9": {
+   "id": 9,
+   "key": null,
+   "kind": "arrow",
+   "label": "b",
+   "src": 6,
+   "tgt": 2,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "10": {
+   "id": 10,
+   "key": null,
+   "kind": "object",
+   "cat": "C",
+   "label": "F(F(A))",
+   "image": {
+    "F": 4,
+    "of": 5
+   },
+   "src": null,
+   "tgt": null,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "11": {
+   "id": 11,
+   "key": null,
+   "kind": "object",
+   "cat": "C",
+   "label": "F(F(B))",
+   "image": {
+    "F": 4,
+    "of": 6
+   },
+   "src": null,
+   "tgt": null,
+   "x": 0,
+   "y": 1,
+   "dashed": false
+  },
+  "12": {
+   "id": 12,
+   "key": null,
+   "kind": "arrow",
+   "cat": "C",
+   "label": "F(F(h))",
+   "image": {
+    "F": 4,
+    "of": 7
+   },
+   "src": 10,
+   "tgt": 11,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "13": {
+   "id": 13,
+   "key": null,
+   "kind": "arrow",
+   "cat": "C",
+   "label": "F(a)",
+   "image": {
+    "F": 4,
+    "of": 8
+   },
+   "src": 10,
+   "tgt": 5,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "14": {
+   "id": 14,
+   "key": null,
+   "kind": "arrow",
+   "cat": "C",
+   "label": "F(b)",
+   "image": {
+    "F": 4,
+    "of": 9
+   },
+   "src": 11,
+   "tgt": 6,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  }
+ },
+ "next": 15,
+ "equations": [
+  {
+   "l": [
+    8,
+    3
+   ],
+   "r": [
+    7,
+    9
+   ]
+  }
+ ],
+ "functors": [
+  {
+   "id": 4,
+   "name": "F",
+   "from": "C",
+   "to": "C"
+  }
+ ],
+ "log": [
+  {
+   "add": 1
+  },
+  {
+   "add": 2
+  },
+  {
+   "add": 3
+  },
+  {
+   "functor": 4,
+   "count": 3
+  },
+  {
+   "add": 8
+  },
+  {
+   "add": 9
+  },
+  {
+   "commute": 1
+  },
+  {
+   "functor": 4,
+   "count": 5
+  }
+ ]
+}

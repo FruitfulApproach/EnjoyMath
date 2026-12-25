@@ -1,0 +1,9 @@
+pub theorem the_fold_is_a_homomorphism (A C B F a b: set)
+  (h1: $ fun F C C $)
+  (h2: $ obj A C $)
+  (h3: $ obj B C $)
+  (h4: $ hom a (fob F A) A C $)
+  (h5: $ hom b (fob F B) B C $)
+  (h6: $ init a F C $):
+  $ an (obj (fob F A) C) (an (obj (fob F B) C) (an (hom (fold F a b) A B C) (an (hom (fmap F (fold F a b)) (fob F A) (fob F B) C) (eq (comp C (fold F a b) a) (comp C b (fmap F (fold F a b))))))) $ =
+'(and_intro (fun_obj h1 h2) (and_intro (fun_obj h1 h3) (and_intro (fold_hom h6 h1 h4 h5) (and_intro (fun_hom h1 (fold_hom h6 h1 h4 h5)) (fold_square h6 h1 h4 h5)))));

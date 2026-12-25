@@ -6,6 +6,7 @@ export function tex(e, latex, inner = false) {
   const x = (i, nested = true) => tex(e.a[i], latex, nested);
   if (e.t === 'comp') { const s = `${x(1)} \\circ ${x(2)}`; return inner ? `(${s})` : s; }
   if (e.t === 'idm') return `1_{${x(1, false)}}`;
+  if (e.t === 'fold') return `\\mathrm{fold}_{${x(1, false)}}(${x(2, false)})`;
   if (e.t === 'fob' || e.t === 'fmap') return `${x(0)}(${x(1, false)})`;
   return show(e);
 }
@@ -17,6 +18,11 @@ export function sentence(e, latex) {
     case 'hom': return `$${x(0)} : ${x(1)} \\to ${x(2)}$ is a morphism of $${x(3)}$`;
     case 'eq': return `$${x(0)} = ${x(1)}$`;
     case 'fun': return `$${x(0)} : ${x(1)} \\to ${x(2)}$ is a functor`;
+    case 'mono': return `$${x(0)}$ is monic in $${x(1)}$`;
+    case 'epi': return `$${x(0)}$ is epic in $${x(1)}$`;
+    case 'init': return `$${x(0)}$ is an initial algebra of $${x(1)}$`;
+    case 'conc': return `$${x(0)}$ is concrete: its objects are sets with structure, and its morphisms are maps`;
+    case 'incl': return `$${x(0)}$ is the inclusion of a subset`;
     case 'an': return `${sentence(e.a[0], latex)}, and ${sentence(e.a[1], latex)}`;
     default: return `$${tex(e, latex)}$`;
   }
@@ -26,6 +32,9 @@ const WHY = {
   id_hom: 'every object has an identity', comp_hom: 'composable morphisms have a composite', comp_cong: 'composing equals gives equals',
   comp_assoc: 'composition is associative', id_left: 'identities do nothing', id_right: 'identities do nothing',
   fun_obj: 'a functor sends objects to objects', fun_hom: 'a functor sends morphisms to morphisms',
+  mono_cancel: 'a monic can be cancelled on the left', epi_cancel: 'an epic can be cancelled on the right',
+  incl_cancel: 'an inclusion is injective, so it can be cancelled on the left', incl_unique: 'two objects have at most one inclusion between them',
+  fold_hom: 'an initial algebra has an arrow to every algebra', fold_square: 'that arrow is a homomorphism', fold_unique: 'it is the only homomorphism',
   fun_comp: 'a functor preserves composition', fun_id: 'a functor preserves identities', fun_cong: 'applying a functor to equals gives equals',
 };
 /** The lines of the proof, each said once: [{n, text, why, from: [numbers]}]. */
@@ -55,13 +64,23 @@ export function story(m, d) {
   for (const e of m.log) {
     if (e.add !== undefined) {
       const c = m.cells[e.add];
-      if (c.image) continue;
+      if (c.image || c.fold) continue;
       category(c.cat);
       if (c.kind === 'object') out.push(`Let $${name(c.id)}$ be an object of ${cat(c.cat)}.`);
       else if (c.kind === 'arrow') {
         const ends = `$${name(c.id)} : ${name(c.src)} \\to ${name(c.tgt)}$`;
         out.push(made(c) === 'composite' ? `Form the composite ${ends}; composable morphisms have one.` : made(c) === 'identity' ? `Take the identity ${ends}.` : `Let ${ends} be a morphism of ${cat(c.cat)}.`);
       }
+    } else if (e.property !== undefined) {
+      const P = (m.properties ?? []).find((x) => x.id === e.property);
+      if (!P) continue;
+      const f = name(P.of);
+      out.push(P.kind === 'mono' ? `Suppose $${f}$ is monic: for every $x$ and $y$ with $${f} \\circ x = ${f} \\circ y$, $x = y$.`
+        : P.kind === 'epi' ? `Suppose $${f}$ is epic: for every $x$ and $y$ with $x \\circ ${f} = y \\circ ${f}$, $x = y$.`
+          : `Suppose $${f}$ is an initial algebra: for every algebra $b$ there is exactly one homomorphism from $${f}$ to $b$.`);
+    } else if (e.fold !== undefined) {
+      const c = m.cells[e.fold];
+      if (c) out.push(`Take the homomorphism $${name(c.id)} : ${name(c.src)} \\to ${name(c.tgt)}$ that the initial algebra has into $${name(c.fold.to)}$.`);
     } else if (e.commute) out.push('Suppose the paths drawn so far commute.');
     else if (e.functor) {
       const F = m.functors.find((x) => x.id === e.functor);

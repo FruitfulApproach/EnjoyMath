@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "title": "The fold is a homomorphism",
+ "categories": [
+  "C"
+ ],
+ "current": "C",
+ "cells": {
+  "1": {
+   "id": 1,
+   "key": null,
+   "kind": "object",
+   "label": "A",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 1,
+   "y": 0,
+   "dashed": false
+  },
+  "2": {
+   "id": 2,
+   "key": null,
+   "kind": "object",
+   "label": "B",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 1,
+   "y": 1,
+   "dashed": false
+  },
+  "4": {
+   "id": 4,
+   "key": null,
+   "kind": "object",
+   "cat": "C",
+   "label": "F(A)",
+   "image": {
+    "F": 3,
+    "of": 1
+   },
+   "src": null,
+   "tgt": null,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "5": {
+   "id": 5,
+   "key": null,
+   "kind": "object",
+   "cat": "C",
+   "label": "F(B)",
+   "image": {
+    "F": 3,
+    "of": 2
+   },
+   "src": null,
+   "tgt": null,
+   "x": 0,
+   "y": 1,
+   "dashed": false
+  },
+  "6": {
+   "id": 6,
+   "key": null,
+   "kind": "arrow",
+   "label": "a",
+   "src": 4,
+   "tgt": 1,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "7": {
+   "id": 7,
+   "key": null,
+   "kind": "arrow",
+   "label": "b",
+   "src": 5,
+   "tgt": 2,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "9": {
+   "id": 9,
+   "key": null,
+   "kind": "arrow",
+   "cat": "C",
+   "src": 1,
+   "tgt": 2,
+   "label": "\\mathrm{fold}(b)",
+   "fold": {
+    "prop": 8,
+    "to": 7
+   }
+  },
+  "10": {
+   "id": 10,
+   "key": null,
+   "kind": "arrow",
+   "cat": "C",
+   "label": "F(\\mathrm{fold}(b))",
+   "image": {
+    "F": 3,
+    "of": 9
+   },
+   "src": 4,
+   "tgt": 5,
+   "x": 0
+  }
+ },
+ "next": 11,
+ "equations": [],
+ "functors": [
+  {
+   "id": 3,
+   "name": "F",
+   "from": "C",
+   "to": "C"
+  }
+ ],
+ "log": [
+  {
+   "add": 1
+  },
+  {
+   "add": 2
+  },
+  {
+   "functor": 3,
+   "count": 2
+  },
+  {
+   "add": 6
+  },
+  {
+   "add": 7
+  },
+  {
+   "property": 8
+  },
+  {
+   "fold": 9
+  },
+  {
+   "functor": 3,
+   "count": 1
+  }
+ ],
+ "properties": [
+  {
+   "id": 8,
+   "kind": "initial",
+   "of": 6,
+   "F": 3
+  }
+ ]
+}

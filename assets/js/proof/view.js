@@ -5,7 +5,7 @@ import { h, propose, noteField, noteValue } from '../propose.js';
 import { theme, onTheme } from '../theme.js';
 import { encode, fromUrl } from '../qjson.js';
 import { slugify } from '../format.js';
-import { newModel, sync, derive, names, assumeCommutes, applyFunctor } from './session.js';
+import { newModel, sync, derive, names, assumeCommutes, applyFunctor, assumeProperty, addFold } from './session.js';
 import { validateModel, proofFiles } from './saved.js';
 import { specification, mmb, mm1 } from './mm0.js';
 import { check } from './verify.js';
@@ -159,6 +159,21 @@ function workspace(main, model, slug) {
     if (!made.length) { say('There is nothing new to apply it to.'); return false; }
     say(`Applied $${name}$.`);
   });
+  const oneArrow = () => { const [f, ...more] = chosen().filter((c) => c.kind === 'arrow'); return f && !more.length ? f : null; };
+  const suppose = (kind, word) => act(() => {
+    const f = oneArrow();
+    if (!f) { say('Select one arrow.'); return false; }
+    label();
+    say(assumeProperty(model, kind, f.id) ? `Supposed: $${f.label}$ is ${word}.` : `$${f.label}$ is no longer supposed to be ${word}.`);
+  });
+  const fold = act(() => {
+    const f = oneArrow();
+    if (!f) { say('Select one arrow: the algebra to fold into.'); return false; }
+    label();
+    const made = addFold(model, f.id);
+    if (!made) { say('That arrow is drawn already.'); return false; }
+    say(`Drawn: $${made.label}$, the one homomorphism into $${f.label}$. Apply the functor to it to see its square.`);
+  });
   const category = h('input', { className: 'form-control form-control-sm', value: model.current, maxLength: 20, ariaLabel: 'Category new objects belong to', onchange: (e) => { model.current = e.target.value.trim() || 'C'; if (!model.categories.includes(model.current)) model.categories.push(model.current); keep(); } });
   const title = h('input', { className: 'form-control proof-title', value: model.title, maxLength: 60, placeholder: 'Name of this proof', ariaLabel: 'Name of this proof', oninput: (e) => { model.title = e.target.value; keep(); }, onchange: () => update() });
   const clear = () => { if (Object.keys(model.cells).length && !confirm('Start again with an empty diagram?')) return; Object.assign(model, newModel()); title.value = ''; category.value = model.current; say(''); reload(); update(); };
@@ -184,6 +199,9 @@ function workspace(main, model, slug) {
       h('div', { className: 'proving-bar' },
         button('Compose', compose), button('Make it commute', commute),
         h('span', { className: 'proving-functor' }, button('Apply functor', functor), fName, ' to ', fTo)),
+      h('div', { className: 'proving-bar' }, h('span', { textContent: 'Suppose the selected arrow is' }),
+        button('monic', suppose('mono', 'monic')), button('epic', suppose('epi', 'epic')), button('an initial algebra', suppose('initial', 'an initial algebra')),
+        button('Fold into the selected algebra', fold)),
       said, frame),
     h('div', { className: 'proving-proof' },
       h('div', { className: 'proving-top' }, status, button('Save to the database…', save, 'success')),

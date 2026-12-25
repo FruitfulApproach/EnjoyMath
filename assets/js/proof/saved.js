@@ -16,7 +16,7 @@ export function validateModel(raw) {
   if (cells.length > 200) fail('more than 200 cells');
   for (const c of cells) {
     const kind = ['object', 'arrow', 'other'].includes(c.kind) ? c.kind : fail('unknown cell');
-    m.cells[id(c.id)] = { id: c.id, key: null, kind, label: text(c.label, 120), cat: text(c.cat, 40), src: c.src == null ? null : id(c.src), tgt: c.tgt == null ? null : id(c.tgt), x: Number(c.x) || 0, y: Number(c.y) || 0, ...(c.gone && { gone: true }), ...(c.dashed && { dashed: true }), ...(c.image && { image: { F: id(c.image.F), of: id(c.image.of) } }), ...(Array.isArray(c.options) && JSON.stringify(c.options).length < 2000 && { options: c.options }) };
+    m.cells[id(c.id)] = { id: c.id, key: null, kind, label: text(c.label, 120), cat: text(c.cat, 40), src: c.src == null ? null : id(c.src), tgt: c.tgt == null ? null : id(c.tgt), x: Number(c.x) || 0, y: Number(c.y) || 0, ...(c.gone && { gone: true }), ...(c.dashed && { dashed: true }), ...(c.image && { image: { F: id(c.image.F), of: id(c.image.of) } }), ...(c.fold && { fold: { prop: id(c.fold.prop), to: id(c.fold.to) } }), ...(Array.isArray(c.options) && JSON.stringify(c.options).length < 2000 && { options: c.options }) };
   }
   const has = (i) => (m.cells[i] ? i : fail('it refers to a cell that is not there'));
   for (const c of Object.values(m.cells)) {
@@ -24,9 +24,12 @@ export function validateModel(raw) {
     if (c.image) { has(c.image.of); if (m.cells[c.image.of].id >= c.id) fail('an image comes before what it is the image of'); }
   }
   m.functors = list(raw.functors, 20).map((F) => ({ id: id(F.id), name: text(F.name, 40), from: text(F.from, 40), to: text(F.to, 40) }));
+  const properties = list(raw.properties ?? [], 50).map((P) => ({ id: id(P.id), kind: ['mono', 'epi', 'initial'].includes(P.kind) ? P.kind : fail('unknown property'), of: has(id(P.of)), ...(P.F != null && { F: m.functors.some((F) => F.id === P.F) ? P.F : fail('unknown functor') }) }));
+  if (properties.length) m.properties = properties;
+  for (const c of Object.values(m.cells)) if (c.fold) { has(c.fold.to); if (!properties.some((P) => P.id === c.fold.prop)) fail('a fold without its initial algebra'); }
   const path = (p) => (list(p, 12).length ? p.map((i) => has(id(i))) : fail('empty path'));
   m.equations = list(raw.equations, 300).map((q) => ({ l: path(q.l), r: path(q.r) }));
-  m.log = list(raw.log, 1000).map((e) => Object.fromEntries(Object.entries(e).filter(([k, x]) => ['add', 'back', 'moved', 'remove', 'commute', 'functor', 'count'].includes(k) && Number.isInteger(x))));
+  m.log = list(raw.log, 1000).map((e) => Object.fromEntries(Object.entries(e).filter(([k, x]) => ['add', 'back', 'moved', 'remove', 'commute', 'functor', 'count', 'property', 'fold'].includes(k) && Number.isInteger(x))));
   for (const e of m.log) { for (const k of ['add', 'back', 'moved', 'remove']) if (e[k] !== undefined) has(e[k]); if (e.functor !== undefined && !m.functors.some((F) => F.id === e.functor)) fail('unknown functor'); }
   return m;
 }

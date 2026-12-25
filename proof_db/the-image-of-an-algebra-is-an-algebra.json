@@ -1,0 +1,108 @@
+{
+ "version": 1,
+ "title": "The image of an algebra is an algebra",
+ "categories": [
+  "C"
+ ],
+ "current": "C",
+ "cells": {
+  "1": {
+   "id": 1,
+   "key": null,
+   "kind": "object",
+   "label": "A",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 2,
+   "y": 0,
+   "dashed": false
+  },
+  "3": {
+   "id": 3,
+   "key": null,
+   "kind": "object",
+   "cat": "C",
+   "label": "F(A)",
+   "image": {
+    "F": 2,
+    "of": 1
+   },
+   "src": null,
+   "tgt": null,
+   "x": 1,
+   "y": 0,
+   "dashed": false
+  },
+  "4": {
+   "id": 4,
+   "key": null,
+   "kind": "arrow",
+   "label": "a",
+   "src": 3,
+   "tgt": 1,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "5": {
+   "id": 5,
+   "key": null,
+   "kind": "object",
+   "cat": "C",
+   "label": "F(F(A))",
+   "image": {
+    "F": 2,
+    "of": 3
+   },
+   "src": null,
+   "tgt": null,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "6": {
+   "id": 6,
+   "key": null,
+   "kind": "arrow",
+   "cat": "C",
+   "label": "F(a)",
+   "image": {
+    "F": 2,
+    "of": 4
+   },
+   "src": 5,
+   "tgt": 3,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  }
+ },
+ "next": 7,
+ "equations": [],
+ "functors": [
+  {
+   "id": 2,
+   "name": "F",
+   "from": "C",
+   "to": "C"
+  }
+ ],
+ "log": [
+  {
+   "add": 1
+  },
+  {
+   "functor": 2,
+   "count": 1
+  },
+  {
+   "add": 4
+  },
+  {
+   "functor": 2,
+   "count": 2
+  }
+ ]
+}

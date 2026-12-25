@@ -12,6 +12,12 @@ term comp: set > set > set > set;
 term idm: set > set > set;
 term fob: set > set > set;
 term fmap: set > set > set;
+term mono: set > set > wff;
+term epi: set > set > wff;
+term init: set > set > set > wff;
+term fold: set > set > set > set;
+term conc: set > wff;
+term incl: set > set > wff;
 
 axiom and_intro (p q: wff):
   $ p $ >
@@ -73,6 +79,58 @@ axiom fun_id (F C D X: set):
 axiom fun_cong (F f g: set):
   $ eq f g $ >
   $ eq (fmap F f) (fmap F g) $;
+axiom mono_cancel (C f x y W X Y: set):
+  $ cat C $ >
+  $ mono f C $ >
+  $ hom f X Y C $ >
+  $ hom x W X C $ >
+  $ hom y W X C $ >
+  $ eq (comp C f x) (comp C f y) $ >
+  $ eq x y $;
+axiom epi_cancel (C f x y X Y Z: set):
+  $ cat C $ >
+  $ epi f C $ >
+  $ hom f X Y C $ >
+  $ hom x Y Z C $ >
+  $ hom y Y Z C $ >
+  $ eq (comp C x f) (comp C y f) $ >
+  $ eq x y $;
+axiom fold_hom (C F a b A B: set):
+  $ init a F C $ >
+  $ fun F C C $ >
+  $ hom a (fob F A) A C $ >
+  $ hom b (fob F B) B C $ >
+  $ hom (fold F a b) A B C $;
+axiom fold_square (C F a b A B: set):
+  $ init a F C $ >
+  $ fun F C C $ >
+  $ hom a (fob F A) A C $ >
+  $ hom b (fob F B) B C $ >
+  $ eq (comp C (fold F a b) a) (comp C b (fmap F (fold F a b))) $;
+axiom incl_cancel (C f x y W X Y: set):
+  $ cat C $ >
+  $ conc C $ >
+  $ incl f C $ >
+  $ hom f X Y C $ >
+  $ hom x W X C $ >
+  $ hom y W X C $ >
+  $ eq (comp C f x) (comp C f y) $ >
+  $ eq x y $;
+axiom incl_unique (C f g X Y: set):
+  $ conc C $ >
+  $ incl f C $ >
+  $ incl g C $ >
+  $ hom f X Y C $ >
+  $ hom g X Y C $ >
+  $ eq f g $;
+axiom fold_unique (C F a b A B h: set):
+  $ init a F C $ >
+  $ fun F C C $ >
+  $ hom a (fob F A) A C $ >
+  $ hom b (fob F B) B C $ >
+  $ hom h A B C $ >
+  $ eq (comp C h a) (comp C b (fmap F h)) $ >
+  $ eq h (fold F a b) $;
 
 theorem functors_preserve_commutative_squares (A C B C_2 D f g h k D_2 F: set):
   $ fun F C D_2 $ >

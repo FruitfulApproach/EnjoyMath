@@ -13,6 +13,10 @@ export const TERMS = [
   ['an', [0, 0], 0],
   ['cat', [1], 0], ['obj', [1, 1], 0], ['hom', [1, 1, 1, 1], 0], ['eq', [1, 1], 0], ['fun', [1, 1, 1], 0],
   ['comp', [1, 1, 1], 1], ['idm', [1, 1], 1], ['fob', [1, 1], 1], ['fmap', [1, 1], 1],
+  // Properties said with “for every”: mono f C, epi f C, init a F C; fold F a b is the arrow out of an initial algebra a.
+  ['mono', [1, 1], 0], ['epi', [1, 1], 0], ['init', [1, 1, 1], 0], ['fold', [1, 1, 1], 1],
+  // conc C: the objects of C are sets with structure and its arrows are maps. incl f C: f is the inclusion of a subset.
+  ['conc', [1], 0], ['incl', [1, 1], 0],
 ];
 
 const [C, D, F, f, g, h, f2, g2, X, Y, Z, W] = ['C', 'D', 'F', 'f', 'g', 'h', 'f2', 'g2', 'X', 'Y', 'Z', 'W'].map(v);
@@ -20,6 +24,8 @@ const cat = (c) => t('cat', c), obj = (x, c) => t('obj', x, c), hom = (m, x, y, 
 const comp = (c, after, before) => t('comp', c, after, before), idm = (c, x) => t('idm', c, x);
 const fob = (fn, x) => t('fob', fn, x), fmap = (fn, m) => t('fmap', fn, m), fun = (fn, c, d) => t('fun', fn, c, d);
 const P = v('p'), Q = v('q');
+const [x, y, a, b, A, B] = ['x', 'y', 'a', 'b', 'A', 'B'].map(v);
+const fold = (fn, from, to) => t('fold', fn, from, to), algebras = [t('init', a, F, C), fun(F, C, C), hom(a, fob(F, A), A, C), hom(b, fob(F, B), B, C)];
 
 /** Everything that is assumed about categories and functors: [name, variables, hypotheses, conclusion]. */
 export const AXIOMS = [
@@ -38,6 +44,19 @@ export const AXIOMS = [
   ['fun_comp', ['F', 'C', 'D', 'f', 'g', 'X', 'Y', 'Z'], [fun(F, C, D), hom(f, X, Y, C), hom(g, Y, Z, C)], eq(fmap(F, comp(C, g, f)), comp(D, fmap(F, g), fmap(F, f)))],
   ['fun_id', ['F', 'C', 'D', 'X'], [fun(F, C, D), obj(X, C)], eq(fmap(F, idm(C, X)), idm(D, fob(F, X)))],
   ['fun_cong', ['F', 'f', 'g'], [eq(f, g)], eq(fmap(F, f), fmap(F, g))],
+  // “For every” is said by the variables an axiom leaves unbound: it holds whatever is put for them.
+  // f is monic: for every x and y into its source, f ∘ x = f ∘ y gives x = y. Epic: the same on the other side.
+  ['mono_cancel', ['C', 'f', 'x', 'y', 'W', 'X', 'Y'], [cat(C), t('mono', f, C), hom(f, X, Y, C), hom(x, W, X, C), hom(y, W, X, C), eq(comp(C, f, x), comp(C, f, y))], eq(x, y)],
+  ['epi_cancel', ['C', 'f', 'x', 'y', 'X', 'Y', 'Z'], [cat(C), t('epi', f, C), hom(f, X, Y, C), hom(x, Y, Z, C), hom(y, Y, Z, C), eq(comp(C, x, f), comp(C, y, f))], eq(x, y)],
+  // a : F(A) → A is an initial algebra: for every algebra b there is a homomorphism fold F a b from a to b, and for every
+  // homomorphism h from a to b, h is that one.
+  ['fold_hom', ['C', 'F', 'a', 'b', 'A', 'B'], algebras, hom(fold(F, a, b), A, B, C)],
+  ['fold_square', ['C', 'F', 'a', 'b', 'A', 'B'], algebras, eq(comp(C, fold(F, a, b), a), comp(C, b, fmap(F, fold(F, a, b))))],
+  // In a concrete category an inclusion is the map x ↦ x of a subset. So it is injective, which makes it monic, and
+  // between two given objects there is at most one.
+  ['incl_cancel', ['C', 'f', 'x', 'y', 'W', 'X', 'Y'], [cat(C), t('conc', C), t('incl', f, C), hom(f, X, Y, C), hom(x, W, X, C), hom(y, W, X, C), eq(comp(C, f, x), comp(C, f, y))], eq(x, y)],
+  ['incl_unique', ['C', 'f', 'g', 'X', 'Y'], [t('conc', C), t('incl', f, C), t('incl', g, C), hom(f, X, Y, C), hom(g, X, Y, C)], eq(f, g)],
+  ['fold_unique', ['C', 'F', 'a', 'b', 'A', 'B', 'h'], [...algebras, hom(h, A, B, C), eq(comp(C, h, a), comp(C, b, fmap(F, h)))], eq(h, fold(F, a, b))],
 ];
 const isWff = (name) => name === 'p' || name === 'q';
 const axiomIndex = new Map(AXIOMS.map((x, i) => [x[0], i])), termIndex = new Map(TERMS.map((x, i) => [x[0], i]));

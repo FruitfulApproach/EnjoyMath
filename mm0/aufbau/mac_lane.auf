@@ -1,0 +1,200 @@
+-- Lambek's lemma in a category of arrows.
+
+agree_congr
+-----------
+l1: $ (cod x = dom f) ↔ (cod y = dom g) $ by eq_congr [cod_congr [#2], dom_congr [#1]]
+l2: $ (cod u = dom f) ↔ (cod v = dom g) $ by eq_congr [cod_congr [#3], dom_congr [#1]]
+l3: $ (f ∘ x = f ∘ u) ↔ (g ∘ y = g ∘ v) $ by eq_congr [comp_congr [#1, #2], comp_congr [#1, #3]]
+l4: $ agree f x u ↔ agree g y v $ by an_congr [l1, an_congr [l2, l3]]
+
+sb_f_agree
+----------
+l1: $ [x/t] agree f u v ↔ agree (⟦ x / t ⟧ f) (⟦ x / t ⟧ u) (⟦ x / t ⟧ v) $ by sb_f_an
+
+agree_left
+----------
+l1: $ G ⊢ cod x = dom f $ by and_left [#1]
+
+agree_right
+-----------
+l1: $ G ⊢ cod y = dom f ∧ f ∘ x = f ∘ y $ by and_right [#1]
+l2: $ G ⊢ cod y = dom f $ by and_left [l1]
+
+agree_eq
+--------
+l1: $ G ⊢ cod y = dom f ∧ f ∘ x = f ∘ y $ by and_right [#1]
+l2: $ G ⊢ f ∘ x = f ∘ y $ by and_right [l1]
+
+mono_elim
+---------
+l1: $ G ⊢ ∀ y (agree f u y → u = y) $ by all_elim [#1]
+l2: $ G ⊢ agree f u v → u = v $ by all_elim [l1]
+l3: $ G ⊢ u = v $ by imp_elim [l2, #2]
+
+retract_mono
+------------
+h: $ G , agree f x y ⊢ agree f x y $ by ax
+h1: $ G , agree f x y ⊢ cod x = dom f $ by agree_left [h]
+h2: $ G , agree f x y ⊢ cod y = dom f $ by agree_right [h]
+h3: $ G , agree f x y ⊢ f ∘ x = f ∘ y $ by agree_eq [h]
+r: $ G , agree f x y ⊢ g ∘ f = dom f $ by weaken [#1]
+l1: $ G , agree f x y ⊢ (g ∘ f) ∘ x = cod x ∘ x $ by comp_eq [eq_trans [r, eq_sym [h1]], eq_refl []]
+l2: $ G , agree f x y ⊢ (g ∘ f) ∘ y = cod y ∘ y $ by comp_eq [eq_trans [r, eq_sym [h2]], eq_refl []]
+l3: $ G , agree f x y ⊢ g ∘ f ∘ x = g ∘ f ∘ y $ by comp_eq [eq_refl [], h3]
+l4: $ G , agree f x y ⊢ x = g ∘ f ∘ y $ by eq_trans [eq_sym [l1], l3]
+l5: $ G , agree f x y ⊢ x = y $ by eq_trans [l4, l2]
+l6: $ G ⊢ agree f x y → x = y $ by imp_intro [l5]
+l7: $ G ⊢ ∀ y (agree f x y → x = y) $ by all_intro [l6]
+l8: $ G ⊢ mono f $ by all_intro [l7]
+
+comp_mono
+---------
+h: $ G , agree (f ∘ g) x y ⊢ agree (f ∘ g) x y $ by ax
+h1: $ G , agree (f ∘ g) x y ⊢ cod x = dom (f ∘ g) $ by agree_left [h]
+h2: $ G , agree (f ∘ g) x y ⊢ cod y = dom (f ∘ g) $ by agree_right [h]
+h3: $ G , agree (f ∘ g) x y ⊢ (f ∘ g) ∘ x = (f ∘ g) ∘ y $ by agree_eq [h]
+t: $ G , agree (f ∘ g) x y ⊢ dom f = cod g $ by weaken [#1]
+d: $ G , agree (f ∘ g) x y ⊢ dom (f ∘ g) = dom g $ by dom_comp [t]
+x1: $ G , agree (f ∘ g) x y ⊢ cod x = dom g $ by eq_trans [h1, d]
+y1: $ G , agree (f ∘ g) x y ⊢ cod y = dom g $ by eq_trans [h2, d]
+x2: $ G , agree (f ∘ g) x y ⊢ cod (g ∘ x) = dom f $ by eq_trans [cod_comp [eq_sym [x1]], eq_sym [t]]
+y2: $ G , agree (f ∘ g) x y ⊢ cod (g ∘ y) = dom f $ by eq_trans [cod_comp [eq_sym [y1]], eq_sym [t]]
+l1: $ G , agree (f ∘ g) x y ⊢ agree f (g ∘ x) (g ∘ y) $ by and_intro [x2, and_intro [y2, h3]]
+l2: $ G , agree (f ∘ g) x y ⊢ g ∘ x = g ∘ y $ by mono_elim [weaken [#2], l1]
+l3: $ G , agree (f ∘ g) x y ⊢ agree g x y $ by and_intro [x1, and_intro [y1, l2]]
+l4: $ G , agree (f ∘ g) x y ⊢ x = y $ by mono_elim [weaken [#3], l3]
+l5: $ G ⊢ agree (f ∘ g) x y → x = y $ by imp_intro [l4]
+l6: $ G ⊢ ∀ y (agree (f ∘ g) x y → x = y) $ by all_intro [l5]
+l7: $ G ⊢ mono (f ∘ g) $ by all_intro [l6]
+
+alg_congr
+---------
+l1: $ alg a ↔ alg b $ by eq_congr [dom_congr [#1], fmap_congr [cod_congr [#1]]]
+
+hom_congr
+---------
+l1: $ (dom h = cod a) ↔ (dom k = cod b) $ by eq_congr [dom_congr [#1], cod_congr [#2]]
+l2: $ (cod h = cod c) ↔ (cod k = cod d) $ by eq_congr [cod_congr [#1], cod_congr [#3]]
+l3: $ (h ∘ a = c ∘ F h) ↔ (k ∘ b = d ∘ F k) $ by eq_congr [comp_congr [#1, #2], comp_congr [#3, fmap_congr [#1]]]
+l4: $ hom h a c ↔ hom k b d $ by an_congr [l1, an_congr [l2, l3]]
+
+sb_f_alg
+--------
+l1: $ [x/t] alg a ↔ alg (⟦ x / t ⟧ a) $ by sb_f_eq
+
+sb_f_hom
+--------
+l1: $ [x/t] hom h a b ↔ hom (⟦ x / t ⟧ h) (⟦ x / t ⟧ a) (⟦ x / t ⟧ b) $ by sb_f_an
+
+alg_fmap
+--------
+l1: $ G ⊢ alg (F a) $ by fmap_eq [#1]
+
+hom_dom
+-------
+l1: $ G ⊢ dom h = cod a $ by and_left [#1]
+
+hom_cod
+-------
+l1: $ G ⊢ cod h = cod b ∧ h ∘ a = b ∘ F h $ by and_right [#1]
+l2: $ G ⊢ cod h = cod b $ by and_left [l1]
+
+hom_square
+----------
+l1: $ G ⊢ cod h = cod b ∧ h ∘ a = b ∘ F h $ by and_right [#1]
+l2: $ G ⊢ h ∘ a = b ∘ F h $ by and_right [l1]
+
+hom_intro
+---------
+l1: $ G ⊢ cod h = cod b ∧ h ∘ a = b ∘ F h $ by and_intro [#2, #3]
+l2: $ G ⊢ hom h a b $ by and_intro [#1, l1]
+
+hom_id
+------
+l1: $ G ⊢ dom cod a = cod a $ by eq_refl
+l2: $ G ⊢ cod cod a = cod a $ by eq_refl
+l3: $ G ⊢ a ∘ dom a = a ∘ F cod a $ by comp_eq [eq_refl [], #1]
+l4: $ G ⊢ hom (cod a) a a $ by hom_intro [l1, l2, l3]
+
+hom_comp
+--------
+h1: $ G ⊢ dom h = cod a $ by hom_dom [#1]
+h2: $ G ⊢ cod h = cod b $ by hom_cod [#1]
+h3: $ G ⊢ h ∘ a = b ∘ F h $ by hom_square [#1]
+k1: $ G ⊢ dom k = cod b $ by hom_dom [#2]
+k2: $ G ⊢ cod k = cod c $ by hom_cod [#2]
+k3: $ G ⊢ k ∘ b = c ∘ F k $ by hom_square [#2]
+l1: $ G ⊢ dom k = cod h $ by eq_trans [k1, eq_sym [h2]]
+l2: $ G ⊢ dom (k ∘ h) = cod a $ by eq_trans [dom_comp [l1], h1]
+l3: $ G ⊢ cod (k ∘ h) = cod c $ by eq_trans [cod_comp [l1], k2]
+l4: $ G ⊢ k ∘ h ∘ a = k ∘ b ∘ F h $ by comp_eq [eq_refl [], h3]
+l5: $ G ⊢ (k ∘ b) ∘ F h = (c ∘ F k) ∘ F h $ by comp_eq [k3, eq_refl []]
+l6: $ G ⊢ c ∘ F k ∘ F h = c ∘ F (k ∘ h) $ by comp_eq [eq_refl [], eq_sym [fmap_comp [l1]]]
+l7: $ G ⊢ k ∘ h ∘ a = c ∘ F k ∘ F h $ by eq_trans [l4, l5]
+l8: $ G ⊢ (k ∘ h) ∘ a = c ∘ F (k ∘ h) $ by eq_trans [l7, l6]
+l9: $ G ⊢ hom (k ∘ h) a c $ by hom_intro [l2, l3, l8]
+
+hom_struct
+----------
+l1: $ G ⊢ hom a (F a) a $ by hom_intro [#1, eq_refl [], eq_refl []]
+
+fold_hom
+--------
+l1: $ G ⊢ ∀ x (alg x → hom (fold a x) a x) ∧ ∀ x ∀ y (alg x → hom y a x → y = fold a x) $ by and_right [#1]
+l2: $ G ⊢ ∀ x (alg x → hom (fold a x) a x) $ by and_left [l1]
+l3: $ G ⊢ alg b → hom (fold a b) a b $ by all_elim [l2]
+l4: $ G ⊢ hom (fold a b) a b $ by imp_elim [l3, #2]
+
+fold_unique
+-----------
+l1: $ G ⊢ ∀ x (alg x → hom (fold a x) a x) ∧ ∀ x ∀ y (alg x → hom y a x → y = fold a x) $ by and_right [#1]
+l2: $ G ⊢ ∀ x ∀ y (alg x → hom y a x → y = fold a x) $ by and_right [l1]
+l3: $ G ⊢ ∀ y (alg b → hom y a b → y = fold a b) $ by all_elim [l2]
+l4: $ G ⊢ alg b → hom h a b → h = fold a b $ by all_elim [l3]
+l5: $ G ⊢ hom h a b → h = fold a b $ by imp_elim [l4, #2]
+l6: $ G ⊢ h = fold a b $ by imp_elim [l5, #3]
+
+fold_refl
+---------
+l1: $ G ⊢ alg a $ by and_left [#1]
+l2: $ G ⊢ hom (cod a) a a $ by hom_id [l1]
+l3: $ G ⊢ cod a = fold a a $ by fold_unique [#1, l1, l2]
+l4: $ G ⊢ fold a a = cod a $ by eq_sym [l3]
+
+fold_fusion
+-----------
+l1: $ G ⊢ hom (fold a b) a b $ by fold_hom [#1, #2]
+l2: $ G ⊢ hom (h ∘ fold a b) a c $ by hom_comp [l1, #4]
+l3: $ G ⊢ h ∘ fold a b = fold a c $ by fold_unique [#1, #3, l2]
+
+lambek_right
+------------
+l1: $ G ⊢ alg a $ by and_left [#1]
+l2: $ G ⊢ alg (F a) $ by alg_fmap [l1]
+l3: $ G ⊢ hom a (F a) a $ by hom_struct [l1]
+l4: $ G ⊢ a ∘ out a = fold a a $ by fold_fusion [#1, l2, l1, l3]
+l5: $ G ⊢ fold a a = cod a $ by fold_refl [#1]
+l6: $ G ⊢ a ∘ out a = cod a $ by eq_trans [l4, l5]
+
+lambek_left
+-----------
+l1: $ G ⊢ alg a $ by and_left [#1]
+l2: $ G ⊢ hom (out a) a (F a) $ by fold_hom [#1, alg_fmap [l1]]
+l3: $ G ⊢ dom a = cod out a $ by eq_trans [l1, eq_sym [hom_cod [l2]]]
+l4: $ G ⊢ out a ∘ a = F a ∘ F out a $ by hom_square [l2]
+l5: $ G ⊢ F a ∘ F out a = F (a ∘ out a) $ by eq_sym [fmap_comp [l3]]
+l6: $ G ⊢ F (a ∘ out a) = F cod a $ by fmap_eq [lambek_right [#1]]
+l7: $ G ⊢ out a ∘ a = dom a $ by eq_trans [eq_trans [l4, l5], eq_trans [l6, eq_sym [l1]]]
+
+lambek
+------
+l1: $ G ⊢ alg a $ by and_left [#1]
+l2: $ G ⊢ hom (out a) a (F a) $ by fold_hom [#1, alg_fmap [l1]]
+l3: $ G ⊢ dom a = cod out a $ by eq_trans [l1, eq_sym [hom_cod [l2]]]
+l4: $ G ⊢ dom out a = cod a $ by hom_dom [l2]
+l5: $ G ⊢ a ∘ out a = cod a ∧ out a ∘ a = dom a $ by and_intro [lambek_right [#1], lambek_left [#1]]
+l6: $ G ⊢ inverse a (out a) $ by and_intro [l3, and_intro [l4, l5]]
+
+lambek_mono
+-----------
+l1: $ G ⊢ mono a $ by retract_mono [lambek_left [#1]]

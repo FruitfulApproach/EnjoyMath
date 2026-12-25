@@ -1,0 +1,213 @@
+{
+ "version": 1,
+ "title": "The image of a composite is the composite of the images",
+ "categories": [
+  "C",
+  "D"
+ ],
+ "current": "C",
+ "cells": {
+  "1": {
+   "id": 1,
+   "key": null,
+   "kind": "object",
+   "label": "X",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "2": {
+   "id": 2,
+   "key": null,
+   "kind": "object",
+   "label": "Y",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 1,
+   "y": 0,
+   "dashed": false
+  },
+  "3": {
+   "id": 3,
+   "key": null,
+   "kind": "object",
+   "label": "Z",
+   "src": null,
+   "tgt": null,
+   "cat": "C",
+   "x": 2,
+   "y": 0,
+   "dashed": false
+  },
+  "4": {
+   "id": 4,
+   "key": null,
+   "kind": "arrow",
+   "label": "f",
+   "src": 1,
+   "tgt": 2,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "5": {
+   "id": 5,
+   "key": null,
+   "kind": "arrow",
+   "label": "g",
+   "src": 2,
+   "tgt": 3,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "6": {
+   "id": 6,
+   "key": null,
+   "kind": "arrow",
+   "label": "g \\circ f",
+   "src": 1,
+   "tgt": 3,
+   "cat": "C",
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "8": {
+   "id": 8,
+   "key": null,
+   "kind": "object",
+   "cat": "D",
+   "label": "F(X)",
+   "image": {
+    "F": 7,
+    "of": 1
+   },
+   "src": null,
+   "tgt": null,
+   "x": 4,
+   "y": 0,
+   "dashed": false
+  },
+  "9": {
+   "id": 9,
+   "key": null,
+   "kind": "object",
+   "cat": "D",
+   "label": "F(Y)",
+   "image": {
+    "F": 7,
+    "of": 2
+   },
+   "src": null,
+   "tgt": null,
+   "x": 5,
+   "y": 0,
+   "dashed": false
+  },
+  "10": {
+   "id": 10,
+   "key": null,
+   "kind": "object",
+   "cat": "D",
+   "label": "F(Z)",
+   "image": {
+    "F": 7,
+    "of": 3
+   },
+   "src": null,
+   "tgt": null,
+   "x": 6,
+   "y": 0,
+   "dashed": false
+  },
+  "11": {
+   "id": 11,
+   "key": null,
+   "kind": "arrow",
+   "cat": "D",
+   "label": "F(f)",
+   "image": {
+    "F": 7,
+    "of": 4
+   },
+   "src": 8,
+   "tgt": 9,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "12": {
+   "id": 12,
+   "key": null,
+   "kind": "arrow",
+   "cat": "D",
+   "label": "F(g)",
+   "image": {
+    "F": 7,
+    "of": 5
+   },
+   "src": 9,
+   "tgt": 10,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  },
+  "13": {
+   "id": 13,
+   "key": null,
+   "kind": "arrow",
+   "cat": "D",
+   "label": "F(g \\circ f)",
+   "image": {
+    "F": 7,
+    "of": 6
+   },
+   "src": 8,
+   "tgt": 10,
+   "x": 0,
+   "y": 0,
+   "dashed": false
+  }
+ },
+ "next": 14,
+ "equations": [],
+ "functors": [
+  {
+   "id": 7,
+   "name": "F",
+   "from": "C",
+   "to": "D"
+  }
+ ],
+ "log": [
+  {
+   "add": 1
+  },
+  {
+   "add": 2
+  },
+  {
+   "add": 3
+  },
+  {
+   "add": 4
+  },
+  {
+   "add": 5
+  },
+  {
+   "add": 6
+  },
+  {
+   "functor": 7,
+   "count": 6
+  }
+ ]
+}

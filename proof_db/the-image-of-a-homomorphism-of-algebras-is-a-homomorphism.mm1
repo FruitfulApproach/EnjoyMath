@@ -1,0 +1,10 @@
+pub theorem the_image_of_a_homomorphism_of_algebras_is_a_homomorphism (A C B h F a b: set)
+  (h1: $ fun F C C $)
+  (h2: $ obj A C $)
+  (h3: $ obj B C $)
+  (h4: $ hom h A B C $)
+  (h5: $ hom a (fob F A) A C $)
+  (h6: $ hom b (fob F B) B C $)
+  (h7: $ eq (comp C h a) (comp C b (fmap F h)) $):
+  $ an (obj (fob F A) C) (an (obj (fob F B) C) (an (hom (fmap F h) (fob F A) (fob F B) C) (an (obj (fob F (fob F A)) C) (an (obj (fob F (fob F B)) C) (an (hom (fmap F (fmap F h)) (fob F (fob F A)) (fob F (fob F B)) C) (an (hom (fmap F a) (fob F (fob F A)) (fob F A) C) (an (hom (fmap F b) (fob F (fob F B)) (fob F B) C) (eq (comp C (fmap F h) (fmap F a)) (comp C (fmap F b) (fmap F (fmap F h))))))))))) $ =
+'(and_intro (fun_obj h1 h2) (and_intro (fun_obj h1 h3) (and_intro (fun_hom h1 h4) (and_intro (fun_obj h1 (fun_obj h1 h2)) (and_intro (fun_obj h1 (fun_obj h1 h3)) (and_intro (fun_hom h1 (fun_hom h1 h4)) (and_intro (fun_hom h1 h5) (and_intro (fun_hom h1 h6) (eq_trans (eq_trans (eq_sym (eq_trans (fun_comp h1 h5 h4) (comp_cong eq_refl eq_refl))) (fun_cong h7)) (eq_trans (fun_comp h1 (fun_hom h1 h4) h6) (comp_cong eq_refl eq_refl)))))))))));

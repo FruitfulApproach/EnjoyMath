@@ -49,7 +49,7 @@ export function names(m) {
   }
   return out;
 }
-const RESERVED = new Set(['an', 'cat', 'obj', 'hom', 'eq', 'fun', 'comp', 'idm', 'fob', 'fmap', 'sort', 'term', 'axiom', 'theorem', 'def', 'pure', 'strict', 'provable', 'free', 'delimiter', 'prefix', 'infixl', 'infixr', 'notation', 'coercion', 'input', 'output', 'wff', 'set', 'max', 'prec']);
+const RESERVED = new Set(['conc', 'incl', 'mono', 'epi', 'init', 'fold', 'an', 'cat', 'obj', 'hom', 'eq', 'fun', 'comp', 'idm', 'fob', 'fmap', 'sort', 'term', 'axiom', 'theorem', 'def', 'pure', 'strict', 'provable', 'free', 'delimiter', 'prefix', 'infixl', 'infixr', 'notation', 'coercion', 'input', 'output', 'wff', 'set', 'max', 'prec']);
 export const identifier = (latex, fallback = 'x') => {
   let s = latex.replace(/\\(?:mathcal|mathrm|mathbb|mathbf|text|operatorname|mathsf)\b/g, '').replace(/'/g, '_prime').replace(/\\/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   if (!s) s = fallback;
@@ -93,6 +93,20 @@ export function derive(m) {
   const functors = new Map(m.functors.map((F) => [F.id, F]));
   const funHyp = (F) => { isCat(F.from); isCat(F.to); return assume(t('fun', variable(`functor ${F.name}`, F.name, 'F'), catVar(F.from), catVar(F.to)), 1); };
 
+  // Properties said with “for every”: {id, kind: mono | epi | initial, of: arrow, F: functor of an initial algebra}.
+  const props = new Map((m.properties ?? []).map((P) => [P.id, P]));
+  // An arrow drawn with a vee tail is monic, and one with two heads is epic, when it is a variable: an arrow that is
+  // assumed, not a composite, an identity or an image.
+  const drawnAs = (c, end, name) => (c.options ?? []).some((o) => o?.style?.[end]?.name === name);
+  for (const c of Object.values(m.cells)) {
+    if (c.kind !== 'arrow' || c.gone || c.image || c.fold) continue;
+    if (drawnAs(c, 'tail', 'mono') && !m.properties?.some((P) => P.kind === 'mono' && P.of === c.id)) props.set(`tail ${c.id}`, { id: `tail ${c.id}`, kind: 'mono', of: c.id, drawn: true });
+    if (drawnAs(c, 'tail', 'hook')) props.set(`hook ${c.id}`, { id: `hook ${c.id}`, kind: 'incl', of: c.id, drawn: true });
+    if (drawnAs(c, 'head', 'epi') && !m.properties?.some((P) => P.kind === 'epi' && P.of === c.id)) props.set(`head ${c.id}`, { id: `head ${c.id}`, kind: 'epi', of: c.id, drawn: true });
+  }
+  const propHyp = (P) => { const C = catVar(m.cells[P.of].cat), a = cell(P.of).term; return assume(P.kind === 'initial' ? t('init', a, funHyp(functors.get(P.F)).says.a[0], C) : t(P.kind, a, C), 5); };
+  const algebra = (x, Fv) => { const [, from, to] = x.typing.says.a; if (!same(from, t('fob', Fv, to))) throw new Error('An algebra is an arrow $F(A) \\to A$.'); return to; };
+
   const info = new Map(); // id -> {term, typing}
   const arrows = Object.values(m.cells).filter((c) => c.kind === 'arrow');
   const visiting = new Set();
@@ -110,6 +124,9 @@ export function derive(m) {
         const x = cell(m.cells[c.image.of].src).term, y = cell(m.cells[c.image.of].tgt).term;
         out = { term: t('fmap', fp.says.a[0], o.term), typing: by('fun_hom', { F: fp.says.a[0], C: fp.says.a[1], D: fp.says.a[2], f: o.term, X: x, Y: y }, [fp, o.typing]), made: 'image' };
       }
+    } else if (c.fold && props.get(c.fold.prop)?.kind === 'initial' && functors.has(props.get(c.fold.prop).F)) {
+      const P = props.get(c.fold.prop), fp = funHyp(functors.get(P.F)), Fv = fp.says.a[0], a = cell(P.of), b = cell(c.fold.to);
+      out = { term: t('fold', Fv, a.term, b.term), typing: by('fold_hom', { C: C(), F: Fv, a: a.term, b: b.term, A: algebra(a, Fv), B: algebra(b, Fv) }, [propHyp(P), fp, a.typing, b.typing]), made: 'fold' };
     } else if (c.kind === 'object') {
       const X = variable(id, name.get(id), 'X');
       out = { term: X, typing: assume(t('obj', X, C()), 2), made: 'assumed' }; isCat(c.cat);
@@ -161,6 +178,65 @@ export function derive(m) {
     if (same(l, r)) continue;
     equations.push({ ...q, cat, proof: assume(t('eq', l, r), 4), made: 'assumed' });
   }
+  // What the properties give, for everything drawn that fits their “for every”.
+  const key = (p) => p.join(',');
+  const known = (l, r) => {
+    for (const q of equations) {
+      if (key(q.l) === key(l) && key(q.r) === key(r)) return q.proof;
+      if (key(q.l) === key(r) && key(q.r) === key(l)) return by('eq_sym', { f: q.proof.says.a[0], g: q.proof.says.a[1] }, [q.proof]);
+    }
+    return null;
+  };
+  const conclude = (l, r, cat, make, why) => {
+    if (known(l, r)) return;
+    try { const proof = make(); if (!same(proof.says.a[0], proof.says.a[1])) equations.push({ l, r, cat, proof, made: 'property', by: why }); } catch { /* the shapes do not fit */ }
+  };
+  const fits = arrows.filter((c) => drawn.has(c.id));
+  function properties() {
+    for (const P of props.values()) {
+      const fc = m.cells[P.of];
+      if (!fc || !drawn.has(P.of)) continue;
+      const cat = fc.cat, C = catVar(cat), f = cell(P.of);
+      if (P.drawn && f.made !== 'assumed') continue;
+      if (P.kind === 'incl') {
+        // Two inclusions between the same objects are the same map.
+        for (const Q of props.values()) {
+          const gc = m.cells[Q.of];
+          if (Q.kind !== 'incl' || !gc || !drawn.has(Q.of) || fc.id >= gc.id || gc.cat !== cat || gc.src !== fc.src || gc.tgt !== fc.tgt || cell(Q.of).made !== 'assumed') continue;
+          const g = cell(Q.of), [, X, Y] = f.typing.says.a;
+          conclude([fc.id], [gc.id], cat, () => by('incl_unique', { C, f: f.term, g: g.term, X, Y }, [assume(t('conc', C), 1), propHyp(P), propHyp(Q), f.typing, g.typing]), 'incl');
+        }
+      }
+      if (P.kind === 'mono' || P.kind === 'epi' || P.kind === 'incl') {
+        const mono = P.kind !== 'epi', [, X, Y] = f.typing.says.a;
+        for (const x of fits) for (const y of fits) {
+          if (x.id >= y.id || x.cat !== cat || x.src !== y.src || x.tgt !== y.tgt || (mono ? x.tgt !== fc.src : x.src !== fc.tgt)) continue;
+          const equal = mono ? known([x.id, fc.id], [y.id, fc.id]) : known([fc.id, x.id], [fc.id, y.id]);
+          if (!equal) continue;
+          const xs = cell(x.id), ys = cell(y.id);
+          conclude([x.id], [y.id], cat, () => (P.kind === 'incl'
+            ? by('incl_cancel', { C, f: f.term, x: xs.term, y: ys.term, W: xs.typing.says.a[1], X, Y }, [isCat(cat), assume(t('conc', C), 1), propHyp(P), f.typing, xs.typing, ys.typing, equal])
+            : mono
+            ? by('mono_cancel', { C, f: f.term, x: xs.term, y: ys.term, W: xs.typing.says.a[1], X, Y }, [isCat(cat), propHyp(P), f.typing, xs.typing, ys.typing, equal])
+            : by('epi_cancel', { C, f: f.term, x: xs.term, y: ys.term, X, Y, Z: xs.typing.says.a[2] }, [isCat(cat), propHyp(P), f.typing, xs.typing, ys.typing, equal])), P.kind);
+        }
+      } else if (P.kind === 'initial' && functors.has(P.F)) {
+        const imageOf = (id) => all.find((c) => c.image?.F === P.F && c.image.of === id && drawn.has(c.id))?.id;
+        for (const u of fits) {
+          if (u.fold?.prop !== P.id || !drawn.has(u.fold.to)) continue;
+          const to = u.fold.to, b = cell(to), Fu = imageOf(u.id);
+          const given = () => { const fp = funHyp(functors.get(P.F)), Fv = fp.says.a[0]; return { W: { C, F: Fv, a: f.term, b: b.term, A: algebra(f, Fv), B: algebra(b, Fv) }, of: [propHyp(P), fp, f.typing, b.typing] }; };
+          if (Fu) conclude([P.of, u.id], [Fu, to], cat, () => { const g = given(); return by('fold_square', g.W, g.of); }, 'initial');
+          for (const hh of fits) {
+            if (hh.id === u.id || hh.src !== u.src || hh.tgt !== u.tgt) continue;
+            const Fh = imageOf(hh.id), square = Fh && known([P.of, hh.id], [Fh, to]);
+            if (square) conclude([hh.id], [u.id], cat, () => { const g = given(), one = cell(hh.id); return by('fold_unique', { ...g.W, h: one.term }, [...g.of, one.typing, square]); }, 'initial');
+          }
+        }
+      }
+    }
+  }
+  properties();
   for (const F of m.functors) {
     const image = new Map(all.filter((c) => c.image?.F === F.id && drawn.has(c.id)).map((c) => [c.image.of, c.id]));
     if (!image.size) continue;
@@ -195,6 +271,8 @@ export function derive(m) {
       if (same(proof.says.a[0], t('fmap', Fv, whole))) equations.push({ l: [id], r: [image.get(a), image.get(b)], cat: F.to, proof, made: 'image', by: F.name });
     }
   }
+
+  properties();
 
   // What has been proven: everything constructed that is still drawn. Once something has been deleted, also
   // that what is left of the diagram still commutes.
@@ -246,6 +324,43 @@ export function assumeCommutes(m) {
   }
   if (added) note(m, { commute: added });
   return added;
+}
+
+/**
+ * Supposes that an arrow is monic, epic or an initial algebra; asked again, it is no longer supposed.
+ * Returns the property, or null when it was taken away.
+ */
+export function assumeProperty(m, kind, id) {
+  const c = m.cells[id];
+  if (!c || c.kind !== 'arrow' || c.gone) throw new Error('Select one arrow.');
+  m.properties ??= [];
+  const had = m.properties.find((P) => P.kind === kind && P.of === id);
+  if (had) {
+    m.properties = m.properties.filter((P) => P !== had);
+    for (const x of Object.values(m.cells)) if (x.fold?.prop === had.id) x.gone = true;
+    return null;
+  }
+  let F;
+  if (kind === 'initial') {
+    const s = m.cells[c.src], fn = m.functors.find((x) => x.id === s?.image?.F);
+    if (!fn || s.image.of !== c.tgt || fn.from !== fn.to) throw new Error('An algebra is an arrow $F(A) \\to A$, for a functor $F$ from the category to itself. Apply the functor to $A$ first, then draw the arrow from $F(A)$.');
+    F = fn.id;
+  }
+  const P = { id: m.next++, kind, of: id, ...(F && { F }) };
+  m.properties.push(P);
+  note(m, { property: P.id });
+  return P;
+}
+/** The arrow out of an initial algebra into the algebra b: a new cell, or null if it is drawn already. */
+export function addFold(m, bId) {
+  const b = m.cells[bId], s = b && m.cells[b.src];
+  const P = b?.kind === 'arrow' && (m.properties ?? []).find((x) => x.kind === 'initial' && x.of !== bId && s?.image?.F === x.F && s.image.of === b.tgt && !m.cells[x.of].gone);
+  if (!P) throw new Error('Select an algebra $b : F(B) \\to B$. An initial algebra of the same functor has to be supposed first.');
+  if (Object.values(m.cells).some((c) => !c.gone && c.fold?.prop === P.id && c.fold.to === bId)) return null;
+  const a = m.cells[P.of], id = m.next++;
+  m.cells[id] = { id, key: null, kind: 'arrow', cat: a.cat, src: a.tgt, tgt: b.tgt, label: `\\mathrm{fold}(${names(m).get(bId)})`, fold: { prop: P.id, to: bId } };
+  note(m, { fold: id });
+  return m.cells[id];
 }
 
 /** The cells of one category that a functor can be applied to: the chosen ones with their ends, or all. */

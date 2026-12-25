@@ -1,0 +1,143 @@
+delimiter $ ( ) $;
+provable sort wff;
+sort set;
+
+term an: wff > wff > wff;
+term cat: set > wff;
+term obj: set > set > wff;
+term hom: set > set > set > set > wff;
+term eq: set > set > wff;
+term fun: set > set > set > wff;
+term comp: set > set > set > set;
+term idm: set > set > set;
+term fob: set > set > set;
+term fmap: set > set > set;
+term mono: set > set > wff;
+term epi: set > set > wff;
+term init: set > set > set > wff;
+term fold: set > set > set > set;
+term conc: set > wff;
+term incl: set > set > wff;
+
+axiom and_intro (p q: wff):
+  $ p $ >
+  $ q $ >
+  $ an p q $;
+axiom eq_refl (f: set):
+  $ eq f f $;
+axiom eq_sym (f g: set):
+  $ eq f g $ >
+  $ eq g f $;
+axiom eq_trans (f g h: set):
+  $ eq f g $ >
+  $ eq g h $ >
+  $ eq f h $;
+axiom id_hom (C X: set):
+  $ cat C $ >
+  $ obj X C $ >
+  $ hom (idm C X) X X C $;
+axiom comp_hom (C f g X Y Z: set):
+  $ cat C $ >
+  $ hom f X Y C $ >
+  $ hom g Y Z C $ >
+  $ hom (comp C g f) X Z C $;
+axiom comp_cong (C f g f2 g2: set):
+  $ eq g g2 $ >
+  $ eq f f2 $ >
+  $ eq (comp C g f) (comp C g2 f2) $;
+axiom comp_assoc (C f g h W X Y Z: set):
+  $ cat C $ >
+  $ hom f W X C $ >
+  $ hom g X Y C $ >
+  $ hom h Y Z C $ >
+  $ eq (comp C (comp C h g) f) (comp C h (comp C g f)) $;
+axiom id_left (C f X Y: set):
+  $ cat C $ >
+  $ hom f X Y C $ >
+  $ eq (comp C (idm C Y) f) f $;
+axiom id_right (C f X Y: set):
+  $ cat C $ >
+  $ hom f X Y C $ >
+  $ eq (comp C f (idm C X)) f $;
+axiom fun_obj (F C D X: set):
+  $ fun F C D $ >
+  $ obj X C $ >
+  $ obj (fob F X) D $;
+axiom fun_hom (F C D f X Y: set):
+  $ fun F C D $ >
+  $ hom f X Y C $ >
+  $ hom (fmap F f) (fob F X) (fob F Y) D $;
+axiom fun_comp (F C D f g X Y Z: set):
+  $ fun F C D $ >
+  $ hom f X Y C $ >
+  $ hom g Y Z C $ >
+  $ eq (fmap F (comp C g f)) (comp D (fmap F g) (fmap F f)) $;
+axiom fun_id (F C D X: set):
+  $ fun F C D $ >
+  $ obj X C $ >
+  $ eq (fmap F (idm C X)) (idm D (fob F X)) $;
+axiom fun_cong (F f g: set):
+  $ eq f g $ >
+  $ eq (fmap F f) (fmap F g) $;
+axiom mono_cancel (C f x y W X Y: set):
+  $ cat C $ >
+  $ mono f C $ >
+  $ hom f X Y C $ >
+  $ hom x W X C $ >
+  $ hom y W X C $ >
+  $ eq (comp C f x) (comp C f y) $ >
+  $ eq x y $;
+axiom epi_cancel (C f x y X Y Z: set):
+  $ cat C $ >
+  $ epi f C $ >
+  $ hom f X Y C $ >
+  $ hom x Y Z C $ >
+  $ hom y Y Z C $ >
+  $ eq (comp C x f) (comp C y f) $ >
+  $ eq x y $;
+axiom fold_hom (C F a b A B: set):
+  $ init a F C $ >
+  $ fun F C C $ >
+  $ hom a (fob F A) A C $ >
+  $ hom b (fob F B) B C $ >
+  $ hom (fold F a b) A B C $;
+axiom fold_square (C F a b A B: set):
+  $ init a F C $ >
+  $ fun F C C $ >
+  $ hom a (fob F A) A C $ >
+  $ hom b (fob F B) B C $ >
+  $ eq (comp C (fold F a b) a) (comp C b (fmap F (fold F a b))) $;
+axiom incl_cancel (C f x y W X Y: set):
+  $ cat C $ >
+  $ conc C $ >
+  $ incl f C $ >
+  $ hom f X Y C $ >
+  $ hom x W X C $ >
+  $ hom y W X C $ >
+  $ eq (comp C f x) (comp C f y) $ >
+  $ eq x y $;
+axiom incl_unique (C f g X Y: set):
+  $ conc C $ >
+  $ incl f C $ >
+  $ incl g C $ >
+  $ hom f X Y C $ >
+  $ hom g X Y C $ >
+  $ eq f g $;
+axiom fold_unique (C F a b A B h: set):
+  $ init a F C $ >
+  $ fun F C C $ >
+  $ hom a (fob F A) A C $ >
+  $ hom b (fob F B) B C $ >
+  $ hom h A B C $ >
+  $ eq (comp C h a) (comp C b (fmap F h)) $ >
+  $ eq h (fold F a b) $;
+
+theorem the_image_of_a_composite_is_the_composite_of_the_images (X C Y Z f g D F: set):
+  $ cat C $ >
+  $ fun F C D $ >
+  $ obj X C $ >
+  $ obj Y C $ >
+  $ obj Z C $ >
+  $ hom f X Y C $ >
+  $ hom g Y Z C $ >
+  $ an (hom (comp C g f) X Z C) (an (obj (fob F X) D) (an (obj (fob F Y) D) (an (obj (fob F Z) D) (an (hom (fmap F f) (fob F X) (fob F Y) D) (an (hom (fmap F g) (fob F Y) (fob F Z) D) (an (hom (fmap F (comp C g f)) (fob F X) (fob F Z) D) (eq (fmap F (comp C g f)) (comp D (fmap F g) (fmap F f))))))))) $;

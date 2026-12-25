@@ -15,10 +15,15 @@ QuiverDC is short for Quiver-based diagram chaser. Under **Proofs**, what you dr
 | Make it commute | assume that parallel paths are equal |
 | Apply functor | assume a functor, and construct the image; equations are carried over because functors preserve composition |
 | Delete | what is left of a commuting diagram still commutes |
+| Draw an arrow with a vee tail (monic) or two heads (epic), or press the button | an assumption said with “for every”; wherever two drawn arrows fit it, they are equal |
+| Draw an arrow with a hook tail | an inclusion of a subset, in a concrete category: it can be cancelled on the left, and two inclusions between the same objects are equal |
+| Suppose it is an initial algebra, then Fold into the selected algebra | an assumption, and the one homomorphism it gives into another algebra |
 
 The result is one theorem and a proof tree from the axioms in [`mm0/quiverdc.mm0`](mm0/quiverdc.mm0), shown in words and as [Metamath Zero](https://github.com/digama0/mm0). Every change is checked in the browser by `mm0-c`, the MM0 verifier, compiled to WebAssembly (`mm0/verifier`, public domain; rebuild with `sh mm0/verifier/build-wasm.sh`). Saved proofs live in `proof_db/` (`.json` drawing, `.mm0` statement, `.mm1` proof), and every publish checks them again with the same verifier compiled natively.
 
-Not yet part of this logic: “there is” (dashed arrows), arrows between arrows, the Hom bifunctor, natural transformations, and abelian notions such as kernels and exactness. The Chases pages have their own checker for those.
+**For every.** A property such as “$f$ is monic” holds for every $x$ and $y$. In MM0 that is said by an axiom whose variables are left unbound (`mono_cancel`, `epi_cancel`, `fold_hom`, `fold_square`, `fold_unique`): it holds whatever is put for them, and the proof uses it for the arrows that are drawn. An algebra is an arrow $F(A) \to A$, so apply the functor to $A$ before drawing it. These properties can be supposed and used; proving that an arrow is monic, or that an algebra is initial, is not possible yet.
+
+Not yet part of this logic: deriving one equation from others by rewriting, “there is” (dashed arrows), arrows between arrows, the Hom bifunctor, natural transformations, and abelian notions such as kernels and exactness. The Chases pages have their own checker for those.
 
 ## The Diagrams page
 

@@ -36,6 +36,7 @@ A public, static GitHub Pages site: a reference for homological algebra and topo
 
 ## Recently done
 - `#/proofs`: drawing in Quiver builds an MM0 proof (`assets/js/proof/`: `session.js` meaning, `mm0.js` axioms and proof files, `view.js` page; `tools/verify-proofs.mjs`). Core actions only; see README, "Proofs made by drawing".
+- Proofs can suppose that an arrow is monic, epic or an initial algebra (“for every”, as axioms with unbound variables); they cannot conclude it yet. Sources copied from Aufbau are in `mm0/aufbau/` (Apache-2.0).
 - After changing the axioms, rewrite `mm0/quiverdc.mm0` from `foundations()` and re-save the files in `proof_db/`.
 - Element-based chases in R-Mod, "Teach me this proof", gluing any two steps with a common side.
 - Universal property of the kernel, in abelian categories and with elements.
