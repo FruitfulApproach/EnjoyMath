@@ -2,6 +2,7 @@
 // assumptions, constructions and a theorem with a proof by the axioms in mm0.js. No DOM in here.
 import { v, t, by, same, show } from './mm0.js';
 import { meanings } from './styles.js';
+import { fill, written, catTex } from './words.js';
 import { CTX, lift, conj, parts, swap, rename, renameProof, mentions } from './deduce.js';
 
 export const newModel = () => ({ version: 1, title: '', categories: ['C'], current: 'C', cells: {}, next: 1, equations: [], functors: [], log: [] });
@@ -41,15 +42,37 @@ export function sync(m, drawn) {
 const DEFAULTS = { object: ['X', 'Y', 'Z', 'W', 'A', 'B', 'U', 'V'], arrow: ['f', 'g', 'h', 'k', 'u', 'v', 'p', 'q'] };
 /** The LaTeX a cell is called: its label, or a stand-in if it has none. */
 export function names(m) {
-  const taken = new Set(Object.values(m.cells).map((c) => c.label).filter(Boolean)), out = new Map();
+  const called = (c) => (c.label ?? '').replace(/\\exists|!/g, '').trim();
+  const taken = new Set(Object.values(m.cells).flatMap((c) => [c.label, called(c)]).filter(Boolean)), out = new Map();
   for (const c of Object.values(m.cells)) {
-    const own = (c.label ?? '').replace(/\\exists|!/g, '').trim();
+    const own = called(c);
     if (own) { out.set(c.id, own); continue; }
     const pool = DEFAULTS[c.kind] ?? DEFAULTS.arrow;
     let n = pool.find((x) => !taken.has(x)), k = 1;
     while (!n) { const next = pool.find((x) => !taken.has(`${x}_{${k}}`)); n = next && `${next}_{${k}}`; k++; }
     taken.add(n); out.set(c.id, n);
   }
+  return out;
+}
+/**
+ * Things drawn twice: objects of one category with the same name are one object, and arrows with the same name and
+ * the same ends are one arrow. Map of id -> the first cell that is the same thing. In a proof a dashed arrow is
+ * always its own, since a solid one beside it is what shows that it exists; own is an arrow to keep apart too.
+ */
+export function twins(m, name = names(m), own) {
+  const first = new Map(), out = new Map();
+  const same = (id) => {
+    if (out.has(id)) return out.get(id);
+    out.set(id, id); // while it is being worked out
+    const c = m.cells[id];
+    if (!c || c.gone || c.image || c.fold || c.kind === 'other' || id === own || (!m.reads && meanings(c).some((s) => s.exists))) return id;
+    const k = JSON.stringify([c.kind, c.cat, name.get(id), ...(c.kind === 'arrow' ? [end(c.src), end(c.tgt)] : [])]);
+    if (!first.has(k)) first.set(k, id);
+    out.set(id, first.get(k));
+    return first.get(k);
+  };
+  const end = (id) => { const c = m.cells[id]; return c?.image && !c.gone ? ['image', c.image.F, end(c.image.of)] : same(id); };
+  for (const id of Object.keys(m.cells)) same(Number(id));
   return out;
 }
 const RESERVED = new Set(['al', 'and_l', 'and_r', 'im', 'ex', 'conc', 'incl', 'mono', 'epi', 'init', 'fold', 'an', 'cat', 'obj', 'hom', 'eq', 'fun', 'comp', 'idm', 'fob', 'fmap', 'sort', 'term', 'axiom', 'theorem', 'def', 'pure', 'strict', 'provable', 'free', 'delimiter', 'prefix', 'infixl', 'infixr', 'notation', 'coercion', 'input', 'output', 'wff', 'set', 'max', 'prec']);
@@ -79,7 +102,7 @@ const isIdentity = (label, c, name) => {
 
 // ---- derive ----
 export function derive(m, opts = {}) {
-  const name = names(m), vars = new Map(), used = new Set(), problems = [];
+  const name = names(m), twin = twins(m, name, opts.inner), vars = new Map(), used = new Set(), problems = [];
   const variable = (key, latex, fallback) => {
     if (!vars.has(key)) {
       let base = identifier(latex, fallback), s = base, k = 1;
@@ -90,11 +113,11 @@ export function derive(m, opts = {}) {
   };
   const hyps = [];
   const assume = (says, order) => { const found = hyps.find((x) => same(x.says, says)); if (found) return found; const p = { hyp: hyps.length, says, order }; hyps.push(p); return p; };
-  const catVar = (c) => variable(`cat ${c}`, /^[A-Z]$/.test(c) ? `\\mathcal{${c}}` : c, 'C');
+  const catVar = (c) => variable(`cat ${c}`, catTex(c), 'C');
   const isCat = (c) => assume(t('cat', catVar(c)), 0);
 
   const functors = new Map(m.functors.map((F) => [F.id, F]));
-  const funHyp = (F) => { isCat(F.from); isCat(F.to); return assume(t('fun', variable(`functor ${F.name}`, F.name, 'F'), catVar(F.from), catVar(F.to)), 1); };
+  const funHyp = (F) => { isCat(F.from); isCat(F.to); return assume(t(F.contra ? 'cof' : 'fun', variable(`functor ${F.name}`, F.name, 'F'), catVar(F.from), catVar(F.to)), 1); };
 
   // Properties said with “for every”: {id, kind: mono | epi | initial, of: arrow, F: functor of an initial algebra}.
   const props = new Map((m.properties ?? []).map((P) => [P.id, P]));
@@ -126,22 +149,22 @@ export function derive(m, opts = {}) {
     let out;
     const C = () => catVar(c.cat);
     if (exists.has(id)) {
-      out = { term: variable(id, name.get(id), 'u'), typing: null, made: 'exists' };
+      out = { term: variable(twin.get(id), name.get(id), 'u'), typing: null, made: 'exists' };
     } else if (c.image && functors.has(c.image.F) && cell(c.image.of).made === 'exists') {
       exists.add(id);
       out = { term: t('fmap', funHyp(functors.get(c.image.F)).says.a[0], cell(c.image.of).term), typing: null, made: 'exists' };
     } else if (c.image && functors.has(c.image.F)) {
       const F = functors.get(c.image.F), fp = funHyp(F), o = cell(c.image.of);
-      if (c.kind === 'object') out = { term: t('fob', fp.says.a[0], o.term), typing: by('fun_obj', { F: fp.says.a[0], C: fp.says.a[1], D: fp.says.a[2], X: o.term }, [fp, o.typing]), made: 'image' };
+      if (c.kind === 'object') out = { term: t('fob', fp.says.a[0], o.term), typing: by(F.contra ? 'cof_obj' : 'fun_obj', { F: fp.says.a[0], C: fp.says.a[1], D: fp.says.a[2], X: o.term }, [fp, o.typing]), made: 'image' };
       else {
         const x = cell(m.cells[c.image.of].src).term, y = cell(m.cells[c.image.of].tgt).term;
-        out = { term: t('fmap', fp.says.a[0], o.term), typing: by('fun_hom', { F: fp.says.a[0], C: fp.says.a[1], D: fp.says.a[2], f: o.term, X: x, Y: y }, [fp, o.typing]), made: 'image' };
+        out = { term: t('fmap', fp.says.a[0], o.term), typing: by(F.contra ? 'cof_hom' : 'fun_hom', { F: fp.says.a[0], C: fp.says.a[1], D: fp.says.a[2], f: o.term, X: x, Y: y }, [fp, o.typing]), made: 'image' };
       }
     } else if (c.fold && props.get(c.fold.prop)?.kind === 'initial' && functors.has(props.get(c.fold.prop).F)) {
       const P = props.get(c.fold.prop), fp = funHyp(functors.get(P.F)), Fv = fp.says.a[0], a = cell(P.of), b = cell(c.fold.to);
       out = { term: t('fold', Fv, a.term, b.term), typing: by('fold_hom', { C: C(), F: Fv, a: a.term, b: b.term, A: algebra(a, Fv), B: algebra(b, Fv) }, [propHyp(P), fp, a.typing, b.typing]), made: 'fold' };
     } else if (c.kind === 'object') {
-      const X = variable(id, name.get(id), 'X');
+      const X = variable(twin.get(id), name.get(id), 'X');
       out = { term: X, typing: assume(t('obj', X, C()), 2), made: 'assumed' }; isCat(c.cat);
     } else {
       const x = cell(c.src), y = cell(c.tgt), comp = c.label ? compositeOf(c.label, c, arrows, name) : null;
@@ -151,7 +174,7 @@ export function derive(m, opts = {}) {
       } else if (c.label && isIdentity(c.label, c, name)) {
         out = { term: t('idm', C(), x.term), typing: by('id_hom', { C: C(), X: x.term }, [isCat(c.cat), x.typing]), made: 'identity' };
       } else {
-        const f = variable(id, name.get(id), 'f');
+        const f = variable(twin.get(id), name.get(id), 'f');
         isCat(c.cat);
         out = { term: f, typing: assume(t('hom', f, x.term, y.term, C()), 3), made: 'assumed' };
       }
@@ -258,14 +281,30 @@ export function derive(m, opts = {}) {
     const image = new Map(all.filter((c) => c.image?.F === F.id && drawn.has(c.id)).map((c) => [c.image.of, c.id]));
     if (!image.size) continue;
     const fp = funHyp(F), [Fv, C, D] = fp.says.a;
+    // The path of the images. A functor that reverses arrows takes it the other way.
+    const images = (path) => { const list = path.map((id) => image.get(id)); return F.contra ? list.reverse() : list; };
+    // e ∘ (path) = the path that goes on with e
+    const goOn = (path, e) => {
+      const last = cell(e), first = cell(path[0]);
+      if (path.length === 1) return by('eq_refl', { f: t('comp', D, last.term, first.term) });
+      const rest = path.slice(1), g = typed(rest, D, F.to), [, W, X] = first.typing.says.a, [, , Y] = g.says.a, Z = last.typing.says.a[2];
+      const moved = by('comp_assoc', { C: D, f: first.term, g: g.says.a[0], h: last.term, W, X, Y, Z }, [isCat(F.to), first.typing, g, last.typing]), back = by('eq_sym', { f: moved.says.a[0], g: moved.says.a[1] }, [moved]);
+      const inner = goOn(rest, e), cong = by('comp_cong', { C: D, f: first.term, g: inner.says.a[0], f2: first.term, g2: inner.says.a[1] }, [inner, by('eq_refl', { f: first.term })]);
+      return by('eq_trans', { f: back.says.a[0], g: back.says.a[1], h: cong.says.a[1] }, [back, cong]);
+    };
     // fmap F (path) = the path of the images
     const through = (path) => {
       const head = cell(path[0]), headImage = cell(image.get(path[0])).term;
       if (path.length === 1) return by('eq_refl', { f: headImage });
       const rest = path.slice(1), T = term(rest, C), whole = term(path, C);
       const first = m.cells[path[0]], mid = cell(first.tgt).term, end = typed(rest, C, F.from).says.a[2];
-      const split = by('fun_comp', { F: Fv, C, D, f: head.term, g: T, X: cell(first.src).term, Y: mid, Z: end }, [fp, head.typing, typed(rest, C, F.from)]);
+      const split = by(F.contra ? 'cof_comp' : 'fun_comp', { F: Fv, C, D, f: head.term, g: T, X: cell(first.src).term, Y: mid, Z: end }, [fp, head.typing, typed(rest, C, F.from)]);
       const inner = through(rest);
+      if (F.contra) {
+        const whole2 = by('comp_cong', { C: D, f: t('fmap', Fv, T), g: headImage, f2: inner.says.a[1], g2: headImage }, [by('eq_refl', { f: headImage }), inner]), on = goOn(images(rest), image.get(path[0]));
+        const half = by('eq_trans', { f: split.says.a[0], g: split.says.a[1], h: whole2.says.a[1] }, [split, whole2]);
+        return by('eq_trans', { f: half.says.a[0], g: half.says.a[1], h: on.says.a[1] }, [half, on]);
+      }
       const cong = by('comp_cong', { C: D, f: headImage, g: t('fmap', Fv, T), f2: headImage, g2: inner.says.a[1] }, [inner, by('eq_refl', { f: headImage })]);
       return by('eq_trans', { f: t('fmap', Fv, whole), g: split.says.a[1], h: cong.says.a[1] }, [split, cong]);
     };
@@ -276,7 +315,7 @@ export function derive(m, opts = {}) {
       const back = by('eq_sym', { f: A, g: A2 }, [a]);
       const first = by('eq_trans', { f: A2, g: A, h: B }, [back, middle]);
       const proof = by('eq_trans', { f: A2, g: B, h: B2 }, [first, b]);
-      if (!same(proof.says.a[0], proof.says.a[1])) equations.push({ l: q.l.map((id) => image.get(id)), r: q.r.map((id) => image.get(id)), cat: F.to, proof, made: 'image', by: F.name });
+      if (!same(proof.says.a[0], proof.says.a[1])) equations.push({ l: images(q.l), r: images(q.r), cat: F.to, proof, made: 'image', by: F.name });
     }
     // The image of a composite is the composite of the images.
     for (const [of, id] of image) {
@@ -284,8 +323,8 @@ export function derive(m, opts = {}) {
       if (o?.made !== 'composite') continue;
       const [a, b] = o.of;
       if (!image.has(a) || !image.has(b)) continue;
-      const whole = cell(of).term, proof = by('fun_comp', { F: Fv, C, D, f: cell(a).term, g: cell(b).term, X: cell(m.cells[a].src).term, Y: cell(m.cells[a].tgt).term, Z: cell(m.cells[b].tgt).term }, [fp, cell(a).typing, cell(b).typing]);
-      if (same(proof.says.a[0], t('fmap', Fv, whole))) equations.push({ l: [id], r: [image.get(a), image.get(b)], cat: F.to, proof, made: 'image', by: F.name });
+      const whole = cell(of).term, proof = by(F.contra ? 'cof_comp' : 'fun_comp', { F: Fv, C, D, f: cell(a).term, g: cell(b).term, X: cell(m.cells[a].src).term, Y: cell(m.cells[a].tgt).term, Z: cell(m.cells[b].tgt).term }, [fp, cell(a).typing, cell(b).typing]);
+      if (same(proof.says.a[0], t('fmap', Fv, whole))) equations.push({ l: [id], r: images([a, b]), cat: F.to, proof, made: 'image', by: F.name });
     }
   }
 
@@ -339,7 +378,7 @@ export function derive(m, opts = {}) {
         // Any two such arrows are equal: draw u solid, find u = w, and do it for v and v' given p(v) and p(v').
         const solid = JSON.parse(JSON.stringify(m));
         for (const k of Object.values(solid.cells)) if (k.id === id || k.image?.of === id) { k.dashed = false; k.options = (k.options ?? []).map((o) => (o && typeof o === 'object' && o.style?.body?.name === 'dashed' ? { ...o, style: { ...o.style, body: { name: 'cell' } } } : o)); }
-        const inner = derive(solid, { inner: true });
+        const inner = derive(solid, { inner: id });
         let pi = null;
         for (const q of inner.equations) {
           const [l, r] = q.proof.says.a;
@@ -376,7 +415,7 @@ export function derive(m, opts = {}) {
 
   // A dotted d is “suppose there is”: d is used like any arrow, then what was proved (except what mentions d) is shown
   // to follow from “there is such a d” by ex_elim. The facts drawn about d (its ends, its equations) say what “such” is.
-  const dots = [...dotted].filter((id) => drawn.has(id) && !m.cells[id].gone).map((id) => ({ id, d: cell(id).term }));
+  const dots = [...dotted].filter((id) => drawn.has(id) && !m.cells[id].gone).map((id) => ({ id, d: cell(id).term })).filter((x, i, all) => all.findIndex((y) => same(y.d, x.d)) === i);
   const local = (says) => dots.filter(({ d }) => mentions(says, d.v));
   if (dots.some(({ d }) => hyps.some((h) => local(h.says).length > 1))) problems.push('An equation between two dotted arrows is not part of the logic yet.');
   const outside = goals.filter((g) => !local(g.says).length);
@@ -417,9 +456,10 @@ export function derive(m, opts = {}) {
   const collect = (e) => (e.v !== undefined ? inTheorem.add(e.v) : e.a.forEach(collect));
   kept.forEach((x) => collect(x.says)); if (proof) collect(proof.says);
   const declared = [...vars.values()].filter((x) => inTheorem.has(x.name));
-  const latex = new Map(declared.map((x) => [x.name, x.latex]));
+  const patterns = m.functors.flatMap((F) => { const x = vars.get(`functor ${F.name}`), w = written(F); return x ? [[`${x.name} obj`, w.objects], [`${x.name} map`, w.arrows]] : []; });
+  const latex = new Map([...declared.map((x) => [x.name, x.latex]), ...patterns]);
   const theorem = proof && { name: identifier(m.title, 'result').toLowerCase(), bound: declared.filter((x) => bound.includes(x.name)).map((x) => x.name), vars: declared.filter((x) => !bound.includes(x.name)).map((x) => x.name), hyps: kept.map((x) => x.says), concl: proof.says, proof };
-  return { theorem, hyps: kept.map((x) => x.says), goals: outside.map((g) => g.says), latex, problems: [...new Set(problems)], name, equations: equations.filter(alive), info, assumed: [...hyps].sort((a, b) => a.order - b.order).map((x) => x.says), texOf: new Map([...vars.values()].map((x) => [x.name, x.latex])) };
+  return { theorem, hyps: kept.map((x) => x.says), goals: outside.map((g) => g.says), latex, problems: [...new Set(problems)], name, equations: equations.filter(alive), info, assumed: [...hyps].sort((a, b) => a.order - b.order).map((x) => x.says), texOf: new Map([...[...vars.values()].map((x) => [x.name, x.latex]), ...patterns]) };
 }
 
 // ---- choices made with buttons ----
@@ -464,7 +504,7 @@ export function assumeProperty(m, kind, id) {
   let F;
   if (kind === 'initial') {
     const s = m.cells[c.src], fn = m.functors.find((x) => x.id === s?.image?.F);
-    if (!fn || s.image.of !== c.tgt || fn.from !== fn.to) throw new Error('An algebra is an arrow $F(A) \\to A$, for a functor $F$ from the category to itself. Apply the functor to $A$ first, then draw the arrow from $F(A)$.');
+    if (!fn || s.image.of !== c.tgt || fn.from !== fn.to || fn.contra) throw new Error('An algebra is an arrow $F(A) \\to A$, for a functor $F$ from the category to itself. Apply the functor to $A$ first, then draw the arrow from $F(A)$.');
     F = fn.id;
   }
   const P = { id: m.next++, kind, of: id, ...(F && { F }) };
@@ -492,14 +532,20 @@ export function domain(m, category, chosen = []) {
   for (const c of pick) if (c.kind === 'arrow') { ids.add(c.src); ids.add(c.tgt); }
   return cells.filter((c) => ids.has(c.id)).sort((a, b) => (a.kind === 'object' ? 0 : 1) - (b.kind === 'object' ? 0 : 1));
 }
-/** New cells for the image under F, drawn to the right. Their keys are given when they are first drawn. */
-export function applyFunctor(m, { name, from, to, chosen = [] }) {
+/**
+ * New cells for the image under F, drawn to the right. Their keys are given when they are first drawn.
+ * objects and arrows say how it writes them, with a point for what it is applied to: F(.) unless given. contra: it reverses arrows.
+ */
+export function applyFunctor(m, { name, from, to, chosen = [], objects, arrows, contra = false }) {
+  const how = { ...(contra && { contra: true }), ...(objects && objects !== `${name}(.)` && { objects }), ...(arrows && arrows !== `${name}(.)` && { arrows }) };
   if (from === to && !m.categories.includes(to)) return [];
   const cells = domain(m, from, chosen);
   if (!cells.length) return [];
   let F = m.functors.find((x) => x.name === name);
   if (F && (F.from !== from || F.to !== to)) throw new Error(`$${name}$ already goes from ${F.from} to ${F.to}.`);
-  if (!F) { F = { id: m.next++, name, from, to }; m.functors.push(F); }
+  if (F && !!F.contra !== contra) throw new Error(`$${name}$ is here already, and it ${F.contra ? 'reverses' : 'does not reverse'} arrows.`);
+  if (F && ((objects ?? written(F).objects) !== written(F).objects || (arrows ?? written(F).arrows) !== written(F).arrows)) throw new Error(`$${name}$ is here already, written ${written(F).objects} on objects and ${written(F).arrows} on arrows.`);
+  if (!F) { F = { id: m.next++, name, from, to, ...how }; m.functors.push(F); }
   if (!m.categories.includes(to)) m.categories.push(to);
   const right = Math.max(...live(m).map((c) => c.x ?? 0)) + 2, left = Math.min(...cells.filter((c) => c.kind === 'object').map((c) => c.x));
   const image = new Map(live(m).filter((c) => c.image?.F === F.id).map((c) => [c.image.of, c.id]));
@@ -508,9 +554,9 @@ export function applyFunctor(m, { name, from, to, chosen = [] }) {
     if (image.has(c.id)) continue;
     const id = m.next++;
     const copy = { id, key: null, kind: c.kind, cat: to, label: '', image: { F: F.id, of: c.id }, src: null, tgt: null, x: c.kind === 'object' ? c.x - left + right : 0, y: c.y, dashed: c.dashed, options: c.options };
-    if (c.kind === 'arrow') { copy.src = image.get(c.src); copy.tgt = image.get(c.tgt); }
+    if (c.kind === 'arrow') { copy.src = image.get(contra ? c.tgt : c.src); copy.tgt = image.get(contra ? c.src : c.tgt); }
     const source = names(m).get(c.id);
-    copy.label = `${name}(${source})`;
+    copy.label = fill(written(F)[c.kind === 'object' ? 'objects' : 'arrows'], source);
     m.cells[id] = copy; image.set(c.id, id); made.push(copy);
   }
   if (made.length) note(m, { functor: F.id, count: made.length });

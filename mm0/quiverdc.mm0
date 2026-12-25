@@ -8,6 +8,7 @@ term obj: set > set > wff;
 term hom: set > set > set > set > wff;
 term eq: set > set > wff;
 term fun: set > set > set > wff;
+term cof: set > set > set > wff;
 term comp: set > set > set > set;
 term idm: set > set > set;
 term fob: set > set > set;
@@ -77,6 +78,23 @@ axiom fun_comp (F C D f g X Y Z: set):
   $ eq (fmap F (comp C g f)) (comp D (fmap F g) (fmap F f)) $;
 axiom fun_id (F C D X: set):
   $ fun F C D $ >
+  $ obj X C $ >
+  $ eq (fmap F (idm C X)) (idm D (fob F X)) $;
+axiom cof_obj (F C D X: set):
+  $ cof F C D $ >
+  $ obj X C $ >
+  $ obj (fob F X) D $;
+axiom cof_hom (F C D f X Y: set):
+  $ cof F C D $ >
+  $ hom f X Y C $ >
+  $ hom (fmap F f) (fob F Y) (fob F X) D $;
+axiom cof_comp (F C D f g X Y Z: set):
+  $ cof F C D $ >
+  $ hom f X Y C $ >
+  $ hom g Y Z C $ >
+  $ eq (fmap F (comp C g f)) (comp D (fmap F f) (fmap F g)) $;
+axiom cof_id (F C D X: set):
+  $ cof F C D $ >
   $ obj X C $ >
   $ eq (fmap F (idm C X)) (idm D (fob F X)) $;
 axiom fun_cong (F f g: set):
@@ -183,6 +201,14 @@ axiom fun_comp_c (F C D f g X Y Z: set):
   $ im (fun F C D) (im (hom f X Y C) (im (hom g Y Z C) (eq (fmap F (comp C g f)) (comp D (fmap F g) (fmap F f))))) $;
 axiom fun_id_c (F C D X: set):
   $ im (fun F C D) (im (obj X C) (eq (fmap F (idm C X)) (idm D (fob F X)))) $;
+axiom cof_obj_c (F C D X: set):
+  $ im (cof F C D) (im (obj X C) (obj (fob F X) D)) $;
+axiom cof_hom_c (F C D f X Y: set):
+  $ im (cof F C D) (im (hom f X Y C) (hom (fmap F f) (fob F Y) (fob F X) D)) $;
+axiom cof_comp_c (F C D f g X Y Z: set):
+  $ im (cof F C D) (im (hom f X Y C) (im (hom g Y Z C) (eq (fmap F (comp C g f)) (comp D (fmap F f) (fmap F g))))) $;
+axiom cof_id_c (F C D X: set):
+  $ im (cof F C D) (im (obj X C) (eq (fmap F (idm C X)) (idm D (fob F X)))) $;
 axiom fun_cong_c (F f g: set):
   $ im (eq f g) (eq (fmap F f) (fmap F g)) $;
 axiom mono_cancel_c (C f x y W X Y: set):

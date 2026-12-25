@@ -99,8 +99,6 @@ body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; 
 #main { flex: 1; min-height: 0; padding: 0; display: flex; }
 .db { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) min(30rem, 42vw); }
 .db-draw { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.db-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; padding: .4rem .6rem; border-bottom: 1px solid var(--quiverdc-rule); }
-.db-tools .form-control { width: 4.2rem; } .db-tools label, .db-tools span { display: inline-flex; align-items: center; gap: .35rem; }
 .db-said { margin: 0; padding: 0 .6rem; min-height: 0; font-size: .875rem; color: var(--quiverdc-soft); } .db-said:empty { display: none; }
 .db-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--quiverdc-sheet); }
 .db-panel { overflow: auto; padding: .75rem 1rem 2rem; border-left: 1px solid var(--quiverdc-rule); background: var(--bs-body-bg); }
@@ -116,6 +114,16 @@ body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; 
 .with-math .katex { font-size: 1.05em; }
 @media (max-width: 56rem) { .db { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); } .db-panel { border-left: 0; border-top: 1px solid var(--quiverdc-rule); } }
 
+/* Quiver's toolbar, in the bar at the top. The icons are drawn in the colour of the text. */
+.db-toolbar { gap: .25rem .75rem; margin-inline: auto; }
+.btn-tool { --bs-btn-color: var(--quiverdc-cover-ink); --bs-btn-border-color: transparent; --bs-btn-hover-color: var(--quiverdc-cover-ink); --bs-btn-hover-bg: rgb(255 255 255 / .28); --bs-btn-hover-border-color: transparent; --bs-btn-active-color: var(--quiverdc-secondary-ink); --bs-btn-active-bg: var(--quiverdc-secondary); --bs-btn-active-border-color: transparent; --bs-btn-disabled-color: var(--quiverdc-cover-ink); --bs-btn-disabled-border-color: transparent; --bs-btn-disabled-opacity: .45; --bs-btn-padding-x: .4rem; --bs-btn-padding-y: .15rem; display: inline-flex; flex-direction: column; align-items: center; position: relative; }
+.btn-tool .tool-label { font-size: .6875rem; line-height: 1.1; white-space: nowrap; }
+.btn-tool.dropdown-toggle::after { position: absolute; right: .3rem; top: .75rem; margin: 0; font-size: .7rem; }
+.tool-icon { flex: none; width: 26px; height: 26px; background: currentColor; mask: var(--icon) center / contain no-repeat; }
+.db-toolbar .dropdown-item { display: flex; align-items: center; gap: .5rem; font-size: .875rem; } .db-toolbar .dropdown-item kbd { margin-left: auto; font-size: .7rem; } .db-toolbar .dropdown-item kbd:empty { display: none; } .db-toolbar .dropdown-item:disabled { opacity: .5; }
+@media (max-width: 1250px) { .btn-tool .tool-label { display: none; } .btn-tool[aria-label="Reset the zoom"] .tool-label { display: inline; } .btn-tool[aria-label="Reset the zoom"] .tool-icon { display: none; } .btn-tool { justify-content: center; } }
+@media (max-width: 56rem) { .db-toolbar { order: 3; flex-basis: 100%; justify-content: center; gap: .1rem .3rem; } .btn-tool { --bs-btn-padding-x: .2rem; } }
+
 /* Settings: the gear at the top. */
 .settings { position: relative; }
 .settings-button { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--quiverdc-cover-ink); border-radius: 50%; cursor: pointer; list-style: none; }
@@ -125,10 +133,14 @@ body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; 
 .settings-menu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 20; width: 17rem; padding: .75rem 1rem; background: var(--bs-body-bg); color: var(--quiverdc-ink); border: 1px solid var(--quiverdc-rule); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
 .settings-menu .form-check-label { display: inline-flex; align-items: center; gap: .4rem; font-weight: 500; } .settings-menu .quiet { margin-top: .35rem; }
 .site-bar .theme-toggle { order: 1; margin-left: auto; } .site-bar .settings { order: 2; margin-left: .6rem; }
-.db-tools .form-select { width: auto; }
 .db-about { margin-bottom: .6rem; } .db-title { display: flex; align-items: center; gap: .4rem; font: 600 1.25rem/1.3 var(--bs-body-font-family); min-height: 2rem; }
 .db-pencil { border: 0; background: none; padding: 0 .25rem; color: var(--quiverdc-soft); opacity: 0; cursor: pointer; } .db-title:hover .db-pencil, .db-pencil:focus-visible { opacity: 1; }
-.db-about-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-top: .3rem; font-size: .875rem; } .db-about-row label { display: inline-flex; align-items: center; gap: .35rem; }
-.db-about-row .form-select { width: auto; } .db-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; } .db-tags .form-control { width: 6.5rem; }
-.db-tags .badge { display: inline-flex; align-items: center; gap: .2rem; font-weight: 500; } .db-tags .badge button { border: 0; background: none; color: inherit; padding: 0 .1rem; line-height: 1; cursor: pointer; }
+.db-pills { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.db-pill { display: inline-flex; align-items: center; gap: .25rem; border: 1px solid var(--quiverdc-line); background: var(--quiverdc-wash); color: var(--quiverdc-ink); font-size: .75rem; font-weight: 500; line-height: 1.2; }
+button.db-pill:hover, .db-pill[aria-expanded="true"] { background: var(--quiverdc-blue-tint); }
+.db-pill.is-tag { border-color: transparent; } .db-pill button { border: 0; background: none; color: inherit; padding: 0 .1rem; line-height: 1; cursor: pointer; }
+.db-add { width: 5rem; padding: .3rem .65rem; border-style: dashed; border-radius: 50rem; background: none; }
+.db-pills .dropdown-menu, .db-actions .dropdown-menu { --bs-dropdown-font-size: .875rem; --bs-dropdown-link-active-bg: var(--quiverdc-primary); --bs-dropdown-link-active-color: var(--quiverdc-primary-ink); } .db-panel ul.dropdown-menu { padding: .4rem 0; margin: 0; }
+.db-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .5rem .6rem; border-top: 1px solid var(--quiverdc-rule); }
+.db-functor-shown { margin-top: 1rem; padding: .6rem .75rem; border-radius: 6px; background: var(--quiverdc-wash); overflow-x: auto; }
 .settings-menu hr { margin: .6rem 0; }

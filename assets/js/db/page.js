@@ -8,17 +8,22 @@ import { encode, fromUrl } from '../qjson.js';
 import { sync, derive, names, assumeCommutes, applyFunctor, assumeProperty, addFold } from '../proof/session.js';
 import { specification, mmb, mm1 } from '../proof/mm0.js';
 import { check } from '../proof/verify.js';
-import { assumptions, sentence } from '../proof/words.js';
+import { statement } from '../proof/statement.js';
+import { catTex } from '../proof/words.js';
 import { canonical, live } from './state.js';
 import { makeNode, stepSlug, varsIn, dirFor, tidyInfo } from './node.js';
-import { getNode, childrenOf, putLocal, isLocal, noteSent, pathOf, urlOf, infoOf, setInfo, hasEdit, isPublished } from './store.js';
+import { getNode, childrenOf, putLocal, moveLocal, isLocal, noteSent, pathOf, urlOf, infoOf, setInfo, hasEdit, isPublished } from './store.js';
 import { watch } from './saving.js';
 import { share } from './share.js';
+import { askFunctor } from './functor.js';
 
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const VIEW = 'quiverdb.view:', FORWARD = 'quiverdb.forward';
 const kept = { get: (k) => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* fine */ } } };
 const parentOf = (path) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
+// The ways to read a drawing, as the page calls them.
+const KINDS = { definition: 'Definition', statement: 'Theorem', proof: 'Proof' };
+const inMath = (c) => `$${catTex(c)}$`;
 const SETTLE = 600; // a drawing has to stand still this long before it counts as a step
 
 export function openDatabase(main) {
@@ -37,14 +42,31 @@ export function openDatabase(main) {
     const parts = to ? to.split('/') : [], paths = [''];
     parts.forEach((s, i) => paths.push(parts.slice(0, i + 1).join('/')));
     const got = await Promise.all(paths.map(getNode));
-    return got.every(Boolean) ? got.map((g, i) => ({ path: paths[i], ...g })) : null;
+    return got.every(Boolean) ? renewed(got.map((g, i) => ({ path: paths[i], ...g }))) : null;
+  }
+  /** Steps this browser kept from before the canonical form last changed are worked out again, and move to the folder they have now. */
+  function renewed(list) {
+    for (let i = 1; i < list.length; i++) {
+      const { path: from, node, local } = list[i], up = list[i - 1];
+      if (!local || canonical(node.model).key === node.key) continue;
+      const cats = Object.fromEntries(node.model.categories.map((c, k) => [c, node.vars.cats[k]]));
+      const made = makeNode(up.node, node.model, { ids: node.vars.ids, cats, n: node.n }, node.slug), beside = childrenOf(up.path, up.node).filter((x) => x.dir !== node.dir);
+      if (node.info) made.info = node.info;
+      made.dir = beside.find((x) => x.key === made.key)?.dir ?? dirFor(made.key, beside.map((x) => x.dir));
+      const to = up.path ? `${up.path}/${made.dir}` : made.dir;
+      moveLocal(from, to, made);
+      list[i] = { path: to, node: made, local: true };
+      for (const x of list.slice(i + 1)) x.path = to + x.path.slice(from.length);
+    }
+    return list;
   }
   /** Shows a step. keep: the drawing on screen is already in that state, so it stays as the reader drew it. */
   async function show(to, { keep = false } = {}) {
     busy = true;
     const next = await chainTo(to);
     if (!next) { busy = false; history.replaceState(null, '', urlOf('')); return show(''); }
-    path = to; chain = next;
+    path = next.at(-1).path; chain = next;
+    if (path !== to) history.replaceState(null, '', urlOf(path));
     if (!keep) {
       const mine = kept.get(VIEW + path);
       let fits = false;
@@ -160,31 +182,28 @@ export function openDatabase(main) {
     // A step on from here is called by what it says. Its internal name is for debug mode.
     const nextLink = (c) => {
       const to = path ? `${path}/${c.dir}` : c.dir, a = link(to, debug() ? c.slug : 'A step');
-      if (!debug()) getNode(to).then((got) => { const said = got?.node.step.english.filter((p) => p.head !== 'Given').flatMap((p) => p.items.map((x) => (typeof x === 'string' ? x : `${x.text} …`)).map((x) => (p.head === 'Suppose' || p.head === 'Then' ? x : `${p.head}: ${x}`))) ?? []; if (said.length && mine === run) a.replaceChildren(withMath(said.slice(0, 3).join(' ') + (said.length > 3 ? ' …' : ''))); });
+      if (!debug()) getNode(to).then((got) => { const said = got?.node.step.english.filter((p) => p.head !== 'Given').flatMap((p) => p.items.map((x) => (typeof x === 'string' ? x : `${x.text} …`)).map((x) => (p.head === 'Suppose' || p.head === 'Then' ? x : `${p.head}: ${x}`))) ?? []; if (said.length && mine === run) a.replaceChildren(withMath(said.slice(0, 3).join(' ').replace('a statement needs', 'a theorem needs') + (said.length > 3 ? ' …' : ''))); });
       return a;
     };
     const words = h('div', {}), code = h('div', { hidden: true }), status = h('p', { className: 'db-status', role: 'status' });
     const bullets = (list) => h('ul', {}, ...list.map((x) => (typeof x === 'string' ? h('li', {}, withMath(x)) : h('li', {}, withMath(`${x.text}:`), bullets(x.items)))));
     const stated = model.reads === 'statement' || model.reads === 'definition';
-    reads.value = model.reads ?? 'proof';
-    words.append(...(shown.step.english.length ? shown.step.english.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]) : [h('p', { textContent: depth ? 'This step changes nothing that the logic reads.' : 'Nothing is drawn yet. Double-click the grid to add an object; drag from one object to another to draw an arrow.' })]),
+    const english = (stated && statement(model, { define: model.reads === 'definition' })?.brief) || (stated ? [{ head: 'It says', items: [`Nothing yet: a ${KINDS[model.reads].toLowerCase()} needs a dotted or a dashed arrow.`] }] : shown.step.english);
+    words.append(...(english.length ? english.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]) : [h('p', { textContent: depth ? 'This step changes nothing that the logic reads.' : 'Nothing is drawn yet. Double-click the grid to add an object; drag from one object to another to draw an arrow.' })]),
       ...(stated ? [] : d.problems).map((p) => h('p', { className: 'alert alert-warning py-2' }, withMath(p))),
       // Read as a proof, a dotted arrow is only supposed to be there. "There is" is the other reading: offer it.
       ...(!stated && Object.values(model.cells).some((c) => !c.gone && c.kind === 'arrow' && JSON.stringify(c.options ?? '').includes('"dotted"'))
-        ? [h('p', { className: 'alert alert-info py-2' }, 'Read as a proof, a dotted arrow is one you suppose is there, like a solid one. To have it say “there is”, read the drawing as a statement. ',
-          h('button', { type: 'button', className: 'btn btn-sm btn-primary', textContent: 'Read as a statement', onclick: () => { reads.value = 'statement'; reads.onchange(); } }))] : []),
-      h('details', {}, h('summary', { textContent: 'Everything so far' }),
-        h('h3', { textContent: 'Supposed:' }), bullets(assumptions(d.assumed, d.texOf).map((x) => `${x}.`)),
-        ...(d.goals.length ? [h('h3', { textContent: 'Shown:' }), bullets(d.goals.map((g) => `${sentence(g, d.texOf)}.`))] : [])));
-    code.append(h('h3', { textContent: stated ? `The ${model.reads}` : 'This step' }), h('pre', { textContent: shown.step.mm0 || '-- nothing' }),
-      ...(stated ? [h('p', { className: 'quiet', textContent: `Read as a ${model.reads}: nothing is proved, and the MM0 verifier is not asked.` })] : d.theorem ? [h('h3', { textContent: 'What the diagram proves (MM1)' }), h('pre', { textContent: mm1(d.theorem) }), status] : [h('p', { className: 'quiet', textContent: 'Nothing is proven yet: everything drawn is an assumption.' })]));
+        ? [h('p', { className: 'alert alert-info py-2' }, 'Read as a proof, a dotted arrow is one you suppose is there, like a solid one. To have it say “there is”, read the drawing as a theorem. ',
+          h('button', { type: 'button', className: 'btn btn-sm btn-primary', textContent: 'Read as a theorem', onclick: () => readAs('statement') }))] : []));
+    code.append(h('h3', { textContent: stated ? `The ${KINDS[model.reads].toLowerCase()}` : 'This step' }), h('pre', { textContent: shown.step.mm0 || '-- nothing' }),
+      ...(stated ? [h('p', { className: 'quiet', textContent: `Read as a ${KINDS[model.reads].toLowerCase()}: nothing is proved, and the MM0 verifier is not asked.` })] : d.theorem ? [h('h3', { textContent: 'What the diagram proves (MM1)' }), h('pre', { textContent: mm1(d.theorem) }), status] : [h('p', { className: 'quiet', textContent: 'Nothing is proven yet: everything drawn is an assumption.' })]));
     const tab = (text, on, off, active) => { const b = h('button', { type: 'button', className: `nav-link${active ? ' active' : ''}`, textContent: text, onclick: () => { on.hidden = false; off.hidden = true; b.closest('ul').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b)); } }); return h('li', { className: 'nav-item' }, b); };
     const unsaved = chain.filter((x) => x.path && (isLocal(x.path) || hasEdit(x.path)));
     const backB = button('‹ Back', () => go(parentOf(path))), fwdB = button('Forward ›', () => forward && go(forward));
     backB.disabled = !depth; fwdB.disabled = !forward;
     panel.replaceChildren(
       h('div', { className: 'db-nav' }, backB, h('span', { className: 'db-count', textContent: depth ? `Step ${depth}` : 'Start' }), fwdB),
-      depth ? aboutBox() : '',
+      aboutBox(depth > 0),
       debug() ? h('ol', { className: 'db-path', ariaLabel: 'The path to this step' }, ...chain.map((x, i) => h('li', { style: `--d:${i}`, className: `${i === depth ? 'is-here' : ''}${isLocal(x.path) ? ' is-local' : ''}` }, i === depth ? (x.node.slug || 'db_root') : link(x.path, x.node.slug || 'db_root')))) : '',
       h('ul', { className: 'nav nav-tabs' }, tab('Words', words, code, true), tab('MM0', code, words, false)),
       words, code,
@@ -223,15 +242,38 @@ export function openDatabase(main) {
       sent ? '' : act, note);
   }
   // ---- what is said about the diagram: its title, the category it is in, its tags ----
-  function aboutBox() {
+  /** A pill that opens a menu. */
+  function pill(text, title, ...menu) {
+    const b = h('button', { type: 'button', className: 'badge rounded-pill db-pill dropdown-toggle', title, 'aria-expanded': 'false', 'data-bs-toggle': 'dropdown', 'data-bs-auto-close': 'outside', 'data-bs-popper-config': '{"strategy":"fixed"}' }, withMath(text));
+    return h('span', { className: 'dropdown' }, b, h('ul', { className: 'dropdown-menu' }, ...menu));
+  }
+  const choice = (text, on, pick) => h('li', {}, h('button', { type: 'button', className: `dropdown-item${on ? ' active' : ''}`, onclick: pick }, withMath(text)));
+  /** The category: which one new objects go into, and what it is. */
+  function categoryPill(info, set) {
+    const now = model.current || 'C', drawn = [...new Set([...Object.values(model.cells).filter((c) => !c.gone).map((c) => c.cat), now])];
+    const into = (c) => { model.current = c; if (!model.categories.includes(c)) model.categories.push(c); render(); };
+    const other = h('input', { className: 'form-control form-control-sm', placeholder: 'another category', maxLength: 20, ariaLabel: 'Put new objects in another category' });
+    other.onkeydown = (e) => { if (e.key === 'Enter' && other.value.trim()) into(other.value.trim()); };
+    const kinds = [...new Set([...(config.categories ?? []), ...(info.category ? [info.category] : [])])];
+    const kind = h('select', { className: 'form-select form-select-sm', ariaLabel: 'The category this diagram is in' }, h('option', { value: '', textContent: 'not said' }), ...kinds.map((c) => h('option', { value: c, textContent: c })));
+    kind.value = info.category ?? '';
+    kind.onchange = () => set({ category: kind.value });
+    const any = /^any category$/i.test(info.category ?? '');
+    return pill(`in ${any ? 'any ' : ''}category ${inMath(now)}${info.category && !any ? ` = ${info.category}` : ''}`, 'The category new objects go into',
+      h('li', {}, h('h6', { className: 'dropdown-header', textContent: 'New objects go into' })), ...drawn.map((c) => choice(inMath(c), c === now, () => into(c))), h('li', { className: 'px-3 py-1' }, other),
+      ...(set ? [h('li', {}, h('h6', { className: 'dropdown-header', textContent: 'The diagram is in' })), h('li', { className: 'px-3 py-1' }, kind)] : []));
+  }
+  const readsPill = () => { const now = model.reads ?? 'proof'; return pill(KINDS[now], 'How the drawing is read', ...Object.entries(KINDS).map(([k, text]) => choice(text, k === now, () => readAs(k)))); };
+  function aboutBox(named) {
     const node = here().node, info = infoOf(path, node);
+    if (!named) return h('div', { className: 'db-about' }, h('div', { className: 'db-pills' }, categoryPill({}, null), readsPill()));
     const set = (next) => {
       let tidy; try { tidy = tidyInfo({ ...info, ...next }); } catch (e) { say(`That cannot be saved: ${e.message}.`); return; }
       setInfo(path, tidy);
       if (!isLocal(path) && hasEdit(path) && account()) save([here()]).catch((e) => say(e.message)); else render();
     };
     const title = h('div', { className: 'db-title' });
-    const showTitle = () => title.replaceChildren(h('span', { className: info.title ? '' : 'quiet', textContent: info.title || 'Untitled' }), h('button', { type: 'button', className: 'db-pencil', title: 'Edit the title', ariaLabel: 'Edit the title', textContent: '✎', onclick: edit }));
+    const showTitle = () => title.replaceChildren(h('span', { className: info.title ? '' : 'quiet' }, withMath(info.title || 'Untitled')), h('button', { type: 'button', className: 'db-pencil', title: 'Edit the title', ariaLabel: 'Edit the title', textContent: '✎', onclick: edit }));
     function edit() {
       const field = h('input', { className: 'form-control form-control-sm', value: info.title ?? '', maxLength: 120, ariaLabel: 'Title' });
       let over = false;
@@ -242,15 +284,11 @@ export function openDatabase(main) {
     }
     title.ondblclick = (e) => { if (e.target.tagName !== 'INPUT') edit(); };
     showTitle();
-    const list = [...new Set([...(config.categories ?? []), ...(info.category ? [info.category] : [])])];
-    const cat = h('select', { className: 'form-select form-select-sm', ariaLabel: 'The category this diagram is in' }, h('option', { value: '', textContent: 'not said' }), ...list.map((c) => h('option', { value: c, textContent: c })));
-    cat.value = info.category ?? '';
-    cat.onchange = () => set({ category: cat.value });
-    const tags = info.tags ?? [], add = h('input', { className: 'form-control form-control-sm', placeholder: 'add a tag', maxLength: 31, ariaLabel: 'Add a tag' });
+    const tags = info.tags ?? [], add = h('input', { className: 'db-pill db-add', placeholder: '+ tag', maxLength: 31, ariaLabel: 'Add a tag' });
     add.onkeydown = (e) => { if (e.key !== 'Enter') return; const t = add.value.trim().toLowerCase(); if (t && !tags.includes(t)) set({ tags: [...tags, t] }); };
     return h('div', { className: 'db-about' }, title,
-      h('div', { className: 'db-about-row' }, h('label', {}, 'In ', cat),
-        h('span', { className: 'db-tags' }, ...tags.map((t) => h('span', { className: 'badge text-bg-secondary' }, t, h('button', { type: 'button', ariaLabel: `Remove the tag ${t}`, textContent: '×', onclick: () => set({ tags: tags.filter((x) => x !== t) }) }))), add)));
+      h('div', { className: 'db-pills' }, categoryPill(info, set), readsPill(),
+        ...tags.map((t) => h('span', { className: 'badge rounded-pill db-pill is-tag' }, t, h('button', { type: 'button', ariaLabel: `Remove the tag ${t}`, textContent: '×', onclick: () => set({ tags: tags.filter((x) => x !== t) }) }))), add));
   }
 
   // ---- the buttons ----
@@ -271,29 +309,34 @@ export function openDatabase(main) {
     model.cells[id] = { id, key: null, kind: 'arrow', cat: f.cat, src: f.src, tgt: g.tgt, label: `${g.label} \\circ ${f.label}`, ...(f.src === g.tgt ? {} : { options: [0, { curve: 3 }] }) };
   });
   const commute = act(() => { label(); if (!assumeCommutes(model)) { say('There are no new parallel paths to make equal.'); return false; } });
-  const fName = h('input', { className: 'form-control form-control-sm', value: 'F', maxLength: 20, ariaLabel: 'Name of the functor' });
-  const fTo = h('input', { className: 'form-control form-control-sm', value: 'D', maxLength: 20, ariaLabel: 'Category it goes to' });
-  const category = h('input', { className: 'form-control form-control-sm', value: 'C', maxLength: 20, ariaLabel: 'Category new objects belong to', onchange: (e) => { model.current = e.target.value.trim() || 'C'; if (!model.categories.includes(model.current)) model.categories.push(model.current); } });
-  const functor = act(() => {
-    const picked = chosen(), from = picked[0]?.cat ?? model.current, name = fName.value.trim(), to = fTo.value.trim();
-    if (!name || !to) { say('Name the functor and the category it goes to.'); return false; }
-    label();
-    if (!applyFunctor(model, { name, from, to, chosen: picked.map((c) => c.id) }).length) { say('There is nothing new to apply it to.'); return false; }
-  });
-  // How the drawing is read: as assumptions and a proof, or as one statement with nothing proved.
-  const reads = h('select', { className: 'form-select form-select-sm', ariaLabel: 'How the drawing is read' }, h('option', { value: 'proof', textContent: 'a proof' }), h('option', { value: 'statement', textContent: 'a statement' }), h('option', { value: 'definition', textContent: 'a definition' }));
-  reads.onchange = act(() => { if (reads.value === 'proof') delete model.reads; else model.reads = reads.value; });
+  // Taking a functor: a window asks for the details, and says there what is wrong with them.
+  const functor = () => {
+    if (busy || !ready() || expecting) return say('The editor is still loading.');
+    sync(model, drawnNow()); label();
+    const picked = chosen(), from = picked[0]?.cat ?? model.current, ids = picked.map((c) => c.id), n = names(model), called = (id) => n.get(id);
+    const cells = Object.values(model.cells).filter((c) => !c.gone && c.cat === from && (!ids.length || ids.includes(c.id))), f = cells.find((c) => c.kind === 'arrow'), x = cells.find((c) => c.kind === 'object');
+    if (!cells.length) return say('Draw something first. A functor is applied to what is drawn.');
+    say('');
+    askFunctor({
+      from, to: from === 'D' ? 'E' : 'D', ...(x || f ? { object: called(x?.id ?? f.src) } : {}), ...(f && { arrow: { name: called(f.id), src: called(f.src), tgt: called(f.tgt) } }),
+      what: ids.length ? `the ${ids.length === 1 ? 'one thing' : `${ids.length} things`} selected` : `everything in ${inMath(from)}`,
+      take: async (how) => {
+        if (!applyFunctor(model, { ...how, chosen: ids }).length) throw new Error('There is nothing new to apply it to.');
+        changedAt = 0; redraw(); await moved();
+      },
+    });
+  };
+  // How the drawing is read: as assumptions and a proof, or as one theorem or definition with nothing proved.
+  const readAs = (kind) => act(() => { if (kind === 'proof') delete model.reads; else model.reads = kind; })();
   const suppose = (kind) => act(() => { const f = oneArrow(); if (!f) { say('Select one arrow.'); return false; } label(); assumeProperty(model, kind, f.id); });
   const fold = act(() => { const f = oneArrow(); if (!f) { say('Select one arrow: the algebra to fold into.'); return false; } label(); if (!addFold(model, f.id)) { say('That arrow is drawn already.'); return false; } });
 
   main.replaceChildren(h('div', { className: 'db' },
     h('div', { className: 'db-draw' },
-      h('div', { className: 'db-tools' },
-        h('label', {}, 'New objects in ', category), button('Compose', compose), button('Make it commute', commute),
-        h('span', {}, button('Apply functor', functor), fName, ' to ', fTo),
-        h('span', {}, 'Suppose it is', button('monic', suppose('mono')), button('epic', suppose('epi')), button('an initial algebra', suppose('initial'))), button('Fold into it', fold), h('label', {}, 'Read as ', reads)),
-      said, frame),
+      said, frame,
+      h('div', { className: 'db-actions' }, button('Take functor', functor, 'primary'), button('Compose', compose), button('Make it commute', commute),
+        h('div', { className: 'dropup' }, h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary dropdown-toggle', textContent: 'Suppose', 'aria-expanded': 'false', 'data-bs-toggle': 'dropdown' }),
+          h('ul', { className: 'dropdown-menu' }, choice('it is monic', false, suppose('mono')), choice('it is epic', false, suppose('epi')), choice('it is an initial algebra', false, suppose('initial')), choice('fold into it', false, fold))))),
     panel));
-  // A category the drawing uses is the one new objects go into.
-  show(pathOf(location.pathname) ?? '').then(() => { if (model.categories[0]) { category.value = model.current = model.categories[0]; } });
+  show(pathOf(location.pathname) ?? '');
 }

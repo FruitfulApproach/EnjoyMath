@@ -2,9 +2,10 @@
 //
 // A state is everything the logic reads: categories, objects, arrows with their ends and what their look means
 // (monic, epic, "there is", …), composites and identities, functors and images, supposed properties, and the
-// equations between paths ("commutes"). Names and layout are not part of it: two states are the same when a
+// equations between paths ("commutes"). Names and layout are not part of it, except that two things with one name
+// are one thing (twins in session.js), which is a tag too: two states are the same when a
 // renaming of the variables turns one into the other with every tag kept.
-import { derive, names } from '../proof/session.js';
+import { derive, names, twins } from '../proof/session.js';
 import { styleOf } from '../proof/styles.js';
 import { sha256 } from '../sha256.js';
 import { canonGraph } from './canon.js';
@@ -69,7 +70,7 @@ function structure(m) {
     const look = c.kind === 'object' ? '0obj' : c.kind === 'arrow' ? `1arr|${s.name},${s.tail},${s.body},${s.head},${s.level}|${made === 'exists' && /!/.test(c.label ?? '') ? 'only' : ''}` : '2other';
     add(c.id, `1|${String(deep(c.id)).padStart(2, '0')}|${look}|${made}`);
   }
-  [...m.functors].sort(byId).forEach((F) => add(F.id, '2fun'));
+  [...m.functors].sort(byId).forEach((F) => add(F.id, F.contra ? '2fun|op' : '2fun'));
   [...(m.properties ?? [])].sort(byId).forEach((P) => add(P.id, `3prop|${P.kind}`));
   const edge = (from, to, label) => { if (at.has(from) && at.has(to)) edges.push([at.get(from), at.get(to), label]); };
   for (const c of cells) {
@@ -80,6 +81,8 @@ function structure(m) {
     if (c.image) { edge(c.id, c.image.of, 'img'); edge(c.id, c.image.F, 'by'); }
     if (c.fold) { edge(c.id, c.fold.prop, 'fp'); edge(c.id, c.fold.to, 'ft'); }
   }
+  const twin = twins(m);
+  for (const [a, x] of twin) for (const [b, y] of twin) if (a !== b && x === y) edge(a, b, 'same');
   for (const F of m.functors) { edge(F.id, `cat ${F.from}`, 'dom'); edge(F.id, `cat ${F.to}`, 'cod'); }
   for (const P of m.properties ?? []) { edge(P.id, P.of, 'of'); if (P.F !== undefined) edge(P.id, P.F, 'F'); }
   const eqs = m.equations.map((q) => [q.l.map((id) => at.get(id)), q.r.map((id) => at.get(id))]);
@@ -136,7 +139,7 @@ export function canonical(m) {
   const side = (p) => p.map((id) => pad(map[id])).join('.');
   const equations = lm.equations.map((q) => (side(q.l) <= side(q.r) ? { l: q.l.map((id) => map[id]), r: q.r.map((id) => map[id]) } : { l: q.r.map((id) => map[id]), r: q.l.map((id) => map[id]) }))
     .sort((a, b) => (side2(a) < side2(b) ? -1 : 1));
-  const functors = lm.functors.map((F) => ({ id: map[F.id], name: F.name, from: F.from, to: F.to })).sort(byId);
+  const functors = lm.functors.map((F) => ({ id: map[F.id], name: F.name, from: F.from, to: F.to, ...(F.contra && { contra: true }), ...(F.objects && { objects: F.objects }), ...(F.arrows && { arrows: F.arrows }) })).sort(byId);
   const properties = (lm.properties ?? []).map((P) => ({ id: map[P.id], kind: P.kind, of: map[P.of], ...(P.F !== undefined && { F: map[P.F] }) })).sort(byId);
   const sorted = Object.fromEntries(Object.values(cells).sort(byId).map((c) => [c.id, c]));
   const model = { version: 1, title: '', categories, current: categories[0] ?? 'C', cells: sorted, next, equations, functors, ...(properties.length && { properties }), ...(lm.reads && { reads: lm.reads }), log: [] };

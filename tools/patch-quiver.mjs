@@ -193,6 +193,7 @@ edit('quiver/main.css', [
   ['--ui-canvas: hsl(250 20% 10%);', '--ui-canvas: #13253B;'],
   ['--ui-grid: hsl(250 20% 25%);', '--ui-grid: #294563;'],
   ['--cell-colour: hsl(250 20% 95%);', '--cell-colour: #F1F7FD;'],
+  ["/* The welcome / keyboard shortcuts / about panes */\n", `/* QuiverDB: the toolbar is in the bar of the page around (assets/js/db/toolbar.js), which presses the buttons here. */\n.ui .toolbar {\n    display: none;\n}\n\n.ui .pane {\n    top: 16px;\n    max-height: calc(100% - (16px + 16pt + 4px * 2 + 16px + 8px));\n}\n\n.ui > .tooltip {\n    top: 16px;\n}\n\n/* The welcome / keyboard shortcuts / about panes */\n`],
   ['/* Arrows */\n', `/* QuiverDC: remove-only editing hides what adds or changes things. */
 .quiverdc-remove-only .side.panel, .quiverdc-remove-only .focus-point, .quiverdc-remove-only .label-input-container, .quiverdc-remove-only .action:is([data-name="save"], [data-name="transform"], [data-name="export"], [data-name="Save"], [data-name="Transform"]), .quiverdc-remove-only .global.panel, .quiverdc-remove-only .port {
     display: none !important;

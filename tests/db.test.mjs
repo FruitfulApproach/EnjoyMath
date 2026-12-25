@@ -218,3 +218,31 @@ test('a definition gives the dotted arrows; title, category and tags are no part
   assert.throws(() => tidyInfo({ tags: ['<b>'] })); assert.throws(() => tidyInfo({ title: 'x'.repeat(121) }));
   assert.equal(tidyInfo({ title: '' }), null);
 });
+
+test('two things with one name are one thing, and nothing is said twice', async () => {
+  const { statement } = await import('../assets/js/proof/statement.js');
+  const S = (key, label, source, target, body) => ({ ...A(key, label, source, target, [0, { style: { body: { name: body } } }]), dashed: body === 'dashed' });
+  const right = (x = 'X', dashed = 'f') => {
+    const m = drawn([O(1, 'X'), O(2, x, 0, 1), O(3, 'Y', 1, 1), S(4, '1_X', 1, 2, 'dotted'), A(5, 'f', 2, 3), S(6, dashed, 1, 3, 'dashed')]);
+    m.equations.push({ l: [4, 5], r: [6] }); m.reads = 'statement';
+    return m;
+  };
+  const m = right(), s = statement(m);
+  assert.deepEqual(s.free, ['C', 'X']);
+  assert.match(s.mm0, /\$ im \(an \(cat C\) \(obj X C\)\) \(ex f_1_X \(an \(hom f_1_X X X C\) \(al Y \(al f \(im \(an \(obj Y C\) \(hom f X Y C\)\) \(eq /);
+  assert.deepEqual(s.english[0].items, ['$\\mathcal{C}$ is a category.', '$X$ is an object of $\\mathcal{C}$.']);
+  assert.deepEqual(s.brief[0], { head: 'Given', items: ['a category $\\mathcal{C}$', 'an object $X$ of $\\mathcal{C}$'] });
+  assert.equal(s.brief[1].items[0].text, 'there is $1_X : X \\to X$ such that');
+  assert.match(s.brief[1].items[0].items.join('|'), /^for every object \$Y\$ and \$f : X \\to Y\$, \$(f \\circ 1_X = f|f = f \\circ 1_X)\$\.$/);
+  // It is another state than the same drawing with other names, and renaming both alike changes nothing.
+  assert.notEqual(canonical(m).key, canonical(right('W')).key);
+  assert.notEqual(canonical(m).key, canonical(right('X', 'h')).key);
+  const other = right(); for (const c of Object.values(other.cells)) c.label = { X: 'P', Y: 'Q', f: 'k', '1_X': 'e' }[c.label];
+  assert.equal(canonical(m).key, canonical(other).key);
+  const node = makeNode(rootNode(), m, { ids: {}, cats: {}, n: 0 }, 'right_identity');
+  checkNode(rootNode(), node);
+  // In a proof, a dashed arrow named like the solid one that shows it exists is still its own.
+  const p = drawn([O(1, 'X'), O(2, 'Y', 1), A(3, 'u', 1, 2), S(4, '\\exists! u', 1, 2, 'dashed')]);
+  const { derive } = await import('../assets/js/proof/session.js');
+  assert.notEqual(derive(p).info.get(3).term.v, derive(p).info.get(4).term.v);
+});

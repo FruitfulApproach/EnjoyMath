@@ -2,13 +2,36 @@
 import { show } from './mm0.js';
 import { arrowFor } from './styles.js';
 
+/** The LaTeX of a category: a script letter, or a name such as Set upright. */
+export const catTex = (c) => (/^[A-Z]$/.test(c) ? `\\mathcal{${c}}` : /^[A-Za-z-]{2,}$/.test(c) ? `\\mathrm{${c}}` : c);
+const GROUPS = /\{[^{}]*\}|\([^()]*\)|\[[^[\]]*\]/g;
+/** Is this more than one piece, so that it needs brackets beside something else? */
+function loose(s) {
+  let was; do { was = s; s = s.replace(GROUPS, ''); } while (s !== was);
+  return /\\(?:circ|times|otimes|oplus|sqcup|cup|cap|cdot|to)(?![A-Za-z])|[-+*∘×⊗⊕]/.test(s);
+}
+/** A pattern such as F(.), F. or \\operatorname{Hom}(., X) with something put for the point. */
+export function fill(pattern, what) {
+  return pattern.replace(/(\S?)(\s*)\.(\s*)(\S?)/g, (_, before, s1, s2, after, at) => {
+    const held = /[([{,]/.test(before) && /[)\]},]/.test(after), x = !held && loose(what) ? `(${what})` : what;
+    const word = !s1 && /\\[A-Za-z]+$/.test(pattern.slice(0, at + before.length)) && /^[A-Za-z]/.test(x), run = !s2 && /\\[A-Za-z]+$/.test(x) && /[A-Za-z]/.test(after);
+    return `${before}${s1}${word ? ' ' : ''}${x}${run ? ' ' : ''}${s2}${after}`;
+  });
+}
+/** How a functor writes what it does: {objects, arrows}, each with a point for what it is applied to. */
+export const written = (F) => ({ objects: F.objects ?? `${F.name}(.)`, arrows: F.arrows ?? `${F.name}(.)` });
+
+/** latex: the name of each variable; for a functor F also "F obj" and "F map", how it is written. */
 export function tex(e, latex, inner = false) {
   if (e.v !== undefined) return latex.get(e.v) ?? e.v;
   const x = (i, nested = true) => tex(e.a[i], latex, nested);
   if (e.t === 'comp') { const s = `${x(1)} \\circ ${x(2)}`; return inner ? `(${s})` : s; }
   if (e.t === 'idm') return `1_{${x(1, false)}}`;
   if (e.t === 'fold') return `\\mathrm{fold}_{${x(1, false)}}(${x(2, false)})`;
-  if (e.t === 'fob' || e.t === 'fmap') return `${x(0)}(${x(1, false)})`;
+  if (e.t === 'fob' || e.t === 'fmap') {
+    const pattern = latex.get(`${e.a[0].v} ${e.t === 'fob' ? 'obj' : 'map'}`), s = pattern ? fill(pattern, x(1, false)) : `${x(0)}(${x(1, false)})`;
+    return inner && loose(s) ? `(${s})` : s;
+  }
   return show(e);
 }
 export function sentence(e, latex) {
@@ -19,6 +42,7 @@ export function sentence(e, latex) {
     case 'hom': return `$${x(0)} : ${x(1)} \\to ${x(2)}$ is a morphism of $${x(3)}$`;
     case 'eq': return `$${x(0)} = ${x(1)}$`;
     case 'fun': return `$${x(0)} : ${x(1)} \\to ${x(2)}$ is a functor`;
+    case 'cof': return `$${x(0)} : ${x(1)}^{\\mathrm{op}} \\to ${x(2)}$ is a functor`;
     case 'mono': return `$${x(0)}$ is monic in $${x(1)}$`;
     case 'epi': return `$${x(0)}$ is epic in $${x(1)}$`;
     case 'init': return `$${x(0)}$ is an initial algebra of $${x(1)}$`;
@@ -60,6 +84,7 @@ const WHY = {
   id_hom: 'every object has an identity', comp_hom: 'composable morphisms have a composite', comp_cong: 'composing equals gives equals',
   comp_assoc: 'composition is associative', id_left: 'identities do nothing', id_right: 'identities do nothing',
   fun_obj: 'a functor sends objects to objects', fun_hom: 'a functor sends morphisms to morphisms',
+  cof_obj: 'a functor sends objects to objects', cof_hom: 'this functor reverses morphisms', cof_comp: 'it preserves composition, in the other order', cof_id: 'a functor preserves identities',
   mono_cancel: 'a monic can be cancelled on the left', epi_cancel: 'an epic can be cancelled on the right',
   incl_cancel: 'an inclusion is injective, so it can be cancelled on the left', incl_unique: 'two objects have at most one inclusion between them',
   fold_hom: 'an initial algebra has an arrow to every algebra', fold_square: 'that arrow is a homomorphism', fold_unique: 'it is the only homomorphism',
@@ -91,7 +116,7 @@ export function steps(theorem, latex) {
 }
 /** The log of what was done, as the sentences a mathematician would write. */
 export function story(m, d) {
-  const cat = (c) => `$${/^[A-Z]$/.test(c) ? `\\mathcal{${c}}` : c}$`;
+  const cat = (c) => `$${catTex(c)}$`;
   const name = (id) => d.name.get(id);
   const made = (c) => d.info.get(c.id)?.made;
   const out = [], seen = new Set();
@@ -120,7 +145,7 @@ export function story(m, d) {
     else if (e.functor) {
       const F = m.functors.find((x) => x.id === e.functor);
       category(F.from); category(F.to);
-      out.push(`Let $${F.name} : ${cat(F.from).slice(1, -1)} \\to ${cat(F.to).slice(1, -1)}$ be a functor, and apply it. Functors preserve sources, targets and composites, so the image of a commuting diagram commutes.`);
+      out.push(`Let $${F.name} : ${cat(F.from).slice(1, -1)}${F.contra ? '^{\\mathrm{op}}' : ''} \\to ${cat(F.to).slice(1, -1)}$ be a functor, and apply it. Functors preserve sources, targets and composites, so the image of a commuting diagram commutes.`);
     } else if (e.remove !== undefined) out.push(`Delete $${name(e.remove)}$. What is left of a commutative diagram still commutes.`);
     else if (e.back !== undefined) out.push(`Restore $${name(e.back)}$.`);
     else if (e.moved !== undefined) out.push(`Redraw $${name(e.moved)}$ with other ends.`);

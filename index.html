@@ -34,6 +34,7 @@
         <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 5h9M5 8v9" style="stroke:var(--cube-a)" stroke-width="2.2"/><path d="M8 21h9M21 8v9" stroke="currentColor" stroke-width="2.2"/><path d="M8 8l10 10" style="stroke:var(--cube-dot)" stroke-width="2.2" stroke-dasharray="3 2.4"/><g fill="currentColor"><circle cx="5" cy="5" r="2.8"/><circle cx="21" cy="5" r="2.8"/><circle cx="5" cy="21" r="2.8"/><circle cx="21" cy="21" r="2.8"/></g></svg>
         Quiver<b>DB</b>
       </a>
+      <div class="btn-toolbar db-toolbar" id="toolbar" role="toolbar" aria-label="Drawing"></div>
       <button class="theme-toggle" type="button" id="theme-toggle" role="switch" aria-label="Dark theme" aria-checked="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
       <details class="settings" id="settings">
         <summary class="settings-button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></summary>
@@ -43,6 +44,8 @@
             <span class="form-check-label"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="4.5" ry="6"/><path d="M9 8.5a3 3 0 0 1 6 0M12 9v11M7.5 12H4M7.6 16l-3 1.5M7.8 9.8 5 7.5M16.5 12H20M16.4 16l3 1.5M16.2 9.8 19 7.5M10 5 8.5 3M14 5l1.5-2"/></svg>Debug mode</span>
           </label>
           <p class="quiet">Shows the internal names of steps and folders.</p>
+          <hr>
+          <div id="set-drawing"></div>
           <hr>
           <div id="set-account"></div>
         </div>

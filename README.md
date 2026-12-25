@@ -48,7 +48,7 @@ This gives the rules of the trie:
 | Add an object or an arrow | an assumption: “$X$ is an object of $\mathcal{C}$” |
 | Name an arrow `g \circ f`, or press Compose | the composite, which exists because the two compose |
 | Make it commute | assume that parallel paths are equal |
-| Apply functor | assume a functor, and construct the image |
+| Take functor | assume a functor, and construct the image. The window asks how it is written on objects and on arrows, with a point for what it is applied to: `F(.)`, `F.`, or `Hom(., X)` with `\circ .`, which reverses arrows |
 | Draw a vee tail, two heads or a hook | the arrow is monic, epic or an inclusion |
 | Draw it dashed or dotted | “there is”, or “suppose there is” |
 
@@ -93,9 +93,11 @@ MIT, see [LICENSE](LICENSE). The copy of Quiver in `quiver/` is MIT, by its own 
 
 ## Reading a drawing as a statement
 
-"Read as: a statement" above the editor makes the drawing say one formula, with nothing proved and no verifier asked. A dotted arrow is "there is", a solid one after it is "for every", and a dashed one after that is "there is" (with `!` in its label: exactly one). The objects that the dotted arrows run between are given. For example, dotted projections out of `A × B`, solid `f : X → A` and `g : X → B`, and a dashed `∃! u : X → A × B` with both triangles commuting, say that `A × B` is a product. The MM0 is a `def says … : wff`; the English is nested bullets. A drawing read this way is a different state from the same drawing read as a proof.
+The pills under the title say which category new objects go into, and whether the drawing is a definition, a theorem or a proof. **Theorem** (`reads: 'statement'` in the model) makes the drawing say one formula, with nothing proved and no verifier asked. A dotted arrow is "there is", a solid one after it is "for every", and a dashed one after that is "there is" (with `!` in its label: exactly one). The objects that the dotted arrows run between are given. For example, dotted projections out of `A × B`, solid `f : X → A` and `g : X → B`, and a dashed `∃! u : X → A × B` with both triangles commuting, say that `A × B` is a product. The MM0 is a `def says … : wff`; the English is nested bullets. A drawing read this way is a different state from the same drawing read as a proof. The page says it in fewer words than `node.json` does (`brief` in `assets/js/proof/statement.js`).
 
-Read as **a definition**, the dotted arrows are what is being defined: they are given, and the rest says what it means for them to be so.
+Two objects of one category with the same name are one object, and two arrows with the same name and the same ends are one arrow (`twins` in `assets/js/proof/session.js`). So a dashed `f` beside a solid `f` is that `f`, and says that the triangle commutes. In a proof a dashed arrow stays its own. Which things share a name is part of the state; the names are not.
+
+As a **Definition**, the dotted arrows are what is being defined: they are given, and the rest says what it means for them to be so.
 
 ## Title, category, tags
 

@@ -58,6 +58,13 @@ export function childrenOf(path, node) {
   return [...node.children.map((c) => ({ ...c, local: false })), ...mine.filter((c) => !node.children.some((x) => x.key === c.key))];
 }
 export function putLocal(path, node) { local[path] = node; keep(); }
+/** A step of this browser, and those after it, go to another folder: node is what it is there. */
+export function moveLocal(from, to, node) {
+  const had = Object.entries(local).filter(([p]) => p === from || p.startsWith(`${from}/`));
+  for (const [p] of had) delete local[p];
+  for (const [p, x] of had) local[to + p.slice(from.length)] ??= p === from ? node : x;
+  keep();
+}
 export const isLocal = (path) => !!local[path] && !disk.get(path);
 /** Marks steps as sent: {issue}. */
 export function noteSent(paths, issue) { for (const p of paths) if (local[p]) local[p].sent = issue; keep(); }

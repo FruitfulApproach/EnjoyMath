@@ -1392,6 +1392,20 @@ button.flash {
     bottom: 6px;
 }
 
+/* QuiverDB: the toolbar is in the bar of the page around (assets/js/db/toolbar.js), which presses the buttons here. */
+.ui .toolbar {
+    display: none;
+}
+
+.ui .pane {
+    top: 16px;
+    max-height: calc(100% - (16px + 16pt + 4px * 2 + 16px + 8px));
+}
+
+.ui > .tooltip {
+    top: 16px;
+}
+
 /* The welcome / keyboard shortcuts / about panes */
 
 .pane {

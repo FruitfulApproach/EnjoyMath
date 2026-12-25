@@ -244,3 +244,25 @@ test('something deleted is not an assumption any more', () => {
   assert.ok(said.includes('"Z"'));
   assert.ok(!said.includes('"X"') && !said.includes('"f"'), said);
 });
+
+test('a functor that reverses arrows, written the way it is told to', async () => {
+  const { fill } = await import('../assets/js/proof/words.js');
+  const { validateModel } = await import('../assets/js/proof/saved.js');
+  assert.equal(fill('F(.)', 'X'), 'F(X)'); assert.equal(fill('F.', 'X'), 'FX');
+  assert.equal(fill('F.', 'g \\circ f'), 'F(g \\circ f)'); assert.equal(fill('F(.)', 'g \\circ f'), 'F(g \\circ f)');
+  assert.equal(fill('\\circ.', 'f'), '\\circ f'); assert.equal(fill('.X', '\\pi'), '\\pi X'); assert.equal(fill('. \\times .', 'X'), 'X \\times X');
+  const m = newModel();
+  // Three and four arrows long, so that brackets have to be moved.
+  const cells = [O(1, 'V'), O(2, 'W', 1), O(3, 'X', 2), O(4, 'Y', 3), O(5, 'Z', 4), A(6, 'a', 1, 2), A(7, 'b', 2, 3), A(8, 'c', 3, 4), A(9, 'd', 4, 5), A(10, 'e', 1, 5), A(11, 'b \\circ a', 1, 3)];
+  sync(m, cells); assert.ok(assumeCommutes(m) >= 2);
+  const hom = { name: '\\operatorname{Hom}(-, S)', from: 'C', to: 'Set', objects: '\\operatorname{Hom}(., S)', arrows: '\\circ .', contra: true };
+  const made = applyFunctor(m, hom), at = (of) => made.find((c) => c.image.of === Object.values(m.cells).find((x) => x.key === of).id);
+  assert.equal(at(1).label, '\\operatorname{Hom}(V, S)'); assert.equal(at(6).label, '\\circ a');
+  assert.equal(at(6).src, at(2).id); assert.equal(at(6).tgt, at(1).id);
+  const clean = validateModel(JSON.parse(JSON.stringify(m))), d = await accepted(clean);
+  assert.ok(d.goals.filter((g) => g.t === 'eq').length >= 2);
+  assert.match(mm1(d.theorem), /cof_comp/); assert.match(mm1(d.theorem), /comp_assoc/);
+  assert.ok(steps(d.theorem, d.latex).some((s) => s.text.includes('$\\circ a : \\operatorname{Hom}(W, S) \\to \\operatorname{Hom}(V, S)$')));
+  assert.throws(() => applyFunctor(m, { ...hom, contra: false }), /reverses/);
+  assert.throws(() => validateModel({ ...JSON.parse(JSON.stringify(m)), functors: [{ ...m.functors[0], objects: 'F' }] }), /point/);
+});

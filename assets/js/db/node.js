@@ -64,7 +64,7 @@ function inNamesOf(parent, child) {
   for (const F of m.functors) {
     F.from = cat(F.from); F.to = cat(F.to);
     const k = back.get(parent.vars.ids[F.id]), now = typeof k === 'number' && child.model.functors.find((x) => x.id === k);
-    if (now) F.name = now.name;
+    if (now) { F.name = now.name; for (const k of ['objects', 'arrows']) if (now[k]) F[k] = now[k]; else delete F[k]; }
   }
   return m;
 }
@@ -176,7 +176,7 @@ export function stepSlug(before, after, v, vcat) {
     else if (made === 'identity') parts.push(`identity_${n(v(c.id))}_on_${n(v(c.src))}`);
     else parts.push(`arrow_${n(v(c.id))}_from_${n(v(c.src))}_to_${n(v(c.tgt))}`);
   }
-  for (const [F, cat] of images) parts.push(`functor_${n(v(F))}_to_${n(vcat(cat))}`);
+  for (const [F, cat] of images) parts.push(`${after.functors.find((x) => x.id === F)?.contra ? 'cofunctor' : 'functor'}_${n(v(F))}_to_${n(vcat(cat))}`);
   const P0 = before.properties ?? [], P1 = after.properties ?? [];
   for (const P of P1) if (!P0.some((x) => x.id === P.id)) parts.push(`suppose_${n(v(P.of))}_${P.kind}`);
   for (const P of P0) if (!P1.some((x) => x.id === P.id) && after.cells[P.of]) parts.push(`unsuppose_${P.kind}`);

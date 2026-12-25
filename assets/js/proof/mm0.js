@@ -12,6 +12,8 @@ const SORTS = [['wff', 4], ['set', 0]]; // 4: provable
 export const TERMS = [
   ['an', [0, 0], 0],
   ['cat', [1], 0], ['obj', [1, 1], 0], ['hom', [1, 1, 1, 1], 0], ['eq', [1, 1], 0], ['fun', [1, 1, 1], 0],
+  // cof F C D: a functor that reverses arrows, from the opposite of C to D.
+  ['cof', [1, 1, 1], 0],
   ['comp', [1, 1, 1], 1], ['idm', [1, 1], 1], ['fob', [1, 1], 1], ['fmap', [1, 1], 1],
   // Properties said with “for every”: mono f C, epi f C, init a F C; fold F a b is the arrow out of an initial algebra a.
   ['mono', [1, 1], 0], ['epi', [1, 1], 0], ['init', [1, 1, 1], 0], ['fold', [1, 1, 1], 1],
@@ -25,7 +27,7 @@ const argSort = (a) => (typeof a === 'number' ? a : a.s);
 const [C, D, F, f, g, h, f2, g2, X, Y, Z, W] = ['C', 'D', 'F', 'f', 'g', 'h', 'f2', 'g2', 'X', 'Y', 'Z', 'W'].map(v);
 const cat = (c) => t('cat', c), obj = (x, c) => t('obj', x, c), hom = (m, x, y, c) => t('hom', m, x, y, c), eq = (a, b) => t('eq', a, b);
 const comp = (c, after, before) => t('comp', c, after, before), idm = (c, x) => t('idm', c, x);
-const fob = (fn, x) => t('fob', fn, x), fmap = (fn, m) => t('fmap', fn, m), fun = (fn, c, d) => t('fun', fn, c, d);
+const fob = (fn, x) => t('fob', fn, x), fmap = (fn, m) => t('fmap', fn, m), fun = (fn, c, d) => t('fun', fn, c, d), cof = (fn, c, d) => t('cof', fn, c, d);
 const P = v('p'), Q = v('q');
 const [x, y, a, b, A, B] = ['x', 'y', 'a', 'b', 'A', 'B'].map(v);
 const fold = (fn, from, to) => t('fold', fn, from, to), algebras = [t('init', a, F, C), fun(F, C, C), hom(a, fob(F, A), A, C), hom(b, fob(F, B), B, C)];
@@ -46,6 +48,10 @@ export const AXIOMS = [
   ['fun_hom', ['F', 'C', 'D', 'f', 'X', 'Y'], [fun(F, C, D), hom(f, X, Y, C)], hom(fmap(F, f), fob(F, X), fob(F, Y), D)],
   ['fun_comp', ['F', 'C', 'D', 'f', 'g', 'X', 'Y', 'Z'], [fun(F, C, D), hom(f, X, Y, C), hom(g, Y, Z, C)], eq(fmap(F, comp(C, g, f)), comp(D, fmap(F, g), fmap(F, f)))],
   ['fun_id', ['F', 'C', 'D', 'X'], [fun(F, C, D), obj(X, C)], eq(fmap(F, idm(C, X)), idm(D, fob(F, X)))],
+  ['cof_obj', ['F', 'C', 'D', 'X'], [cof(F, C, D), obj(X, C)], obj(fob(F, X), D)],
+  ['cof_hom', ['F', 'C', 'D', 'f', 'X', 'Y'], [cof(F, C, D), hom(f, X, Y, C)], hom(fmap(F, f), fob(F, Y), fob(F, X), D)],
+  ['cof_comp', ['F', 'C', 'D', 'f', 'g', 'X', 'Y', 'Z'], [cof(F, C, D), hom(f, X, Y, C), hom(g, Y, Z, C)], eq(fmap(F, comp(C, g, f)), comp(D, fmap(F, f), fmap(F, g)))],
+  ['cof_id', ['F', 'C', 'D', 'X'], [cof(F, C, D), obj(X, C)], eq(fmap(F, idm(C, X)), idm(D, fob(F, X)))],
   ['fun_cong', ['F', 'f', 'g'], [eq(f, g)], eq(fmap(F, f), fmap(F, g))],
   // “For every” is said by the variables an axiom leaves unbound: it holds whatever is put for them.
   // f is monic: for every x and y into its source, f ∘ x = f ∘ y gives x = y. Epic: the same on the other side.
@@ -121,7 +127,7 @@ const termDecl = ([name, args, ret]) => (args.every((a) => typeof a === 'number'
   ? `term ${name}: ${[...args, ret].map((s) => SORT[s]).join(' > ')};`
   : `term ${name}${binders(args.map((a, i) => ({ n: `v${i}`, s: a.s, bound: !!a.bound, deps: (a.deps ?? []).map((j) => `v${j}`) })))}: ${SORT[ret]};`);
 /** The theorem's variables: its bound ones (one for each “there is”) first. */
-const thmVars = (thm) => [...(thm.bound ?? []).map((n) => ({ n, s: 1, bound: true })), ...thm.vars];
+const thmVars = (thm) => [...(thm.bound ?? []).map((n) => ({ n, s: 1, bound: true })), ...thm.vars.map((n) => ({ n, s: 1 }))]; // all sets, also one named p or e
 
 export function foundations() {
   const sorts = 'delimiter $ ( ) $;\nprovable sort wff;\nsort set;\n';
