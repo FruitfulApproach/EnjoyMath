@@ -143,7 +143,9 @@ body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; 
 .db-pencil { border: 0; background: none; padding: 0 .25rem; color: var(--quiverdc-soft); opacity: 0; cursor: pointer; } .db-title:hover .db-pencil, .db-pencil:focus-visible { opacity: 1; }
 .db-pills { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .db-pill { display: inline-flex; align-items: center; gap: .25rem; border: 1px solid var(--quiverdc-line); background: var(--quiverdc-wash); color: var(--quiverdc-ink); font-size: .75rem; font-weight: 500; line-height: 1.2; }
-button.db-pill:hover, .db-pill[aria-expanded="true"] { background: var(--quiverdc-blue-tint); }
+.db-pill.is-on { background: var(--quiverdc-secondary); border-color: var(--quiverdc-secondary); color: var(--quiverdc-secondary-ink); } .db-pill:disabled { opacity: 1; }
+.db-panel .db-built h2 { font: 600 .875rem/1.3 var(--bs-body-font-family); } .db-built { font-size: .875rem; } .db-built ol { padding-left: 1.6rem; margin: 0; } .db-built .is-here { font-weight: 600; }
+button.db-pill:not(.is-on):hover, .db-pill[aria-expanded="true"] { background: var(--quiverdc-blue-tint); }
 .db-pill.is-tag { border-color: transparent; } .db-pill button { border: 0; background: none; color: inherit; padding: 0 .1rem; line-height: 1; cursor: pointer; }
 .db-add { width: 5rem; padding: .3rem .65rem; border-style: dashed; border-radius: 50rem; background: none; }
 .db-pills .dropdown-menu, .db-actions .dropdown-menu { --bs-dropdown-font-size: .875rem; --bs-dropdown-link-active-bg: var(--quiverdc-primary); --bs-dropdown-link-active-color: var(--quiverdc-primary-ink); } .db-panel ul.dropdown-menu { padding: .4rem 0; margin: 0; }

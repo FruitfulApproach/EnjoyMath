@@ -463,10 +463,10 @@ export function derive(m, opts = {}) {
 }
 
 // ---- choices made with buttons ----
-const out = (m) => { const map = new Map(); for (const c of live(m)) if (c.kind === 'arrow') map.set(c.src, [...(map.get(c.src) ?? []), c]); return map; };
-/** Records that all drawn paths with the same ends are equal. Returns how many equations were added. */
-export function assumeCommutes(m) {
-  const next = out(m), paths = new Map();
+const out = (m, skip = () => false) => { const map = new Map(); for (const c of live(m)) if (c.kind === 'arrow' && !skip(c) && !meanings(c).some((s) => s.notArrow)) map.set(c.src, [...(map.get(c.src) ?? []), c]); return map; };
+/** The drawn paths, by their ends: [[path, …], …]. skip: arrows to leave out. */
+function drawnPaths(m, skip) {
+  const next = out(m, skip), paths = new Map();
   const walk = (start, at, path, seen) => {
     for (const a of next.get(at) ?? []) {
       if (seen.has(a.tgt) || path.length >= 6 || paths.size > 200) continue;
@@ -476,9 +476,40 @@ export function assumeCommutes(m) {
     }
   };
   for (const c of live(m)) if (c.kind === 'object') walk(c.id, c.id, [], new Set([c.id]));
+  return [...paths.values()];
+}
+/**
+ * Does the diagram commute: are all drawn paths with the same ends equal, by what is supposed and what follows?
+ * null when no two paths have the same ends. Read as a proof, a dashed arrow is a claim and does not count.
+ */
+export function commuting(m, d = derive(m)) {
+  const groups = drawnPaths(m, (c) => !m.reads && meanings(c).some((s) => s.exists)).filter((g) => g.length > 1);
+  if (!groups.length) return null;
+  const twin = twins(m, d.name), ids = (path) => path.map((id) => twin.get(id) ?? id), key = (path) => path.join(',');
+  const equal = [...(m.reads ? m.equations : []).filter((q) => [...q.l, ...q.r].every((id) => m.cells[id] && !m.cells[id].gone)).map((q) => [q.l, q.r]), ...d.equations.map((q) => [q.l, q.r]),
+    ...[...d.info].filter(([, x]) => x.made === 'composite').map(([id, x]) => [[id], x.of])].flatMap(([l, r]) => [[ids(l), ids(r)], [ids(r), ids(l)]]);
+  // Whatever a path turns into by putting equals for equals inside it.
+  const reach = (from) => {
+    const seen = new Set([key(from)]), todo = [from];
+    while (todo.length && seen.size < 500) {
+      const p = todo.pop();
+      for (const [l, r] of equal) for (let i = 0; i + l.length <= p.length; i++) {
+        if (!l.every((id, k) => p[i + k] === id)) continue;
+        const q = [...p.slice(0, i), ...r, ...p.slice(i + l.length)];
+        if (q.length <= 12 && !seen.has(key(q))) { seen.add(key(q)); todo.push(q); }
+      }
+    }
+    return seen;
+  };
+  return groups.every(([first, ...others]) => { const all = reach(ids(first)); return others.every((p) => all.has(key(ids(p)))); });
+}
+/** Takes back that paths are equal, as far as it was only supposed. Returns how many equations there were. */
+export function assumeNothingCommutes(m) { const n = m.equations.length; m.equations = []; return n; }
+/** Records that all drawn paths with the same ends are equal. Returns how many equations were added. */
+export function assumeCommutes(m) {
   const have = new Set(m.equations.map((q) => JSON.stringify([q.l, q.r])));
   let added = 0;
-  for (const [first, ...others] of paths.values()) for (const p of others) {
+  for (const [first, ...others] of drawnPaths(m)) for (const p of others) {
     const k = JSON.stringify([first, p]);
     if (have.has(k)) continue;
     m.equations.push({ l: first, r: p }); have.add(k); added++;

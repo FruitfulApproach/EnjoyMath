@@ -15,7 +15,7 @@
 import { derive } from '../proof/session.js';
 import { show, mm1 } from '../proof/mm0.js';
 import { sentence, briefly } from '../proof/words.js';
-import { styleOf } from '../proof/styles.js';
+import { styleOf, meanings } from '../proof/styles.js';
 import { validateModel } from '../proof/saved.js';
 import { statement } from '../proof/statement.js';
 import { canonical, skeleton, live } from './state.js';
@@ -96,6 +96,28 @@ export function stepText(parent, child) {
     problems: after.problems,
     theorem: after.theorem,
   };
+}
+const READ_AS = { statement: 'theorem', definition: 'definition' };
+/**
+ * What a step did to the drawing, as short sentences, however the drawing is read. A drawing read as a theorem says
+ * the whole theorem at every step, which does not tell how it was built.
+ */
+export function changeText(parent, child) {
+  const plain = (node) => { const n = copy(node); delete n.model.reads; return n; };
+  const out = stepText(parent && plain(parent), plain(child)).brief.flatMap((p) => p.items.map((x) => (p.head === 'Suppose' || p.head === 'Then' ? x : `${p.head}: ${x}`)));
+  // Dashed and dotted arrows, which a proof reads differently or not at all.
+  const kind = (c) => { const s = meanings(c); return s.some((x) => x.exists) ? 'dashed' : s.some((x) => x.hypExists) ? 'dotted' : 'solid'; };
+  const before = new Map(Object.entries(parent?.vars.ids ?? {}).map(([id, v]) => [v, parent.model.cells[id]])), cells = child.model.cells;
+  for (const c of Object.values(cells)) {
+    if (c.kind !== 'arrow') continue;
+    const was = before.get(child.vars.ids[c.id]), now = kind(c);
+    if (was ? kind(was) !== now : now !== 'solid') out.push(`$${c.label} : ${cells[c.src]?.label} \\to ${cells[c.tgt]?.label}$ is ${now}.`);
+  }
+  const n = (parent?.model.equations.length ?? 0), k = child.model.equations.length;
+  if (!out.length && k !== n) out.push(k > n ? 'The diagram commutes.' : 'The diagram need not commute.');
+  const reads = child.model.reads;
+  if ((parent?.model.reads ?? '') !== (reads ?? '')) out.push(`Read as a ${READ_AS[reads] ?? 'proof'}.`);
+  return out.length ? out : ['The drawing changes.'];
 }
 /** p ∧ q ∧ … as a list, so that conditions joined by "and" are read as bullets. "Exactly one" stays one sentence. */
 const clauses = (e) => (e.t === 'an' && !(e.a[0].t === 'ex' && e.a[1].t === 'al') ? [...clauses(e.a[0]), ...clauses(e.a[1])] : [e]);

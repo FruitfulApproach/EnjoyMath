@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { newModel, sync, derive, assumeCommutes, applyFunctor } from '../assets/js/proof/session.js';
+import { newModel, sync, derive, assumeCommutes, assumeNothingCommutes, commuting, applyFunctor } from '../assets/js/proof/session.js';
 import { specification, mmb, mm1, t } from '../assets/js/proof/mm0.js';
 import { check, verify } from '../assets/js/proof/verify.js';
 import { steps, story } from '../assets/js/proof/words.js';
@@ -265,4 +265,32 @@ test('a functor that reverses arrows, written the way it is told to', async () =
   assert.ok(steps(d.theorem, d.latex).some((s) => s.text.includes('$\\circ a : \\operatorname{Hom}(W, S) \\to \\operatorname{Hom}(V, S)$')));
   assert.throws(() => applyFunctor(m, { ...hom, contra: false }), /reverses/);
   assert.throws(() => validateModel({ ...JSON.parse(JSON.stringify(m)), functors: [{ ...m.functors[0], objects: 'F' }] }), /point/);
+});
+test('whether a diagram commutes: what is supposed, and what follows', () => {
+  const m = newModel(); sync(m, triangle());
+  assert.equal(commuting(m), null, 'no two paths have the same ends');
+  const square = [...triangle(), O(7, 'W', 0, 1), A(8, 'h', 1, 7), A(9, 'k', 7, 3)];
+  sync(m, square);
+  assert.equal(commuting(m), false);
+  m.reads = 'statement';
+  assert.equal(commuting(m), false);
+  assert.equal(assumeCommutes(m), 1);
+  assert.equal(commuting(m), true);
+  delete m.reads;
+  assert.equal(commuting(m), true, 'a proof may start from it');
+  // Going on after the square needs no equation of its own; a new way round does.
+  sync(m, [...square, O(10, 'V', 2, 1), A(11, 'u', 3, 10)]);
+  assert.equal(commuting(m), true);
+  sync(m, [...square, O(10, 'V', 2, 1), A(11, 'u', 3, 10), A(12, 'v', 1, 10)]);
+  assert.equal(commuting(m), false);
+  sync(m, square);
+  assumeNothingCommutes(m);
+  assert.equal(commuting(m), false);
+  // A composite commutes by itself, and a dashed arrow in a proof is a claim, not a fact.
+  const c = newModel(); sync(c, [...triangle(), A(6, 'g \\circ f', 1, 3)]);
+  assert.equal(commuting(c), true);
+  const e = newModel(); sync(e, [...triangle(), A(6, 'h', 1, 3), { ...A(13, 'w', 1, 3), dashed: true }]);
+  assumeCommutes(e); e.equations = e.equations.filter((q) => [...q.l, ...q.r].some((id) => e.cells[id].label === 'w'));
+  assert.ok(e.equations.length);
+  assert.equal(commuting(e), false);
 });

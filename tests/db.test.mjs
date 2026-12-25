@@ -236,6 +236,22 @@ test('the page says a step in few words, and the node keeps all of them', async 
   assert.deepEqual(says(a, node(a, model([X]), plain)), [{ head: 'No longer supposed', items: ['$Y$ is an object of $\\mathcal{C}$.', '$f : X \\to Y$ in $\\mathcal{C}$.'] }]);
 });
 
+test('how a drawing was built is told step by step, also when it is read as a theorem', async () => {
+  const { changeText } = await import('../assets/js/db/node.js');
+  const O = (id, label) => ({ id, kind: 'object', cat: 'C', label, x: id, y: 0 }), A = (id, label, src, tgt, body) => ({ id, kind: 'arrow', cat: 'C', label, src, tgt, ...(body && { options: [0, { style: { body: { name: body } } }] }) });
+  const model = (cells, extra) => ({ version: 1, title: '', categories: ['C'], current: 'C', cells: Object.fromEntries(cells.map((c) => [c.id, c])), next: 9, equations: [], functors: [], log: [], ...extra });
+  const T = { reads: 'statement' }, base = [O(1, 'X'), O(2, 'Y'), O(3, 'Z'), A(4, 'f', 1, 2), A(5, 'g', 2, 3)], eq = { equations: [{ l: [4, 5], r: [6] }] };
+  const drawings = [model(base), model(base, T), model([...base, A(6, 'h', 1, 3)], T), model([...base, A(6, 'h', 1, 3)], { ...T, ...eq }), model([...base, A(6, 'h', 1, 3, 'dashed')], { ...T, ...eq }), model([...base, A(6, 'h', 1, 3, 'dashed')], T)];
+  const nodes = [rootNode()], told = [];
+  drawings.forEach((m, i) => { const up = nodes.at(-1); nodes.push(makeNode(up, m, i ? varsIn(up, drawings[i - 1]) : { ids: {}, cats: {}, n: 0 }, 'step')); told.push(changeText(up, nodes.at(-1))); });
+  assert.deepEqual(told[0], ['$f : X \\to Y$ in $\\mathcal{C}$.', '$g : Y \\to Z$ in $\\mathcal{C}$.']);
+  assert.deepEqual(told[1], ['Read as a theorem.']);
+  assert.deepEqual(told[2], ['$h : X \\to Z$ in $\\mathcal{C}$.']);
+  assert.match(told[3].join(), /^\$(h = g \\circ f|g \\circ f = h)\$\.$/);
+  assert.ok(told[4].includes('$h : X \\to Z$ is dashed.'));
+  assert.deepEqual(told[5], ['The diagram need not commute.']);
+});
+
 test('two things with one name are one thing, and nothing is said twice', async () => {
   const { statement } = await import('../assets/js/proof/statement.js');
   const S = (key, label, source, target, body) => ({ ...A(key, label, source, target, [0, { style: { body: { name: body } } }]), dashed: body === 'dashed' });

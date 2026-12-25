@@ -5,13 +5,13 @@ import { h, withMath, debug } from '../base.js';
 import { account } from '../github.js';
 import { theme, onTheme } from '../theme.js';
 import { encode, fromUrl } from '../qjson.js';
-import { sync, derive, names, assumeCommutes, applyFunctor, assumeProperty, addFold } from '../proof/session.js';
+import { sync, derive, names, assumeCommutes, assumeNothingCommutes, commuting, applyFunctor, assumeProperty, addFold } from '../proof/session.js';
 import { specification, mmb, mm1 } from '../proof/mm0.js';
 import { check } from '../proof/verify.js';
 import { statement } from '../proof/statement.js';
 import { catTex } from '../proof/words.js';
 import { canonical, live } from './state.js';
-import { makeNode, stepSlug, stepText, varsIn, dirFor, tidyInfo } from './node.js';
+import { makeNode, stepSlug, stepText, changeText, varsIn, dirFor, tidyInfo } from './node.js';
 import { getNode, childrenOf, putLocal, moveLocal, isLocal, noteSent, pathOf, urlOf, infoOf, setInfo, hasEdit, isPublished } from './store.js';
 import { watch } from './saving.js';
 import { share } from './share.js';
@@ -101,7 +101,7 @@ export function openDatabase(main) {
 
   // ---- the drawing ----
   const win = () => frame.contentWindow;
-  const ready = () => !!win()?.quiverdcCells && !!win().quiverdcDiagram && win().document.querySelector('.loading-screen')?.classList.contains('hidden') !== false;
+  const ready = () => !!win()?.quiverdcCells && !win().quiverdcLeaving && !!win().quiverdcDiagram && win().document.querySelector('.loading-screen')?.classList.contains('hidden') !== false;
   function redraw() {
     const cells = Object.values(model.cells).filter((c) => !c.gone && c.kind !== 'other');
     const objects = cells.filter((c) => c.kind === 'object'), arrows = cells.filter((c) => c.kind === 'arrow');
@@ -111,6 +111,8 @@ export function openDatabase(main) {
     order = [...objects, ...arrows].map((c) => c.id);
     for (const c of Object.values(model.cells)) c.key = null;
     expecting = true;
+    // Until the new drawing has loaded, the old one is still in the frame, and must not be taken for it.
+    if (win()) win().quiverdcLeaving = true;
     frame.src = `quiver/index.html?t=${Date.now()}#theme=${theme()}${q ? `&q=${encode(q)}` : ''}`;
   }
   onTheme(() => { if (model) redraw(); });
@@ -158,7 +160,7 @@ export function openDatabase(main) {
       const back = chain.find((x) => x.node.key === c.key);
       if (back) { say('That is a state this path was in before, so you are back at it.'); return await go(back.path, { keep: true }); }
       const next = childrenOf(path, node), there = next.find((x) => x.key === c.key);
-      if (there) return await go(path ? `${path}/${there.dir}` : there.dir, { keep: true });
+      if (there) { say(''); return await go(path ? `${path}/${there.dir}` : there.dir, { keep: true }); }
       const made = makeNode(node, model, varsIn(node, settled), 'step'), v = varsIn(made, model);
       made.slug = stepSlug(settled, live(model), (id) => v.ids[id], (cat) => v.cats[cat]);
       made.dir = dirFor(made.key, next.map((x) => x.dir));
@@ -181,10 +183,17 @@ export function openDatabase(main) {
     try { if (depth) shown = makeNode(chain.at(-2).node, model, varsIn(node, model), node.slug); } catch { shown = node; }
     const d = derive(model), next = childrenOf(path, node), forward = kept.get(FORWARD)?.[path] ?? (next.length === 1 ? (path ? `${path}/${next[0].dir}` : next[0].dir) : null);
     const link = (to, text, cls = '') => h('a', { href: urlOf(to), className: cls, textContent: text, onclick: (e) => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(to); } });
+    const inShort = (said) => said.slice(0, 3).join(' ') + (said.length > 3 ? ' …' : '');
+    // The steps that built the drawing, each by what it did.
+    const built = () => h('div', { className: 'db-built' }, h('h2', { textContent: 'How it was built' }), h('ol', {}, ...chain.slice(1).map((x, i) => {
+      const text = withMath(inShort(changeText(chain[i].node, i + 1 === depth ? shown : x.node)));
+      if (i + 1 === depth) return h('li', { className: 'is-here', ariaCurrent: 'step' }, text);
+      const a = link(x.path, ''); a.replaceChildren(text); return h('li', {}, a);
+    })));
     // A step on from here is called by what it says. Its internal name is for debug mode.
     const nextLink = (c) => {
       const to = path ? `${path}/${c.dir}` : c.dir, a = link(to, debug() ? c.slug : 'A step');
-      if (!debug()) getNode(to).then((got) => { const said = (got ? stepText(node, got.node).brief : []).filter((p) => p.head !== 'Given').flatMap((p) => p.items.map((x) => (typeof x === 'string' ? x : `${x.text} …`)).map((x) => (p.head === 'Suppose' || p.head === 'Then' ? x : `${p.head}: ${x}`))); if (said.length && mine === run) a.replaceChildren(withMath(said.slice(0, 3).join(' ') + (said.length > 3 ? ' …' : ''))); });
+      if (!debug()) getNode(to).then((got) => { if (got && mine === run) a.replaceChildren(withMath(inShort(changeText(node, got.node)))); });
       return a;
     };
     const words = h('div', {}), code = h('div', { hidden: true }), status = h('p', { className: 'db-status', role: 'status' });
@@ -208,7 +217,7 @@ export function openDatabase(main) {
       h('div', { className: 'db-count', textContent: depth ? `Step ${depth}` : 'Start' }),
       aboutBox(depth > 0),
       debug() ? h('ol', { className: 'db-path', ariaLabel: 'The path to this step' }, ...chain.map((x, i) => h('li', { style: `--d:${i}`, className: `${i === depth ? 'is-here' : ''}${isLocal(x.path) ? ' is-local' : ''}` }, i === depth ? (x.node.slug || 'db_root') : link(x.path, x.node.slug || 'db_root')))) : '',
-      words, code, unsaved.length ? saveBox(unsaved) : ''),
+      words, code, depth ? built() : '', unsaved.length ? saveBox(unsaved) : ''),
     h('ul', { className: 'nav nav-tabs db-tabs' }, tab('Words', words, code, true), tab('MetaMathZero', code, words, false)),
     h('div', { className: 'db-nav' }, backB,
       h('div', { className: 'db-steps' }, ...(next.length ? [h('h2', { textContent: 'Steps taken from here' }), h('ul', { className: 'db-next' }, ...next.map((c) => h('li', {}, nextLink(c), c.local ? h('span', { className: 'quiet', textContent: ' (not saved)' }) : '')))] : [])),
@@ -268,9 +277,18 @@ export function openDatabase(main) {
       ...(set ? [h('li', {}, h('h6', { className: 'dropdown-header', textContent: 'The diagram is in' })), h('li', { className: 'px-3 py-1' }, kind)] : []));
   }
   const readsPill = () => { const now = model.reads ?? 'proof'; return pill(KINDS[now], 'How the drawing is read', ...Object.entries(KINDS).map(([k, text]) => choice(text, k === now, () => readAs(k)))); };
+  /** Does it commute? A theorem or a definition can say so or not; in a proof it has to follow, so there it only shows. */
+  function commutesPill() {
+    const yes = commuting(model);
+    if (yes === null) return '';
+    const text = yes ? 'Commutes' : 'Non-commutative', look = `badge rounded-pill db-pill${yes ? ' is-on' : ''}`;
+    if (!model.reads) return h('span', { className: look, title: yes ? 'All paths with the same ends are equal, by what is supposed and what follows' : 'Not all paths with the same ends are known to be equal. In a proof that has to follow from something', textContent: text });
+    const fixed = yes && !model.equations.length;
+    return h('button', { type: 'button', className: look, ariaPressed: String(yes), disabled: fixed, title: fixed ? 'This follows from what is drawn' : yes ? 'Click if it need not commute' : 'Click to say that all paths with the same ends are equal', textContent: text, onclick: act(() => { if (yes) assumeNothingCommutes(model); else assumeCommutes(model); }, { again: false }) });
+  }
   function aboutBox(named) {
     const node = here().node, info = infoOf(path, node);
-    if (!named) return h('div', { className: 'db-about' }, h('div', { className: 'db-pills' }, categoryPill({}, null), readsPill()));
+    if (!named) return h('div', { className: 'db-about' }, h('div', { className: 'db-pills' }, categoryPill({}, null), readsPill(), commutesPill()));
     const set = (next) => {
       let tidy; try { tidy = tidyInfo({ ...info, ...next }); } catch (e) { say(`That cannot be saved: ${e.message}.`); return; }
       setInfo(path, tidy);
@@ -291,17 +309,18 @@ export function openDatabase(main) {
     const tags = info.tags ?? [], add = h('input', { className: 'db-pill db-add', placeholder: '+ tag', maxLength: 31, ariaLabel: 'Add a tag' });
     add.onkeydown = (e) => { if (e.key !== 'Enter') return; const t = add.value.trim().toLowerCase(); if (t && !tags.includes(t)) set({ tags: [...tags, t] }); };
     return h('div', { className: 'db-about' }, title,
-      h('div', { className: 'db-pills' }, categoryPill(info, set), readsPill(),
+      h('div', { className: 'db-pills' }, categoryPill(info, set), readsPill(), commutesPill(),
         ...tags.map((t) => h('span', { className: 'badge rounded-pill db-pill is-tag' }, t, h('button', { type: 'button', ariaLabel: `Remove the tag ${t}`, textContent: '×', onclick: () => set({ tags: tags.filter((x) => x !== t) }) }))), add));
   }
 
   // ---- the buttons ----
   const label = () => { const n = names(model); for (const c of Object.values(model.cells)) if (!c.gone && !c.label) c.label = n.get(c.id); };
   const chosen = () => { const cells = win().quiverdcCells(), byKey = new Map(Object.values(model.cells).map((c) => [c.key, c])); return win().quiverdcSelection().map((i) => byKey.get(cells[i].key)).filter(Boolean); };
-  const act = (fn) => async () => {
+  // again: the drawing itself changes, so Quiver has to load it again.
+  const act = (fn, { again = true } = {}) => async () => {
     if (busy || !ready() || expecting) return say('The editor is still loading.');
     sync(model, drawnNow());
-    try { if (fn() !== false) { changedAt = 0; redraw(); await moved(); } } catch (e) { say(e.message); }
+    try { if (fn() !== false) { changedAt = 0; if (again) redraw(); await moved(); } } catch (e) { say(e.message); }
   };
   const oneArrow = () => { const [f, ...more] = chosen().filter((c) => c.kind === 'arrow'); return f && !more.length ? f : null; };
   const compose = act(() => {
@@ -312,7 +331,6 @@ export function openDatabase(main) {
     const id = model.next++;
     model.cells[id] = { id, key: null, kind: 'arrow', cat: f.cat, src: f.src, tgt: g.tgt, label: `${g.label} \\circ ${f.label}`, ...(f.src === g.tgt ? {} : { options: [0, { curve: 3 }] }) };
   });
-  const commute = act(() => { label(); if (!assumeCommutes(model)) { say('There are no new parallel paths to make equal.'); return false; } });
   // Taking a functor: a window asks for the details, and says there what is wrong with them.
   const functor = () => {
     if (busy || !ready() || expecting) return say('The editor is still loading.');
@@ -331,14 +349,14 @@ export function openDatabase(main) {
     });
   };
   // How the drawing is read: as assumptions and a proof, or as one theorem or definition with nothing proved.
-  const readAs = (kind) => act(() => { if (kind === 'proof') delete model.reads; else model.reads = kind; })();
+  const readAs = (kind) => act(() => { if (kind === 'proof') delete model.reads; else model.reads = kind; }, { again: false })();
   const suppose = (kind) => act(() => { const f = oneArrow(); if (!f) { say('Select one arrow.'); return false; } label(); assumeProperty(model, kind, f.id); });
   const fold = act(() => { const f = oneArrow(); if (!f) { say('Select one arrow: the algebra to fold into.'); return false; } label(); if (!addFold(model, f.id)) { say('That arrow is drawn already.'); return false; } });
 
   main.replaceChildren(h('div', { className: 'db' },
     h('div', { className: 'db-draw' },
       said, frame,
-      h('div', { className: 'db-actions' }, button('Take functor', functor, 'primary'), button('Compose', compose), button('Make it commute', commute),
+      h('div', { className: 'db-actions' }, button('Take functor', functor, 'primary'), button('Compose', compose),
         h('div', { className: 'dropup' }, h('button', { type: 'button', className: 'btn btn-sm btn-outline-primary dropdown-toggle', textContent: 'Suppose', 'aria-expanded': 'false', 'data-bs-toggle': 'dropdown' }),
           h('ul', { className: 'dropdown-menu' }, choice('it is monic', false, suppose('mono')), choice('it is epic', false, suppose('epi')), choice('it is an initial algebra', false, suppose('initial')), choice('fold into it', false, fold))))),
     panel));

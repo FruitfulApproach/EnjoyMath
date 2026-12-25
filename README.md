@@ -47,7 +47,7 @@ This gives the rules of the trie:
 | --- | --- |
 | Add an object or an arrow | an assumption: “$X$ is an object of $\mathcal{C}$” |
 | Name an arrow `g \circ f`, or press Compose | the composite, which exists because the two compose |
-| Make it commute | assume that parallel paths are equal |
+| The **Commutes** / **Non-commutative** pill | say that all paths with the same ends are equal, or take that back. Only a theorem or a definition can say so; read as a proof, the pill shows whether it follows |
 | Take functor | assume a functor, and construct the image. The window asks how it is written on objects and on arrows, with a point for what it is applied to: `F(.)`, `F.`, or `Hom(., X)` with `\circ .`, which reverses arrows |
 | Draw a vee tail, two heads or a hook | the arrow is monic, epic or an inclusion |
 | Draw it dashed or dotted | “there is”, or “suppose there is” |
