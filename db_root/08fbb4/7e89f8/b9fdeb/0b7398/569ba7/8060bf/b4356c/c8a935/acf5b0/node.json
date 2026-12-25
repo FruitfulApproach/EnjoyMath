@@ -157,6 +157,9 @@
  "children": [],
  "info": {
   "title": "Compatible arrows compose",
-  "category": "Any category"
+  "category": "Any category",
+  "tags": [
+   "axiom"
+  ]
  }
 }
