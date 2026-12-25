@@ -24,5 +24,11 @@
   "english": []
  },
  "theorem": null,
- "children": []
+ "children": [
+  {
+   "dir": "08fbb4",
+   "slug": "read_as_definition",
+   "key": "08fbb435ee91df6b78e6295e"
+  }
+ ]
 }

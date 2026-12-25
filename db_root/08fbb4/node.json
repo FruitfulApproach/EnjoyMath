@@ -1,0 +1,36 @@
+{
+ "v": 1,
+ "key": "08fbb435ee91df6b78e6295e",
+ "dir": "08fbb4",
+ "slug": "read_as_definition",
+ "vars": {
+  "cats": [],
+  "ids": {}
+ },
+ "n": 0,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [],
+  "current": "C",
+  "cells": {},
+  "next": 1,
+  "equations": [],
+  "functors": [],
+  "log": [],
+  "reads": "definition"
+ },
+ "step": {
+  "mm0": "-- nothing is stated",
+  "english": [
+   {
+    "head": "It says",
+    "items": [
+     "Nothing yet: a definition needs a dotted or a dashed arrow."
+    ]
+   }
+  ]
+ },
+ "theorem": null,
+ "children": []
+}
