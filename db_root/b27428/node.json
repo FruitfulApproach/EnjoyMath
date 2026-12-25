@@ -1,0 +1,60 @@
+{
+ "v": 1,
+ "key": "b274287b045b3fc6bbcb6e6b",
+ "dir": "b27428",
+ "slug": "object_(1)_in_(0)",
+ "vars": {
+  "cats": [
+   0
+  ],
+  "ids": {
+   "1": 1
+  }
+ },
+ "n": 2,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [
+   "C"
+  ],
+  "current": "C",
+  "cells": {
+   "1": {
+    "id": 1,
+    "key": null,
+    "kind": "object",
+    "label": "X",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 0
+   }
+  },
+  "next": 2,
+  "equations": [],
+  "functors": [],
+  "log": []
+ },
+ "step": {
+  "mm0": "-- assumed\n(h: $ cat C $)\n(h: $ obj X C $)",
+  "english": [
+   {
+    "head": "Suppose",
+    "items": [
+     "$\\mathcal{C}$ is a category.",
+     "$X$ is an object of $\\mathcal{C}$."
+    ]
+   }
+  ]
+ },
+ "theorem": null,
+ "children": [
+  {
+   "dir": "44617c",
+   "slug": "object_(2)_in_(0)+arrow_(3)_from_(1)_to_(2)",
+   "key": "44617c127295372a9bef5123"
+  }
+ ]
+}

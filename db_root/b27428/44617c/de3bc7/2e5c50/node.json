@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "key": "2e5c50f82179a986d00dab5c",
+ "dir": "2e5c50",
+ "slug": "arrow_(5)_from_(4)_to_(1)",
+ "vars": {
+  "cats": [
+   0
+  ],
+  "ids": {
+   "1": 4,
+   "2": 1,
+   "3": 2,
+   "4": 5,
+   "5": 3
+  }
+ },
+ "n": 6,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [
+   "C"
+  ],
+  "current": "C",
+  "cells": {
+   "1": {
+    "id": 1,
+    "key": null,
+    "kind": "object",
+    "label": "X",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 0
+   },
+   "2": {
+    "id": 2,
+    "key": null,
+    "kind": "object",
+    "label": "X",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 1
+   },
+   "3": {
+    "id": 3,
+    "key": null,
+    "kind": "object",
+    "label": "Y",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 1,
+    "y": 1
+   },
+   "4": {
+    "id": 4,
+    "key": null,
+    "kind": "arrow",
+    "label": "g",
+    "cat": "C",
+    "src": 1,
+    "tgt": 2,
+    "x": 0,
+    "y": 0
+   },
+   "5": {
+    "id": 5,
+    "key": null,
+    "kind": "arrow",
+    "label": "f",
+    "cat": "C",
+    "src": 2,
+    "tgt": 3,
+    "x": 0,
+    "y": 0
+   }
+  },
+  "next": 6,
+  "equations": [],
+  "functors": [],
+  "log": []
+ },
+ "step": {
+  "mm0": "-- assumed\n(h: $ hom g X X_2 C $)",
+  "english": [
+   {
+    "head": "Suppose",
+    "items": [
+     "$g : X \\to X$ is a morphism of $\\mathcal{C}$."
+    ]
+   }
+  ]
+ },
+ "theorem": null,
+ "children": [
+  {
+   "dir": "47e7e6",
+   "slug": "arrow_(6)_from_(4)_to_(2)",
+   "key": "47e7e656828504f0f33ea13a"
+  }
+ ]
+}

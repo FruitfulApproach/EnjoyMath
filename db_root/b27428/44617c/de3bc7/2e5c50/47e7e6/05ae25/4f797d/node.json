@@ -1,0 +1,149 @@
+{
+ "v": 1,
+ "key": "4f797da04b45f8ed9ca052e9",
+ "dir": "4f797d",
+ "slug": "read_as_statement",
+ "vars": {
+  "cats": [
+   0
+  ],
+  "ids": {
+   "1": 4,
+   "2": 1,
+   "3": 2,
+   "4": 6,
+   "5": 3,
+   "6": 5
+  }
+ },
+ "n": 7,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [
+   "C"
+  ],
+  "current": "C",
+  "cells": {
+   "1": {
+    "id": 1,
+    "key": null,
+    "kind": "object",
+    "label": "X",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 0
+   },
+   "2": {
+    "id": 2,
+    "key": null,
+    "kind": "object",
+    "label": "X",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 1
+   },
+   "3": {
+    "id": 3,
+    "key": null,
+    "kind": "object",
+    "label": "Y",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 1,
+    "y": 1
+   },
+   "4": {
+    "id": 4,
+    "key": null,
+    "kind": "arrow",
+    "label": "g",
+    "cat": "C",
+    "src": 1,
+    "tgt": 3,
+    "x": 0,
+    "y": 0,
+    "options": [
+     1
+    ]
+   },
+   "5": {
+    "id": 5,
+    "key": null,
+    "kind": "arrow",
+    "label": "f",
+    "cat": "C",
+    "src": 2,
+    "tgt": 3,
+    "x": 0,
+    "y": 0
+   },
+   "6": {
+    "id": 6,
+    "key": null,
+    "kind": "arrow",
+    "label": "1_X",
+    "cat": "C",
+    "src": 1,
+    "tgt": 2,
+    "x": 0,
+    "y": 0,
+    "options": [
+     2,
+     {
+      "style": {
+       "body": {
+        "name": "dotted"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "next": 7,
+  "equations": [],
+  "functors": [],
+  "log": [],
+  "reads": "statement"
+ },
+ "step": {
+  "mm0": "def says (C X Y g f: set) {.X_2 .f_1_X: set}: wff =\n$ im (an (cat C) (an (obj X C) (an (obj X_2 C) (an (obj Y C) (an (hom g X Y C) (hom f X_2 Y C)))))) (ex f_1_X (hom f_1_X X X_2 C)) $;",
+  "english": [
+   {
+    "head": "Given",
+    "items": [
+     "$\\mathcal{C}$ is a category.",
+     "$X$ is an object of $\\mathcal{C}$.",
+     "$X$ is an object of $\\mathcal{C}$.",
+     "$Y$ is an object of $\\mathcal{C}$.",
+     "$g : X \\to Y$ is a morphism of $\\mathcal{C}$.",
+     "$f : X \\to Y$ is a morphism of $\\mathcal{C}$."
+    ]
+   },
+   {
+    "head": "It says",
+    "items": [
+     {
+      "text": "there is $1_X$ such that",
+      "items": [
+       "$1_X : X \\to X$ is a morphism of $\\mathcal{C}$."
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "theorem": null,
+ "children": [
+  {
+   "dir": "476ed1",
+   "slug": "change_(6)",
+   "key": "476ed197b3bc47111b262219"
+  }
+ ]
+}

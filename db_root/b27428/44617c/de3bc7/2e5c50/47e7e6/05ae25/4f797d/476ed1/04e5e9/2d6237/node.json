@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "key": "2d623755fe614d1a355db78a",
+ "dir": "2d6237",
+ "slug": "read_as_definition",
+ "vars": {
+  "cats": [
+   0
+  ],
+  "ids": {
+   "1": 1,
+   "2": 4,
+   "3": 2,
+   "4": 3,
+   "5": 6,
+   "6": 5
+  }
+ },
+ "n": 7,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [
+   "C"
+  ],
+  "current": "C",
+  "cells": {
+   "1": {
+    "id": 1,
+    "key": null,
+    "kind": "object",
+    "label": "X",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 1
+   },
+   "2": {
+    "id": 2,
+    "key": null,
+    "kind": "object",
+    "label": "X",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 0
+   },
+   "3": {
+    "id": 3,
+    "key": null,
+    "kind": "object",
+    "label": "Y",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 1,
+    "y": 1
+   },
+   "4": {
+    "id": 4,
+    "key": null,
+    "kind": "arrow",
+    "label": "f",
+    "cat": "C",
+    "src": 1,
+    "tgt": 3,
+    "x": 0,
+    "y": 0,
+    "options": [
+     2
+    ]
+   },
+   "5": {
+    "id": 5,
+    "key": null,
+    "kind": "arrow",
+    "label": "f",
+    "cat": "C",
+    "src": 2,
+    "tgt": 3,
+    "x": 0,
+    "y": 0,
+    "dashed": true,
+    "options": [
+     1,
+     {
+      "style": {
+       "body": {
+        "name": "dashed"
+       }
+      }
+     }
+    ]
+   },
+   "6": {
+    "id": 6,
+    "key": null,
+    "kind": "arrow",
+    "label": "1_X",
+    "cat": "C",
+    "src": 2,
+    "tgt": 1,
+    "x": 0,
+    "y": 0,
+    "options": [
+     2,
+     {
+      "style": {
+       "body": {
+        "name": "dotted"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "next": 7,
+  "equations": [
+   {
+    "l": [
+     5
+    ],
+    "r": [
+     6,
+     4
+    ]
+   }
+  ],
+  "functors": [],
+  "log": [],
+  "reads": "definition"
+ },
+ "step": {
+  "mm0": "def defined (C X f_1_X: set) {.X_2 .Y .f .f_2: set}: wff =\n$ an (cat C) (an (obj X C) (an (obj X_2 C) (an (hom f_1_X X_2 X C) (al Y (al f (im (an (obj Y C) (hom f X Y C)) (ex f_2 (an (hom f_2 X_2 Y C) (eq f_2 (comp C f f_1_X)))))))))) $;",
+  "english": [
+   {
+    "head": "Given",
+    "items": [
+     "$\\mathcal{C}$ is a category.",
+     "$X$ is an object of $\\mathcal{C}$.",
+     "$X$ is an object of $\\mathcal{C}$.",
+     "$1_X : X \\to X$ is a morphism of $\\mathcal{C}$."
+    ]
+   },
+   {
+    "head": "This is defined to mean",
+    "items": [
+     {
+      "text": "for every $Y$, $f$",
+      "items": [
+       {
+        "text": "if",
+        "items": [
+         "$Y$ is an object of $\\mathcal{C}$.",
+         "$f : X \\to Y$ is a morphism of $\\mathcal{C}$."
+        ]
+       },
+       {
+        "text": "then there is $f$ such that",
+        "items": [
+         "$f : X \\to Y$ is a morphism of $\\mathcal{C}$.",
+         "$f = f \\circ 1_X$."
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "theorem": null,
+ "children": [],
+ "info": {
+  "title": "Right identity $1_X$ exists for any object $X$.",
+  "category": "Any category",
+  "tags": [
+   "axiom",
+   "category"
+  ]
+ }
+}

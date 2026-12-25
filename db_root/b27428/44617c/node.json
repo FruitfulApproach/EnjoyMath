@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "key": "44617c127295372a9bef5123",
+ "dir": "44617c",
+ "slug": "object_(2)_in_(0)+arrow_(3)_from_(1)_to_(2)",
+ "vars": {
+  "cats": [
+   0
+  ],
+  "ids": {
+   "1": 1,
+   "2": 2,
+   "3": 3
+  }
+ },
+ "n": 4,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [
+   "C"
+  ],
+  "current": "C",
+  "cells": {
+   "1": {
+    "id": 1,
+    "key": null,
+    "kind": "object",
+    "label": "X",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 0
+   },
+   "2": {
+    "id": 2,
+    "key": null,
+    "kind": "object",
+    "label": "Y",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 1,
+    "y": 0
+   },
+   "3": {
+    "id": 3,
+    "key": null,
+    "kind": "arrow",
+    "label": "f",
+    "cat": "C",
+    "src": 1,
+    "tgt": 2,
+    "x": 0,
+    "y": 0
+   }
+  },
+  "next": 4,
+  "equations": [],
+  "functors": [],
+  "log": []
+ },
+ "step": {
+  "mm0": "-- assumed\n(h: $ obj Y C $)\n(h: $ hom f X Y C $)",
+  "english": [
+   {
+    "head": "Suppose",
+    "items": [
+     "$Y$ is an object of $\\mathcal{C}$.",
+     "$f : X \\to Y$ is a morphism of $\\mathcal{C}$."
+    ]
+   }
+  ]
+ },
+ "theorem": null,
+ "children": [
+  {
+   "dir": "de3bc7",
+   "slug": "object_(4)_in_(0)",
+   "key": "de3bc72bd61f4a4b8a1f8e9d"
+  }
+ ]
+}
