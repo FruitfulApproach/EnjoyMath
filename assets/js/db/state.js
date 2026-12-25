@@ -45,7 +45,7 @@ export function live(m) {
   }
   const used = new Set([...Object.values(cells).map((c) => c.cat), ...fs.flatMap((F) => [F.from, F.to])]);
   const categories = [...m.categories.filter((c) => used.has(c)), ...[...used].filter((c) => !m.categories.includes(c))];
-  return { version: 1, title: m.title ?? '', categories, current: m.current, cells, next: m.next, equations, functors: fs, ...(properties.length && { properties }), log: [] };
+  return { version: 1, title: m.title ?? '', categories, current: m.current, cells, next: m.next, equations, functors: fs, ...(properties.length && { properties }), ...(m.reads === 'statement' && { reads: 'statement' }), log: [] };
 }
 
 /** The state as a graph: the vertices that carry a name (main), their edges, and the equations. m is live. */
@@ -81,17 +81,18 @@ function structure(m) {
   for (const F of m.functors) { edge(F.id, `cat ${F.from}`, 'dom'); edge(F.id, `cat ${F.to}`, 'cod'); }
   for (const P of m.properties ?? []) { edge(P.id, P.of, 'of'); if (P.F !== undefined) edge(P.id, P.F, 'F'); }
   const eqs = m.equations.map((q) => [q.l.map((id) => at.get(id)), q.r.map((id) => at.get(id))]);
-  return { main, edges, eqs, at };
+  return { main, edges, eqs, at, reads: m.reads === 'statement' ? 'statement' : 'proof' };
 }
 
 const sideText = (side, place) => side.map((v) => pad(place[v])).join('.');
 /** The encoding of a structure when vertex v is given place[v]. */
-function encode({ main, edges, eqs }, place) {
+// How the drawing is read, as a proof or as one statement, is part of the state.
+function encode({ main, edges, eqs, reads }, place) {
   const colours = Array(main.length);
   main.forEach((x, v) => { colours[place[v]] = x.colour; });
   const es = edges.map(([s, t, l]) => `${pad(place[s])}>${pad(place[t])}:${l}`).sort();
   const qs = eqs.map(([l, r]) => [sideText(l, place), sideText(r, place)].sort().join('=')).sort();
-  return `${colours.join(';')}#${es.join(';')}#${qs.join(';')}`;
+  return `${reads === 'statement' ? 'statement#' : ''}${colours.join(';')}#${es.join(';')}#${qs.join(';')}`;
 }
 export const keyOf = (enc) => sha256(enc).slice(0, 24);
 
@@ -136,7 +137,7 @@ export function canonical(m) {
   const functors = lm.functors.map((F) => ({ id: map[F.id], name: F.name, from: F.from, to: F.to })).sort(byId);
   const properties = (lm.properties ?? []).map((P) => ({ id: map[P.id], kind: P.kind, of: map[P.of], ...(P.F !== undefined && { F: map[P.F] }) })).sort(byId);
   const sorted = Object.fromEntries(Object.values(cells).sort(byId).map((c) => [c.id, c]));
-  const model = { version: 1, title: '', categories, current: categories[0] ?? 'C', cells: sorted, next, equations, functors, ...(properties.length && { properties }), log: [] };
+  const model = { version: 1, title: '', categories, current: categories[0] ?? 'C', cells: sorted, next, equations, functors, ...(properties.length && { properties }), ...(lm.reads && { reads: lm.reads }), log: [] };
   return { key: keyOf(enc), enc, model, map, cats };
 }
 const side2 = (q) => `${q.l.map(pad).join('.')}=${q.r.map(pad).join('.')}`;

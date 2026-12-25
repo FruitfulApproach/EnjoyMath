@@ -6,7 +6,9 @@
 //   slug      the step in words, with variables written (0), (1), … in the order the path met them
 //   vars, n   which variable each category and each cell of the model is; n is how many the path has met
 //   model     the state, numbered canonically, with the names and layout of whoever drew it first
-//   step      what the step added or took away: as MM0, and the same in English
+//   step      what the step added or took away: as MM0, and the same in English. English is headed lists; an
+//             item is a sentence, or {text, items} for what hangs under it. A drawing read as a statement
+//             says the whole statement here
 //   theorem   what the state proves, as MM1, if it proves anything
 //   children  [{dir, slug, key}]
 import { derive } from '../proof/session.js';
@@ -14,6 +16,7 @@ import { show, mm1 } from '../proof/mm0.js';
 import { sentence } from '../proof/words.js';
 import { styleOf } from '../proof/styles.js';
 import { validateModel } from '../proof/saved.js';
+import { statement } from '../proof/statement.js';
 import { canonical, skeleton, live } from './state.js';
 
 export const SLUG = /^[a-z0-9_()+~-]{1,80}$/;
@@ -56,6 +59,12 @@ function inNamesOf(parent, child) {
 
 /** What a step added and took away, as MM0 and in English. Both come from the same expressions. */
 export function stepText(parent, child) {
+  // Read as a statement, a node says the whole of it, and proves nothing.
+  if (child.model.reads === 'statement') {
+    const said = statement(child.model);
+    return said ? { mm0: said.mm0, english: said.english, problems: [], theorem: null }
+      : { mm0: '-- nothing is stated', english: [{ head: 'It says', items: ['Nothing yet: a statement needs a dotted or a dashed arrow.'] }], problems: [], theorem: null };
+  }
   const after = derive(child.model), before = parent ? derive(inNamesOf(parent, child)) : { assumed: [], goals: [] };
   const diff = (now, was) => { const had = new Set(was.map((e) => show(e))); return now.filter((e) => !had.has(show(e))); };
   const parts = [
@@ -161,6 +170,7 @@ export function stepSlug(before, after, v, vcat) {
   for (const c of Object.values(after.cells)) if (before.cells[c.id] && look(before, d0, before.cells[c.id]) !== look(after, d1, c)) parts.push(`change_${n(v(c.id))}`);
   if (after.equations.length > before.equations.length && !removed.length) parts.push('commutes');
   else if (after.equations.length < before.equations.length && !removed.length) parts.push('no_longer_commutes');
+  if ((before.reads ?? 'proof') !== (after.reads ?? 'proof')) parts.push(`read_as_${after.reads ?? 'proof'}`);
   let slug = parts.join('+') || 'change';
   if (slug.length > 72) slug = `${slug.slice(0, 60).replace(/[+_(]+$/, '')}_etc`;
   return slug;

@@ -125,3 +125,4 @@ body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; 
 .settings-menu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 20; width: 17rem; padding: .75rem 1rem; background: var(--bs-body-bg); color: var(--quiverdc-ink); border: 1px solid var(--quiverdc-rule); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
 .settings-menu .form-check-label { display: inline-flex; align-items: center; gap: .4rem; font-weight: 500; } .settings-menu .quiet { margin-top: .35rem; }
 .site-bar .theme-toggle { order: 1; margin-left: auto; } .site-bar .settings { order: 2; margin-left: .6rem; }
+.db-tools .form-select { width: auto; }

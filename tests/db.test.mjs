@@ -153,3 +153,34 @@ test('the database on disk is sound', async () => {
   const { snapshot } = await import('../tools/db.mjs');
   assert.deepEqual((await check(snapshot())).errors, []);
 });
+
+test('a drawing read as a statement: dotted is there is, solid is for every, dashed is there is', async () => {
+  const { statement } = await import('../assets/js/proof/statement.js');
+  const S = (key, label, source, target, body) => ({ ...A(key, label, source, target, [0, { style: { body: { name: body } } }]), dashed: body === 'dashed' });
+  // The product of A and B.
+  const cells = [O(1, 'A \\times B'), O(2, 'B', 1), O(3, 'A', 0, 1), O(4, 'X', -1, -1), S(5, '\\pi_B', 1, 2, 'dotted'), S(6, '\\pi_A', 1, 3, 'dotted'), A(7, 'f', 4, 3), A(8, 'g', 4, 2), S(9, '\\exists! u', 4, 1, 'dashed')];
+  const m = drawn(cells), id = (l) => Object.values(m.cells).find((c) => c.label === l).id;
+  m.equations.push({ l: [id('\\exists! u'), id('\\pi_A')], r: [id('f')] }, { l: [id('\\exists! u'), id('\\pi_B')], r: [id('g')] });
+  const proof = canonical(m).key;
+  m.reads = 'statement';
+  assert.notEqual(canonical(m).key, proof, 'how it is read is part of the state');
+  const s = statement(m);
+  assert.deepEqual(s.free, ['C', 'A_times_B', 'B', 'A']);
+  assert.match(s.mm0, /^def says \(C A_times_B B A: set\) \{\.pi_B \.pi_A \.X \.f \.g \.u \.u_1 \.u_2: set\}: wff =\n\$ im \(an \(cat C\)/);
+  assert.match(s.mm0, /\(ex pi_B \(ex pi_A .*\(al X \(al f \(al g \(im .*\(ex u .*\(al u_1 \(al u_2 \(im .*\(eq u_1 u_2\)/);
+  const [given, says] = s.english, there = says.items[0], every = there.items.at(-1);
+  assert.equal(given.head, 'Given'); assert.equal(given.items.length, 4);
+  assert.equal(there.text, 'there are $\\pi_B$, $\\pi_A$ such that');
+  assert.equal(every.text, 'for every $X$, $f$, $g$');
+  assert.deepEqual(every.items[1], { text: 'then there is exactly one $u$ such that', items: ['$u : X \\to A \\times B$ is a morphism of $\\mathcal{C}$.', '$\\pi_A \\circ u = f$.', '$\\pi_B \\circ u = g$.'] });
+  // It is a node like any other, with the statement as its text and no theorem.
+  const node = makeNode(rootNode(), m, { ids: {}, cats: {}, n: 0 }, 'product');
+  checkNode(rootNode(), node);
+  assert.equal(node.theorem, null); assert.equal(node.model.reads, 'statement'); assert.equal(node.step.mm0, statement(node.model).mm0);
+  const files = emptyTrie(), { changes } = planSteps(files, [{ at: '', slug: 'product', model: node.model, vars: node.vars, n: node.n }]);
+  for (const c of changes) files.set(c.path, c.after);
+  assert.deepEqual((await check(files)).errors, []);
+  assert.match(requestText('x', { changes, placed: ['p'] }, files, false, 'https://x.github.io/Q/'), / {6}- for every .*:\n {8}- if:/);
+  // Nothing dotted or dashed: nothing is stated.
+  assert.equal(statement(drawn(square())), null);
+});

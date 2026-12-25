@@ -9,7 +9,7 @@ A static site: a database of commutative diagrams as a trie of folders (`db_root
 
 ## Commands
 - `node tools/serve.mjs`: http://localhost:8000/QuiverDC/
-- `npm test` (26 passing), `node tools/db.mjs check`
+- `npm test` (27 passing), `node tools/db.mjs check`
 - Pushing to `main` tests, checks the database and publishes (`.github/workflows/pages.yml`).
 
 ## Working rules
@@ -25,7 +25,7 @@ A static site: a database of commutative diagrams as a trie of folders (`db_root
 - `assets/js/db/canon.js`: canonical form of a coloured graph. `state.js`: a drawing as such a graph, and its canonical model.
 - `assets/js/db/node.js`: a node, its step as MM0 and English, its folder name. `trie.js`: planning and checking the trie, on a Map of files.
 - `assets/js/db/page.js`: the page. `store.js`: nodes from disk and from this browser. `share.js`, `issue.js`: proposals.
-- `assets/js/proof/`: QuiverDC's logic, unchanged except that `derive` also returns `assumed` and `texOf`.
+- `assets/js/proof/`: QuiverDC's logic, unchanged except that `derive` also returns `assumed` and `texOf`. `statement.js` is new: a drawing read as one formula (dotted: there is; solid: for every; dashed: there is), nothing proved. A model with `reads: 'statement'` is a different state from the same drawing read as a proof.
 - `tools/db.mjs`, `tools/proposals.mjs`, `tools/serve.mjs`; `tests/db.test.mjs`.
 
 ## Open items

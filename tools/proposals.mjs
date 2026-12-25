@@ -40,6 +40,7 @@ export async function plan(files, proposal) {
   if (errors.length) throw new Refusal(`the database would be wrong afterwards: ${errors[0].path}: ${errors[0].why}`);
   return { changes, placed };
 }
+const bullets = (items, pad) => items.flatMap((x) => (typeof x === 'string' ? [`${pad}- ${x.replaceAll('@', '')}`] : [`${pad}- ${String(x.text).replaceAll('@', '')}:`, ...bullets(x.items, `${pad}  `)]));
 export function requestText(body, { changes, placed }, files, edited, site) {
   const code = codeOf(body), say = edited ? `okay ${code}` : 'okay', lines = [marker(code)];
   if (edited) lines.push('**This issue was edited after it was opened.** This is the change as it stands now.', '');
@@ -49,7 +50,7 @@ export function requestText(body, { changes, placed }, files, edited, site) {
     lines.push(`This would add ${fresh.length} ${fresh.length === 1 ? 'step' : 'steps'} to the database:`, '');
     for (const c of fresh) {
       const node = JSON.parse(c.after), path = c.path.slice(ROOT.length + 1, -'/node.json'.length);
-      lines.push(`- [\`${node.slug}\`](${site}db/${path.split('/').map(encodeURIComponent).join('/')}/)`, ...node.step.english.flatMap((p) => [`  - ${p.head}:`, ...p.items.map((x) => `    - ${x.replaceAll('@', '')}`)]));
+      lines.push(`- [\`${node.slug}\`](${site}db/${path.split('/').map(encodeURIComponent).join('/')}/)`, ...node.step.english.flatMap((p) => [`  - ${p.head}:`, ...bullets(p.items, '    ')]));
     }
     lines.push('', `It ends at \`${placed.at(-1)}\`. Every node was worked out again from its drawing, and every proof passed the MM0 verifier.`, '', `A collaborator can reply **${say}** to publish it, or **no** to close it. Replying to the email works too.`);
   }

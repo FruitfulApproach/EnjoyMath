@@ -90,3 +90,7 @@ node tools/db.mjs check
 ## Licence
 
 MIT, see [LICENSE](LICENSE). The copy of Quiver in `quiver/` is MIT, by its own authors. `mm0/verifier/` is from Metamath Zero and is public domain (CC0).
+
+## Reading a drawing as a statement
+
+"Read as: a statement" above the editor makes the drawing say one formula, with nothing proved and no verifier asked. A dotted arrow is "there is", a solid one after it is "for every", and a dashed one after that is "there is" (with `!` in its label: exactly one). The objects that the dotted arrows run between are given. For example, dotted projections out of `A × B`, solid `f : X → A` and `g : X → B`, and a dashed `∃! u : X → A × B` with both triangles commuting, say that `A × B` is a product. The MM0 is a `def says … : wff`; the English is nested bullets. A drawing read this way is a different state from the same drawing read as a proof.

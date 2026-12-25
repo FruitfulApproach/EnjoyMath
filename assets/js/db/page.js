@@ -151,18 +151,20 @@ export function openDatabase(main) {
     // A step on from here is called by what it says. Its internal name is for debug mode.
     const nextLink = (c) => {
       const to = path ? `${path}/${c.dir}` : c.dir, a = link(to, debug() ? c.slug : 'A step');
-      if (!debug()) getNode(to).then((got) => { const said = got?.node.step.english.flatMap((p) => p.items.map((x) => (p.head === 'Suppose' || p.head === 'Then' ? x : `${p.head}: ${x}`))) ?? []; if (said.length && mine === run) a.replaceChildren(withMath(said.slice(0, 3).join(' ') + (said.length > 3 ? ' …' : ''))); });
+      if (!debug()) getNode(to).then((got) => { const said = got?.node.step.english.filter((p) => p.head !== 'Given').flatMap((p) => p.items.map((x) => (typeof x === 'string' ? x : `${x.text} …`)).map((x) => (p.head === 'Suppose' || p.head === 'Then' ? x : `${p.head}: ${x}`))) ?? []; if (said.length && mine === run) a.replaceChildren(withMath(said.slice(0, 3).join(' ') + (said.length > 3 ? ' …' : ''))); });
       return a;
     };
     const words = h('div', {}), code = h('div', { hidden: true }), status = h('p', { className: 'db-status', role: 'status' });
-    const bullets = (list) => h('ul', {}, ...list.map((x) => h('li', {}, withMath(x))));
+    const bullets = (list) => h('ul', {}, ...list.map((x) => (typeof x === 'string' ? h('li', {}, withMath(x)) : h('li', {}, withMath(`${x.text}:`), bullets(x.items)))));
+    const stated = model.reads === 'statement';
+    reads.value = stated ? 'statement' : 'proof';
     words.append(...(shown.step.english.length ? shown.step.english.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]) : [h('p', { textContent: depth ? 'This step changes nothing that the logic reads.' : 'Nothing is drawn yet. Double-click the grid to add an object; drag from one object to another to draw an arrow.' })]),
-      ...d.problems.map((p) => h('p', { className: 'alert alert-warning py-2' }, withMath(p))),
+      ...(stated ? [] : d.problems).map((p) => h('p', { className: 'alert alert-warning py-2' }, withMath(p))),
       h('details', {}, h('summary', { textContent: 'Everything so far' }),
         h('h3', { textContent: 'Supposed:' }), bullets(assumptions(d.assumed, d.texOf).map((x) => `${x}.`)),
         ...(d.goals.length ? [h('h3', { textContent: 'Shown:' }), bullets(d.goals.map((g) => `${sentence(g, d.texOf)}.`))] : [])));
-    code.append(h('h3', { textContent: 'This step' }), h('pre', { textContent: shown.step.mm0 || '-- nothing' }),
-      ...(d.theorem ? [h('h3', { textContent: 'What the diagram proves (MM1)' }), h('pre', { textContent: mm1(d.theorem) }), status] : [h('p', { className: 'quiet', textContent: 'Nothing is proven yet: everything drawn is an assumption.' })]));
+    code.append(h('h3', { textContent: stated ? 'The statement' : 'This step' }), h('pre', { textContent: shown.step.mm0 || '-- nothing' }),
+      ...(stated ? [h('p', { className: 'quiet', textContent: 'Read as a statement: nothing is proved, and the MM0 verifier is not asked.' })] : d.theorem ? [h('h3', { textContent: 'What the diagram proves (MM1)' }), h('pre', { textContent: mm1(d.theorem) }), status] : [h('p', { className: 'quiet', textContent: 'Nothing is proven yet: everything drawn is an assumption.' })]));
     const tab = (text, on, off, active) => { const b = h('button', { type: 'button', className: `nav-link${active ? ' active' : ''}`, textContent: text, onclick: () => { on.hidden = false; off.hidden = true; b.closest('ul').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b)); } }); return h('li', { className: 'nav-item' }, b); };
     const unsaved = chain.filter((x) => isLocal(x.path));
     const backB = button('‹ Back', () => go(parentOf(path))), fwdB = button('Forward ›', () => forward && go(forward));
@@ -174,7 +176,7 @@ export function openDatabase(main) {
       words, code,
       next.length ? h('div', {}, h('h2', { textContent: 'Steps taken from here' }), h('ul', { className: 'db-next' }, ...next.map((c) => h('li', {}, nextLink(c), c.local ? h('span', { className: 'quiet', textContent: ' (not saved)' }) : '')))) : '',
       unsaved.length ? saveBox(unsaved) : '');
-    if (d.theorem) {
+    if (d.theorem && !stated) {
       status.textContent = 'Checking…';
       check(specification(d.theorem), mmb(d.theorem)).then((ok) => { if (mine !== run) return; status.textContent = ok ? '✓ Checked by the MM0 verifier' : '✗ The MM0 verifier does not accept this. Please report it.'; status.className = `db-status ${ok ? 'is-ok' : 'is-bad'}`; }, () => { if (mine === run) status.textContent = 'The verifier could not be loaded.'; });
     }
@@ -220,6 +222,9 @@ export function openDatabase(main) {
     label();
     if (!applyFunctor(model, { name, from, to, chosen: picked.map((c) => c.id) }).length) { say('There is nothing new to apply it to.'); return false; }
   });
+  // How the drawing is read: as assumptions and a proof, or as one statement with nothing proved.
+  const reads = h('select', { className: 'form-select form-select-sm', ariaLabel: 'How the drawing is read' }, h('option', { value: 'proof', textContent: 'a proof' }), h('option', { value: 'statement', textContent: 'a statement' }));
+  reads.onchange = act(() => { if (reads.value === 'statement') model.reads = 'statement'; else delete model.reads; });
   const suppose = (kind) => act(() => { const f = oneArrow(); if (!f) { say('Select one arrow.'); return false; } label(); assumeProperty(model, kind, f.id); });
   const fold = act(() => { const f = oneArrow(); if (!f) { say('Select one arrow: the algebra to fold into.'); return false; } label(); if (!addFold(model, f.id)) { say('That arrow is drawn already.'); return false; } });
 
@@ -228,7 +233,7 @@ export function openDatabase(main) {
       h('div', { className: 'db-tools' },
         h('label', {}, 'New objects in ', category), button('Compose', compose), button('Make it commute', commute),
         h('span', {}, button('Apply functor', functor), fName, ' to ', fTo),
-        h('span', {}, 'Suppose it is', button('monic', suppose('mono')), button('epic', suppose('epi')), button('an initial algebra', suppose('initial'))), button('Fold into it', fold)),
+        h('span', {}, 'Suppose it is', button('monic', suppose('mono')), button('epic', suppose('epi')), button('an initial algebra', suppose('initial'))), button('Fold into it', fold), h('label', {}, 'Read as ', reads)),
       said, frame),
     panel));
   // A category the drawing uses is the one new objects go into.
