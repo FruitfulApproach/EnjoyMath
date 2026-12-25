@@ -14,7 +14,7 @@
 //   info      optional, and no part of the state: {title, category, tags} as a reader set them
 import { derive } from '../proof/session.js';
 import { show, mm1 } from '../proof/mm0.js';
-import { sentence } from '../proof/words.js';
+import { sentence, briefly } from '../proof/words.js';
 import { styleOf } from '../proof/styles.js';
 import { validateModel } from '../proof/saved.js';
 import { statement } from '../proof/statement.js';
@@ -69,13 +69,13 @@ function inNamesOf(parent, child) {
   return m;
 }
 
-/** What a step added and took away, as MM0 and in English. Both come from the same expressions. */
+/** What a step added and took away, as MM0 and in English. Both come from the same expressions. brief: the same in fewer words, for the page; no node keeps it. */
 export function stepText(parent, child) {
   // Read as a statement, a node says the whole of it, and proves nothing.
   if (child.model.reads === 'statement' || child.model.reads === 'definition') {
     const said = statement(child.model, { define: child.model.reads === 'definition' });
-    return said ? { mm0: said.mm0, english: said.english, problems: [], theorem: null }
-      : { mm0: '-- nothing is stated', english: [{ head: 'It says', items: [`Nothing yet: a ${child.model.reads} needs a dotted or a dashed arrow.`] }], problems: [], theorem: null };
+    return said ? { mm0: said.mm0, english: said.english, brief: said.brief, problems: [], theorem: null }
+      : { mm0: '-- nothing is stated', english: [{ head: 'It says', items: [`Nothing yet: a ${child.model.reads} needs a dotted or a dashed arrow.`] }], brief: [{ head: 'It says', items: [`Nothing yet: a ${child.model.reads === 'definition' ? 'definition' : 'theorem'} needs a dotted or a dashed arrow.`] }], problems: [], theorem: null };
   }
   const after = derive(child.model), before = parent ? derive(inNamesOf(parent, child)) : { assumed: [], goals: [] };
   const diff = (now, was) => { const had = new Set(was.map((e) => show(e))); return now.filter((e) => !had.has(show(e))); };
@@ -87,9 +87,12 @@ export function stepText(parent, child) {
   ].filter(([, , list]) => list.length);
   // The names of what was taken away are the parent's.
   const tex = new Map([...(before.texOf ?? []), ...after.texOf]);
+  const known = [...after.assumed, ...after.goals, ...before.assumed, ...before.goals].flatMap(clauses);
   return {
     mm0: parts.map(([head, , list, line]) => [`-- ${head}`, ...list.map(line)].join('\n')).join('\n'),
     english: parts.map(([, head, list]) => ({ head, items: list.flatMap((e) => clauses(e)).map((e) => `${sentence(e, tex)}.`) })),
+    // Whatever is taken away is named, since the ends of a morphism may well stay.
+    brief: parts.map(([what, head, list]) => ({ head, items: briefly(list.flatMap(clauses), known, tex, { all: what.startsWith('no longer') }).map((s) => `${s}.`) })),
     problems: after.problems,
     theorem: after.theorem,
   };

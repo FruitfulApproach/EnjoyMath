@@ -11,7 +11,7 @@ import { check } from '../proof/verify.js';
 import { statement } from '../proof/statement.js';
 import { catTex } from '../proof/words.js';
 import { canonical, live } from './state.js';
-import { makeNode, stepSlug, varsIn, dirFor, tidyInfo } from './node.js';
+import { makeNode, stepSlug, stepText, varsIn, dirFor, tidyInfo } from './node.js';
 import { getNode, childrenOf, putLocal, moveLocal, isLocal, noteSent, pathOf, urlOf, infoOf, setInfo, hasEdit, isPublished } from './store.js';
 import { watch } from './saving.js';
 import { share } from './share.js';
@@ -182,13 +182,13 @@ export function openDatabase(main) {
     // A step on from here is called by what it says. Its internal name is for debug mode.
     const nextLink = (c) => {
       const to = path ? `${path}/${c.dir}` : c.dir, a = link(to, debug() ? c.slug : 'A step');
-      if (!debug()) getNode(to).then((got) => { const said = got?.node.step.english.filter((p) => p.head !== 'Given').flatMap((p) => p.items.map((x) => (typeof x === 'string' ? x : `${x.text} …`)).map((x) => (p.head === 'Suppose' || p.head === 'Then' ? x : `${p.head}: ${x}`))) ?? []; if (said.length && mine === run) a.replaceChildren(withMath(said.slice(0, 3).join(' ').replace('a statement needs', 'a theorem needs') + (said.length > 3 ? ' …' : ''))); });
+      if (!debug()) getNode(to).then((got) => { const said = (got ? stepText(node, got.node).brief : []).filter((p) => p.head !== 'Given').flatMap((p) => p.items.map((x) => (typeof x === 'string' ? x : `${x.text} …`)).map((x) => (p.head === 'Suppose' || p.head === 'Then' ? x : `${p.head}: ${x}`))); if (said.length && mine === run) a.replaceChildren(withMath(said.slice(0, 3).join(' ') + (said.length > 3 ? ' …' : ''))); });
       return a;
     };
     const words = h('div', {}), code = h('div', { hidden: true }), status = h('p', { className: 'db-status', role: 'status' });
     const bullets = (list) => h('ul', {}, ...list.map((x) => (typeof x === 'string' ? h('li', {}, withMath(x)) : h('li', {}, withMath(`${x.text}:`), bullets(x.items)))));
     const stated = model.reads === 'statement' || model.reads === 'definition';
-    const english = (stated && statement(model, { define: model.reads === 'definition' })?.brief) || (stated ? [{ head: 'It says', items: [`Nothing yet: a ${KINDS[model.reads].toLowerCase()} needs a dotted or a dashed arrow.`] }] : shown.step.english);
+    const english = (stated && statement(model, { define: model.reads === 'definition' })?.brief) || (stated ? [{ head: 'It says', items: [`Nothing yet: a ${KINDS[model.reads].toLowerCase()} needs a dotted or a dashed arrow.`] }] : depth ? stepText(chain.at(-2).node, shown).brief : []);
     words.append(...(english.length ? english.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]) : [h('p', { textContent: depth ? 'This step changes nothing that the logic reads.' : 'Nothing is drawn yet. Double-click the grid to add an object; drag from one object to another to draw an arrow.' })]),
       ...(stated ? [] : d.problems).map((p) => h('p', { className: 'alert alert-warning py-2' }, withMath(p))),
       // Read as a proof, a dotted arrow is only supposed to be there. "There is" is the other reading: offer it.
@@ -201,14 +201,16 @@ export function openDatabase(main) {
     const unsaved = chain.filter((x) => x.path && (isLocal(x.path) || hasEdit(x.path)));
     const backB = button('‹ Back', () => go(parentOf(path))), fwdB = button('Forward ›', () => forward && go(forward));
     backB.disabled = !depth; fwdB.disabled = !forward;
-    panel.replaceChildren(
-      h('div', { className: 'db-nav' }, backB, h('span', { className: 'db-count', textContent: depth ? `Step ${depth}` : 'Start' }), fwdB),
+    // What the step says scrolls; under it stay the tabs, and Back and Forward in the corners with the next steps between them.
+    panel.replaceChildren(h('div', { className: 'db-page' },
+      h('div', { className: 'db-count', textContent: depth ? `Step ${depth}` : 'Start' }),
       aboutBox(depth > 0),
       debug() ? h('ol', { className: 'db-path', ariaLabel: 'The path to this step' }, ...chain.map((x, i) => h('li', { style: `--d:${i}`, className: `${i === depth ? 'is-here' : ''}${isLocal(x.path) ? ' is-local' : ''}` }, i === depth ? (x.node.slug || 'db_root') : link(x.path, x.node.slug || 'db_root')))) : '',
-      h('ul', { className: 'nav nav-tabs' }, tab('Words', words, code, true), tab('MM0', code, words, false)),
-      words, code,
-      next.length ? h('div', {}, h('h2', { textContent: 'Steps taken from here' }), h('ul', { className: 'db-next' }, ...next.map((c) => h('li', {}, nextLink(c), c.local ? h('span', { className: 'quiet', textContent: ' (not saved)' }) : '')))) : '',
-      unsaved.length ? saveBox(unsaved) : '');
+      words, code, unsaved.length ? saveBox(unsaved) : ''),
+    h('ul', { className: 'nav nav-tabs db-tabs' }, tab('Words', words, code, true), tab('MetaMathZero', code, words, false)),
+    h('div', { className: 'db-nav' }, backB,
+      h('div', { className: 'db-steps' }, ...(next.length ? [h('h2', { textContent: 'Steps taken from here' }), h('ul', { className: 'db-next' }, ...next.map((c) => h('li', {}, nextLink(c), c.local ? h('span', { className: 'quiet', textContent: ' (not saved)' }) : '')))] : [])),
+      fwdB));
     if (d.theorem && !stated) {
       status.textContent = 'Checking…';
       check(specification(d.theorem), mmb(d.theorem)).then((ok) => { if (mine !== run) return; status.textContent = ok ? '✓ Checked by the MM0 verifier' : '✗ The MM0 verifier does not accept this. Please report it.'; status.className = `db-status ${ok ? 'is-ok' : 'is-bad'}`; }, () => { if (mine === run) status.textContent = 'The verifier could not be loaded.'; });

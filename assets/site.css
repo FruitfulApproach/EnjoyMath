@@ -101,8 +101,14 @@ body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; 
 .db-draw { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .db-said { margin: 0; padding: 0 .6rem; min-height: 0; font-size: .875rem; color: var(--quiverdc-soft); } .db-said:empty { display: none; }
 .db-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--quiverdc-sheet); }
-.db-panel { overflow: auto; padding: .75rem 1rem 2rem; border-left: 1px solid var(--quiverdc-rule); background: var(--bs-body-bg); }
-.db-nav { display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem; } .db-nav .db-count { margin-inline: auto; font-weight: 600; }
+.db-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--quiverdc-rule); background: var(--bs-body-bg); }
+.db-page { flex: 1; min-height: 0; overflow: auto; padding: .75rem 1rem 1rem; } .db-count { font-size: .875rem; font-weight: 600; color: var(--quiverdc-soft); }
+/* The tabs hang under their pages. */
+.db-panel .db-tabs { flex: none; margin: 0; padding: 0 1rem; border-top: var(--bs-nav-tabs-border-width) solid var(--bs-nav-tabs-border-color); border-bottom: 0; }
+.db-tabs .nav-link { --bs-nav-link-padding-y: .3rem; margin: calc(-1 * var(--bs-nav-tabs-border-width)) 0 0; border-radius: 0 0 var(--bs-nav-tabs-border-radius) var(--bs-nav-tabs-border-radius); }
+.db-tabs .nav-link.active { border-color: var(--bs-body-bg) var(--bs-nav-tabs-border-color) var(--bs-nav-tabs-border-color); }
+.db-nav { flex: none; display: flex; align-items: flex-end; gap: .75rem; padding: .5rem .6rem; } .db-nav .btn { flex: none; }
+.db-steps { flex: 1; min-width: 0; max-height: 9rem; overflow: auto; font-size: .8rem; line-height: 1.35; } .db-panel .db-steps h2 { font: 600 .8rem/1.3 var(--bs-body-font-family); margin: 0 0 .15rem; } .db-steps .quiet { font-size: .75rem; }
 .db-path { list-style: none; margin: 0 0 1rem; padding: 0; font: .8rem/1.5 var(--bs-font-monospace); }
 .db-path li { padding-left: calc(var(--d) * .6rem); overflow-wrap: anywhere; } .db-path li::before { content: "/"; color: var(--quiverdc-soft); }
 .db-path a { text-decoration: none; } .db-path .is-here { font-weight: 600; } .db-path .is-local::after { content: " · not saved"; color: var(--quiverdc-mark); }
@@ -110,9 +116,9 @@ body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; 
 .db-panel ul { padding-left: 1.2rem; margin-bottom: .5rem; } .db-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; background: var(--quiverdc-wash); padding: .5rem .6rem; border-radius: 6px; }
 .db-status { font-weight: 600; min-height: 1.4rem; margin: .25rem 0; } .db-status.is-ok { color: var(--quiverdc-green); } .db-status.is-bad { color: var(--quiverdc-danger-text, #B5402C); }
 .db-save { margin-top: 1rem; padding: .6rem .75rem; border: 1px solid var(--quiverdc-rule); border-radius: 6px; background: var(--quiverdc-wash); } .db-save p { margin: 0 0 .5rem; }
-.db-next { list-style: none; padding: 0; } .db-next li { margin-bottom: .25rem; }
+.db-panel .db-next { list-style: none; padding: 0; margin: 0; } .db-next li { margin-bottom: .15rem; }
 .with-math .katex { font-size: 1.05em; }
-@media (max-width: 56rem) { .db { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); } .db-panel { border-left: 0; border-top: 1px solid var(--quiverdc-rule); } }
+@media (max-width: 56rem) { .db { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); } .db-panel { border-left: 0; border-top: 1px solid var(--quiverdc-rule); } .db-steps { max-height: 3.5rem; } }
 
 /* Quiver's toolbar, in the bar at the top. The icons are drawn in the colour of the text. */
 .db-toolbar { gap: .25rem .75rem; margin-inline: auto; }

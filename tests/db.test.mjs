@@ -219,6 +219,23 @@ test('a definition gives the dotted arrows; title, category and tags are no part
   assert.equal(tidyInfo({ title: '' }), null);
 });
 
+test('the page says a step in few words, and the node keeps all of them', async () => {
+  const { stepText } = await import('../assets/js/db/node.js');
+  const model = (cells, extra = {}) => ({ version: 1, title: '', categories: ['C'], current: 'C', cells: Object.fromEntries(cells.map((c) => [c.id, { cat: 'C', ...c }])), next: 9, equations: [], functors: [], log: [], ...extra });
+  const X = { id: 1, kind: 'object', label: 'X', x: 0, y: 0 }, Y = { id: 2, kind: 'object', label: 'Y', x: 1, y: 0 }, f = { id: 3, kind: 'arrow', label: 'f', src: 1, tgt: 2 };
+  const epic = { ...f, options: [0, { style: { head: { name: 'epi' } } }] }, prev = { ids: {}, cats: {}, n: 0 }, root = rootNode();
+  const node = (parent, m, from) => makeNode(parent, m, from ? varsIn(parent, from) : prev, 'step');
+  const plain = model([X, Y, f]), a = node(root, plain), b = node(a, model([X, Y, epic]), plain);
+  const says = (parent, n) => stepText(parent, n).brief;
+  assert.deepEqual(says(root, a), [{ head: 'Suppose', items: ['$f : X \\to Y$ in $\\mathcal{C}$.'] }]);
+  assert.equal(a.step.english[0].items.length, 4);
+  assert.ok(!('brief' in a.step));
+  assert.deepEqual(says(a, b), [{ head: 'Suppose', items: ['$f : X \\twoheadrightarrow Y$ is epic in $\\mathcal{C}$.'] }]);
+  assert.deepEqual(says(root, node(root, model([X, Y, epic]))), says(a, b), 'drawn at once it says the same');
+  assert.deepEqual(says(root, node(root, model([X]))), [{ head: 'Suppose', items: ['$X$ is an object of $\\mathcal{C}$.'] }]);
+  assert.deepEqual(says(a, node(a, model([X]), plain)), [{ head: 'No longer supposed', items: ['$Y$ is an object of $\\mathcal{C}$.', '$f : X \\to Y$ in $\\mathcal{C}$.'] }]);
+});
+
 test('two things with one name are one thing, and nothing is said twice', async () => {
   const { statement } = await import('../assets/js/proof/statement.js');
   const S = (key, label, source, target, body) => ({ ...A(key, label, source, target, [0, { style: { body: { name: body } } }]), dashed: body === 'dashed' });

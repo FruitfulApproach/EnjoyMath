@@ -79,6 +79,24 @@ export function assumptions(hyps, latex) {
   }
   return out.filter((e) => !told.has(e)).map((e) => (typeof e === 'string' ? e : sentence(e, latex)));
 }
+/**
+ * What a step says, in few words: "f : X \\to Y in C", without a line for each end and for the category, and
+ * "f : X \\twoheadrightarrow Y is epic in C". known: everything supposed or shown, to find the ends of a morphism.
+ * all: name the objects too, even where a morphism beside them has them as its ends.
+ */
+export function briefly(list, known, latex, { all = false } = {}) {
+  const x = (e) => tex(e, latex), same = (a, b) => show(a) === show(b);
+  const homs = list.filter((e) => e.t === 'hom'), kinds = list.filter((e) => KIND[e.t]);
+  const uses = (e, c) => (e.v !== undefined ? e.v === c.v : e.a.some((y) => uses(y, c)));
+  const typed = (h, arrow) => `$${x(h.a[0])} : ${x(h.a[1])} ${arrow} ${x(h.a[2])}$`, of = (k, h) => same(k.a[0], h.a[0]) && same(k.a[1], h.a[3]);
+  return list.flatMap((e) => {
+    if (e.t === 'cat' && list.some((o) => o.t !== 'cat' && uses(o, e.a[0]))) return [];
+    if (e.t === 'obj' && !all && homs.some((h) => same(h.a[3], e.a[1]) && (same(h.a[1], e.a[0]) || same(h.a[2], e.a[0])))) return [];
+    if (e.t === 'hom') return kinds.some((k) => of(k, e)) ? [] : [`${typed(e, '\\to')} in $${x(e.a[3])}$`];
+    const h = KIND[e.t] && known.find((o) => o.t === 'hom' && of(e, o));
+    return [h ? sentence(e, latex).replace(`$${x(e.a[0])}$`, () => typed(h, arrowFor(e.t))) : sentence(e, latex)];
+  });
+}
 const WHY = {
   eq_refl: 'everything equals itself', eq_sym: 'equality is symmetric', eq_trans: 'equality is transitive',
   id_hom: 'every object has an identity', comp_hom: 'composable morphisms have a composite', comp_cong: 'composing equals gives equals',
