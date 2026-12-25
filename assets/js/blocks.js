@@ -3,7 +3,7 @@
 // No page code here: the workflow, the index builder and the tests use this too.
 import { SLUG } from './categories.js';
 import { blank, lex, normal, tidy } from './labels.js';
-import { substitute } from './chase.js';
+import { substitute, variables } from './chase.js';
 import { equalPaths } from './paths.js';
 
 const solid = (label) => lex(label).filter((x) => x.t.trim());
@@ -105,33 +105,52 @@ export function validateLogic(r, n) {
 export const horn = (rule) => !rule.not?.length && (!rule.joins?.length || (!rule.joins.includes('or') && rule.joins.at(-1) === 'implies'));
 
 /* ---- in words ---- */
+/** A name that is a letter of its own, as f or X, and not built from others, as g \circ f or p_a. */
+const letter = (l) => { const v = [...variables([{ diagram: [0, 0, [0, 0, l]] }])]; return v.length === 1 && normal(v[0]) === normal(l); };
+
 /**
- * What one diagram says, given the names used before it: {there: [...], with: [...]} in KaTeX.
- * `there` are the arrows and objects it introduces, `with` what it claims about them.
+ * What one diagram says, given the names used before it: {every: [...], there: [...], with: [...]}.
+ * A new solid arrow or object is "for every" one, a new dashed arrow "there is" one. A solid arrow
+ * whose name is built from earlier ones, such as g \circ f or p_a, is no choice, so "there is" it.
+ * given: this diagram is a hypothesis, where whatever it brings in is for every one.
  */
-export function saying(step, known = new Set()) {
+export function saying(step, known = new Set(), given = false) {
   const q = step.diagram, n = q[1], cells = q.slice(2), name = (v) => (blank(cells[v][2]) ? '\\bullet' : cells[v][2]);
-  const there = [], claims = [], fresh = (l) => !blank(l) && !known.has(normal(l));
-  let made = false;
-  cells.forEach((c, i) => {
-    if (i < n || c[0] >= n || c[1] >= n) return;
-    const o = optsOf(c), st = o.style ?? {}, kind = ['mono', 'hook'].includes(st.tail?.name) ? 'a monomorphism' : st.head?.name === 'epi' ? 'an epimorphism' : '';
-    if (/^corner/.test(st.name ?? '')) return;
-    if (blank(c[2])) return;
-    if (fresh(c[2])) { if (st.body?.name === 'dashed') made = true; there.push(`$${c[2]}\\colon ${name(c[0])} \\to ${name(c[1])}$${kind ? `, ${kind}` : ''}`); known.add(normal(c[2])); } else if (kind && !known.has(`${normal(c[2])}\u0003${kind}`)) claims.push(`$${c[2]}$ is ${kind}`);
+  const every = [], there = [], claims = [], fresh = (l) => !blank(l) && !known.has(normal(l));
+  const dashed = (c) => optsOf(c).style?.body?.name === 'dashed';
+  const newObjects = new Set();
+  // Solid arrows first: a dashed arrow with the same name as a solid one only says that they agree.
+  const arrows = cells.map((c, i) => [c, i]).filter(([c, i]) => i >= n && c[0] < n && c[1] < n);
+  for (const [c] of [...arrows.filter(([c]) => !dashed(c)), ...arrows.filter(([c]) => dashed(c))]) {
+    const st = optsOf(c).style ?? {}, kind = ['mono', 'hook'].includes(st.tail?.name) ? 'a monomorphism' : st.head?.name === 'epi' ? 'an epimorphism' : '';
+    if (/^corner/.test(st.name ?? '') || blank(c[2])) continue;
+    if (fresh(c[2])) {
+      const any = given || (!dashed(c) && letter(c[2]));
+      (any ? every : there).push(`${kind ? kind.replace(/^an? /, '') : 'arrow'} $${c[2]}\\colon ${name(c[0])} \\to ${name(c[1])}$`);
+      known.add(normal(c[2]));
+      if (any) for (const v of [c[0], c[1]]) if (fresh(cells[v][2]) && letter(cells[v][2])) newObjects.add(cells[v][2]);
+    } else if (kind && !known.has(`${normal(c[2])}\u0003${kind}`)) claims.push(`$${c[2]}$ is ${kind}`);
     if (kind) known.add(`${normal(c[2])}\u0003${kind}`);
-  });
+  }
   const alone = cells.slice(0, n).filter((c, v) => fresh(c[2]) && !cells.some((a, i) => i >= n && (a[0] === v || a[1] === v)));
-  for (const c of alone) there.push(`an object $${c[2]}$`);
+  for (const c of alone) (given || letter(c[2]) ? every : there).push(`object $${c[2]}$`);
+  every.unshift(...[...newObjects].map((x) => `object $${x}$`));
   cells.slice(0, n).forEach((c) => { if (!blank(c[2])) known.add(normal(c[2])); });
   if (step.commutes) for (const l of equalPaths(q).lines) claims.push(`$${l.tex}$`);
-  for (const [a, b] of step.exact ?? []) claims.push(`the row is exact at $${name(cells[a][1])}$, between $${cells[a][2]}$ and $${cells[b][2]}$`);
-  return { there, with: claims, made };
+  for (const [a, b] of step.exact ?? []) claims.push(`the row is exact at $${name(cells[a][1])}$, between $${cells[a][2] || '0'}$ and $${cells[b][2] || '0'}$`);
+  return { every, there, with: claims };
 }
-const sentence = ({ there, with: claims, made }, k) => {
-  const list = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
-  if (!there.length) return claims.length ? list(claims) : `diagram $J_{${k + 1}}$ holds`;
-  return `${made ? 'there is ' : ''}${list(there)}${claims.length ? `${made ? ' with ' : ', with '}${list(claims)}` : ''}`;
+const list = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const article = (x) => `${/^[aeio]/.test(x) ? 'an' : 'a'} ${x}`;
+/** lead: what the line starts with when the heading has already said "for every". */
+const sentence = ({ every, there, with: claims }, k, lead = null) => {
+  const parts = [];
+  if (every.length) parts.push(`${lead === '' ? '' : 'for every '}${list(every)}`);
+  if (there.length) parts.push(`there is ${list(there.map(article))}`);
+  const named = parts.join(', ');
+  if (!claims.length) return named || `diagram $J_{${k + 1}}$ holds`;
+  if (!named) return `${lead === '' ? 'such that ' : ''}${list(claims)}`;
+  return `${named} ${there.length ? 'with' : lead === '' ? 'with' : 'we have'} ${list(claims)}`;
 };
 
 /**
@@ -140,9 +159,12 @@ const sentence = ({ there, with: claims, made }, k) => {
  * Links to diagrams are "#diagram-3"; the page turns them into a jump to that diagram.
  */
 export function inWords(rule, lookup) {
-  const known = new Set();
-  const text = links(rule).map((l) => {
-    if (!l.block) return `${sentence(saying(rule.steps[l.from], known), l.from)} [→](#diagram-${l.from + 1} "Show diagram ${l.from + 1}")`;
+  const known = new Set(), chain = links(rule);
+  const plain = !rule.joins?.length && !rule.not?.length;
+  const text = chain.map((l, k) => {
+    // In the usual shape, what the hypotheses bring in is for every one, said once above them.
+    const given = plain && !rule.definition && k < chain.length - 1;
+    if (!l.block) return `${sentence(saying(rule.steps[l.from], known, given), l.from, given || (rule.definition && !k) ? '' : null)} [→](#diagram-${l.from + 1} "Show diagram ${l.from + 1}")`;
     saying(rule.steps[l.from], known); // what the block is about is known from here on; the rest of its letters are its own
     const inc = lookup(l.block.rule), title = inc ? renameTitle(inc.title, l.block.with) : l.block.rule;
     return `${title} [→](#/rules/${l.block.rule} "Open: ${plainTitle(title).replace(/"/g, '')}")`;
@@ -153,5 +175,5 @@ export function inWords(rule, lookup) {
     return `${lead}\n\n${bullets(text.map(line))}\n\n*Read “not” first, then “and”, then “or”, then “implies”.*\n`;
   }
   if (text.length === 1) return `${lead}\n\n${bullets(text)}\n`;
-  return `${lead} ${rule.definition ? 'if' : 'If'}\n\n${bullets(text.slice(0, -1))}\n\n${rule.definition ? 'then' : 'Then'}\n\n${bullets(text.slice(-1))}\n`;
+  return `${lead} ${rule.definition ? 'if' : chain.slice(0, -1).some((l) => l.block) ? 'Whenever' : 'For every'}\n\n${bullets(text.slice(0, -1))}\n\n${rule.definition ? 'then' : 'Then'}\n\n${bullets(text.slice(-1))}\n`;
 }

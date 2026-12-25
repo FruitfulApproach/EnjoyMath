@@ -110,6 +110,10 @@ In a proof of such a rule, each block is a rule the proof may apply, as often as
 
 A rule's page shows its statement two ways, one at a time, chosen with buttons: **Diagrammatic** and **In words** (a proposition written from the same data, each line linked to its diagram or definition). The choice is remembered in the browser. The hypotheses are joined by ∧ and a single ⟹ stands before the conclusion, which says the same as a chain of arrows read from the right. A rule may say otherwise: `"joins": ["or", "implies"]` gives one connective per gap (`and`, `or`, `implies`), and `"not": [0]` lists the cards, counted from 0, that are negated and carry a ¬ badge. They are read as usual: "not" first, then "and", then "or", then "implies". The rule editor has a menu on each connective and a ¬ button on each card; elsewhere they are plain labels. The checker and the prover read only hypotheses followed by one conclusion, so a rule with "or" or "not" is never applied to a step and has no diagram chases. In the diagrammatic form a block is one card of the chain: its title on top, as **Prop.** in this rule's letters, and its last diagram, which stands for the whole of it. The card's button opens the included rule's page, written in the same letters, and **Done** there comes back. A long flat chain is never shown. The prover, proof pages and rule lists show statements the same way. In the rule editor, *Include a rule or definition…* adds one as a card after asking for its letters; a card is moved or taken out as a whole, and *This is a definition* marks the rule itself as one.
 
+## What a diagram says
+
+Solid arrows are “for every”, dashed arrows are “there is”, and what is drawn commutes. Only what is new in a diagram is quantified. A solid arrow whose name is built from earlier ones, such as a composite, reads “there is”.
+
 ## Equal paths
 
 The “…” menu of a commuting diagram has “Equal paths”: for every two objects joined by more than one path, all of them, as one line of equalities. Within a line the longest compositions come first, and those of equal length are in alphabetical order. Lines with short compositions come first.

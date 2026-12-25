@@ -53,14 +53,14 @@ test('the folded chain is block, block, diagram', () => {
 
 test('in words: hypotheses by their titles, the conclusion from its diagram', () => {
   const md = inWords(rule('identities-are-unique'), rule);
-  assert.match(md, /^\*\*Proposition\.\*\* If\n\n\* \$i\$ is a left identity on \$X\$ \[→\]\(#\/rules\/left-identity /);
+  assert.match(md, /^\*\*Proposition\.\*\* Whenever\n\n\* \$i\$ is a left identity on \$X\$ \[→\]\(#\/rules\/left-identity /);
   assert.match(md, /\n\* \$j\$ is a right identity on \$X\$ \[→\]\(#\/rules\/right-identity /);
   assert.match(md, /\nThen\n\n\* \$i = j\$ \[→\]\(#diagram-7 /);
   const def = inWords(rule('left-identity'), rule);
-  assert.match(def, /^\*\*Definition\.\*\* \$i\$ is a left identity on \$X\$ means: if\n\n\* \$i\\colon X \\to X\$ /);
-  assert.match(def, /\n\* \$f\\colon A \\to X\$ /);
+  assert.match(def, /^\*\*Definition\.\*\* \$i\$ is a left identity on \$X\$ means: if\n\n\* object \$X\$ and arrow \$i\\colon X \\to X\$ /);
+  assert.match(def, /\n\* for every object \$A\$ and arrow \$f\\colon A \\to X\$ /);
   assert.match(def, /\nthen\n\n\* \$i \\circ f = f\$ /);
-  assert.match(inWords(rule('cancelling-a-monomorphism'), rule), /\$f\\colon A \\to B\$, a monomorphism/);
+  assert.match(inWords(rule('cancelling-a-monomorphism'), rule), /monomorphism \$f\\colon A \\to B\$/);
 });
 
 test('the checker applies neither a definition nor a rule with blocks', () => {
@@ -139,4 +139,15 @@ test('a rule with “or” or “not” is never applied to a step', async () =>
   assert.deepEqual(r.not, [0]);
   assert.equal(usable(r, {}), false);
   assert.equal(usable(validateRule({ title: 'Plain', steps: r.steps, joins: ['and', 'implies'] }), {}), true);
+});
+
+test('in words: a solid arrow is for every one, a dashed arrow there is one', () => {
+  const x = rule('left-identity-1-x-exists-for-each-object-x');
+  const dashed = { style: { body: { name: 'dashed' } } };
+  const third = { diagram: [0, 3, [0, 0, 'Y'], [1, 0, 'X'], [1, 1, 'X'], [0, 1, 'f'], [1, 2, '1_X'], [0, 2, 'f', 2, dashed]], commutes: true, category: 'any' };
+  const md = inWords({ ...x, steps: [...x.steps.slice(0, 2), third] }, rule);
+  assert.match(md, /^\*\*Proposition\.\*\* For every\n\n\* object \$X\$ /);
+  assert.match(md, /\nThen\n\n\* for every object \$Y\$ and arrow \$f\\colon Y \\to X\$ we have \$1_X \\circ f = f\$ /);
+  // a new letter drawn dashed is promised, not chosen
+  assert.match(inWords(rule('snake-lemma'), rule), /there is .*an arrow \$\\delta\\colon/);
 });
