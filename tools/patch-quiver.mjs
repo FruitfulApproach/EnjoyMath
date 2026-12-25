@@ -202,6 +202,12 @@ edit('quiver/main.css', [
 /* Arrows */\n`],
   ['/* Arrows */\n', '/* Arrows */\n\n/* QuiverDC: cycles in a diagram marked as commuting. */\n.quiverdc-cycle, .quiverdc-cycle > svg, .quiverdc-cycle .label {\n    color: hsl(10 70% 43%) !important;\n    fill: hsl(10 70% 43%);\n}\n'],
 ]);
+// The logo says Quiver DB. The letters are drawn, since a picture cannot use the page's fonts; in the dark theme
+// the picture is inverted, and turning the hue back keeps their colour.
+const DB = (colour) => `<path fill="none" stroke="${colour}" stroke-width="12" stroke-linejoin="round" d="M246 112v40h14a20 20 0 0 0 0-40zM304 112v40h18a10.5 10.5 0 0 0 0-21h-18 16a9.5 9.5 0 0 0 0-19z"/></svg>`;
+edit('quiver/quiver.svg', [['</svg>', DB('#0b7fe8')]]);
+edit('quiver/quiver-blue.svg', [['</svg>', DB('#c2ec40')]]);
+edit('quiver/main.css', [['.dark-theme a > .logo {\n    filter: invert(1);', '.dark-theme a > .logo {\n    filter: invert(1) hue-rotate(180deg);']]);
 let html = readFileSync('quiver/index.html', 'utf8');
 html = html.replace(/ *<!-- Web app manifest -->[\s\S]*?<\/script>\n(?=<\/head>)/, '');
 writeFileSync('quiver/index.html', html);

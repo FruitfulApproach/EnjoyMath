@@ -2,7 +2,7 @@
 
 A database of commutative diagrams, one step at a time. You start from the empty diagram and draw; every step you take is a page of its own, said in [Metamath Zero](https://github.com/digama0/mm0) and in English. The database is a trie of folders on disk, served as a static site.
 
-QuiverDB lives in the QuiverDC repository and at its address. It grew out of QuiverDC, whose reference site is in this repository's history, and keeps its logic: the reading of a drawing as MM0, the MM0 verifier, and the copy of the [Quiver](https://q.uiver.app/) editor.
+QuiverDB lives in the QuiverDB repository, which was called QuiverDC until December 2026. It grew out of QuiverDC, whose reference site is in this repository's history, and keeps its logic: the reading of a drawing as MM0, the MM0 verifier, and the copy of the [Quiver](https://q.uiver.app/) editor.
 
 ## The trie on disk
 
@@ -54,9 +54,9 @@ This gives the rules of the trie:
 
 ## The page
 
-Every step has an address, `db/<path>/`, made of the same folder names. Drawing moves on to the next step once the drawing has stood still for a moment; **Back** and **Forward** and the browser's own buttons move along the path, and the panel shows the path, the step in words and in MM0, and the steps others took from here. Your own names and layout are kept for the visit (`sessionStorage`); a step you open from elsewhere is shown as its first author drew it.
+Every step has an address, `prover/<path>/`, made of the same folder names. Drawing moves on to the next step once the drawing has stood still for a moment; **Back** and **Forward** and the browser's own buttons move along the path, and the panel shows the path, the step in words and in MM0, and the steps others took from here. Your own names and layout are kept for the visit (`sessionStorage`); a step you open from elsewhere is shown as its first author drew it.
 
-On GitHub Pages every address under `db/` that is no folder is served `404.html`, a copy of `index.html`, so steps that are not saved yet have addresses too. `tools/serve.mjs` does the same locally.
+On GitHub Pages every address under `prover/` (or `db/`, as it used to be) that is no folder is served `404.html`, a copy of `index.html`, so steps that are not saved yet have addresses too. `tools/serve.mjs` does the same locally.
 
 ## How steps get into the database
 
@@ -75,7 +75,7 @@ Nothing in an issue is trusted: keys, variable numbers, MM0 and English are all 
 ## Work on it locally
 
 ```
-node tools/serve.mjs      # http://localhost:8000/QuiverDC/
+node tools/serve.mjs      # http://localhost:8000/QuiverDB/
 npm test
 node tools/db.mjs check
 ```

@@ -6,7 +6,7 @@
   <title>QuiverDB: a database of diagrams, one step at a time</title>
   <meta name="description" content="Draw a commutative diagram. Every step is a page of its own, said in Metamath Zero and in English, in a database anyone can add to.">
   <script>
-    // Every step has an address of its own, such as …/db/object_(1)_in_(0)/, and all of them are served this page.
+    // Every step has an address of its own, such as …/prover/b27428/, and all of them are served this page.
     // So files are found from the site's own folder: the first part of the address, on github.io and in the local preview.
     document.write('<base href="/' + location.pathname.split('/')[1] + '/">');
     (() => {
@@ -30,7 +30,7 @@
 <body>
   <header class="navbar site-bar">
     <div class="container-fluid">
-      <a class="navbar-brand" href="db/">
+      <a class="navbar-brand" href="prover/">
         <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 5h9M5 8v9" style="stroke:var(--cube-a)" stroke-width="2.2"/><path d="M8 21h9M21 8v9" stroke="currentColor" stroke-width="2.2"/><path d="M8 8l10 10" style="stroke:var(--cube-dot)" stroke-width="2.2" stroke-dasharray="3 2.4"/><g fill="currentColor"><circle cx="5" cy="5" r="2.8"/><circle cx="21" cy="5" r="2.8"/><circle cx="5" cy="21" r="2.8"/><circle cx="21" cy="21" r="2.8"/></g></svg>
         Quiver<b>DB</b>
       </a>

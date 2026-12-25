@@ -11,9 +11,9 @@ initSettings();
 initAccount(document.getElementById('set-account'));
 const popup = await finishSignIn();
 if (popup !== true) {
-  // The site's own address is the empty diagram.
-  if (pathOf(location.pathname) === null) history.replaceState(null, '', urlOf(''));
-  document.querySelector('.navbar-brand').setAttribute('href', `${BASE}db/`);
+  // The site's own address is the empty diagram, and an address under db/, as they used to be, becomes the one it is now.
+  if (location.pathname !== urlOf(pathOf(location.pathname) ?? '')) history.replaceState(null, '', urlOf(pathOf(location.pathname) ?? ''));
+  document.querySelector('.navbar-brand').setAttribute('href', `${BASE}prover/`);
   openDatabase(document.getElementById('main'));
   initToolbar(document.getElementById('toolbar'), document.getElementById('set-drawing'));
 }

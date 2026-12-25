@@ -54,7 +54,7 @@ export function requestText(body, { changes, placed }, files, edited, site) {
     lines.push(`This would add ${fresh.length} ${fresh.length === 1 ? 'step' : 'steps'} to the database:`, '');
     for (const c of fresh) {
       const node = JSON.parse(c.after), path = c.path.slice(ROOT.length + 1, -'/node.json'.length);
-      lines.push(`- [\`${node.slug}\`](${site}db/${path.split('/').map(encodeURIComponent).join('/')}/)`, ...node.step.english.flatMap((p) => [`  - ${p.head}:`, ...bullets(p.items, '    ')]));
+      lines.push(`- [\`${node.slug}\`](${site}prover/${path.split('/').map(encodeURIComponent).join('/')}/)`, ...node.step.english.flatMap((p) => [`  - ${p.head}:`, ...bullets(p.items, '    ')]));
     }
     lines.push('', `It ends at \`${placed.at(-1)}\`. Every node was worked out again from its drawing, and every proof passed the MM0 verifier.`, '', `A collaborator can reply **${say}** to publish it, or **no** to close it. Replying to the email works too.`);
   }
@@ -93,7 +93,7 @@ async function main() {
       '-m', [...(PROPOSAL_ID.test(proposal.meta.id ?? '') ? [`Proposal-Id: ${proposal.meta.id}`] : []), ...(/^[A-Za-z0-9-]{1,39}$/.test(login) && Number.isInteger(id) ? [`Co-authored-by: ${login} <${id}+${login}@users.noreply.github.com>`] : [])].join('\n'));
     git('push');
     appendFileSync(process.env.GITHUB_OUTPUT, 'applied=true\n');
-    await say(`Done in ${git('rev-parse', 'HEAD').trim()}. The site updates in a minute or two.\n\n**[View it on the site](${site}db/${placed.at(-1).split('/').map(encodeURIComponent).join('/')}/)**`);
+    await say(`Done in ${git('rev-parse', 'HEAD').trim()}. The site updates in a minute or two.\n\n**[View it on the site](${site}prover/${placed.at(-1).split('/').map(encodeURIComponent).join('/')}/)**`);
     await label('accepted');
     await close('completed');
   } catch (e) {

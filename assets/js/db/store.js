@@ -30,12 +30,12 @@ export async function isPublished(path, info) {
   return !!node && (info === undefined || same(info && Object.keys(info).length ? info : null, node.info));
 }
 
-export const urlOf = (path) => `${BASE}db/${path ? `${path.split('/').map(encodeURIComponent).join('/')}/` : ''}`;
-/** The path in an address, or null for an address that is no step. */
+export const urlOf = (path) => `${BASE}prover/${path ? `${path.split('/').map(encodeURIComponent).join('/')}/` : ''}`;
+/** The path in an address, or null for an address that is no step. Steps used to be under db/, and those links still work. */
 export function pathOf(pathname) {
   let rest; try { rest = decodeURIComponent(pathname); } catch { return null; }
-  if (!rest.startsWith(`${BASE}db`)) return null;
-  return rest.slice(BASE.length + 2).replace(/^\/+|\/+$/g, '').replace(/\/index\.html$/, '');
+  if (!rest.startsWith(BASE) || !/^(prover|db)(\/|$)/.test(rest.slice(BASE.length))) return null;
+  return rest.slice(BASE.length).replace(/^(prover|db)/, '').replace(/^\/+|\/+$/g, '').replace(/\/index\.html$/, '');
 }
 async function published(path, fresh = false) {
   if (!disk.has(path)) {

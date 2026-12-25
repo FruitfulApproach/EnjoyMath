@@ -4,11 +4,11 @@ Written 24 Dec 2026 on branch `quiverdb`, made from QuiverDC at 6643489. README.
 
 ## What it is
 A static site: a database of commutative diagrams as a trie of folders (`db_root/`), one folder per drawing step, each said in MM0 and in English.
-- It lives in the QuiverDC repository (https://github.com/FruitfulApproach/QuiverDC) and is served from its address, https://fruitfulapproach.github.io/QuiverDC/. The display name is **QuiverDB**. It was made by gutting QuiverDC; the old site is the history of `main` up to 6643489.
+- It lives in the QuiverDB repository (https://github.com/FruitfulApproach/QuiverDB, called QuiverDC until December 2026) and is served from https://fruitfulapproach.github.io/QuiverDB/; steps are under `prover/`, and `db/` still leads there. The first part of the address is the repository's name. The display name is **QuiverDB**. It was made by gutting QuiverDC; the old site is the history of `main` up to 6643489.
 - Identifiers from QuiverDC remain where the vendored Quiver uses them: `window.quiverdc*`, `--quiverdc-*`, `quiverdc.theme`. New storage keys are `quiverdb.*`.
 
 ## Commands
-- `node tools/serve.mjs`: http://localhost:8000/QuiverDC/
+- `node tools/serve.mjs`: http://localhost:8000/QuiverDB/
 - `npm test` (30 passing), `node tools/db.mjs check`
 - Pushing to `main` tests, checks the database and publishes (`.github/workflows/pages.yml`).
 
