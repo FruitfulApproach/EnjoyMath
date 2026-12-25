@@ -64,6 +64,8 @@ On GitHub Pages every address under `db/` that is no folder is served `404.html`
 2. The Proposals workflow works every node out again from its drawing, checks the whole trie as it would be afterwards, and comments with the steps in English.
 3. Any collaborator (owner, member of the organisation, or collaborator: GitHub says which) replies **okay**. The folders are committed and the site republishes. **no** closes it.
 
+A proposal that a collaborator makes themself skips steps 2 and 3: it is checked in the same way and published at once.
+
 Nothing in an issue is trusted: keys, variable numbers, MM0 and English are all recomputed, and a proposal that does not fit is refused with the reason. If an issue is edited after the request, a plain “okay” is refused and a code for the new version is asked for.
 
 ## Checks

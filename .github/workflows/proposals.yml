@@ -1,4 +1,5 @@
 # Says what each proposal would add to the database, and adds it once a collaborator replies "okay".
+# A collaborator's own proposal is added at once.
 name: Proposals
 on:
   issues:

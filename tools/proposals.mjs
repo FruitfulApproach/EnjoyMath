@@ -1,5 +1,6 @@
 // Runs in GitHub Actions. Two moments:
-//   issue opened or edited       -> comment with what it would add, and ask the collaborators
+//   issue opened or edited       -> by a collaborator: publish it at once. By anyone else: comment with what it
+//                                   would add, and ask the collaborators
 //   a collaborator says "okay"   -> write the folders, commit, publish, close the issue
 // Everything in an issue is untrusted: it is read as data, every node is worked out again from its model, and
 // nothing reaches a shell.
@@ -75,7 +76,30 @@ async function main() {
   if (!proposal || issue.pull_request || issue.state !== 'open') return;
   const files = snapshot(root), site = siteUrl(repo);
 
+  /** Writes the folders, commits, pushes and closes the issue. by: who approved it. */
+  async function publish(by) {
+  try {
+    const { changes, placed } = await plan(files, proposal);
+    if (!changes.length) { await label('accepted'); return close('completed'); }
+    apply(root, changes);
+    const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }), { login, id } = issue.user;
+    git('add', '-A', ROOT);
+    git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-m', `Add the steps of proposal #${issue.number}`, '-m', `Proposed by ${login}, ${by}.`,
+      '-m', [...(PROPOSAL_ID.test(proposal.meta.id ?? '') ? [`Proposal-Id: ${proposal.meta.id}`] : []), ...(/^[A-Za-z0-9-]{1,39}$/.test(login) && Number.isInteger(id) ? [`Co-authored-by: ${login} <${id}+${login}@users.noreply.github.com>`] : [])].join('\n'));
+    git('push');
+    appendFileSync(process.env.GITHUB_OUTPUT, 'applied=true\n');
+    await say(`Done in ${git('rev-parse', 'HEAD').trim()}. The site updates in a minute or two.\n\n**[View it on the site](${site}db/${placed.at(-1).split('/').map(encodeURIComponent).join('/')}/)**`);
+    await label('accepted');
+    await close('completed');
+  } catch (e) {
+    if (!(e instanceof Refusal)) throw e;
+    await say(`Nothing was published: ${e.message}`);
+  }
+  }
+
   if (process.env.GITHUB_EVENT_NAME === 'issues') {
+    // A collaborator's own proposal needs nobody's okay: it is checked like any other, then published.
+    if (mayApprove(issue.author_association)) return publish('published without asking, because the proposer is a collaborator');
     if ((await codesShown()).at(-1) === codeOf(body)) return;
     try { await say(requestText(body, await plan(files, proposal), files, event.action === 'edited', site)); await label('proposal'); } catch (e) {
       if (!(e instanceof Refusal)) throw e;
@@ -91,22 +115,6 @@ async function main() {
   // A plain "okay" covers only what the first request showed.
   const code = codeOf(body), shown = await codesShown();
   if (!(v.code ? v.code === code && shown.includes(code) : shown[0] === code)) return say(`Nothing was published, because this issue changed after the first request. If the latest version is right, reply **okay ${code}**.`);
-  try {
-    const { changes, placed } = await plan(files, proposal);
-    if (!changes.length) { await label('accepted'); return close('completed'); }
-    apply(root, changes);
-    const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }), { login, id } = issue.user;
-    git('add', '-A', ROOT);
-    git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-m', `Add the steps of proposal #${issue.number}`, '-m', `Proposed by ${login}, approved by ${event.comment.user.login}.`,
-      '-m', [...(PROPOSAL_ID.test(proposal.meta.id ?? '') ? [`Proposal-Id: ${proposal.meta.id}`] : []), ...(/^[A-Za-z0-9-]{1,39}$/.test(login) && Number.isInteger(id) ? [`Co-authored-by: ${login} <${id}+${login}@users.noreply.github.com>`] : [])].join('\n'));
-    git('push');
-    appendFileSync(process.env.GITHUB_OUTPUT, 'applied=true\n');
-    await say(`Done in ${git('rev-parse', 'HEAD').trim()}. The site updates in a minute or two.\n\n**[View it on the site](${site}db/${placed.at(-1).split('/').map(encodeURIComponent).join('/')}/)**`);
-    await label('accepted');
-    await close('completed');
-  } catch (e) {
-    if (!(e instanceof Refusal)) throw e;
-    await say(`Nothing was published: ${e.message}`);
-  }
+  return publish(`approved by ${event.comment.user.login}`);
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();
