@@ -1,0 +1,7 @@
+{
+ "title": "Left identity $1_X$ exists for each object $X$",
+ "steps": [
+  {"diagram":[0,1,[0,0,"X"]],"commutes":true,"category":"any"},
+  {"diagram":[0,2,[0,0,"X"],[1,0,"X"],[0,1,"1_X",0,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"any"}
+ ]
+}

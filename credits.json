@@ -330,6 +330,7 @@
  "rule_db/kernel-of-an-arrow.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/kernel-row-of-a-rectangle.json": [{"author":"claude","date":"2026-12-23"}],
  "rule_db/kernels-stay-exact-under-an-epimorphism.json": [{"author":"claude","date":"2026-12-23"}],
+ "rule_db/left-identity-1-x-exists-for-each-object-x.json": [{"login":"FruitfulApproach","issue":15,"date":"2026-12-25"}],
  "rule_db/left-identity-axiom.json": [{"login":"FruitfulApproach","issue":7,"date":"2026-12-23"}],
  "rule_db/left-identity.json": [{"author":"claude","date":"2026-12-24"}],
  "rule_db/lifting-along-an-exact-sequence.json": [{"author":"claude","date":"2026-12-23"}],
