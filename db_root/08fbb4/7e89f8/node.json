@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "key": "7e89f8120d510b4748dbbb74",
+ "dir": "7e89f8",
+ "slug": "object_(1)_in_(0)+object_(2)_in_(0)+arrow_(3)_from_(1)_to_(2)",
+ "vars": {
+  "cats": [
+   0
+  ],
+  "ids": {
+   "1": 1,
+   "2": 2,
+   "3": 3
+  }
+ },
+ "n": 4,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [
+   "C"
+  ],
+  "current": "C",
+  "cells": {
+   "1": {
+    "id": 1,
+    "key": null,
+    "kind": "object",
+    "label": "X",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 0,
+    "y": 1
+   },
+   "2": {
+    "id": 2,
+    "key": null,
+    "kind": "object",
+    "label": "Y",
+    "cat": "C",
+    "src": null,
+    "tgt": null,
+    "x": 1,
+    "y": 0
+   },
+   "3": {
+    "id": 3,
+    "key": null,
+    "kind": "arrow",
+    "label": "f",
+    "cat": "C",
+    "src": 1,
+    "tgt": 2,
+    "x": 0,
+    "y": 0
+   }
+  },
+  "next": 4,
+  "equations": [],
+  "functors": [],
+  "log": [],
+  "reads": "definition"
+ },
+ "step": {
+  "mm0": "-- nothing is stated",
+  "english": [
+   {
+    "head": "It says",
+    "items": [
+     "Nothing yet: a definition needs a dotted or a dashed arrow."
+    ]
+   }
+  ]
+ },
+ "theorem": null,
+ "children": [
+  {
+   "dir": "b9fdeb",
+   "slug": "read_as_statement",
+   "key": "b9fdeb4ba5f2f3b2db9fda8f"
+  }
+ ]
+}
