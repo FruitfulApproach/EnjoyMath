@@ -160,6 +160,10 @@ export function openDatabase(main) {
     reads.value = stated ? 'statement' : 'proof';
     words.append(...(shown.step.english.length ? shown.step.english.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]) : [h('p', { textContent: depth ? 'This step changes nothing that the logic reads.' : 'Nothing is drawn yet. Double-click the grid to add an object; drag from one object to another to draw an arrow.' })]),
       ...(stated ? [] : d.problems).map((p) => h('p', { className: 'alert alert-warning py-2' }, withMath(p))),
+      // Read as a proof, a dotted arrow is only supposed to be there. "There is" is the other reading: offer it.
+      ...(!stated && Object.values(model.cells).some((c) => !c.gone && c.kind === 'arrow' && JSON.stringify(c.options ?? '').includes('"dotted"'))
+        ? [h('p', { className: 'alert alert-info py-2' }, 'Read as a proof, a dotted arrow is one you suppose is there, like a solid one. To have it say “there is”, read the drawing as a statement. ',
+          h('button', { type: 'button', className: 'btn btn-sm btn-primary', textContent: 'Read as a statement', onclick: () => { reads.value = 'statement'; reads.onchange(); } }))] : []),
       h('details', {}, h('summary', { textContent: 'Everything so far' }),
         h('h3', { textContent: 'Supposed:' }), bullets(assumptions(d.assumed, d.texOf).map((x) => `${x}.`)),
         ...(d.goals.length ? [h('h3', { textContent: 'Shown:' }), bullets(d.goals.map((g) => `${sentence(g, d.texOf)}.`))] : [])));
