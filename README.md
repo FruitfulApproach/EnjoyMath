@@ -2,7 +2,7 @@
 
 A database of commutative diagrams, one step at a time. You start from the empty diagram and draw; every step you take is a page of its own, said in [Metamath Zero](https://github.com/digama0/mm0) and in English. The database is a trie of folders on disk, served as a static site.
 
-QuiverDB grew out of [QuiverDC](https://github.com/FruitfulApproach/QuiverDC) and keeps its logic: the reading of a drawing as MM0, the MM0 verifier, and the copy of the [Quiver](https://q.uiver.app/) editor.
+QuiverDB lives in the QuiverDC repository and at its address. It grew out of QuiverDC, whose reference site is in this repository's history, and keeps its logic: the reading of a drawing as MM0, the MM0 verifier, and the copy of the [Quiver](https://q.uiver.app/) editor.
 
 ## The trie on disk
 
@@ -73,7 +73,7 @@ Nothing in an issue is trusted: keys, variable numbers, MM0 and English are all 
 ## Work on it locally
 
 ```
-node tools/serve.mjs      # http://localhost:8000/QuiverDB/
+node tools/serve.mjs      # http://localhost:8000/QuiverDC/
 npm test
 node tools/db.mjs check
 ```

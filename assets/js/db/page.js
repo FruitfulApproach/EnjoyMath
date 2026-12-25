@@ -1,6 +1,6 @@
 // The page: a drawing in Quiver, and beside it the step it is on. Every step has an address of its own; drawing
 // moves to the next one, and the browser's Back and Forward move like the buttons do.
-import { h, withMath } from '../base.js';
+import { h, withMath, debug } from '../base.js';
 import { theme, onTheme } from '../theme.js';
 import { encode, fromUrl } from '../qjson.js';
 import { sync, derive, names, assumeCommutes, applyFunctor, assumeProperty, addFold } from '../proof/session.js';
@@ -68,6 +68,7 @@ export function openDatabase(main) {
     history.pushState(null, '', urlOf(to));
     return show(to, opts);
   }
+  window.addEventListener('quiverdb:debug', () => { if (chain.length) render(); });
   window.addEventListener('popstate', () => { const to = pathOf(location.pathname); if (to !== null) show(to); });
 
   // ---- the drawing ----
@@ -141,12 +142,18 @@ export function openDatabase(main) {
   // ---- what it says ----
   function render() {
     const { node } = here(), depth = chain.length - 1, mine = ++run;
-    document.title = `${depth ? `Step ${depth}: ${node.slug}` : 'The empty diagram'} · QuiverDB`;
+    document.title = `${depth ? `Step ${depth}${debug() ? `: ${node.slug}` : ''}` : 'The empty diagram'} · QuiverDB`;
     // In the reader's own names where they drew it otherwise.
     let shown = node;
     try { if (depth) shown = makeNode(chain.at(-2).node, model, varsIn(node, model), node.slug); } catch { shown = node; }
     const d = derive(model), next = childrenOf(path, node), forward = kept.get(FORWARD)?.[path] ?? (next.length === 1 ? (path ? `${path}/${next[0].dir}` : next[0].dir) : null);
     const link = (to, text, cls = '') => h('a', { href: urlOf(to), className: cls, textContent: text, onclick: (e) => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(to); } });
+    // A step on from here is called by what it says. Its internal name is for debug mode.
+    const nextLink = (c) => {
+      const to = path ? `${path}/${c.dir}` : c.dir, a = link(to, debug() ? c.slug : 'A step');
+      if (!debug()) getNode(to).then((got) => { const said = got?.node.step.english.flatMap((p) => p.items.map((x) => (p.head === 'Suppose' || p.head === 'Then' ? x : `${p.head}: ${x}`))) ?? []; if (said.length && mine === run) a.replaceChildren(withMath(said.slice(0, 3).join(' ') + (said.length > 3 ? ' …' : ''))); });
+      return a;
+    };
     const words = h('div', {}), code = h('div', { hidden: true }), status = h('p', { className: 'db-status', role: 'status' });
     const bullets = (list) => h('ul', {}, ...list.map((x) => h('li', {}, withMath(x))));
     words.append(...(shown.step.english.length ? shown.step.english.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]) : [h('p', { textContent: depth ? 'This step changes nothing that the logic reads.' : 'Nothing is drawn yet. Double-click the grid to add an object; drag from one object to another to draw an arrow.' })]),
@@ -162,10 +169,10 @@ export function openDatabase(main) {
     backB.disabled = !depth; fwdB.disabled = !forward;
     panel.replaceChildren(
       h('div', { className: 'db-nav' }, backB, h('span', { className: 'db-count', textContent: depth ? `Step ${depth}` : 'Start' }), fwdB),
-      h('ol', { className: 'db-path', ariaLabel: 'The path to this step' }, ...chain.map((x, i) => h('li', { style: `--d:${i}`, className: `${i === depth ? 'is-here' : ''}${isLocal(x.path) ? ' is-local' : ''}` }, i === depth ? (x.node.slug || 'db_root') : link(x.path, x.node.slug || 'db_root')))),
+      debug() ? h('ol', { className: 'db-path', ariaLabel: 'The path to this step' }, ...chain.map((x, i) => h('li', { style: `--d:${i}`, className: `${i === depth ? 'is-here' : ''}${isLocal(x.path) ? ' is-local' : ''}` }, i === depth ? (x.node.slug || 'db_root') : link(x.path, x.node.slug || 'db_root')))) : '',
       h('ul', { className: 'nav nav-tabs' }, tab('In words', words, code, true), tab('MM0', code, words, false)),
       words, code,
-      next.length ? h('div', {}, h('h2', { textContent: 'Steps taken from here' }), h('ul', { className: 'db-next' }, ...next.map((c) => h('li', {}, link(path ? `${path}/${c.dir}` : c.dir, c.slug), c.local ? h('span', { className: 'quiet', textContent: ' (not saved)' }) : '')))) : '',
+      next.length ? h('div', {}, h('h2', { textContent: 'Steps taken from here' }), h('ul', { className: 'db-next' }, ...next.map((c) => h('li', {}, nextLink(c), c.local ? h('span', { className: 'quiet', textContent: ' (not saved)' }) : '')))) : '',
       unsaved.length ? saveBox(unsaved) : '');
     if (d.theorem) {
       status.textContent = 'Checking…';

@@ -1,10 +1,10 @@
-// Local preview: node tools/serve.mjs, then open http://localhost:8000/QuiverDB/
+// Local preview: node tools/serve.mjs, then open http://localhost:8000/QuiverDC/
 // An address under db/ that is no file gets the app, as 404.html does on GitHub Pages.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, dirname, normalize, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const root = join(dirname(fileURLToPath(import.meta.url)), '..'), BASE = '/QuiverDB/';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), BASE = '/QuiverDC/';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.mm0': 'text/plain' };
 const port = Number(process.env.PORT ?? 8000);
 createServer(async (req, res) => {

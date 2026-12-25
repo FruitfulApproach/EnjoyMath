@@ -115,3 +115,12 @@ body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; 
 .db-next { list-style: none; padding: 0; } .db-next li { margin-bottom: .25rem; }
 .with-math .katex { font-size: 1.05em; }
 @media (max-width: 56rem) { .db { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); } .db-panel { border-left: 0; border-top: 1px solid var(--quiverdc-rule); } }
+
+/* Settings: the gear at the top. */
+.settings { position: relative; }
+.settings-button { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--quiverdc-cover-ink); border-radius: 50%; cursor: pointer; list-style: none; }
+.settings-button::-webkit-details-marker { display: none; }
+.settings-button svg, .settings-menu svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.settings-button svg { stroke: var(--quiverdc-cover-ink); }
+.settings-menu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 20; width: 17rem; padding: .75rem 1rem; background: var(--bs-body-bg); color: var(--quiverdc-ink); border: 1px solid var(--quiverdc-rule); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+.settings-menu .form-check-label { display: inline-flex; align-items: center; gap: .4rem; font-weight: 500; } .settings-menu .quiet { margin-top: .35rem; }

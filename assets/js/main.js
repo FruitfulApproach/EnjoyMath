@@ -1,10 +1,11 @@
-import { BASE } from './base.js';
+import { BASE, initSettings } from './base.js';
 import { initTheme } from './theme.js';
 import { finishSignIn } from './github.js';
 import { pathOf, urlOf } from './db/store.js';
 import { openDatabase } from './db/page.js';
 
 initTheme();
+initSettings();
 const popup = await finishSignIn();
 if (popup !== true) {
   // The site's own address is the empty diagram.

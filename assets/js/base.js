@@ -15,6 +15,20 @@ export const withMath = (text) => h('span', { className: 'with-math' }, ...Strin
   const s = h('span'); katex.render(x, s, { throwOnError: false, macros: { ...config.macros } }); return [s];
 }));
 
+/** Debug mode, from the settings menu: internal names of steps and folders are shown. */
+export const debug = () => 'debug' in document.documentElement.dataset;
+export function initSettings() {
+  const menu = document.getElementById('settings'), box = document.getElementById('set-debug');
+  box.checked = debug();
+  box.onchange = () => {
+    if (box.checked) document.documentElement.dataset.debug = ''; else delete document.documentElement.dataset.debug;
+    try { localStorage.setItem('quiverdb.debug', box.checked ? 'on' : 'off'); } catch { /* lasts for this visit */ }
+    window.dispatchEvent(new Event('quiverdb:debug'));
+  };
+  document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+}
+
 const host = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
 export const owner = config.owner || host?.[1] || '';
 export const repo = config.owner || !host ? config.repo : (location.pathname.split('/')[1] || `${owner}.github.io`);
