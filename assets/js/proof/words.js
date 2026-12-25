@@ -1,0 +1,75 @@
+// The proof tree in English. Math is between $ signs, for the page to typeset.
+import { show } from './mm0.js';
+
+export function tex(e, latex, inner = false) {
+  if (e.v !== undefined) return latex.get(e.v) ?? e.v;
+  const x = (i, nested = true) => tex(e.a[i], latex, nested);
+  if (e.t === 'comp') { const s = `${x(1)} \\circ ${x(2)}`; return inner ? `(${s})` : s; }
+  if (e.t === 'idm') return `1_{${x(1, false)}}`;
+  if (e.t === 'fob' || e.t === 'fmap') return `${x(0)}(${x(1, false)})`;
+  return show(e);
+}
+export function sentence(e, latex) {
+  const x = (i) => tex(e.a[i], latex);
+  switch (e.t) {
+    case 'cat': return `$${x(0)}$ is a category`;
+    case 'obj': return `$${x(0)}$ is an object of $${x(1)}$`;
+    case 'hom': return `$${x(0)} : ${x(1)} \\to ${x(2)}$ is a morphism of $${x(3)}$`;
+    case 'eq': return `$${x(0)} = ${x(1)}$`;
+    case 'fun': return `$${x(0)} : ${x(1)} \\to ${x(2)}$ is a functor`;
+    case 'an': return `${sentence(e.a[0], latex)}, and ${sentence(e.a[1], latex)}`;
+    default: return `$${tex(e, latex)}$`;
+  }
+}
+const WHY = {
+  eq_refl: 'everything equals itself', eq_sym: 'equality is symmetric', eq_trans: 'equality is transitive',
+  id_hom: 'every object has an identity', comp_hom: 'composable morphisms have a composite', comp_cong: 'composing equals gives equals',
+  comp_assoc: 'composition is associative', id_left: 'identities do nothing', id_right: 'identities do nothing',
+  fun_obj: 'a functor sends objects to objects', fun_hom: 'a functor sends morphisms to morphisms',
+  fun_comp: 'a functor preserves composition', fun_id: 'a functor preserves identities', fun_cong: 'applying a functor to equals gives equals',
+};
+/** The lines of the proof, each said once: [{n, text, why, from: [numbers]}]. */
+export function steps(theorem, latex) {
+  if (!theorem) return [];
+  const lines = [], number = new Map();
+  theorem.hyps.forEach((h) => { number.set(show(h), lines.length + 1); lines.push({ n: lines.length + 1, text: sentence(h, latex), why: 'assumed', from: [] }); });
+  const walk = (p) => {
+    if (number.has(show(p.says))) return number.get(show(p.says));
+    const from = p.of.map(walk);
+    if (p.ax === 'and_intro') return from.at(-1);
+    const n = lines.length + 1;
+    number.set(show(p.says), n);
+    lines.push({ n, text: sentence(p.says, latex), why: WHY[p.ax] ?? p.ax, from });
+    return n;
+  };
+  walk(theorem.proof);
+  return lines;
+}
+/** The log of what was done, as the sentences a mathematician would write. */
+export function story(m, d) {
+  const cat = (c) => `$${/^[A-Z]$/.test(c) ? `\\mathcal{${c}}` : c}$`;
+  const name = (id) => d.name.get(id);
+  const made = (c) => d.info.get(c.id)?.made;
+  const out = [], seen = new Set();
+  const category = (c) => { if (!seen.has(c)) { seen.add(c); out.push(`Let ${cat(c)} be a category.`); } };
+  for (const e of m.log) {
+    if (e.add !== undefined) {
+      const c = m.cells[e.add];
+      if (c.image) continue;
+      category(c.cat);
+      if (c.kind === 'object') out.push(`Let $${name(c.id)}$ be an object of ${cat(c.cat)}.`);
+      else if (c.kind === 'arrow') {
+        const ends = `$${name(c.id)} : ${name(c.src)} \\to ${name(c.tgt)}$`;
+        out.push(made(c) === 'composite' ? `Form the composite ${ends}; composable morphisms have one.` : made(c) === 'identity' ? `Take the identity ${ends}.` : `Let ${ends} be a morphism of ${cat(c.cat)}.`);
+      }
+    } else if (e.commute) out.push('Suppose the paths drawn so far commute.');
+    else if (e.functor) {
+      const F = m.functors.find((x) => x.id === e.functor);
+      category(F.from); category(F.to);
+      out.push(`Let $${F.name} : ${cat(F.from).slice(1, -1)} \\to ${cat(F.to).slice(1, -1)}$ be a functor, and apply it. Functors preserve sources, targets and composites, so the image of a commuting diagram commutes.`);
+    } else if (e.remove !== undefined) out.push(`Delete $${name(e.remove)}$. What is left of a commutative diagram still commutes.`);
+    else if (e.back !== undefined) out.push(`Restore $${name(e.back)}$.`);
+    else if (e.moved !== undefined) out.push(`Redraw $${name(e.moved)}$ with other ends.`);
+  }
+  return out;
+}

@@ -8595,35 +8595,45 @@ document.addEventListener("DOMContentLoaded", () => {
     const body = new DOM.Element(document.body);
     const ui = new UI(body);
     ui.initialise();
-    window.homeyDiagram = () => ui.quiver.export(
+    window.quiverdcDiagram = () => ui.quiver.export(
         "base64", ui.settings, ui.options(), ui.definitions()).data;
+    // Every cell, in export order, with a key that stays with it for as long as it exists.
+    const cell_keys = new WeakMap(), key_prefix = Math.random().toString(36).slice(2, 8);
+    let last_key = 0;
+    const key_of = (cell) => cell_keys.get(cell) ?? (cell_keys.set(cell, `${key_prefix}.${++last_key}`), cell_keys.get(cell));
+    window.quiverdcCentre = () => ui.centre_view();
+    window.quiverdcCells = () => ui.quiver.cells.flatMap((level) => [...level]).map((cell) => ({
+        key: key_of(cell), level: cell.level, label: cell.label,
+        ...(cell.is_vertex() ? { x: cell.position.x, y: cell.position.y }
+            : { source: key_of(cell.source), target: key_of(cell.target), dashed: cell.options.style.body.name === "dashed" }),
+    }));
     // The grid is off unless this browser's settings turn it on. Both pages share localStorage.
-    window.homeyGrid = (on) => {
+    window.quiverdcGrid = (on) => {
         if (ui.grid.class_list.contains("hidden") === on) ui.element.query_selector('.action[data-name="hide-grid"]').element.click();
     };
     let grid_on = false;
-    try { grid_on = localStorage.getItem("homey.grid") === "on"; } catch { /* off */ }
-    window.homeyGrid(grid_on);
+    try { grid_on = localStorage.getItem("quiverdc.grid") === "on"; } catch { /* off */ }
+    window.quiverdcGrid(grid_on);
     // Cells are numbered as in the exported diagram: objects first, then arrows.
-    window.homeyMark = (cells) => {
+    window.quiverdcMark = (cells) => {
         let i = 0;
         for (const level of ui.quiver.cells) {
-            for (const cell of level) cell.element.class_list.toggle("homey-cycle", cells.has(i++));
+            for (const cell of level) cell.element.class_list.toggle("quiverdc-cycle", cells.has(i++));
         }
     };
 
     // For the page around: which cells are selected, and new labels {cell: label}, which can be undone in one go.
-    window.homeySelection = () => ui.quiver.cells.flatMap((level) => [...level]).flatMap((cell, i) => (ui.selection.has(cell) ? [i] : []));
+    window.quiverdcSelection = () => ui.quiver.cells.flatMap((level) => [...level]).flatMap((cell, i) => (ui.selection.has(cell) ? [i] : []));
     const cell_at = (i) => ui.quiver.cells.flatMap((level) => [...level])[i];
-    window.homeyCell = (i) => cell_at(i)?.element.element;
+    window.quiverdcCell = (i) => cell_at(i)?.element.element;
     // Where a place of the grid is on the screen: (dx, dy) away from object i, or from the middle of the drawing.
-    window.homeyPlace = (i, dx, dy) => {
+    window.quiverdcPlace = (i, dx, dy) => {
         const from = cell_at(i)?.position ?? ui.position_from_offset(ui.view), scale = 2 ** ui.scale;
         const at = ui.centre_offset_from_position(new Position(from.x + dx, from.y + dy)).sub(ui.view).mul(scale);
         return [at.x + document.body.offsetWidth / 2, at.y + document.body.offsetHeight / 2];
     };
     let relabelling = false;
-    window.homeyRelabel = (labels) => {
+    window.quiverdcRelabel = (labels) => {
         const cells = ui.quiver.cells.flatMap((level) => [...level]);
         const change = Object.entries(labels).map(([i, to]) => ({ cell: cells[i], from: cells[i]?.label, to })).filter(({ cell, from, to }) => cell && from !== to);
         if (!change.length) return;
@@ -8636,8 +8646,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // Remove-only editing (#only=remove): everything Quiver does passes through its history, so any
     // step there that is not a deletion or a move is taken back at once. The page around it counts them.
     if (url_parameters().has("only")) {
-        ui.element.class_list.add("homey-remove-only");
-        window.homeyRefused = 0;
+        ui.element.class_list.add("quiverdc-remove-only");
+        window.quiverdcRefused = 0;
         const history = ui.history, add = history.add.bind(history), mode = ui.switch_mode.bind(ui);
         let back_to = null;
         history.add = (ui, actions, ...rest) => {
@@ -8653,7 +8663,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 history.states.splice(history.present + 1);
                 history.permanentise();
                 back_to = null;
-                ++window.homeyRefused;
+                ++window.quiverdcRefused;
                 ui.toolbar.update(ui);
             });
         };

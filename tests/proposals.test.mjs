@@ -137,11 +137,11 @@ test('issues carry links a person can open', () => {
   const { body } = buildIssue({ action: 'add-diagram', name: 'S' }, { diagram: JSON.stringify(square) });
   assert.deepEqual(fromUrl(body.match(/\[View the diagram\]\(([^)]+)\)/)[1]), square);
   assert.deepEqual(JSON.parse(parseIssue(body).blocks.diagram), square);
-  const view = `${siteUrl('Me/HomeyMath')}#/proposal/7`;
-  assert.equal(view, 'https://me.github.io/HomeyMath/#/proposal/7');
+  const view = `${siteUrl('Me/QuiverDC')}#/proposal/7`;
+  assert.equal(view, 'https://me.github.io/QuiverDC/#/proposal/7');
   const b = buildIssue({ action: 'new-page', path: 'content/remarks/n.md' }, { page: 'Hi.' }).body;
   const out = requestText('me', b, plan(root, parseIssue(b)), parseIssue(b), false, view);
-  assert.match(out, /^<!-- homey [0-9a-f]{8} -->\n### \[View it rendered\]/);
+  assert.match(out, /^<!-- quiverdc [0-9a-f]{8} -->\n### \[View it rendered\]/);
   assert.equal(liveRoute(plan(root, parseIssue(b))), '#/read/remarks/n');
 });
 test('the rules list knows which rules have a proof', async () => {

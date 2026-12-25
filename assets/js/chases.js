@@ -48,7 +48,7 @@ const theoremOf = (slug) => { const r = SLUG.test(slug ?? '') && ruleOf(slug); i
 let votes = null;
 async function loadVotes() {
   if (votes || !repoUrl) return votes;
-  const KEY = 'homey.votes';
+  const KEY = 'quiverdc.votes';
   try { const kept = JSON.parse(sessionStorage.getItem(KEY)); if (Date.now() - kept.at < 6e5) return (votes = new Map(kept.votes)); } catch { /* ask again */ }
   try {
     const found = new Map(), api = repoUrl.replace('https://github.com/', 'https://api.github.com/repos/');
@@ -302,7 +302,7 @@ export async function chaseView(main, rule, slug) {
   h('section', { className: 'fct-part' }, h('h2', {}, 'What it proves: ', link(`#/rules/${rule}`, theorem.title)), statement(theorem),
     extra.length ? h('div', { className: 'mt-4' }, h('h3', { className: 'extra-head', textContent: `Under ${many(extra.length, 'extra premise')}` }), h('div', { className: 'chain is-small' }, ...extra.map(({ s, i }) => h('figure', { className: 'step' }, pic(s, 190), h('figcaption', {}, `Step ${i + 1}`))))) : null),
   citationSection(chase.citations, path, chase.title));
-  document.title = `${chase.title} · HomeyMath`;
+  document.title = `${chase.title} · QuiverDC`;
   loadVotes().then(() => { const v = voteLink({ rule, slug }); if (v) { v.classList.remove('btn-sm'); vote.replaceWith(v); } });
 }
 
@@ -336,7 +336,7 @@ const teachButton = (get, cls = 'btn-info') => button('Teach me this proof', cls
 /** #/prove/rule, #/prove/rule@category for a proof in one category, #/prove/rule/slug for a proof there is. */
 export async function prover(main, what, slug = null) {
   await loadRules();
-  const [rule, chosen] = what.split('@'), saved = slug ? await load(rule, slug) : null, where0 = saved ? saved.chase.in : chosen, theorem = placed(theoremOf(rule), where0, category), key = `homey.chase:${rule}/${slug ?? 'new'}${chosen ? `@${chosen}` : ''}`;
+  const [rule, chosen] = what.split('@'), saved = slug ? await load(rule, slug) : null, where0 = saved ? saved.chase.in : chosen, theorem = placed(theoremOf(rule), where0, category), key = `quiverdc.chase:${rule}/${slug ?? 'new'}${chosen ? `@${chosen}` : ''}`;
   if (chosen && !category(chosen).concrete) throw new Error('404');
   const last = theorem.steps.length - 1, given = (k) => ({ ...theorem.steps[k], by: { given: k } });
   let draft = null;
@@ -487,7 +487,7 @@ export async function prover(main, what, slug = null) {
   }
 
   /* side by side, or one above the other: it decides which sides are neighbours */
-  const FLOW = 'homey.proveflow';
+  const FLOW = 'quiverdc.proveflow';
   let flow = null;
   try { flow = localStorage.getItem(FLOW); } catch { /* use the shape of the window */ }
   if (!['row', 'column'].includes(flow)) flow = matchMedia('(orientation: portrait)').matches ? 'column' : 'row';
@@ -607,7 +607,7 @@ export async function prover(main, what, slug = null) {
     h('div', { className: 'editor-foot' }, status, button('Discard draft', 'btn-link', (e) => { if (e.currentTarget.textContent === 'Discard draft') { e.currentTarget.textContent = 'Discard it for good?'; return; } try { localStorage.removeItem(key); } catch { /* fine */ } reroute(); }))));
   text.mount();
   show();
-  document.title = `Prove ${theorem.title} · HomeyMath`;
+  document.title = `Prove ${theorem.title} · QuiverDC`;
   resumeQuiver((place, q, m, f) => (place.doc ? text.putDiagram(place, q, m, f) : put(place, q, m)));
 
   function send() {

@@ -26,7 +26,7 @@ let defined = false;
 function defineMode() {
   if (defined) return;
   defined = true;
-  CodeMirror.defineMode('homey', (cfg) => {
+  CodeMirror.defineMode('quiverdc', (cfg) => {
     return CodeMirror.overlayMode(CodeMirror.getMode(cfg, 'markdown'), {
       startState: () => ({ in: '' }), copyState: (s) => ({ ...s }),
       token(s, st) {
@@ -104,9 +104,9 @@ export function markdownEditor({ docs, onChange }) {
   }
   function mount() {
     defineMode();
-    cm = CodeMirror.fromTextArea(area, { mode: 'homey', lineWrapping: true, viewportMargin: 50, extraKeys: { Tab: false, 'Shift-Tab': false, 'Ctrl-B': wrap('**'), 'Ctrl-I': wrap('*'), 'Ctrl-M': wrap('$') } });
+    cm = CodeMirror.fromTextArea(area, { mode: 'quiverdc', lineWrapping: true, viewportMargin: 50, extraKeys: { Tab: false, 'Shift-Tab': false, 'Ctrl-B': wrap('**'), 'Ctrl-I': wrap('*'), 'Ctrl-M': wrap('$') } });
     cm.getInputField().setAttribute('aria-label', 'Markdown source');
-    for (const d of docs) d.doc = CodeMirror.Doc(d.text ?? '', 'homey');
+    for (const d of docs) d.doc = CodeMirror.Doc(d.text ?? '', 'quiverdc');
     cm.swapDoc(current.doc);
     // "$" closes itself, wraps a selection, and steps over an existing "$".
     cm.on('keypress', (_, e) => {

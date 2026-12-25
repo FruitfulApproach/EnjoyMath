@@ -123,5 +123,5 @@ export async function proposalView(main, number) {
       h('h1', { textContent: issue.title })),
     h('div', { className: 'page-acts' }, replyButton(number), h('a', { className: 'cat-link', href: issueUrl, target: '_blank', rel: 'noopener', title: 'See it on GitHub', ariaLabel: 'See it on GitHub', innerHTML: CAT }))),
     ...nodes, ...(note ? [part('Note', h('p', { textContent: note }))] : []), talk);
-  document.title = `Proposal #${number} · HomeyMath`;
+  document.title = `Proposal #${number} · QuiverDC`;
 }

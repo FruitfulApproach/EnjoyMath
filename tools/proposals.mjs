@@ -84,7 +84,7 @@ export function verdict(comment) {
 }
 
 export const codeOf = (body) => sha256(lf(body ?? '')).slice(0, 8);
-const marker = (code) => `<!-- homey ${code} -->`;
+const marker = (code) => `<!-- quiverdc ${code} -->`;
 
 /** The published site. A project lives under its owner's github.io address. */
 export function siteUrl(repo) {
@@ -132,7 +132,7 @@ async function main() {
       all.push(...page);
       if (page.length < 100) break;
     }
-    return all.filter((c) => c.user.login === 'github-actions[bot]').map((c) => c.body.match(/^<!-- homey ([0-9a-f]{8}) -->/)?.[1]).filter(Boolean);
+    return all.filter((c) => c.user.login === 'github-actions[bot]').map((c) => c.body.match(/^<!-- quiverdc ([0-9a-f]{8}) -->/)?.[1]).filter(Boolean);
   };
 
   const proposal = parseIssue(body);

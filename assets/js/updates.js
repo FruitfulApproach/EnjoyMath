@@ -10,8 +10,8 @@ import { here, reroute } from './nav.js';
 import { isTalk } from './format.js';
 
 const OFTEN = 20e3, SELDOM = 120e3, ISSUES = () => (account() ? 40e3 : 180e3); // GitHub answers 60 questions an hour without an account
-const mine = document.querySelector('meta[name="homey-build"]')?.content ?? '';
-const SEEN = 'homey.updated', TRIED = 'homey.tried', ASKED = 'homey.asked';
+const mine = document.querySelector('meta[name="quiverdc-build"]')?.content ?? '';
+const SEEN = 'quiverdc.updated', TRIED = 'quiverdc.tried', ASKED = 'quiverdc.asked';
 const kept = { get: (k) => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* fine */ } }, drop: (k) => { try { sessionStorage.removeItem(k); } catch { /* fine */ } } };
 const button = (text, onclick, cls = 'btn-outline-primary') => h('button', { type: 'button', className: `btn btn-sm ${cls}`, textContent: text, onclick });
 const FORMS = /^#\/(new|edit|new-rule|edit-rule|prove)(\/|$)/;
@@ -19,7 +19,7 @@ const FORMS = /^#\/(new|edit|new-rule|edit-rule|prove)(\/|$)/;
 /** A Bootstrap toast. One with the same key takes the place of the last. */
 let box = null;
 export function toast({ key, title, body = [], acts = [], stay = false }) {
-  if (!box) { box = h('div', { className: 'toast-container position-fixed bottom-0 start-0 p-3 homey-toasts' }); document.body.append(box); }
+  if (!box) { box = h('div', { className: 'toast-container position-fixed bottom-0 start-0 p-3 quiverdc-toasts' }); document.body.append(box); }
   const old = box.querySelector(`[data-key="${key}"]`);
   if (old) { bootstrap.Toast.getInstance(old)?.dispose(); old.remove(); }
   const el = h('div', { className: 'toast', role: 'status', 'data-key': key }, h('div', { className: 'toast-header' }, h('strong', { className: 'me-auto', textContent: title }), h('button', { type: 'button', className: 'btn-close', 'data-bs-dismiss': 'toast', ariaLabel: 'Close' })),
@@ -135,7 +135,7 @@ function who(draw) {
   const field = h('input', { type: 'password', className: 'form-control form-control-sm', autocomplete: 'off', placeholder: 'github_pat_…', ariaLabel: 'GitHub token' }), say = h('p', { className: 'text-danger-emphasis mb-0', role: 'alert' });
   const connect = async (e) => { e.preventDefault(); if (!field.value.trim()) return; try { await useToken(field.value.trim()); draw(); } catch (x) { say.textContent = x.status === 401 ? 'GitHub does not know this token.' : x.message; } };
   return h('div', { className: 'sign-in' }, canSignIn ? h('p', {}, 'Sign in once, and your changes are sent by themselves from then on. ', button('Sign in with GitHub', signIn, 'btn-success')) : null,
-    h('details', {}, h('summary', { textContent: 'Site owner? Connect with a token' }), h('form', { onsubmit: connect }, h('p', { className: 'form-text' }, 'Make a ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new?name=HomeyMath&issues=write', target: '_blank', rel: 'noopener', textContent: 'fine-grained token' }), ' for this repository only, with “Issues: Read and write”. It stays in this browser and is sent only to GitHub.'), h('div', { className: 'd-flex gap-2' }, field, h('button', { type: 'submit', className: 'btn btn-sm btn-success', textContent: 'Connect' })), say)));
+    h('details', {}, h('summary', { textContent: 'Site owner? Connect with a token' }), h('form', { onsubmit: connect }, h('p', { className: 'form-text' }, 'Make a ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new?name=QuiverDC&issues=write', target: '_blank', rel: 'noopener', textContent: 'fine-grained token' }), ' for this repository only, with “Issues: Read and write”. It stays in this browser and is sent only to GitHub.'), h('div', { className: 'd-flex gap-2' }, field, h('button', { type: 'submit', className: 'btn btn-sm btn-success', textContent: 'Connect' })), say)));
 }
 let drawWaiting = null;
 function showWaiting() {
@@ -150,7 +150,7 @@ function showWaiting() {
   draw();
   body.onclick = (e) => { if (e.target.closest('a:not([target])')) modal.hide(); };
   el.addEventListener('hidden.bs.modal', () => { drawWaiting = null; }, { once: true });
-  document.querySelectorAll('.homey-toasts .toast').forEach((t) => bootstrap.Toast.getInstance(t)?.hide()); // they would cover the list
+  document.querySelectorAll('.quiverdc-toasts .toast').forEach((t) => bootstrap.Toast.getInstance(t)?.hide()); // they would cover the list
   modal.show();
   askGitHub(true).then(() => drawWaiting?.()).catch(() => {});
 }
@@ -163,7 +163,7 @@ const unsentNote = (p) => ({ key: p.id, title: 'One step left', stay: true, body
 /** load() reads what the whole app shares, such as the names of topics. */
 export async function initUpdates(load) {
   const again = async (y = scrollY) => { await reroute(); scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y)); };
-  window.addEventListener('homey:changed', async ({ detail: { kind, change } }) => {
+  window.addEventListener('quiverdc:changed', async ({ detail: { kind, change } }) => {
     pill();
     if (kind === 'sent' || kind === 'status') { drawWaiting?.(); return; }
     if (kind === 'added') {
@@ -186,7 +186,7 @@ export async function initUpdates(load) {
     // The page itself may have been the change.
     if (/^(new|add)-/.test(change?.meta.action ?? '') && change.route && here() === change.route && !change.route.startsWith('#/diagrams')) location.hash = change.route.replace(/^(#\/(?:tags|rules|chases|categories|functors|adjunctions))\/.*/, '$1').replace(/^#\/read\/.*/, '#/'); else await again();
   });
-  window.addEventListener('homey:account', () => {
+  window.addEventListener('quiverdc:account', () => {
     if (account()) document.querySelectorAll('.toast').forEach((t) => { if (pending().some((p) => p.id === t.dataset.key)) bootstrap.Toast.getInstance(t)?.hide(); });
     pill(); drawWaiting?.(); post().then(() => drawWaiting?.());
   });

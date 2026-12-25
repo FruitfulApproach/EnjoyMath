@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
 
-const env = { SITE: 'https://me.github.io/HomeyMath/', CLIENT_ID: 'id', CLIENT_SECRET: 'secret' };
+const env = { SITE: 'https://me.github.io/QuiverDC/', CLIENT_ID: 'id', CLIENT_SECRET: 'secret' };
 const ask = (body, origin = 'https://me.github.io', method = 'POST') => worker.fetch(new Request('https://w.dev/', { method, headers: { origin }, ...(method === 'POST' && { body: typeof body === 'string' ? body : JSON.stringify(body) }) }), env);
 
 test('the sign-in worker exchanges codes for this site only, and never shows the secret', async () => {

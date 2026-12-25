@@ -32,8 +32,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   writeFileSync(join(dir, 'build.json'), JSON.stringify({ build, commit, changes: changes(root, files) }));
   writeFileSync(join(dir, 'source.json'), JSON.stringify(Object.fromEntries(files)));
   // The pages say which build they belong to. tools/prerender.mjs copies this from index.html to all of them.
-  const page = join(dir, 'index.html'), html = readFileSync(page, 'utf8'), next = html.replace(/<meta name="homey-build" content="[^"]*">/, `<meta name="homey-build" content="${build} ${commit}">`);
-  if (next === html) throw new Error('index.html has no homey-build');
+  const page = join(dir, 'index.html'), html = readFileSync(page, 'utf8'), next = html.replace(/<meta name="quiverdc-build" content="[^"]*">/, `<meta name="quiverdc-build" content="${build} ${commit}">`);
+  if (next === html) throw new Error('index.html has no quiverdc-build');
   writeFileSync(page, next);
   console.log(`Build ${build}: ${files.size} files.`);
 }

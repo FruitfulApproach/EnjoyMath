@@ -16,9 +16,10 @@ import { aboutText, parseAbout } from './about.js';
 import { instances, mismatch, validateAdjunction } from './adjunctions.js';
 import { drawnDiagrams } from './drawn.js';
 import { mismatch as blockMismatch } from './blocks.js';
+import { validateModel, proofFiles } from './proof/saved.js';
 
 /** What a site is made of, besides its code. */
-export const SOURCES = /^(?:content\/.+\.md|(?:cat|cd|fct|adj|rule|chase|tag)_db\/(?!(?:.*\/)?index\.json$).+\.json|bib_db\.json)$/;
+export const SOURCES = /^(?:content\/.+\.md|(?:cat|cd|fct|adj|rule|chase|tag|proof)_db\/(?!(?:.*\/)?index\.json$).+\.json|bib_db\.json)$/;
 /** Looks at a Map of path -> text as folders: read, has, and list(dir) -> [{name, dir}]. */
 export function folders(files) {
   const tree = new Map();
@@ -56,6 +57,11 @@ export function indexes(files, settled = () => null) {
     return { path, title: data.title ?? path.split('/').pop().replace(/\.md$/, ''), ...(data.date && { date: data.date }), ...(data.summary && { summary: data.summary }), ...(data.topic && { topic: data.topic }), ...(data.tags && { tags: validateTags(splitTags(data.tags)) }), ...marked(body), ...pick(body), ...hung(data, body) };
   });
   write('content/index.json', pages);
+
+  // Proofs made by drawing: proof_db/<name>.json
+  if (listed('proof_db').length) write('proof_db/index.json', names('proof_db').filter((f) => f.endsWith('.json') && f !== 'index.json').sort().map((f) => {
+    try { const m = validateModel(JSON.parse(text(`proof_db/${f}`))); proofFiles(m); return { slug: f.slice(0, -5), title: m.title }; } catch (e) { throw new Error(`proof_db/${f}: ${e.message}`); }
+  }));
 
   const cats = names('cat_db').filter((f) => f.endsWith('.json') && f !== 'index.json').map((f) => {
     const slug = f.slice(0, -5), raw = JSON.parse(text(`cat_db/${f}`));

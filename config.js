@@ -2,7 +2,7 @@
 // address, so owner only needs filling in for a custom domain or local preview.
 export default {
   owner: '',
-  repo: 'HomeyMath',
+  repo: 'QuiverDC',
   // Lets readers sign in once, so their changes are sent without leaving the site. README.md says how to fill these in.
   github: {
     clientId: '', // of the GitHub App

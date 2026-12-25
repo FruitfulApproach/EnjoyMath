@@ -33,5 +33,5 @@ export async function tagView(main, arg, pages, toRoute) {
     said.length ? part('Statements', h('div', { className: 'toc' }, h('ul', {}, ...said.map(({ p, s }) => h('li', {}, h('a', { href: `#/read/${toRoute(p.path)}@${s.key}`, textContent: s.name || cap(s.kind) }), h('span', { className: 'quiet', textContent: `${cap(s.kind)} in ${p.title}` })))))) : '',
     drawn.length ? part('Diagrams', cards) : '', mine.length ? part('Diagram rules', ruleList(mine)) : '', chases ? part('Diagram chases', chases) : '');
   Promise.all(drawn.map(({ key, f }) => card(key, f, { inPage: true }))).then((c) => cards.append(...c));
-  document.title = `${topicName(tag)} · HomeyMath`;
+  document.title = `${topicName(tag)} · QuiverDC`;
 }

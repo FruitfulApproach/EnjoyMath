@@ -30,6 +30,7 @@ import { editorView } from './editor.js';
 import { comment as commentOnAll, commentable } from './comments.js';
 import { initUpdates } from './updates.js';
 import { finishSignIn } from './github.js';
+import { proofsView } from './proof/view.js';
 
 const main = document.getElementById('main');
 const pageOf = (path) => path.replace(/^content\//, '').replace(/\.md$/, '');
@@ -52,7 +53,7 @@ function contents(section) {
 const GITHUB_ICON = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/icons/github.svg';
 const HERO = `<div><h1>Every proof here is <mark>yours</mark> to write.</h1>
   <p>A free reference for homological algebra and topos theory, and an app for diagram chasing that checks your steps. Theorems are stated in full. Where a proof would go, there is an exercise and room to work.</p>
-  <div class="hero-acts"><a class="btn btn-success btn-lg" href="#/read/reference/commutative-diagrams">Start reading</a><a class="btn btn-outline-primary btn-lg" href="#/new">Write a page</a><button type="button" class="btn btn-info btn-lg hero-tour" data-tour>Take a tutorial</button></div></div>
+  <div class="hero-acts"><a class="btn btn-success btn-lg" href="#/proofs/new">Draw a proof</a><a class="btn btn-outline-primary btn-lg" href="#/read/reference/commutative-diagrams">Start reading</a><a class="btn btn-outline-primary btn-lg" href="#/new">Write a page</a><button type="button" class="btn btn-info btn-lg hero-tour" data-tour>Take a tutorial</button></div></div>
   <svg class="cube" viewBox="0 0 490 470" role="img" aria-label="A commutative cube. Two dots leave one corner by different routes and arrive at the opposite corner together.">
     <path class="c" d="M104 92H276M268 85l9 7-9 7M82 116V280M75 272l7 9 7-9M302 116V280M295 272l7 9 7-9M104 308H276M268 301l9 7-9 7"/>
     <path class="a" d="M101 106L168 157M158 156l11 2-4-10M321 106L388 157M378 156l11 2-4-10M101 322L168 373M158 372l11 2-4-10M321 322L388 373M378 372l11 2-4-10"/>
@@ -101,7 +102,7 @@ async function readView(where) {
         h('div', {}, h('p', { className: 'quiet', textContent: data.date ? fmtDate(data.date) : data.topic ?? crumbs[section] }), h('h1', { textContent: data.title ?? route }), credit(path), tagRow(data.tags ? splitTags(data.tags) : null, { path, name: data.title ?? route }), about.length ? aboutLine(about) : null),
         h('div', { className: 'page-acts' }, comment, h('a', { className: 'btn btn-outline-primary', href: `#/edit/${route}`, textContent: 'Edit' }))),
       whole, prose)));
-  document.title = `${data.title} · HomeyMath`;
+  document.title = `${data.title} · QuiverDC`;
   renderInto(prose, body, { working: path, tagging: path, onComment: (raw) => commentOn(path, raw) });
   // Remarks on a statement stand under it. The others, and those whose statement has changed, come at the end.
   const slot = remarkSlot(path, { name: data.title ?? 'this page', loose: true, placed: [...prose.querySelectorAll('[data-key]')].map((b) => b.dataset.key), add: section !== 'remarks' });
@@ -134,29 +135,30 @@ async function route() {
   const nav = view === '' ? 'reference' : view === 'read' ? rest[0] : /^remark/.test(rest[0] ?? '') && ['new', 'edit'].includes(view) ? 'remarks' : { edit: 'new', functors: 'categories', graph: 'categories', adjunctions: 'categories', 'new-rule': 'rules', 'edit-rule': 'rules', prove: 'chases' }[view] ?? view;
   document.querySelectorAll('[data-nav]').forEach((a) => { const on = a.dataset.nav === nav; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   bootstrap.Collapse.getInstance(document.getElementById('nav'))?.hide();
-  document.title = 'HomeyMath';
+  document.title = 'QuiverDC';
   try {
     if (view === '') listView('reference');
     else if (view === 'remarks') await remarksView(main, arg, contents('remarks')[0][1], fmtDate);
     else if (view === 'read') await readView(arg);
-    else if (view === 'diagrams') { document.title = 'Diagrams · HomeyMath'; await diagramsView(main, arg); }
+    else if (view === 'diagrams') { document.title = 'Diagrams · QuiverDC'; await diagramsView(main, arg); }
     else if (view === 'categories' && arg) categoryPage(main, arg);
     else if (view === 'functors' && arg) await functorPage(main, arg);
     else if (view === 'adjunctions' && arg) await adjunctionPage(main, arg);
-    else if (['categories', 'functors', 'adjunctions', 'graph'].includes(view)) { document.title = `${view[0].toUpperCase()}${view.slice(1)} · HomeyMath`; browseView(main, view, arg); }
+    else if (['categories', 'functors', 'adjunctions', 'graph'].includes(view)) { document.title = `${view[0].toUpperCase()}${view.slice(1)} · QuiverDC`; browseView(main, view, arg); }
     else if (view === 'rules' && arg) await ruleView(main, arg);
-    else if (view === 'rules') { document.title = 'Diagram rules · HomeyMath'; await rulesView(main); }
+    else if (view === 'rules') { document.title = 'Diagram rules · QuiverDC'; await rulesView(main); }
     else if (view === 'chases' && rest.length > 1) await chaseView(main, rest[0], rest[1]);
-    else if (view === 'chases') { document.title = 'Diagram chases · HomeyMath'; await chasesView(main, arg); }
+    else if (view === 'chases') { document.title = 'Diagram chases · QuiverDC'; await chasesView(main, arg); }
     else if (view === 'prove') await prover(main, rest[0], rest[1]);
+    else if (view === 'proofs') await proofsView(main, rest[0]);
     else if (view === 'tags' && arg) await tagView(main, arg, pages, pageOf);
-    else if (view === 'tags') { document.title = 'Topics · HomeyMath'; await tagsView(main); }
+    else if (view === 'tags') { document.title = 'Topics · QuiverDC'; await tagsView(main); }
     else if (view === 'proposal') await proposalView(main, arg);
     else if (view === 'new-rule') await ruleEditor(main);
     else if (view === 'edit-rule') await ruleEditor(main, arg);
-    else if (view === 'new' && rest[0] === 'remark') { document.title = 'New remark · HomeyMath'; await editorView(main, { section: 'remarks', about: rest.slice(1).join('/') }); }
+    else if (view === 'new' && rest[0] === 'remark') { document.title = 'New remark · QuiverDC'; await editorView(main, { section: 'remarks', about: rest.slice(1).join('/') }); }
     else if (view === 'new') await editorView(main, { section: 'reference' });
-    else if (view === 'edit' && rest[0] === 'remark') { document.title = 'Edit a remark · HomeyMath'; await editorView(main, { section: 'remarks', own: await loadOwn(rest.slice(1).join('/')) }); }
+    else if (view === 'edit' && rest[0] === 'remark') { document.title = 'Edit a remark · QuiverDC'; await editorView(main, { section: 'remarks', own: await loadOwn(rest.slice(1).join('/')) }); }
     else if (view === 'edit') await editorView(main, { path: `content/${arg}.md`, source: await load(`content/${arg}.md`) });
     else throw new Error('404');
   } catch (e) {

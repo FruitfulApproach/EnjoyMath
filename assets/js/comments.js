@@ -46,8 +46,8 @@ function pageName(main) {
   if (route === '#/') return 'The front page';
   const tab = main.querySelector('.page-head.is-tabbed .nav-link.active');
   if (tab) return `${h1.textContent.trim()}: ${tab.textContent.replace(/ \(\d+\)$/, '').toLowerCase()}`;
-  if (main.querySelector('.page-head.is-tabbed')) return document.title.replace(/ · HomeyMath$/, '');
-  return FORMS[view] ?? (h1 && !h1.querySelector('.katex') ? h1.textContent.trim() : document.title.replace(/ · HomeyMath$/, ''));
+  if (main.querySelector('.page-head.is-tabbed')) return document.title.replace(/ · QuiverDC$/, '');
+  return FORMS[view] ?? (h1 && !h1.querySelector('.katex') ? h1.textContent.trim() : document.title.replace(/ · QuiverDC$/, ''));
 }
 /** Every page can be commented on. One that has no button of its own for it gets one: beside its title, or at its end. */
 export function commentable(main) {

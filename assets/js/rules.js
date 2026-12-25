@@ -85,7 +85,7 @@ export function folded(rule, slug, small = false) {
     negated(l.block ? blockCard(rule.steps, l, k, rule.title) : avatar(rule.steps[l.from], l.from, null, slug && { rule: slug, step: l.from }, `J_{${k + 1}}`), no.has(k)))));
 }
 
-const FORM = 'homey.ruleform';
+const FORM = 'quiverdc.ruleform';
 /** One form on screen at a time, chosen with buttons. The choice is remembered. */
 function forms(rule, slug) {
   // Diagrammatic: the chain, with each included rule as one card.
@@ -169,7 +169,7 @@ export async function ruleView(main, slug) {
       [rule.adjunction ? h('a', { href: '#/adjunctions', textContent: 'Adjunctions' }) : null],
       [button('Delete…', '', () => propose({ title: `Delete “${rule.title}”?`, body: [noteField('Why should it go? (optional)')], build: () => ({ meta: { action: 'delete-rule', path, name: rule.title }, note: noteValue() }) })), null, 'text-danger']))),
   tagRow(rule.tags, { path, name: rule.title }), ruleTypes(rule) ?? '', came ? h('p', { className: 'quiet came-from' }, 'Opened from ', withMath(`“${came.from}”`), shown ? ', and written here in its letters. ' : '. ', 'Done takes you back.') : '', shown ? '' : ownRemark(path, rule.description) ?? '', forms(rule, shown ? null : slug), remarkSlot(path, { name: rule.title, loose: true, part: 'diagram' }), exercise, chases, citationSection(rule.citations, path, rule.title));
-  document.title = `${plainTitle(rule.title)} · HomeyMath`;
+  document.title = `${plainTitle(rule.title)} · QuiverDC`;
   if (rule.definition) { exercise.append(h('div', { className: 'badge-line' }, proofLabel(rule))); return; }
   const proof = h('div', { className: 'prose' });
   exercise.className = 'rule-proof';
@@ -180,7 +180,7 @@ export async function ruleView(main, slug) {
 
 export async function ruleEditor(main, slug = null) {
   await knowRules();
-  const saved = slug ? await load(slug) : null, key = `homey.rule:${slug ?? 'new'}`;
+  const saved = slug ? await load(slug) : null, key = `quiverdc.rule:${slug ?? 'new'}`;
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(key)); } catch { /* none */ }
   const state = draft ?? { ...(saved?.rule ?? { title: '', description: '', steps: [] }), base: saved && await blobSha(saved.text) };

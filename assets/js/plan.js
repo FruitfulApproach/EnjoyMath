@@ -12,6 +12,7 @@ import { validateRule } from './rule.js';
 import { parseAbout } from './about.js';
 import { mismatch, validateAdjunction } from './adjunctions.js';
 import { folders } from './site.js';
+import { proofFiles } from './proof/saved.js';
 
 export class Refusal extends Error {}
 const refuse = (why) => { throw new Refusal(why); };
@@ -113,6 +114,13 @@ export function plan(files, { meta, blocks }, { blob, merge }) {
       const { data, body } = frontMatter(before), tags = change(data.tags ? splitTags(data.tags) : []), row = tags.length ? `tags: ${tags.join(', ')}\n` : '';
       const head = before.slice(0, before.length - body.length);
       return done(p, before, !head ? `---\n${row}---\n\n${body}` : (data.tags === undefined ? head.replace(/\n---\n?$/, (end) => `\n${row}${end.slice(1)}`) : head.replace(/^tags:.*\n/m, () => row)) + body);
+    }
+    case 'add-proof': {
+      let model, files;
+      try { model = JSON.parse(need('proof')); files = proofFiles(model); } catch (e) { refuse(e.message); }
+      const slug = slugify(String(meta.name ?? model.title)) || refuse('The proof needs a name with letters or digits.');
+      if (slug === 'index' || has(`proof_db/${slug}.json`)) refuse(`There is already a proof called “${slug}”. Pick another name.`);
+      return [{ path: `proof_db/${slug}.json`, before: null, after: files.json }, { path: `proof_db/${slug}.mm0`, before: null, after: files.mm0 }, { path: `proof_db/${slug}.mm1`, before: null, after: files.mm1 }];
     }
     case 'add-category': {
       let c;

@@ -2,21 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="homey-build" content="">
+  <meta name="quiverdc-build" content="">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HomeyMath: diagram chasing, homological algebra and topos theory</title>
+  <title>QuiverDC: diagram chasing, homological algebra and topos theory</title>
   <meta name="description" content="Free diagram chasing app that checks your steps, and a reference for homological algebra and topos theory in which every proof is an exercise.">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <script>
     // Set before anything draws, so the page never flashes the wrong theme.
     (() => {
       let t;
-      // What this browser keeps for the site is named homey.something. Names from before the site was renamed are carried over once.
+      // What this browser keeps for the site is named quiverdc.something. Names from before the site was renamed are carried over once.
       try {
-        const ours = /^(?!homey\.)[a-z]+\.(?=(theme|grid|votes|tutorial|tours|tour\.kept|sketches|shown|references|proveflow)$|(chase|rule|draft|working):)/;
-        for (const k of Object.keys(localStorage)) if (ours.test(k)) { const to = k.replace(ours, 'homey.'); if (localStorage.getItem(to) === null) localStorage.setItem(to, localStorage.getItem(k)); localStorage.removeItem(k); }
+        const ours = /^(?!quiverdc\.)[a-z]+\.(?=(theme|grid|votes|tutorial|tours|tour\.kept|sketches|shown|references|proveflow)$|(chase|rule|draft|working):)/;
+        for (const k of Object.keys(localStorage)) if (ours.test(k)) { const to = k.replace(ours, 'quiverdc.'); if (localStorage.getItem(to) === null) localStorage.setItem(to, localStorage.getItem(k)); localStorage.removeItem(k); }
       } catch { /* nothing kept */ }
-      try { t = localStorage.getItem('homey.theme'); } catch { /* use the system's */ }
+      try { t = localStorage.getItem('quiverdc.theme'); } catch { /* use the system's */ }
       document.documentElement.dataset.bsTheme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     })();
   </script>
@@ -44,7 +44,7 @@
     <div class="container-fluid">
       <a class="navbar-brand" href="#/">
         <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 5h9M5 8v9" style="stroke:var(--cube-a)" stroke-width="2.2"/><path d="M8 21h9M21 8v9" stroke="currentColor" stroke-width="2.2"/><path d="M8 8l10 10" style="stroke:var(--cube-dot)" stroke-width="2.2" stroke-dasharray="3 2.4"/><g fill="currentColor"><circle cx="5" cy="5" r="2.8"/><circle cx="21" cy="5" r="2.8"/><circle cx="5" cy="21" r="2.8"/><circle cx="21" cy="21" r="2.8"/></g></svg>
-        Homey<b>Math</b>
+        Quiver<b>DC</b>
       </a>
       <button class="btn btn-secondary order-xl-3" type="button" data-act="search">Search<span class="btn-long">&nbsp;by diagram</span></button>
       <button class="theme-toggle" type="button" id="theme-toggle" role="switch" aria-label="Dark theme" aria-checked="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
@@ -67,6 +67,7 @@
           <li class="nav-item"><a class="nav-link" href="#/diagrams" data-nav="diagrams">Diagrams</a></li>
           <li class="nav-item"><a class="nav-link" href="#/rules" data-nav="rules">Rules</a></li>
           <li class="nav-item"><a class="nav-link" href="#/chases" data-nav="chases">Chases</a></li>
+          <li class="nav-item"><a class="nav-link" href="#/proofs" data-nav="proofs">Proofs</a></li>
           <li class="nav-item"><a class="nav-link" href="#/categories" data-nav="categories">Categories</a></li>
           <li class="nav-item"><a class="nav-link" href="#/remarks" data-nav="remarks">Remarks</a></li>
           <li class="nav-item"><a class="nav-link" href="#/new" data-nav="new">Write</a></li>

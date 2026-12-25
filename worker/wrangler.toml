@@ -1,9 +1,9 @@
-name = "homeymath-sign-in"
+name = "quiverdcmath-sign-in"
 main = "index.js"
 compatibility_date = "2026-10-01"
 
 [vars]
 # The site's address, exactly as in the GitHub App's callback URL.
-SITE = "https://fruitfulapproach.github.io/HomeyMath/"
+SITE = "https://fruitfulapproach.github.io/QuiverDC/"
 # From the GitHub App's page. The secret is not written here: npx wrangler secret put CLIENT_SECRET
 CLIENT_ID = ""

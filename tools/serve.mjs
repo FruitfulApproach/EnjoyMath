@@ -1,4 +1,4 @@
-// Local preview: node tools/serve.mjs, then open http://localhost:8000/HomeyMath/
+// Local preview: node tools/serve.mjs, then open http://localhost:8000/QuiverDC/
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, dirname, normalize, extname, sep } from 'node:path';
@@ -10,8 +10,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const port = Number(process.env.PORT ?? 8000);
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (!path.startsWith('/HomeyMath/')) return res.writeHead(302, { location: '/HomeyMath/' }).end();
-  const rel = normalize(path.slice('/HomeyMath/'.length));
+  if (!path.startsWith('/QuiverDC/')) return res.writeHead(302, { location: '/QuiverDC/' }).end();
+  const rel = normalize(path.slice('/QuiverDC/'.length));
   if (rel === 'source.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(Object.fromEntries(snapshot(root))));
   const file = join(root, rel === '.' || rel.endsWith(sep) ? join(rel, 'index.html') : rel);
   if (!file.startsWith(root)) return res.writeHead(404).end();
@@ -22,7 +22,7 @@ createServer(async (req, res) => {
   catch {
     if (extname(file) && !file.endsWith('index.html')) return res.writeHead(404).end('Not found');
     // The app finds the page from the address. As on the published site, a base makes its files load from any depth.
-    const page = (await readFile(join(root, 'index.html'), 'utf8')).replace('<head>', '<head>\n  <base href="/HomeyMath/">');
+    const page = (await readFile(join(root, 'index.html'), 'utf8')).replace('<head>', '<head>\n  <base href="/QuiverDC/">');
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
   }
-}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/HomeyMath/`));
+}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/QuiverDC/`));

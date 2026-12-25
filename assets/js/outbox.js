@@ -5,7 +5,7 @@ import { account, api, GitHubError } from './github.js';
 import { pending, reread, takeBack, update, whyNot } from './source.js';
 
 export const place = () => repoUrl.replace('https://github.com', '/repos');
-const alone = (work) => (navigator.locks ? navigator.locks.request('homey.outbox', work) : work());
+const alone = (work) => (navigator.locks ? navigator.locks.request('quiverdc.outbox', work) : work());
 export const unsent = (p) => !p.issue;
 export const issueOf = (p) => buildIssue({ ...p.meta, id: p.id }, p.blocks, p.note);
 /** The issues that may hold one of these changes. */

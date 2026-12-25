@@ -8,7 +8,7 @@ import { SOURCES, indexes } from '../assets/js/site.js';
 export function snapshot(root) {
   const files = new Map();
   const walk = (dir) => { if (existsSync(join(root, dir))) for (const e of readdirSync(join(root, dir), { withFileTypes: true })) { const path = `${dir}/${e.name}`; if (e.isDirectory()) walk(path); else if (e.isFile() && SOURCES.test(path)) files.set(path, readFileSync(join(root, path), 'utf8').replace(/\r\n?/g, '\n')); } };
-  ['content', 'cat_db', 'cd_db', 'fct_db', 'adj_db', 'rule_db', 'chase_db', 'tag_db'].forEach(walk);
+  ['content', 'cat_db', 'cd_db', 'fct_db', 'adj_db', 'rule_db', 'chase_db', 'tag_db', 'proof_db'].forEach(walk);
   if (existsSync(join(root, 'bib_db.json'))) files.set('bib_db.json', readFileSync(join(root, 'bib_db.json'), 'utf8'));
   return files;
 }

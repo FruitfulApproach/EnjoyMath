@@ -56,7 +56,7 @@ export function buildIssue(meta, blocks = {}, note = '') {
   // An answer to a proposal is a comment on its issue. The mark tells whether it has arrived; the first line stays the writer's own.
   if (meta.action === 'reply') return { title: `Comment on proposal #${meta.issue}`, body: `${note.trim()}\n\n<!-- "id":"${meta.id}" -->` };
   const headline = HEADLINES[meta.action](meta);
-  const parts = [`**${headline}**`, fence('json homey', JSON.stringify(meta))];
+  const parts = [`**${headline}**`, fence('json quiverdc', JSON.stringify(meta))];
   const links = drawings(blocks);
   if (links) parts.splice(1, 0, links);
   for (const [label, text] of Object.entries(blocks)) {
@@ -79,7 +79,7 @@ export function parseIssue(body) {
     while (j < lines.length && !close.test(lines[j])) j++;
     const text = lines.slice(i + 1, j).join('\n');
     const label = open[2].trim().split(/\s+/)[1];
-    if (label === 'homey' && !meta) {
+    if (label === 'quiverdc' && !meta) {
       try { meta = JSON.parse(text); } catch { return null; }
     } else if (meta && label && !Object.hasOwn(blocks, label)) blocks[label] = text;
     i = j;

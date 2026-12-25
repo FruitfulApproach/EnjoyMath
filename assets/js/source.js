@@ -7,7 +7,7 @@ import { sha256 } from './sha256.js';
 import { PER_PAGE } from './pager.js';
 import { isTalk } from './format.js';
 
-const KEY = 'homey.pending';
+const KEY = 'quiverdc.pending';
 const stored = () => { try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) ? l : []; } catch { return []; } };
 const keep = () => { try { if (list.length) localStorage.setItem(KEY, JSON.stringify(list)); else localStorage.removeItem(KEY); } catch { /* it lasts until the page is closed */ } };
 
@@ -20,7 +20,7 @@ export const landed = [];
 
 export const pending = () => list;
 export const whyNot = (id) => wrong.get(id);
-const tell = (kind, change) => window.dispatchEvent(new CustomEvent('homey:changed', { detail: { kind, change } }));
+const tell = (kind, change) => window.dispatchEvent(new CustomEvent('quiverdc:changed', { detail: { kind, change } }));
 
 /** What is published now: {build, commit, changes}, or null where the site was not built by the workflow. */
 export async function published() {

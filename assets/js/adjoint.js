@@ -49,7 +49,7 @@ export async function adjunctionPage(main, slug) {
   h('section', { className: 'fct-part' }, h('h2', { textContent: 'Its rules, as diagrams' }), h('p', { className: 'quiet' }, 'Here ', tex('\\mathrm{\\eta}'), ' is the unit and ', tex('\\mathrm{\\varepsilon}'), ' is the counit. Each rule can be used in a diagram chase.'),
     ...rules.map((r) => h('div', { className: 'adj-rule' }, h('h3', {}, link(`#/rules/${r.slug}`, r.title)), chain(specialise(r, a, F, G).steps, null)))),
   citationSection(a.citations, path, a.name));
-  document.title = `${a.name} · HomeyMath`;
+  document.title = `${a.name} · QuiverDC`;
 }
 
 export function adjunctionForm(old = null) {

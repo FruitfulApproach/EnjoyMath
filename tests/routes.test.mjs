@@ -15,14 +15,14 @@ test('every page has a clean address, and it leads back', () => {
 test('pages for search engines: complete, distinct, linked and safe', async (t) => {
   let made;
   try { made = await import('../tools/prerender.mjs'); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; return t.skip('run “npm install” first'); }
-  const site = 'https://a.github.io/HomeyMath/', pages = made.render(site), shell = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const site = 'https://a.github.io/QuiverDC/', pages = made.render(site), shell = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const seen = new Map(), list = (d) => JSON.parse(readFileSync(new URL(`../${d}/index.json`, import.meta.url)));
   for (const r of list('rule_db')) assert.ok(pages.has(`rules/${r.slug}/`));
   for (const [path, p] of pages) {
     const html = made.document(shell, site, path, p), main = p.main;
     assert.equal(main.match(/<h1[ >]/g)?.length, 1, `${path}: one heading`);
     assert.ok(!/<script|<iframe|javascript:|\son\w+=/i.test(main), `${path}: safe`);
-    for (const [, h] of main.matchAll(/href="\/HomeyMath\/([^"#]*)/g)) assert.ok(pages.has(h), `${path} links to ${h}`);
+    for (const [, h] of main.matchAll(/href="\/QuiverDC\/([^"#]*)/g)) assert.ok(pages.has(h), `${path} links to ${h}`);
     assert.equal(p.quiet, html.includes('content="noindex"')); assert.equal(!p.quiet, html.includes(`<link rel="canonical" href="${new URL(path, site).href}">`));
     if (p.quiet) continue;
     assert.ok(!seen.has(p.title), `${path} and ${seen.get(p.title)} have the same title`); seen.set(p.title, path);

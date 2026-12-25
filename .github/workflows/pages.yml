@@ -28,9 +28,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run index
+      # Every saved proof is checked again by the MM0 verifier, built here from its source.
+      - run: sh mm0/verifier/build-native.sh "$RUNNER_TEMP/mm0-c" && node tools/verify-proofs.mjs "$RUNNER_TEMP/mm0-c"
       - run: |
           mkdir _site
-          cp -r index.html config.js credits.json bib_db.json tags.json diagrams.json remarks.json assets content cat_db cd_db fct_db adj_db rule_db chase_db tag_db quiver _site/
+          cp -r index.html config.js credits.json bib_db.json tags.json diagrams.json remarks.json assets content cat_db cd_db fct_db adj_db rule_db chase_db tag_db proof_db mm0 quiver _site/
           node tools/build-info.mjs _site
           node tools/prerender.mjs _site
           node tools/indexnow.mjs key _site

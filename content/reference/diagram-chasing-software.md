@@ -3,12 +3,12 @@ title: Diagram chasing software
 topic: Diagram chasing
 summary: A free app in your browser for writing diagram chases, which checks each step.
 searchtitle: Diagram chasing software: a free diagram chase app in your browser
-description: HomeyMath is free diagram chasing software. Draw commutative diagrams, apply lemmas to them, and have each step of a diagram chase checked, in your browser with nothing to install.
+description: QuiverDC is free diagram chasing software. Draw commutative diagrams, apply lemmas to them, and have each step of a diagram chase checked, in your browser with nothing to install.
 tags: diagram chasing, homological algebra
 ---
 
 ::: remark What this app is
-HomeyMath is a free **diagram chase app**. You prove a statement about commutative diagrams by drawing the next diagram, and it checks whether each one follows from those before. It runs in the browser, on a computer or a phone, with nothing to install and no account.
+QuiverDC is a free **diagram chase app**. You prove a statement about commutative diagrams by drawing the next diagram, and it checks whether each one follows from those before. It runs in the browser, on a computer or a phone, with nothing to install and no account.
 
 [Try it: prove the pasting of two squares](#/prove/pasting-squares) or [step through a finished proof of the snake lemma](#/chases/snake-lemma/kernels-cokernels-and-the-snake-between-them).
 :::

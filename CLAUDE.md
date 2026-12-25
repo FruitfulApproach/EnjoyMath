@@ -1,16 +1,16 @@
-# HomeyMath: notes for Claude Code
+# QuiverDC: notes for Claude Code
 
 Handoff written 24 Dec 2026, at commit 144975b. README.md is the fuller description of how things work; trust it and the code over these notes where they differ.
 
 ## What it is
 A public, static GitHub Pages site: a reference for homological algebra and topos theory, plus a diagram-chasing app that checks proof steps.
-- Repo: https://github.com/FruitfulApproach/HomeyMath
-- Site: https://fruitfulapproach.github.io/HomeyMath/
-- Formerly "EnjoyMath". Display name is **HomeyMath**; `homey` is the codename in identifiers (`homeyDiagram`, `--homey-*`, `homey.*` storage keys).
+- Repo: https://github.com/FruitfulApproach/QuiverDC
+- Site: https://fruitfulapproach.github.io/QuiverDC/
+- Formerly "EnjoyMath" and then "Homey Math". Display name is **QuiverDC**; `quiverdc` is the codename in identifiers (`quiverdcDiagram`, `--quiverdc-*`, `quiverdc.*` storage keys).
 - Bootstrap 5, KaTeX, and a vendored, patched copy of Quiver in `quiver/`.
 
 ## Commands
-- `node tools/serve.mjs`: http://localhost:8000/HomeyMath/
+- `node tools/serve.mjs`: http://localhost:8000/QuiverDC/
 - `npm install`, then `npm test` (108 passing at 144975b)
 - `npm run index`: rebuilds `diagrams.json` and `remarks.json` (git-ignored)
 - `npm run pages`: prerenders into `_site/`
@@ -35,6 +35,8 @@ A public, static GitHub Pages site: a reference for homological algebra and topo
 - `rule_db/`, `chase_db/`, `cd_db/`, `cat_db/`, `fct_db/`, `adj_db/`, `tag_db/`, `content/`: the material.
 
 ## Recently done
+- `#/proofs`: drawing in Quiver builds an MM0 proof (`assets/js/proof/`: `session.js` meaning, `mm0.js` axioms and proof files, `view.js` page; `tools/verify-proofs.mjs`). Core actions only; see README, "Proofs made by drawing".
+- After changing the axioms, rewrite `mm0/quiverdc.mm0` from `foundations()` and re-save the files in `proof_db/`.
 - Element-based chases in R-Mod, "Teach me this proof", gluing any two steps with a common side.
 - Universal property of the kernel, in abelian categories and with elements.
 - "Move or remove" editor: drag objects, arrows and labels; "Done" saves the layout.

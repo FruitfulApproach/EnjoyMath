@@ -1756,15 +1756,15 @@ label input[type="checkbox"]:checked::before {
     color: var(--ui-black);
 }
 
-/* HomeyMath: remove-only editing hides what adds or changes things. */
-.homey-remove-only .side.panel, .homey-remove-only .focus-point, .homey-remove-only .label-input-container, .homey-remove-only .action:is([data-name="save"], [data-name="transform"], [data-name="export"], [data-name="Save"], [data-name="Transform"]), .homey-remove-only .global.panel, .homey-remove-only .port {
+/* QuiverDC: remove-only editing hides what adds or changes things. */
+.quiverdc-remove-only .side.panel, .quiverdc-remove-only .focus-point, .quiverdc-remove-only .label-input-container, .quiverdc-remove-only .action:is([data-name="save"], [data-name="transform"], [data-name="export"], [data-name="Save"], [data-name="Transform"]), .quiverdc-remove-only .global.panel, .quiverdc-remove-only .port {
     display: none !important;
 }
 
 /* Arrows */
 
-/* HomeyMath: cycles in a diagram marked as commuting. */
-.homey-cycle, .homey-cycle > svg, .homey-cycle .label {
+/* QuiverDC: cycles in a diagram marked as commuting. */
+.quiverdc-cycle, .quiverdc-cycle > svg, .quiverdc-cycle .label {
     color: hsl(10 70% 43%) !important;
     fill: hsl(10 70% 43%);
 }

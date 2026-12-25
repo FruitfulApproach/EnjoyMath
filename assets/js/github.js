@@ -4,7 +4,7 @@
 import config from '../../config.js';
 import { BASE } from './nav.js';
 
-const KEY = 'homey.github', TRIP = 'homey.signin';
+const KEY = 'quiverdc.github', TRIP = 'quiverdc.signin';
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const put = (k, v) => { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); };
 const alone = (name, work) => (navigator.locks ? navigator.locks.request(name, work) : work());
@@ -13,7 +13,7 @@ const { clientId = '', exchange = '' } = config.github ?? {};
 /** Can readers sign in on this site? */
 export const canSignIn = !!(clientId && exchange);
 export const account = () => get(KEY);
-const tell = () => window.dispatchEvent(new Event('homey:account'));
+const tell = () => window.dispatchEvent(new Event('quiverdc:account'));
 window.addEventListener('storage', (e) => { if (e.key === KEY) tell(); });
 export function signOut() { put(KEY, null); tell(); }
 
@@ -33,7 +33,7 @@ async function key() {
   const old = account();
   if (!old) return null;
   if (!old.until || Date.now() < old.until - 6e4) return old.token;
-  return alone('homey.renew', async () => {
+  return alone('quiverdc.renew', async () => {
     const a = account();
     if (!a) return null;
     if (!a.until || Date.now() < a.until - 6e4) return a.token;
@@ -63,7 +63,7 @@ const text64 = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-
 const random = () => text64(crypto.getRandomValues(new Uint8Array(32)));
 /** Opens GitHub's sign-in in a small window. Call it from a click. */
 export async function signIn() {
-  const w = window.open('', 'homey-sign-in', 'popup,width=560,height=720'), state = random(), verifier = random();
+  const w = window.open('', 'quiverdc-sign-in', 'popup,width=560,height=720'), state = random(), verifier = random();
   const challenge = text64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
   put(TRIP, { state, verifier, popup: !!w, back: location.pathname + location.search + location.hash, at: Date.now() });
   const to = `https://github.com/login/oauth/authorize?${new URLSearchParams({ client_id: clientId, redirect_uri: location.origin + BASE, state, code_challenge: challenge, code_challenge_method: 'S256' })}`;

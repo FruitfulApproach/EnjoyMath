@@ -1,8 +1,24 @@
-# HomeyMath
+# QuiverDC
 
-**[fruitfulapproach.github.io/HomeyMath](https://fruitfulapproach.github.io/HomeyMath/)**: a free [diagram chasing app](https://fruitfulapproach.github.io/HomeyMath/read/reference/diagram-chasing-software/) that checks your steps, and a reference for [homological algebra](https://fruitfulapproach.github.io/HomeyMath/tags/homological-algebra/) and [topos theory](https://fruitfulapproach.github.io/HomeyMath/tags/topos-theory/).
+**[fruitfulapproach.github.io/QuiverDC](https://fruitfulapproach.github.io/QuiverDC/)**: a free [diagram chasing app](https://fruitfulapproach.github.io/QuiverDC/read/reference/diagram-chasing-software/) that checks your steps, and a reference for [homological algebra](https://fruitfulapproach.github.io/QuiverDC/tags/homological-algebra/) and [topos theory](https://fruitfulapproach.github.io/QuiverDC/tags/topos-theory/).
 
 A mathematics reference in which every proof is an exercise. It is a static site on GitHub Pages: Markdown pages, KaTeX math, and commutative diagrams from [Quiver](https://q.uiver.app/).
+
+## Proofs made by drawing
+
+QuiverDC is short for Quiver-based diagram chaser. Under **Proofs**, what you draw is read as logic:
+
+| What you do | What it means |
+| --- | --- |
+| Add an object or an arrow | an assumption: “let X be an object of C” |
+| Name an arrow `g \circ f`, or press Compose | the composite, which exists because the two compose |
+| Make it commute | assume that parallel paths are equal |
+| Apply functor | assume a functor, and construct the image; equations are carried over because functors preserve composition |
+| Delete | what is left of a commuting diagram still commutes |
+
+The result is one theorem and a proof tree from the axioms in [`mm0/quiverdc.mm0`](mm0/quiverdc.mm0), shown in words and as [Metamath Zero](https://github.com/digama0/mm0). Every change is checked in the browser by `mm0-c`, the MM0 verifier, compiled to WebAssembly (`mm0/verifier`, public domain; rebuild with `sh mm0/verifier/build-wasm.sh`). Saved proofs live in `proof_db/` (`.json` drawing, `.mm0` statement, `.mm1` proof), and every publish checks them again with the same verifier compiled natively.
+
+Not yet part of this logic: “there is” (dashed arrows), arrows between arrows, the Hom bifunctor, natural transformations, and abelian notions such as kernels and exactness. The Chases pages have their own checker for those.
 
 ## The Diagrams page
 
@@ -54,7 +70,7 @@ Publishing runs `tools/prerender.mjs`, which writes a real page for every rule, 
 
 - A page can set `searchtitle:` and `description:` in its front matter: the title and text shown in search results. `search: no` keeps it out.
 - Old addresses with `#/` still work and turn into the new ones. Forms and editors keep theirs.
-- `config.js` has places for the codes from Google Search Console and Bing Webmaster Tools. After verifying `https://fruitfulapproach.github.io/HomeyMath/`, submit `sitemap.xml` there.
+- `config.js` has places for the codes from Google Search Console and Bing Webmaster Tools. After verifying `https://fruitfulapproach.github.io/QuiverDC/`, submit `sitemap.xml` there.
 
 ## Folders
 
@@ -88,7 +104,7 @@ Browsers do not let one site read a frame belonging to another, so a search butt
 ## Work on it locally
 
 ```
-node tools/serve.mjs      # http://localhost:8000/HomeyMath/
+node tools/serve.mjs      # http://localhost:8000/QuiverDC/
 npm test
 ```
 
@@ -162,8 +178,8 @@ Every page has a **Comment** button. A page that brings none of its own gets one
 
 **Everyone else** signs in with a small GitHub App. Until it is set up, they send a change by pressing the GitHub mark, which opens the issue filled in. To set it up, once:
 
-1. At <https://github.com/settings/apps/new>: any name; homepage and *Callback URL* `https://fruitfulapproach.github.io/HomeyMath/`; untick *Webhook → Active*; under *Repository permissions* set *Issues* to *Read and write*; choose *Any account*. Create it, note the **Client ID**, and generate a **client secret**.
-2. *Install App*, on your account, for *Only select repositories*: HomeyMath.
+1. At <https://github.com/settings/apps/new>: any name; homepage and *Callback URL* `https://fruitfulapproach.github.io/QuiverDC/`; untick *Webhook → Active*; under *Repository permissions* set *Issues* to *Read and write*; choose *Any account*. Create it, note the **Client ID**, and generate a **client secret**.
+2. *Install App*, on your account, for *Only select repositories*: QuiverDC.
 3. GitHub gives the key to a signed-in reader only through someone who holds the secret, which a public page can't. `worker/` does that on Cloudflare's free plan. Put the Client ID in `worker/wrangler.toml`, then run in `worker/`:
    ```
    npx wrangler deploy
@@ -182,3 +198,7 @@ Never write the client secret into a file here. The app can only write issues, o
 ## Credits
 
 When a proposal is applied, the workflow records the GitHub account that opened the issue in `credits.json` and adds a `Co-authored-by` line to the commit. Files you push yourself are not listed there; add a line by hand if you want one shown. Rules and proofs written by Claude are listed as `{"author": "claude"}`.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The copy of Quiver in `quiver/` is MIT, by its own authors. `mm0/verifier/` is from Metamath Zero and is public domain (CC0).

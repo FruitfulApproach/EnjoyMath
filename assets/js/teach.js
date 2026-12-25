@@ -94,7 +94,7 @@ function drawing(want) {
   const W = atWork(), w = W.frame, step = { title: '', text: [] };
   if (!W.ready) return { at: $('#quiver-frame'), title: 'The editor is loading', text: ['One moment.'] };
   const cur = W.q ?? [0, 0], q = want.diagram, c = compare(cur, q), m = cur[1], n = q[1];
-  const vertex = (j) => ({ frame: w, el: w.homeyCell(j) }), arrowAt = (j) => { const p = middle(w.homeyCell(j)); return p ? { frame: w, point: p, small: 14, arrow: j } : vertex(j); };
+  const vertex = (j) => ({ frame: w, el: w.quiverdcCell(j) }), arrowAt = (j) => { const p = middle(w.quiverdcCell(j)); return p ? { frame: w, point: p, small: 14, arrow: j } : vertex(j); };
   const inside = (s) => ({ frame: w, el: w.document.querySelector(s) }), only = (j) => W.picked.length === 1 && W.picked[0] === j, label = '.label-input-container';
   const nameOf = (i) => splitElements(q[2 + i][2]).object;
   const typed = (j, what, value, where) => (only(j) ? { ...step, at: inside(label), title: `Type ${what}`, text: ['Enter this in the black box. The drawing changes as you type.'], type: value } : { ...step, at: where, title: 'Select it', text: ['Click it once.'] });
@@ -152,7 +152,7 @@ function spot(w, cur, q, c, i) {
   const full = (dx, dy) => raw && [...Array(cur[1]).keys()].some((j) => cur[2 + j][0] === raw[0] + dx && cur[2 + j][1] === raw[1] + dy);
   const near = []; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) near.push([a, b]);
   near.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-  for (const [a, b] of near) { const [dx, dy] = [Math.round(x0) + a, Math.round(y0) + b]; if (full(dx, dy)) continue; const [x, y] = w.homeyPlace(known?.[1] ?? -1, dx, dy); if (x > 40 && y > 90 && clear(w, x, y) && [[-34, -34], [34, 34]].every(([u, v]) => open(w, x + u, y + v))) return { frame: w, point: [x, y] }; }
+  for (const [a, b] of near) { const [dx, dy] = [Math.round(x0) + a, Math.round(y0) + b]; if (full(dx, dy)) continue; const [x, y] = w.quiverdcPlace(known?.[1] ?? -1, dx, dy); if (x > 40 && y > 90 && clear(w, x, y) && [[-34, -34], [34, 34]].every(([u, v]) => open(w, x + u, y + v))) return { frame: w, point: [x, y] }; }
   return null;
 }
 /** Does an object stand on the straight way between two others? */
@@ -166,10 +166,10 @@ function untangle(w, cur, ends, [s, t], why = 'The next arrow would run across a
   for (const j of new Set([...at.keys()].filter((k) => k === s || k === t || on(at[k], at[s], at[t])))) for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) {
     const to = [at[j][0] + dx, at[j][1] + dy]; if (at.some((p) => p[0] === to[0] && p[1] === to[1])) continue;
     const bad = crossed(at.map((p, k) => (k === j ? to : p)), ends), far = Math.hypot(dx, dy) + bad * 100; if (best && far >= best.far) continue;
-    const [x, y] = w.homeyPlace(j, dx, dy); if (x > 70 && y > 130 && [[0, 0], [-40, -34], [40, 34]].every(([a, b]) => open(w, x + a, y + b))) best = { j, far, bad, to: [x, y] };
+    const [x, y] = w.quiverdcPlace(j, dx, dy); if (x > 70 && y > 130 && [[0, 0], [-40, -34], [40, 34]].every(([a, b]) => open(w, x + a, y + b))) best = { j, far, bad, to: [x, y] };
   }
   if (!best || best.bad > crossed(at, ends) - 1) return null;
-  const cell = w.homeyCell(best.j), b = cell.getBoundingClientRect(), grip = [[b.left + 12, b.top + 12], [b.right - 12, b.top + 12], [b.left + 12, b.bottom - 12], [b.right - 12, b.bottom - 12]].find((p) => { const e = w.document.elementFromPoint(...p); return e?.closest('.cell') === cell && !e.closest('.content'); });
+  const cell = w.quiverdcCell(best.j), b = cell.getBoundingClientRect(), grip = [[b.left + 12, b.top + 12], [b.right - 12, b.top + 12], [b.left + 12, b.bottom - 12], [b.right - 12, b.bottom - 12]].find((p) => { const e = w.document.elementFromPoint(...p); return e?.closest('.cell') === cell && !e.closest('.content'); });
   if (!grip) return null;
   return { at: { frame: w, point: grip, small: 12 }, also: { frame: w, point: best.to }, title: 'Make room', text: [`${why} Take `, { tex: splitElements(cur[2 + best.j][2] ?? '').object || '\\bullet' }, ' by the corner of its square, and drag it here.'], drag: true };
 }
@@ -191,7 +191,7 @@ function inSight(w, W, s) {
   const zoom = parseInt(w.document.querySelector('.action[data-name="reset-zoom"]')?.textContent.match(/(\d+)%/)?.[1] ?? 100, 10);
   if (zoom < 45) return { at: $('.teach-card .tour-acts .btn'), title: 'This one is large', text: ['The drawing no longer fits here at a size you can work with. Let the lesson do this step.'] };
   const act = (n) => ({ frame: w, el: w.document.querySelector(`.action[data-name="${n}"]`) });
-  return w.homeyPlace && !centred(w) ? { at: act('centre-view'), title: 'Bring it into view', text: ['Part of the drawing is out of sight. Centre it.'] } : { at: act('zoom-out'), title: 'Zoom out a little', text: ['Part of the drawing is out of sight.'] };
+  return w.quiverdcPlace && !centred(w) ? { at: act('centre-view'), title: 'Bring it into view', text: ['Part of the drawing is out of sight. Centre it.'] } : { at: act('zoom-out'), title: 'Zoom out a little', text: ['Part of the drawing is out of sight.'] };
 }
 const centred = (w) => { const b = [...w.document.querySelectorAll('.vertex.cell .content')].map((e) => e.getBoundingClientRect()); if (!b.length) return true; const x = (Math.min(...b.map((r) => r.left)) + Math.max(...b.map((r) => r.right))) / 2, y = (Math.min(...b.map((r) => r.top)) + Math.max(...b.map((r) => r.bottom))) / 2; return Math.abs(x - w.innerWidth / 2) < 150 && Math.abs(y - w.innerHeight / 2) < 150; };
 
@@ -199,7 +199,7 @@ const inView = (P) => {
   const s = drawing(P), W = atWork(), w = W.frame;
   if (!s.at?.frame) return s;
   const seen = inSight(w, W, s), j = s.at.arrow;
-  if (seen !== s || j === undefined || w.document.elementFromPoint(...s.at.point)?.closest('.cell') === w.homeyCell(j)) return seen;
+  if (seen !== s || j === undefined || w.document.elementFromPoint(...s.at.point)?.closest('.cell') === w.quiverdcCell(j)) return seen;
   // Something lies on top of the whole arrow. If another arrow runs through an object, pull them apart.
   const m = W.q[1], ends = W.q.slice(2 + m).filter((e) => e[0] < m && e[1] < m).map((e) => [e[0], e[1]]);
   for (const e of ends) { const go = untangle(w, W.q, ends, e, 'Two arrows lie on top of each other.'); if (go) return go; }
@@ -343,7 +343,7 @@ function tick() {
 export function teach(chase, aim) {
   if (run) stop();
   closeDialogs();
-  const key = `homey.chase:${chase.rule}/new${chase.in ? `@${chase.in}` : ''}`, go = `#/prove/${chase.rule}${chase.in ? `@${chase.in}` : ''}`;
+  const key = `quiverdc.chase:${chase.rule}/new${chase.in ? `@${chase.in}` : ''}`, go = `#/prove/${chase.rule}${chase.in ? `@${chase.in}` : ''}`;
   setAside(key);
   const ring = h('div', { className: 'teach-ring', hidden: true }), ring2 = h('div', { className: 'teach-ring is-second', hidden: true }), box = h('div', { className: 'tour-card teach-card', role: 'dialog', ariaLabel: 'Teach me this proof' });
   const svg = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" class="teach-arrow"><path marker-end="url(#teach-tip)"/><defs><marker id="teach-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs><path class="is-drag" marker-end="url(#teach-tip)"/></svg>', 'image/svg+xml').documentElement;

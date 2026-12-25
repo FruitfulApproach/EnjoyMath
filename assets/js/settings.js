@@ -1,8 +1,8 @@
 // Per-browser preferences, behind the gear in the header.
-const KEY = 'homey.grid';
+const KEY = 'quiverdc.grid';
 
 /** How many consecutive steps of a proof are on screen at once, so earlier ones need not be remembered. */
-const SHOWN = 'homey.shown', USUAL = 3;
+const SHOWN = 'quiverdc.shown', USUAL = 3;
 export const MOST = 8;
 let shown = null;
 export function stepsShown() {
@@ -29,6 +29,6 @@ export function initSettings() {
   try { box.checked = localStorage.getItem(KEY) === 'on'; } catch { /* off */ }
   box.onchange = () => {
     try { localStorage.setItem(KEY, box.checked ? 'on' : 'off'); } catch { /* lasts for this visit */ }
-    document.getElementById('quiver-frame').contentWindow?.homeyGrid?.(box.checked);
+    document.getElementById('quiver-frame').contentWindow?.quiverdcGrid?.(box.checked);
   };
 }

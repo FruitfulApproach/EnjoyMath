@@ -68,5 +68,5 @@ export async function diagramsView(main, arg = '') {
   filterBar(filter),
   h('p', { className: 'quiet', role: 'status', textContent: all.length ? `${(at - 1) * PER_PAGE + 1}–${(at - 1) * PER_PAGE + shown.length} of ${all.length} ${all.length === 1 ? 'diagram' : 'diagrams'}${filter ? ` matching “${filter}”` : ''}` : filter ? `No diagram matches “${filter}”. Try fewer words, a label such as coker, or the name of a rule.` : 'No diagrams yet.' }),
   list, last > 1 ? pager(at, last, filter) : '');
-  if (at > 1) document.title = `Diagrams, page ${at} · HomeyMath`;
+  if (at > 1) document.title = `Diagrams, page ${at} · QuiverDC`;
 }
