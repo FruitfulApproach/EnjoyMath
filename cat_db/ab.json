@@ -1,9 +1,0 @@
-{
- "name": "\\mathbf{Ab}",
- "size": "large",
- "structure": "abelian category",
- "description": "Abelian groups and group homomorphisms.",
- "builtin": true,
- "popular": 4,
- "products": "all"
-}

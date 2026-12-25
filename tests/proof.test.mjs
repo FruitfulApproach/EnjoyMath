@@ -61,16 +61,6 @@ test('names that are words of MM0 are kept apart', async () => {
   await accepted(m);
 });
 
-test('a proof can be proposed, and becomes three files and an entry in the list', async () => {
-  const { plan } = await import('../assets/js/plan.js'), { indexes } = await import('../assets/js/site.js');
-  const m = newModel(); m.title = 'Composites exist'; sync(m, triangle()); sync(m, [...triangle(), A(6, 'g f', 1, 3)]);
-  const changes = plan(new Map(), { meta: { action: 'add-proof', name: m.title }, blocks: { proof: JSON.stringify(m) } }, {});
-  assert.deepEqual(changes.map((c) => c.path), ['json', 'mm0', 'mm1'].map((x) => `proof_db/composites-exist.${x}`));
-  assert.match(indexes(new Map([[changes[0].path, changes[0].after], ['bib_db.json', '{}']])).lists.get('proof_db/index.json'), /composites-exist/);
-  const nothing = newModel(); sync(nothing, triangle());
-  assert.throws(() => plan(new Map(), { meta: { action: 'add-proof', name: 'x' }, blocks: { proof: JSON.stringify(nothing) } }, {}), /nothing is proven/);
-});
-
 test('the axioms on disk are the ones the proofs use', async () => {
   const { foundations } = await import('../assets/js/proof/mm0.js');
   assert.equal(readFileSync(new URL('../mm0/quiverdc.mm0', import.meta.url), 'utf8').replace(/\r\n/g, '\n'), foundations());
@@ -169,33 +159,6 @@ test('a hook-tailed arrow is an inclusion in a concrete category: cancelled on t
   assert.ok(said.includes(JSON.stringify(t('eq', { v: 'x' }, { v: 'y' }))));
   assert.ok(said.includes(JSON.stringify(t('eq', { v: 'i' }, { v: 'j' }))));
   assert.ok(d.hyps.some((h) => h.t === 'conc') && d.hyps.some((h) => h.t === 'incl'));
-});
-
-test('every kind of proposal can be written as an issue, a proof too', async () => {
-  const { buildIssue } = await import('../assets/js/format.js');
-  const plan = readFileSync(new URL('../assets/js/plan.js', import.meta.url), 'utf8');
-  const actions = [...new Set([...plan.matchAll(/case '([a-z-]+)':/g)].map((x) => x[1]))];
-  assert.ok(actions.includes('add-proof'));
-  for (const action of actions) assert.doesNotThrow(() => buildIssue({ action, id: 'x', name: 'N', path: 'rule_db/n.json', issue: 1, tag: 't', tags: [], part: 'p' }, {}, ''), action);
-  const made = buildIssue({ action: 'add-proof', id: 'x', name: 'My test proof' }, { proof: '{}' }, 'Please');
-  assert.match(made.title, /My test proof/);
-  assert.match(made.body, /```json proof/);
-});
-
-test('Teach me this proof: every saved proof can be walked, and each step is noticed only once it is done', async () => {
-  const { readdirSync } = await import('node:fs');
-  const { lesson, upTo, stage, reached } = await import('../assets/js/proof/lesson.js');
-  const { validateModel } = await import('../assets/js/proof/saved.js');
-  const dir = new URL('../proof_db/', import.meta.url);
-  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json') && x !== 'index.json')) {
-    const m = validateModel(JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
-    assert.deepEqual(derive(upTo(m, m.log.length)).goals, derive(m).goals, `${f}: replaying the log gives back the proof`);
-    for (const s of lesson(m)) {
-      assert.ok(!reached(stage(m, s.at), m, s.at), `${f}: step ${s.at} is not done before it is done`);
-      assert.ok(reached(stage(m, s.at + 1), m, s.at), `${f}: step ${s.at} is noticed once done`);
-      assert.ok(s.hint.length > 10);
-    }
-  }
 });
 
 test('each look of an arrow has its meaning: epi only for every epimorphism, corners and adjunctions are not morphisms', async () => {

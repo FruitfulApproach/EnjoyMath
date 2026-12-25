@@ -20,29 +20,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 60 # build.json says what was published lately
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm ci
       - run: npm test
-      - run: npm run index
-      # Every saved proof is checked again by the MM0 verifier, built here from its source.
-      - run: sh mm0/verifier/build-native.sh "$RUNNER_TEMP/mm0-c" && node tools/verify-proofs.mjs "$RUNNER_TEMP/mm0-c"
+      # Every node of the database must be the canonical form of its own drawing, and every proof must pass the MM0 verifier.
+      - run: node tools/db.mjs check
       - run: |
           mkdir _site
-          cp -r index.html config.js credits.json bib_db.json tags.json diagrams.json remarks.json assets content cat_db cd_db fct_db adj_db rule_db chase_db tag_db proof_db mm0 quiver _site/
-          node tools/build-info.mjs _site
-          node tools/prerender.mjs _site
-          node tools/indexnow.mjs key _site
+          cp -r index.html config.js assets db_root mm0 quiver _site/
+          # Every step has an address of its own; those that are no folder yet get the app too.
+          cp index.html _site/404.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
-      # Tells search engines what changed. If they do not answer, the site is published all the same.
-      - run: node tools/indexnow.mjs send _site
-        continue-on-error: true
-        timeout-minutes: 2

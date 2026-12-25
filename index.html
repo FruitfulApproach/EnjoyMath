@@ -2,179 +2,39 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="quiverdc-build" content="">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QuiverDC: diagram chasing, homological algebra and topos theory</title>
-  <meta name="description" content="Free diagram chasing app that checks your steps, and a reference for homological algebra and topos theory in which every proof is an exercise.">
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <title>QuiverDB: a database of diagrams, one step at a time</title>
+  <meta name="description" content="Draw a commutative diagram. Every step is a page of its own, said in Metamath Zero and in English, in a database anyone can add to.">
   <script>
-    // Set before anything draws, so the page never flashes the wrong theme.
+    // Every step has an address of its own, such as …/db/object_(1)_in_(0)/, and all of them are served this page.
+    // So files are found from the site's own folder: the first part of the address, on github.io and in the local preview.
+    document.write('<base href="/' + location.pathname.split('/')[1] + '/">');
     (() => {
       let t;
-      // What this browser keeps for the site is named quiverdc.something. Names from before the site was renamed are carried over once.
-      try {
-        const ours = /^(?!quiverdc\.)[a-z]+\.(?=(theme|grid|votes|tutorial|tours|tour\.kept|sketches|shown|references|proveflow)$|(chase|rule|draft|working):)/;
-        for (const k of Object.keys(localStorage)) if (ours.test(k)) { const to = k.replace(ours, 'quiverdc.'); if (localStorage.getItem(to) === null) localStorage.setItem(to, localStorage.getItem(k)); localStorage.removeItem(k); }
-      } catch { /* nothing kept */ }
       try { t = localStorage.getItem('quiverdc.theme'); } catch { /* use the system's */ }
       document.documentElement.dataset.bsTheme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     })();
   </script>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.css" integrity="sha384-bsaAhvdduZPAwUb7RRLRvDgtEtOsggrgjkr/EjPO1i/vdoi+DmdLaG79UOt6M5hD" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/site.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/marked@18.4.4/lib/marked.umd.js" integrity="sha384-jNEnTuqSGgoM4cVRjeXME34uTqvv20hwdAqBzDjqmbTZwzOIJeKLFnuBpgC8yIYU" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js" integrity="sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.js" integrity="sha384-YbR2n4zUtdAz2YuqQsJFpjrgTl5SPEm0NG+y8/y3R63tAWTA3O7TOyIWyYYcqUqU" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/addon/mode/overlay.js" integrity="sha384-tP2hixfL27Gyt7kY9psJyXMt025Kn7kLlhZcXMJDCuKlpCV0WXqX4Ib8KtfS4/EY" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/mode/xml/xml.js" integrity="sha384-KX/+LdYWr3JcKfT7HK55DC3oPVJwnJSympb1qoO14sxVDtDIg+xHPVLltqJEbitI" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/mode/markdown/markdown.js" integrity="sha384-+DgrmBJvzFFizEu8fQ9BvzcKDPhSyCyRuotcIQIwwtlN+3G+PEqcojPeRE9KhS7u" crossorigin="anonymous"></script>
   <script type="module" src="assets/js/main.js"></script>
 </head>
 <body>
-  <a class="visually-hidden-focusable btn btn-primary m-2" href="#main" id="skip">Skip to content</a>
-
-  <header class="navbar navbar-expand-xl sticky-top site-bar">
+  <header class="navbar site-bar">
     <div class="container-fluid">
-      <a class="navbar-brand" href="#/">
+      <a class="navbar-brand" href="db/">
         <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 5h9M5 8v9" style="stroke:var(--cube-a)" stroke-width="2.2"/><path d="M8 21h9M21 8v9" stroke="currentColor" stroke-width="2.2"/><path d="M8 8l10 10" style="stroke:var(--cube-dot)" stroke-width="2.2" stroke-dasharray="3 2.4"/><g fill="currentColor"><circle cx="5" cy="5" r="2.8"/><circle cx="21" cy="5" r="2.8"/><circle cx="5" cy="21" r="2.8"/><circle cx="21" cy="21" r="2.8"/></g></svg>
-        Quiver<b>DC</b>
+        Quiver<b>DB</b>
       </a>
-      <button class="btn btn-secondary order-xl-3" type="button" data-act="search">Search<span class="btn-long">&nbsp;by diagram</span></button>
       <button class="theme-toggle" type="button" id="theme-toggle" role="switch" aria-label="Dark theme" aria-checked="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
-      <div class="dropdown order-xl-3">
-        <button class="settings-button" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9.31 5.00L9.84 1.83L14.16 1.83L14.69 5.00A7.5 7.5 0 0 1 16.72 6.17L19.73 5.04L21.89 8.79L19.41 10.83A7.5 7.5 0 0 1 19.41 13.17L21.89 15.21L19.73 18.96L16.72 17.83A7.5 7.5 0 0 1 14.69 19.00L14.16 22.17L9.84 22.17L9.31 19.00A7.5 7.5 0 0 1 7.28 17.83L4.27 18.96L2.11 15.21L4.59 13.17A7.5 7.5 0 0 1 4.59 10.83L2.11 8.79L4.27 5.04L7.28 6.17A7.5 7.5 0 0 1 9.31 5.00ZM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button>
-        <div class="dropdown-menu dropdown-menu-end settings-menu">
-          <div class="form-check form-switch mb-1"><input class="form-check-input" type="checkbox" role="switch" id="set-tutorial"><label class="form-check-label" for="set-tutorial">Tutorial mode</label></div>
-          <div class="form-text mb-3">Offers a guided tour on every page.</div>
-          <div class="form-check form-switch mb-1"><input class="form-check-input" type="checkbox" role="switch" id="set-grid"><label class="form-check-label" for="set-grid">Grid in the diagram editor</label></div>
-          <div class="form-text mb-3">Previews never show a grid.</div>
-          <div class="set-steps"><label for="set-steps">Proof steps shown at once</label><select class="form-select form-select-sm" id="set-steps"></select></div>
-          <div class="form-text">Keeps earlier steps in view while you read a proof.</div>
-          <div class="form-text mt-3">All settings are saved in this browser.</div>
-        </div>
-      </div>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
-      <nav class="collapse navbar-collapse" id="nav" aria-label="Main">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" href="#/" data-nav="reference">Reference</a></li>
-          <li class="nav-item"><a class="nav-link" href="#/diagrams" data-nav="diagrams">Diagrams</a></li>
-          <li class="nav-item"><a class="nav-link" href="#/proofs" data-nav="proofs">Proofs</a></li>
-          <li class="nav-item"><a class="nav-link" href="#/categories" data-nav="categories">Categories</a></li>
-          <li class="nav-item"><a class="nav-link" href="#/remarks" data-nav="remarks">Remarks</a></li>
-          <li class="nav-item"><a class="nav-link" href="#/new" data-nav="new">Write</a></li>
-          <li class="nav-item"><button type="button" class="nav-link" data-tour>Help</button></li>
-        </ul>
-      </nav>
     </div>
   </header>
-
-  <main id="main" tabindex="-1" class="container-fluid"><p class="py-5">Loading…</p></main>
-
-  <!-- Quiver: search the database, add to it, or insert into a page -->
-  <div class="modal" id="quiver-modal" tabindex="-1" aria-labelledby="quiver-title">
-    <div class="modal-dialog modal-fullscreen">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title" id="quiver-title">Search by diagram</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body quiver-layout">
-          <div class="quiver-pane">
-            <div class="quiver-meta">
-              <div class="name-edit" id="name-slot"></div>
-              <div id="commutes-slot"></div>
-              <div class="dropdown">
-                <button class="btn dropdown-toggle menu-button" type="button" id="category-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Category"></button>
-                <ul class="dropdown-menu tex-menu" id="category-menu" aria-labelledby="category-button"></ul>
-              </div>
-            </div>
-            <div class="quiver-stage">
-              <iframe id="quiver-frame" title="Quiver diagram editor"></iframe>
-              <div class="cycle-note" id="cycle-note" role="alert" hidden><strong>Cycles aren’t allowed in a commuting diagram.</strong> Delete or reverse a red arrow, or switch to Non-commutative.</div>
-              <div class="cycle-note refused-note" id="refused-note" role="alert" hidden><strong>You can only remove things here.</strong> This step has to follow from the ones before it. To add something, draw the next step.</div>
-            </div>
-            <div class="element-acts" id="element-acts" role="group" aria-label="Elements" hidden></div>
-            <div class="quiver-actions">
-              <button type="button" class="btn btn-success" data-act="save-diagram" hidden>Save changes…</button>
-              <button type="button" class="btn btn-primary" data-act="run-search">Search this shape</button>
-              <button type="button" class="btn btn-success" data-act="insert-diagram" hidden>Insert diagram</button>
-              <button type="button" class="btn btn-outline-primary" data-act="functor-image">Functorial image…</button>
-              <button type="button" class="btn btn-outline-primary" data-act="add-diagram">Add to database…</button>
-              <span class="quiver-quiet"><button type="button" class="btn btn-link" data-act="references">References</button><button type="button" class="btn btn-link" data-act="get-json" title="Download the drawing">JSON</button><button type="button" class="btn btn-link" data-act="clear-sketch">Clear</button><button type="button" class="btn btn-link link-danger" data-act="delete-diagram" hidden>Delete…</button></span>
-              <p class="quiver-status" id="quiver-status" role="status">Drag to draw an arrow. Double-click for an object.</p>
-            </div>
-          </div>
-          <div class="quiver-side">
-            <section aria-labelledby="recent-h"><h3 id="recent-h">Recent sketches</h3><div id="recent" class="recent"></div></section>
-            <section aria-labelledby="results-h"><h3 id="results-h">Matches</h3><div id="results"><p class="quiet">Sketch a diagram and search. Labels, arrow styles and layout don’t matter, only the shape.</p></div></section>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- A diagram and its image under a chosen functor -->
-  <div class="modal" id="functor-modal" tabindex="-1" aria-labelledby="functor-title">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title" id="functor-title">Take the functorial image</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="functor-bar">
-            <span id="functor-label">Functor</span>
-            <div class="dropdown">
-              <button class="btn dropdown-toggle menu-button" type="button" id="functor-button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="functor-label functor-button"></button>
-              <ul class="dropdown-menu tex-menu" id="functor-menu" aria-labelledby="functor-button"></ul>
-            </div>
-            <span class="quiet" id="functor-about"></span>
-          </div>
-          <div class="pair" id="functor-body"></div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-primary" data-img="copy">Copy image</button>
-          <button type="button" class="btn btn-outline-primary" data-img="open">Open image in editor</button>
-          <button type="button" class="btn btn-success" data-img="both" hidden>Insert both, side by side</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal" id="info-modal" tabindex="-1" aria-labelledby="info-title">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title" id="info-title"></h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body" id="info-body"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Every change is confirmed here -->
-  <div class="modal" id="propose-modal" tabindex="-1" aria-labelledby="propose-title">
-    <div class="modal-dialog modal-fullscreen modal-dialog-scrollable">
-      <form class="modal-content" id="propose-form">
-        <div class="modal-header">
-          <h2 class="modal-title" id="propose-title"></h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body" id="propose-body"></div>
-        <div class="modal-footer">
-          <p class="quiet me-auto" id="propose-foot">You see it here at once. Everyone else does once the site’s owner approves it. It is posted publicly, under your GitHub name.</p>
-          <button type="submit" class="btn btn-success" id="propose-go">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <main id="main" tabindex="-1"><noscript>QuiverDB needs JavaScript.</noscript></main>
 </body>
 </html>

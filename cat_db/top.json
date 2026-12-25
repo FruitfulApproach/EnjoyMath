@@ -1,9 +1,0 @@
-{
- "name": "\\mathbf{Top}",
- "size": "large",
- "structure": "category",
- "description": "Topological spaces and continuous maps.",
- "builtin": true,
- "popular": 8,
- "products": "all"
-}

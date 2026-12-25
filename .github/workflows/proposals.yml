@@ -1,4 +1,4 @@
-# Asks the owner about each proposal, and applies it once the owner replies "okay".
+# Says what each proposal would add to the database, and adds it once a collaborator replies "okay".
 name: Proposals
 on:
   issues:
@@ -15,16 +15,15 @@ concurrency:
   queue: max
 jobs:
   proposal:
-    # Skip chatter: for comments, only the owner's start a run.
+    # Skip chatter: for comments, only those of the owner, members and collaborators start a run.
     if: >-
       github.event_name == 'issues' ||
-      (!github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner)
+      (!github.event.issue.pull_request && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
-          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22

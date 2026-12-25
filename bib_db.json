@@ -1,6 +1,0 @@
-{
- "weibel": {"short": "Weibel", "author": "Charles A. Weibel", "title": "An Introduction to Homological Algebra", "detail": "Cambridge University Press, 1994", "url": "https://ncatlab.org/nlab/show/An+Introduction+to+Homological+Algebra"},
- "maclane": {"short": "Mac Lane", "author": "Saunders Mac Lane", "title": "Categories for the Working Mathematician", "detail": "2nd ed., Springer, 1998", "url": "https://link.springer.com/book/10.1007/978-1-4757-4721-8"},
- "stacks": {"short": "Stacks Project", "author": "The Stacks Project Authors", "title": "The Stacks Project", "detail": "Chapter 12, Homological Algebra", "url": "https://stacks.math.columbia.edu/tag/00ZX"},
- "nlab": {"short": "nLab", "author": "nLab authors", "title": "The nLab", "detail": "", "url": "https://ncatlab.org/nlab/show/HomePage"}
-}

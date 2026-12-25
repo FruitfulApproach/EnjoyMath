@@ -1,7 +1,0 @@
-{
- "name": "\\mathcal{B}",
- "size": "",
- "structure": "additive category",
- "description": "An arbitrary additive category: hom-sets are abelian groups, composition is bilinear, and finite biproducts exist.",
- "builtin": true
-}

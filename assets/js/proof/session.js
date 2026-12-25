@@ -419,7 +419,7 @@ export function derive(m, opts = {}) {
   const declared = [...vars.values()].filter((x) => inTheorem.has(x.name));
   const latex = new Map(declared.map((x) => [x.name, x.latex]));
   const theorem = proof && { name: identifier(m.title, 'result').toLowerCase(), bound: declared.filter((x) => bound.includes(x.name)).map((x) => x.name), vars: declared.filter((x) => !bound.includes(x.name)).map((x) => x.name), hyps: kept.map((x) => x.says), concl: proof.says, proof };
-  return { theorem, hyps: kept.map((x) => x.says), goals: outside.map((g) => g.says), latex, problems: [...new Set(problems)], name, equations: equations.filter(alive), info };
+  return { theorem, hyps: kept.map((x) => x.says), goals: outside.map((g) => g.says), latex, problems: [...new Set(problems)], name, equations: equations.filter(alive), info, assumed: [...hyps].sort((a, b) => a.order - b.order).map((x) => x.says), texOf: new Map([...vars.values()].map((x) => [x.name, x.latex])) };
 }
 
 // ---- choices made with buttons ----

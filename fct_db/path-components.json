@@ -1,9 +1,0 @@
-{
- "name": "Path components",
- "notation": "\\pi_0(.)",
- "domain": "top",
- "codomain": "set",
- "variance": "covariant",
- "description": "Sends a space to its set of path components.",
- "builtin": true
-}

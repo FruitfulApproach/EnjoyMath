@@ -1,6 +1,0 @@
-pub theorem the_image_of_an_algebra_is_an_algebra (A C F a: set)
-  (h1: $ fun F C C $)
-  (h2: $ obj A C $)
-  (h3: $ hom a (fob F A) A C $):
-  $ an (obj (fob F A) C) (an (obj (fob F (fob F A)) C) (hom (fmap F a) (fob F (fob F A)) (fob F A) C)) $ =
-'(and_intro (fun_obj h1 h2) (and_intro (fun_obj h1 (fun_obj h1 h2)) (fun_hom h1 h3)));

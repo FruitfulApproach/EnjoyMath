@@ -1,28 +1,19 @@
-// Local preview: node tools/serve.mjs, then open http://localhost:8000/QuiverDC/
+// Local preview: node tools/serve.mjs, then open http://localhost:8000/QuiverDB/
+// An address under db/ that is no file gets the app, as 404.html does on GitHub Pages.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, dirname, normalize, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildIndex, snapshot } from './build-index.mjs';
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-buildIndex(root);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.md': 'text/markdown' };
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), BASE = '/QuiverDB/';
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.mm0': 'text/plain' };
 const port = Number(process.env.PORT ?? 8000);
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (!path.startsWith('/QuiverDC/')) return res.writeHead(302, { location: '/QuiverDC/' }).end();
-  const rel = normalize(path.slice('/QuiverDC/'.length));
-  if (rel === 'source.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(Object.fromEntries(snapshot(root))));
-  const file = join(root, rel === '.' || rel.endsWith(sep) ? join(rel, 'index.html') : rel);
-  if (!file.startsWith(root)) return res.writeHead(404).end();
-  try {
-    const data = await readFile(file);
-    res.writeHead(200, { 'content-type': `${types[extname(file)] ?? 'application/octet-stream'}; charset=utf-8` }).end(data);
+  if (!path.startsWith(BASE)) { res.writeHead(302, { location: BASE }).end(); return; }
+  const rel = normalize(path.slice(BASE.length)), file = join(root, rel);
+  if (rel.startsWith('..') || !file.startsWith(root + sep) && file !== root) { res.writeHead(403).end(); return; }
+  const send = async (f, status = 200) => { const body = await readFile(f); res.writeHead(status, { 'content-type': types[extname(f)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body); };
+  try { await send(extname(file) ? file : join(file, 'index.html')); } catch {
+    if (extname(file)) res.writeHead(404).end('Not found'); else await send(join(root, 'index.html'), rel.startsWith('db') ? 200 : 404);
   }
-  catch {
-    if (extname(file) && !file.endsWith('index.html')) return res.writeHead(404).end('Not found');
-    // The app finds the page from the address. As on the published site, a base makes its files load from any depth.
-    const page = (await readFile(join(root, 'index.html'), 'utf8')).replace('<head>', '<head>\n  <base href="/QuiverDC/">');
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
-  }
-}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/QuiverDC/`));
+}).listen(port, () => console.log(`http://localhost:${port}${BASE}`));

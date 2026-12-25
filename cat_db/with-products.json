@@ -1,8 +1,0 @@
-{
- "name": "\\mathcal{C}_{\\prod}",
- "size": "",
- "structure": "category",
- "products": "all",
- "description": "An arbitrary category with products over every index set $I$: every family $(A_i)_{i \\in I}$ of objects has a product $\\prod_{i \\in I} A_i$.\n\nThe rules about such products are stated here. $\\mathbf{Set}$, $\\mathbf{Ab}$ and $\\mathbf{Top}$ have all products. Finite abelian groups form an abelian category that has only the finite ones.",
- "builtin": true
-}

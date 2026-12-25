@@ -2,7 +2,7 @@
 // Signing in goes through a GitHub App that may do one thing, write issues in this repository. GitHub hands out the key only to someone
 // who knows the app's secret, which a public page can't hold, so worker/ does that one exchange. The owner can also connect with a token.
 import config from '../../config.js';
-import { BASE } from './nav.js';
+import { BASE } from './base.js';
 
 const KEY = 'quiverdc.github', TRIP = 'quiverdc.signin';
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };

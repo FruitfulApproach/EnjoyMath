@@ -1,9 +1,0 @@
-{
- "name": "Singular homology",
- "notation": "H_n(.; \\mathbb{Z})",
- "domain": "top",
- "codomain": "ab",
- "variance": "covariant",
- "description": "The $n$-th singular homology group with integer coefficients.",
- "builtin": true
-}

@@ -1,9 +1,0 @@
-{
- "name": "Singular cohomology",
- "notation": "H^n(.; \\mathbb{Z})",
- "domain": "top",
- "codomain": "ab",
- "variance": "contravariant",
- "description": "The $n$-th singular cohomology group with integer coefficients.",
- "builtin": true
-}

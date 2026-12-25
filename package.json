@@ -1,18 +1,13 @@
 {
-  "name": "quiverdc",
+  "name": "quiverdb",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "index": "node tools/build-index.mjs",
+    "check": "node tools/db.mjs check",
     "serve": "node tools/serve.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "pages": "node tools/prerender.mjs _site"
-  },
-  "devDependencies": {
-    "katex": "0.19.1",
-    "marked": "18.4.4"
+    "test": "node --test tests/*.test.mjs"
   }
 }

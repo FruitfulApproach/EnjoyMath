@@ -1,49 +1,36 @@
-# QuiverDC: notes for Claude Code
+# QuiverDB: notes for Claude Code
 
-Handoff written 24 Dec 2026, at commit 144975b. README.md is the fuller description of how things work; trust it and the code over these notes where they differ.
+Written 24 Dec 2026 on branch `quiverdb`, made from QuiverDC at 6643489. README.md is the fuller description; trust it and the code over these notes where they differ.
 
 ## What it is
-A public, static GitHub Pages site: a reference for homological algebra and topos theory, plus a diagram-chasing app that checks proof steps.
-- Repo: https://github.com/FruitfulApproach/QuiverDC
-- Site: https://fruitfulapproach.github.io/QuiverDC/
-- Formerly "EnjoyMath" and then "Homey Math". Display name is **QuiverDC**; `quiverdc` is the codename in identifiers (`quiverdcDiagram`, `--quiverdc-*`, `quiverdc.*` storage keys).
-- Bootstrap 5, KaTeX, and a vendored, patched copy of Quiver in `quiver/`.
+A static site: a database of commutative diagrams as a trie of folders (`db_root/`), one folder per drawing step, each said in MM0 and in English.
+- It was made by gutting QuiverDC (branch `main`, https://github.com/FruitfulApproach/QuiverDC). There is no QuiverDB repository or site yet.
+- Identifiers from QuiverDC remain where the vendored Quiver uses them: `window.quiverdc*`, `--quiverdc-*`, `quiverdc.theme`. New storage keys are `quiverdb.*`.
 
 ## Commands
-- `node tools/serve.mjs`: http://localhost:8000/QuiverDC/
-- `npm install`, then `npm test` (108 passing at 144975b)
-- `npm run index`: rebuilds `diagrams.json` and `remarks.json` (git-ignored)
-- `npm run pages`: prerenders into `_site/`
-- Pushing to `main` tests and publishes (`.github/workflows/pages.yml`).
+- `node tools/serve.mjs`: http://localhost:8000/QuiverDB/
+- `npm test` (26 passing), `node tools/db.mjs check`
+- Pushing to `main` tests, checks the database and publishes (`.github/workflows/pages.yml`).
 
 ## Working rules
-- `git pull` before starting: approved proposals are committed by a workflow.
-- Ask before pushing. A push publishes the site.
+- Ask before pushing. A push to `main` publishes.
 - Never type or store credentials or client secrets.
-- Do not copy text from copyrighted books; cite them (`bib_db.json`).
-- Proofs on the site are exercises for readers. Visitors' changes arrive as GitHub issues and are applied when the owner replies "okay".
-- Diagrams are all black unless their Quiver data gives a colour.
+- Folders in `db_root/` are written only when a user asks for it: through a proposal a collaborator approves, or because the owner says so. Never by hand; use `planSteps` and `tools/db.mjs`.
+- After changing anything that a canonical form or a node's text depends on (`db/canon.js`, `db/state.js`, `db/node.js`, `proof/session.js`, `proof/words.js`, `proof/styles.js`, the axioms), run `node tools/db.mjs check`: existing nodes may no longer be what their models say.
+- After changing the axioms, rewrite `mm0/quiverdc.mm0` from `foundations()`.
 - Change `quiver/ui.mjs` only together with `tools/patch-quiver.mjs`, and keep the two in step.
 - The owner is on Windows, time zone Pacific/Honolulu.
 
 ## Where things are
-- `assets/js/chases.js`: the prover. `chase.js`: the step checker. `derive.js`, `elements.js`: derived and element-wise steps.
-- `assets/js/teach.js`: "Teach me this proof". `tour.js`, `tours.js`: tutorials.
-- `assets/js/quiver.js`, `inplace.js`: the diagram editor pop-up and editing in place.
-- `assets/js/source.js`, `plan.js`, `outbox.js`: changes shown at once and sent to GitHub.
-- `assets/site.css`: colours are the three blocks at the top. Icon colour is in `assets/icon.svg`.
-- `rule_db/`, `chase_db/`, `cd_db/`, `cat_db/`, `fct_db/`, `adj_db/`, `tag_db/`, `content/`: the material.
-
-## Recently done
-- `#/proofs`: drawing in Quiver builds an MM0 proof (`assets/js/proof/`: `session.js` meaning, `mm0.js` axioms and proof files, `view.js` page; `tools/verify-proofs.mjs`). Core actions only; see README, "Proofs made by drawing".
-- Proofs can suppose that an arrow is monic, epic or an initial algebra (“for every”, as axioms with unbound variables); they cannot conclude it yet. Sources copied from Aufbau are in `mm0/aufbau/` (Apache-2.0).
-- After changing the axioms, rewrite `mm0/quiverdc.mm0` from `foundations()` and re-save the files in `proof_db/`.
-- Element-based chases in R-Mod, "Teach me this proof", gluing any two steps with a common side.
-- Universal property of the kernel, in abelian categories and with elements.
-- "Move or remove" editor: drag objects, arrows and labels; "Done" saves the layout.
+- `assets/js/db/canon.js`: canonical form of a coloured graph. `state.js`: a drawing as such a graph, and its canonical model.
+- `assets/js/db/node.js`: a node, its step as MM0 and English, its folder name. `trie.js`: planning and checking the trie, on a Map of files.
+- `assets/js/db/page.js`: the page. `store.js`: nodes from disk and from this browser. `share.js`, `issue.js`: proposals.
+- `assets/js/proof/`: QuiverDC's logic, unchanged except that `derive` also returns `assumed` and `texOf`.
+- `tools/db.mjs`, `tools/proposals.mjs`, `tools/serve.mjs`; `tests/db.test.mjs`.
 
 ## Open items
-- "Teach me this proof" did not get a test robot through two very large proofs as of 23 Dec: `snake-lemma/kernels-cokernels-and-the-snake-between-them` and `exactness-at-the-cokernel-of-a/chase-an-element`. Not rechecked since.
-- One element proof of the kernel's universal property leaves a step to the reader (why `u` is a homomorphism).
-- Search: `googleVerification` and `bingVerification` in `config.js` are empty. Verify the site in Google Search Console and submit `sitemap.xml`. IndexNow (`tools/indexnow.mjs`) does not reach Google.
-- Signing in for visitors who are not the owner needs a GitHub App and the worker in `worker/`; `github` in `config.js` is still empty. Steps are in README.md, "Sending changes without leaving the site".
+- Folders are named by the first six letters of the state's key; the readable step name is `slug` in `node.json`. Paths are capped at 200 characters (Windows), about 26 steps deep.
+- The page was tried in a browser for adding objects, applying a functor, jumping back on delete, and Back and Forward. Drawing arrows by dragging, Compose, Make it commute and Save to the database were not tried there; the first three are covered by tests on the model, sending an issue is not tested at all.
+- The Proposals workflow has not run on GitHub.
+- Unsaved steps a visitor abandons stay in their browser's `localStorage` (`quiverdb.steps`) and are never cleaned up.
+- Signing in for visitors needs the GitHub App and the worker in `worker/`.

@@ -1,7 +1,0 @@
-{
- "name": "\\mathcal{T}",
- "size": "",
- "structure": "triangulated category",
- "description": "An arbitrary triangulated category: an additive category with a shift functor and distinguished triangles.",
- "builtin": true
-}

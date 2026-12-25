@@ -1,0 +1,229 @@
+// The page: a drawing in Quiver, and beside it the step it is on. Every step has an address of its own; drawing
+// moves to the next one, and the browser's Back and Forward move like the buttons do.
+import { h, withMath } from '../base.js';
+import { theme, onTheme } from '../theme.js';
+import { encode, fromUrl } from '../qjson.js';
+import { sync, derive, names, assumeCommutes, applyFunctor, assumeProperty, addFold } from '../proof/session.js';
+import { specification, mmb, mm1 } from '../proof/mm0.js';
+import { check } from '../proof/verify.js';
+import { assumptions, sentence } from '../proof/words.js';
+import { canonical, live } from './state.js';
+import { makeNode, stepSlug, varsIn, dirFor } from './node.js';
+import { getNode, childrenOf, putLocal, isLocal, noteSent, pathOf, urlOf } from './store.js';
+import { share } from './share.js';
+
+const copy = (x) => JSON.parse(JSON.stringify(x));
+const VIEW = 'quiverdb.view:', FORWARD = 'quiverdb.forward';
+const kept = { get: (k) => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* fine */ } } };
+const parentOf = (path) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
+const SETTLE = 600; // a drawing has to stand still this long before it counts as a step
+
+export function openDatabase(main) {
+  const frame = h('iframe', { title: 'Quiver diagram editor', className: 'db-frame' });
+  const said = h('p', { className: 'db-said', role: 'status' }), panel = h('aside', { className: 'db-panel', ariaLabel: 'This step' });
+  const say = (text) => said.replaceChildren(text ? withMath(text) : '');
+  const button = (text, act, kind = 'outline-primary') => h('button', { type: 'button', className: `btn btn-sm btn-${kind}`, textContent: text, onclick: act });
+
+  // ---- where we are ----
+  let path = '', chain = [], model = null, settled = null; // chain: [{path, node, local}] from the root to here; settled: the drawing as it was when it last counted
+  let expecting = false, order = [], changedAt = 0, busy = false, run = 0;
+  const here = () => chain.at(-1);
+
+  /** The nodes from the root down to a path, or null if one is missing. */
+  async function chainTo(to) {
+    const parts = to ? to.split('/') : [], paths = [''];
+    parts.forEach((s, i) => paths.push(parts.slice(0, i + 1).join('/')));
+    const got = await Promise.all(paths.map(getNode));
+    return got.every(Boolean) ? got.map((g, i) => ({ path: paths[i], ...g })) : null;
+  }
+  /** Shows a step. keep: the drawing on screen is already in that state, so it stays as the reader drew it. */
+  async function show(to, { keep = false } = {}) {
+    busy = true;
+    const next = await chainTo(to);
+    if (!next) { busy = false; history.replaceState(null, '', urlOf('')); return show(''); }
+    path = to; chain = next;
+    if (!keep) {
+      const mine = kept.get(VIEW + path);
+      let fits = false;
+      try { fits = !!mine && canonical(mine).key === here().node.key; } catch { fits = false; }
+      model = fits ? mine : copy(here().node.model);
+      say('');
+      redraw();
+    }
+    settle();
+    busy = false;
+    render();
+  }
+  /** The drawing counts as it is now. */
+  function settle() {
+    const now = live(model);
+    for (const k of Object.keys(model)) delete model[k];
+    Object.assign(model, now);
+    settled = copy(now);
+    kept.set(VIEW + path, model);
+  }
+  function go(to, opts) {
+    if (to === path) return;
+    if (parentOf(to) === path) kept.set(FORWARD, { ...kept.get(FORWARD), [path]: to });
+    history.pushState(null, '', urlOf(to));
+    return show(to, opts);
+  }
+  window.addEventListener('popstate', () => { const to = pathOf(location.pathname); if (to !== null) show(to); });
+
+  // ---- the drawing ----
+  const win = () => frame.contentWindow;
+  const ready = () => !!win()?.quiverdcCells && !!win().quiverdcDiagram && win().document.querySelector('.loading-screen')?.classList.contains('hidden') !== false;
+  function redraw() {
+    const cells = Object.values(model.cells).filter((c) => !c.gone && c.kind !== 'other');
+    const objects = cells.filter((c) => c.kind === 'object'), arrows = cells.filter((c) => c.kind === 'arrow');
+    const x0 = Math.min(0, ...objects.map((c) => c.x)), y0 = Math.min(0, ...objects.map((c) => c.y));
+    const at = new Map(objects.map((c, i) => [c.id, i]));
+    const q = objects.length ? [0, objects.length, ...objects.map((c) => [c.x - x0, c.y - y0, c.label, ...(c.options ?? [])]), ...arrows.map((c) => [at.get(c.src), at.get(c.tgt), c.label, ...(c.options ?? [])])] : null;
+    order = [...objects, ...arrows].map((c) => c.id);
+    for (const c of Object.values(model.cells)) c.key = null;
+    expecting = true;
+    frame.src = `quiver/index.html?t=${Date.now()}#theme=${theme()}${q ? `&q=${encode(q)}` : ''}`;
+  }
+  onTheme(() => { if (model) redraw(); });
+  function drawnNow() {
+    const q = fromUrl(win().quiverdcDiagram());
+    return win().quiverdcCells().map((c, i) => ({ ...c, options: q?.[2 + i]?.slice(3).length ? q[2 + i].slice(3) : undefined }));
+  }
+  /** Whatever has no name and is no longer selected gets the one the logic calls it by. */
+  function nameUnnamed() {
+    const picked = new Set(win().quiverdcSelection()), cells = win().quiverdcCells(), byKey = new Map(Object.values(model.cells).map((c) => [c.key, c])), n = names(model), labels = {};
+    cells.forEach((d, i) => { const c = byKey.get(d.key); if (c && !c.label && c.kind !== 'other' && !picked.has(i)) { c.label = n.get(c.id); labels[i] = c.label; } });
+    if (Object.keys(labels).length) win().quiverdcRelabel(labels);
+  }
+  async function poll() {
+    if (!frame.isConnected) return clearInterval(timer);
+    if (busy || !model || !ready()) return;
+    if (expecting) {
+      const cells = win().quiverdcCells();
+      if (cells.length !== order.length) return;
+      order.forEach((id, i) => { model.cells[id].key = cells[i].key; });
+      expecting = false;
+      win().quiverdcCentre?.();
+      return;
+    }
+    // The look of an arrow is part of the state too, and sync does not report it.
+    const look = () => JSON.stringify(Object.values(model.cells).map((c) => [c.id, c.dashed, c.options]));
+    const was = look();
+    if (sync(model, drawnNow()) || look() !== was) changedAt = Date.now();
+    nameUnnamed();
+    if (changedAt && Date.now() - changedAt >= SETTLE) { changedAt = 0; await moved(); }
+  }
+  const timer = setInterval(poll, 200);
+
+  /**
+   * The drawing changed. Still the same state: nothing happens. A state this path has been in: back to it.
+   * A step someone took before: on to it. Otherwise a new step, kept in this browser until it is saved.
+   */
+  async function moved() {
+    const c = canonical(model), node = here().node;
+    if (c.key === node.key) { kept.set(VIEW + path, model); settled = copy(live(model)); return render(); }
+    busy = true;
+    try {
+      const back = chain.find((x) => x.node.key === c.key);
+      if (back) { say('That is a state this path was in before, so you are back at it.'); return await go(back.path, { keep: true }); }
+      const next = childrenOf(path, node), there = next.find((x) => x.key === c.key);
+      if (there) return await go(path ? `${path}/${there.dir}` : there.dir, { keep: true });
+      const made = makeNode(node, model, varsIn(node, settled), 'step'), v = varsIn(made, model);
+      made.slug = stepSlug(settled, live(model), (id) => v.ids[id], (cat) => v.cats[cat]);
+      made.dir = dirFor(made.key, next.map((x) => x.dir));
+      const to = path ? `${path}/${made.dir}` : made.dir;
+      putLocal(to, made);
+      say('');
+      await go(to, { keep: true });
+    } catch (e) { console.error(e); say(e.message); } finally { busy = false; }
+  }
+
+  // ---- what it says ----
+  function render() {
+    const { node } = here(), depth = chain.length - 1, mine = ++run;
+    document.title = `${depth ? `Step ${depth}: ${node.slug}` : 'The empty diagram'} · QuiverDB`;
+    // In the reader's own names where they drew it otherwise.
+    let shown = node;
+    try { if (depth) shown = makeNode(chain.at(-2).node, model, varsIn(node, model), node.slug); } catch { shown = node; }
+    const d = derive(model), next = childrenOf(path, node), forward = kept.get(FORWARD)?.[path] ?? (next.length === 1 ? (path ? `${path}/${next[0].dir}` : next[0].dir) : null);
+    const link = (to, text, cls = '') => h('a', { href: urlOf(to), className: cls, textContent: text, onclick: (e) => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(to); } });
+    const words = h('div', {}), code = h('div', { hidden: true }), status = h('p', { className: 'db-status', role: 'status' });
+    const bullets = (list) => h('ul', {}, ...list.map((x) => h('li', {}, withMath(x))));
+    words.append(...(shown.step.english.length ? shown.step.english.flatMap((p) => [h('h3', { textContent: `${p.head}:` }), bullets(p.items)]) : [h('p', { textContent: depth ? 'This step changes nothing that the logic reads.' : 'Nothing is drawn yet. Double-click the grid to add an object; drag from one object to another to draw an arrow.' })]),
+      ...d.problems.map((p) => h('p', { className: 'alert alert-warning py-2' }, withMath(p))),
+      h('details', {}, h('summary', { textContent: 'Everything so far' }),
+        h('h3', { textContent: 'Supposed:' }), bullets(assumptions(d.assumed, d.texOf).map((x) => `${x}.`)),
+        ...(d.goals.length ? [h('h3', { textContent: 'Shown:' }), bullets(d.goals.map((g) => `${sentence(g, d.texOf)}.`))] : [])));
+    code.append(h('h3', { textContent: 'This step' }), h('pre', { textContent: shown.step.mm0 || '-- nothing' }),
+      ...(d.theorem ? [h('h3', { textContent: 'What the diagram proves (MM1)' }), h('pre', { textContent: mm1(d.theorem) }), status] : [h('p', { className: 'quiet', textContent: 'Nothing is proven yet: everything drawn is an assumption.' })]));
+    const tab = (text, on, off, active) => { const b = h('button', { type: 'button', className: `nav-link${active ? ' active' : ''}`, textContent: text, onclick: () => { on.hidden = false; off.hidden = true; b.closest('ul').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b)); } }); return h('li', { className: 'nav-item' }, b); };
+    const unsaved = chain.filter((x) => isLocal(x.path));
+    const backB = button('‹ Back', () => go(parentOf(path))), fwdB = button('Forward ›', () => forward && go(forward));
+    backB.disabled = !depth; fwdB.disabled = !forward;
+    panel.replaceChildren(
+      h('div', { className: 'db-nav' }, backB, h('span', { className: 'db-count', textContent: depth ? `Step ${depth}` : 'Start' }), fwdB),
+      h('ol', { className: 'db-path', ariaLabel: 'The path to this step' }, ...chain.map((x, i) => h('li', { style: `--d:${i}`, className: `${i === depth ? 'is-here' : ''}${isLocal(x.path) ? ' is-local' : ''}` }, i === depth ? (x.node.slug || 'db_root') : link(x.path, x.node.slug || 'db_root')))),
+      h('ul', { className: 'nav nav-tabs' }, tab('In words', words, code, true), tab('MM0', code, words, false)),
+      words, code,
+      next.length ? h('div', {}, h('h2', { textContent: 'Steps taken from here' }), h('ul', { className: 'db-next' }, ...next.map((c) => h('li', {}, link(path ? `${path}/${c.dir}` : c.dir, c.slug), c.local ? h('span', { className: 'quiet', textContent: ' (not saved)' }) : '')))) : '',
+      unsaved.length ? saveBox(unsaved) : '');
+    if (d.theorem) {
+      status.textContent = 'Checking…';
+      check(specification(d.theorem), mmb(d.theorem)).then((ok) => { if (mine !== run) return; status.textContent = ok ? '✓ Checked by the MM0 verifier' : '✗ The MM0 verifier does not accept this. Please report it.'; status.className = `db-status ${ok ? 'is-ok' : 'is-bad'}`; }, () => { if (mine === run) status.textContent = 'The verifier could not be loaded.'; });
+    }
+  }
+  function saveBox(unsaved) {
+    const note = h('p', { className: 'quiet', role: 'status' }), sent = unsaved.every((x) => x.node.sent);
+    const act = button('Save to the database', async (e) => {
+      e.currentTarget.disabled = true;
+      try {
+        const r = await share(unsaved);
+        if (r.issue) { noteSent(unsaved.map((x) => x.path), r.issue); render(); } else note.textContent = 'GitHub has opened in another tab with the steps filled in. Press “Create” there.';
+      } catch (x) { note.textContent = x.message; e.currentTarget.disabled = false; }
+    }, 'success');
+    return h('div', { className: 'db-save' },
+      h('p', {}, sent ? 'Saved. You see these steps already; everyone else will once they are in the database.' : `${unsaved.length} ${unsaved.length === 1 ? 'step' : 'steps'} on this path ${unsaved.length === 1 ? 'is' : 'are'} only in this browser.`),
+      sent ? '' : act, note);
+  }
+
+  // ---- the buttons ----
+  const label = () => { const n = names(model); for (const c of Object.values(model.cells)) if (!c.gone && !c.label) c.label = n.get(c.id); };
+  const chosen = () => { const cells = win().quiverdcCells(), byKey = new Map(Object.values(model.cells).map((c) => [c.key, c])); return win().quiverdcSelection().map((i) => byKey.get(cells[i].key)).filter(Boolean); };
+  const act = (fn) => async () => {
+    if (busy || !ready() || expecting) return say('The editor is still loading.');
+    sync(model, drawnNow());
+    try { if (fn() !== false) { changedAt = 0; redraw(); await moved(); } } catch (e) { say(e.message); }
+  };
+  const oneArrow = () => { const [f, ...more] = chosen().filter((c) => c.kind === 'arrow'); return f && !more.length ? f : null; };
+  const compose = act(() => {
+    const [a, b, ...more] = chosen().filter((c) => c.kind === 'arrow');
+    const [f, g] = a && b && a.tgt === b.src ? [a, b] : [b, a];
+    if (!f || !g || more.length || f.tgt !== g.src) { say('Select two arrows, one ending where the other starts. Shift-click selects a second one.'); return false; }
+    label();
+    const id = model.next++;
+    model.cells[id] = { id, key: null, kind: 'arrow', cat: f.cat, src: f.src, tgt: g.tgt, label: `${g.label} \\circ ${f.label}`, ...(f.src === g.tgt ? {} : { options: [0, { curve: 3 }] }) };
+  });
+  const commute = act(() => { label(); if (!assumeCommutes(model)) { say('There are no new parallel paths to make equal.'); return false; } });
+  const fName = h('input', { className: 'form-control form-control-sm', value: 'F', maxLength: 20, ariaLabel: 'Name of the functor' });
+  const fTo = h('input', { className: 'form-control form-control-sm', value: 'D', maxLength: 20, ariaLabel: 'Category it goes to' });
+  const category = h('input', { className: 'form-control form-control-sm', value: 'C', maxLength: 20, ariaLabel: 'Category new objects belong to', onchange: (e) => { model.current = e.target.value.trim() || 'C'; if (!model.categories.includes(model.current)) model.categories.push(model.current); } });
+  const functor = act(() => {
+    const picked = chosen(), from = picked[0]?.cat ?? model.current, name = fName.value.trim(), to = fTo.value.trim();
+    if (!name || !to) { say('Name the functor and the category it goes to.'); return false; }
+    label();
+    if (!applyFunctor(model, { name, from, to, chosen: picked.map((c) => c.id) }).length) { say('There is nothing new to apply it to.'); return false; }
+  });
+  const suppose = (kind) => act(() => { const f = oneArrow(); if (!f) { say('Select one arrow.'); return false; } label(); assumeProperty(model, kind, f.id); });
+  const fold = act(() => { const f = oneArrow(); if (!f) { say('Select one arrow: the algebra to fold into.'); return false; } label(); if (!addFold(model, f.id)) { say('That arrow is drawn already.'); return false; } });
+
+  main.replaceChildren(h('div', { className: 'db' },
+    h('div', { className: 'db-draw' },
+      h('div', { className: 'db-tools' },
+        h('label', {}, 'New objects in ', category), button('Compose', compose), button('Make it commute', commute),
+        h('span', {}, button('Apply functor', functor), fName, ' to ', fTo),
+        h('span', {}, 'Suppose it is', button('monic', suppose('mono')), button('epic', suppose('epi')), button('an initial algebra', suppose('initial'))), button('Fold into it', fold)),
+      said, frame),
+    panel));
+  // A category the drawing uses is the one new objects go into.
+  show(pathOf(location.pathname) ?? '').then(() => { if (model.categories[0]) { category.value = model.current = model.categories[0]; } });
+}

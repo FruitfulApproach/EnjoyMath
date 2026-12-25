@@ -1,4 +1,4 @@
-# Creates the public GitHub repository QuiverDC, pushes this folder, and turns on GitHub Pages.
+# Creates the public GitHub repository QuiverDB, pushes this folder, and turns on GitHub Pages.
 # Needs git and the GitHub CLI (winget install Git.Git GitHub.cli).
 # Run once:  powershell -ExecutionPolicy Bypass -File publish.ps1
 # After that, "git push" to main is all it takes to publish.
@@ -14,16 +14,16 @@ $id = gh api user --jq .id
 if (-not (Test-Path .git)) { git init -b main; Check "git init failed." }
 if (-not (git config user.email)) { git config user.name $owner; git config user.email "$id+$owner@users.noreply.github.com" }
 git add -A
-git commit -m "QuiverDC"
-gh repo view "$owner/QuiverDC" --json name --jq .name
-if ($LASTEXITCODE -ne 0) { gh repo create QuiverDC --public --source . --remote origin }
+git commit -m "QuiverDB"
+gh repo view "$owner/QuiverDB" --json name --jq .name
+if ($LASTEXITCODE -ne 0) { gh repo create QuiverDB --public --source . --remote origin }
 git push -u origin main
 Check "could not push. If the message mentions the workflow scope, run: gh auth refresh -h github.com -s workflow, then run this again."
 
-gh api -X POST "repos/$owner/QuiverDC/pages" -f build_type=workflow --silent
+gh api -X POST "repos/$owner/QuiverDB/pages" -f build_type=workflow --silent
 Check "the repository is up, but Pages is off. Turn it on under Settings > Pages > Source: GitHub Actions, then rerun the Publish site workflow."
-gh api -X PUT "repos/$owner/QuiverDC/subscription" -F subscribed=true --silent
+gh api -X PUT "repos/$owner/QuiverDB/subscription" -F subscribed=true --silent
 gh workflow run pages.yml --ref main
 Write-Host ""
-Write-Host "Repository: https://github.com/$owner/QuiverDC"
-Write-Host "Site, in a minute or two: https://$owner.github.io/QuiverDC/"
+Write-Host "Repository: https://github.com/$owner/QuiverDB"
+Write-Host "Site, in a minute or two: https://$owner.github.io/QuiverDB/"

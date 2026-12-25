@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "key": "76a71fbef8a8339fcbcaff8c",
+ "dir": "",
+ "slug": "",
+ "vars": {
+  "cats": [],
+  "ids": {}
+ },
+ "n": 0,
+ "model": {
+  "version": 1,
+  "title": "",
+  "categories": [],
+  "current": "C",
+  "cells": {},
+  "next": 1,
+  "equations": [],
+  "functors": [],
+  "log": []
+ },
+ "step": {
+  "mm0": "",
+  "english": []
+ },
+ "theorem": null,
+ "children": []
+}

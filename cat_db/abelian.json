@@ -1,8 +1,0 @@
-{
- "name": "\\mathcal{A}",
- "size": "",
- "structure": "abelian category",
- "description": "An arbitrary abelian category: it has a zero object, finite products and coproducts, kernels and cokernels, and every monomorphism is a kernel and every epimorphism a cokernel.",
- "builtin": true,
- "popular": 2
-}

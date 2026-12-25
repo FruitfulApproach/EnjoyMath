@@ -1,9 +1,0 @@
-{
- "title": "Compose two arrows",
- "description": "In any category, by definition, we may compose arrows, forming __commutative triangles.__",
- "proof": "::: exercise\nFind your favorite definition of _category_ and take note of its composition axiom. \n:::",
- "steps": [
-  {"diagram":[0,3,[0,0,"X"],[1,1,"Z"],[0,1,"Y"],[0,2,"f",2],[2,1,"g",2]],"commutes":true,"category":"any"},
-  {"diagram":[0,3,[0,0,"X"],[1,1,"Z"],[0,1,"Y"],[0,2,"f",2],[2,1,"g",2],[0,1,"g\\circ f",0,{"style":{"body":{"name":"dashed"}}}]],"commutes":true,"category":"any"}
- ]
-}

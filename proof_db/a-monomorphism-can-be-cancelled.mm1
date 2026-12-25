@@ -1,9 +1,0 @@
-pub theorem a_monomorphism_can_be_cancelled (W C X Y x y f: set)
-  (h1: $ cat C $)
-  (h2: $ hom x W X C $)
-  (h3: $ hom y W X C $)
-  (h4: $ hom f X Y C $)
-  (h5: $ eq (comp C f x) (comp C f y) $)
-  (h6: $ mono f C $):
-  $ eq x y $ =
-'(mono_cancel h1 h6 h4 h2 h3 h5);
